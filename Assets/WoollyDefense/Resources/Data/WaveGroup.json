@@ -1,0 +1,1544 @@
+{
+ "rows": [
+  {
+   "Key": "WG_01_01_1",
+   "GroupKey": "WG_01_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.16,
+   "SpawnCount": 7,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_02_1",
+   "GroupKey": "WG_01_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.12,
+   "SpawnCount": 8,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_03_1",
+   "GroupKey": "WG_01_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.08,
+   "SpawnCount": 9,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_03_2",
+   "GroupKey": "WG_01_03",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_04_1",
+   "GroupKey": "WG_01_04",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.04,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_04_2",
+   "GroupKey": "WG_01_04",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_05_1",
+   "GroupKey": "WG_01_05",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 11,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_05_2",
+   "GroupKey": "WG_01_05",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_05_3",
+   "GroupKey": "WG_01_05",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 0,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_05_4",
+   "GroupKey": "WG_01_05",
+   "UnitKey": "71001_RedWolf",
+   "SpawnTime": 20.0,
+   "SpawnInterval": 6.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_06_1",
+   "GroupKey": "WG_01_06",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.96,
+   "SpawnCount": 12,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_06_2",
+   "GroupKey": "WG_01_06",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_06_3",
+   "GroupKey": "WG_01_06",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_07_1",
+   "GroupKey": "WG_01_07",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.92,
+   "SpawnCount": 13,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_07_2",
+   "GroupKey": "WG_01_07",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_07_3",
+   "GroupKey": "WG_01_07",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_08_1",
+   "GroupKey": "WG_01_08",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.88,
+   "SpawnCount": 14,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_08_2",
+   "GroupKey": "WG_01_08",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_08_3",
+   "GroupKey": "WG_01_08",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_09_1",
+   "GroupKey": "WG_01_09",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.84,
+   "SpawnCount": 15,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_09_2",
+   "GroupKey": "WG_01_09",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 4,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_09_3",
+   "GroupKey": "WG_01_09",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_10_1",
+   "GroupKey": "WG_01_10",
+   "UnitKey": "80001_WolfChief",
+   "SpawnTime": 2.0,
+   "SpawnInterval": 0.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_10_2",
+   "GroupKey": "WG_01_10",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 6.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 9,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_01_10_3",
+   "GroupKey": "WG_01_10",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 12.0,
+   "SpawnInterval": 2.5,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_01_1",
+   "GroupKey": "WG_02_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.16,
+   "SpawnCount": 7,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_02_1",
+   "GroupKey": "WG_02_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.12,
+   "SpawnCount": 8,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_03_1",
+   "GroupKey": "WG_02_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.08,
+   "SpawnCount": 9,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_03_2",
+   "GroupKey": "WG_02_03",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_04_1",
+   "GroupKey": "WG_02_04",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.04,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_04_2",
+   "GroupKey": "WG_02_04",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_05_1",
+   "GroupKey": "WG_02_05",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 11,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_05_2",
+   "GroupKey": "WG_02_05",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_05_3",
+   "GroupKey": "WG_02_05",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 0,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_05_4",
+   "GroupKey": "WG_02_05",
+   "UnitKey": "71001_RedWolf",
+   "SpawnTime": 20.0,
+   "SpawnInterval": 6.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_06_1",
+   "GroupKey": "WG_02_06",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.96,
+   "SpawnCount": 12,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_06_2",
+   "GroupKey": "WG_02_06",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_06_3",
+   "GroupKey": "WG_02_06",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_07_1",
+   "GroupKey": "WG_02_07",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.92,
+   "SpawnCount": 13,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_07_2",
+   "GroupKey": "WG_02_07",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_07_3",
+   "GroupKey": "WG_02_07",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_08_1",
+   "GroupKey": "WG_02_08",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.88,
+   "SpawnCount": 14,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_08_2",
+   "GroupKey": "WG_02_08",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_08_3",
+   "GroupKey": "WG_02_08",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_09_1",
+   "GroupKey": "WG_02_09",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.84,
+   "SpawnCount": 15,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_09_2",
+   "GroupKey": "WG_02_09",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 4,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_09_3",
+   "GroupKey": "WG_02_09",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_10_1",
+   "GroupKey": "WG_02_10",
+   "UnitKey": "80001_WolfChief",
+   "SpawnTime": 2.0,
+   "SpawnInterval": 0.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_10_2",
+   "GroupKey": "WG_02_10",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 6.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 9,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_10_3",
+   "GroupKey": "WG_02_10",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 12.0,
+   "SpawnInterval": 2.5,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_11_1",
+   "GroupKey": "WG_02_11",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.76,
+   "SpawnCount": 17,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_11_2",
+   "GroupKey": "WG_02_11",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 5,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_11_3",
+   "GroupKey": "WG_02_11",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_12_1",
+   "GroupKey": "WG_02_12",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.72,
+   "SpawnCount": 18,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_12_2",
+   "GroupKey": "WG_02_12",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 5,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_12_3",
+   "GroupKey": "WG_02_12",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_13_1",
+   "GroupKey": "WG_02_13",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.68,
+   "SpawnCount": 19,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_13_2",
+   "GroupKey": "WG_02_13",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 6,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_13_3",
+   "GroupKey": "WG_02_13",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_14_1",
+   "GroupKey": "WG_02_14",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.64,
+   "SpawnCount": 20,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_14_2",
+   "GroupKey": "WG_02_14",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 6,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_14_3",
+   "GroupKey": "WG_02_14",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_15_1",
+   "GroupKey": "WG_02_15",
+   "UnitKey": "80002_GreyWolfKing",
+   "SpawnTime": 2.0,
+   "SpawnInterval": 0.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_15_2",
+   "GroupKey": "WG_02_15",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 6.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 11,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_02_15_3",
+   "GroupKey": "WG_02_15",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 12.0,
+   "SpawnInterval": 2.5,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_01_1",
+   "GroupKey": "WG_03_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.16,
+   "SpawnCount": 7,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_02_1",
+   "GroupKey": "WG_03_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.12,
+   "SpawnCount": 8,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_03_1",
+   "GroupKey": "WG_03_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.08,
+   "SpawnCount": 9,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_03_2",
+   "GroupKey": "WG_03_03",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_04_1",
+   "GroupKey": "WG_03_04",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.04,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_04_2",
+   "GroupKey": "WG_03_04",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_05_1",
+   "GroupKey": "WG_03_05",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 11,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_05_2",
+   "GroupKey": "WG_03_05",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_05_3",
+   "GroupKey": "WG_03_05",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 0,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_05_4",
+   "GroupKey": "WG_03_05",
+   "UnitKey": "71001_RedWolf",
+   "SpawnTime": 20.0,
+   "SpawnInterval": 6.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_06_1",
+   "GroupKey": "WG_03_06",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.96,
+   "SpawnCount": 12,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_06_2",
+   "GroupKey": "WG_03_06",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_06_3",
+   "GroupKey": "WG_03_06",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_07_1",
+   "GroupKey": "WG_03_07",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.92,
+   "SpawnCount": 13,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_07_2",
+   "GroupKey": "WG_03_07",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_07_3",
+   "GroupKey": "WG_03_07",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_08_1",
+   "GroupKey": "WG_03_08",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.88,
+   "SpawnCount": 14,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_08_2",
+   "GroupKey": "WG_03_08",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_08_3",
+   "GroupKey": "WG_03_08",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_09_1",
+   "GroupKey": "WG_03_09",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.84,
+   "SpawnCount": 15,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_09_2",
+   "GroupKey": "WG_03_09",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 4,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_09_3",
+   "GroupKey": "WG_03_09",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_10_1",
+   "GroupKey": "WG_03_10",
+   "UnitKey": "80001_WolfChief",
+   "SpawnTime": 2.0,
+   "SpawnInterval": 0.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_10_2",
+   "GroupKey": "WG_03_10",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 6.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 9,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_10_3",
+   "GroupKey": "WG_03_10",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 12.0,
+   "SpawnInterval": 2.5,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_11_1",
+   "GroupKey": "WG_03_11",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.76,
+   "SpawnCount": 17,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_11_2",
+   "GroupKey": "WG_03_11",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 5,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_11_3",
+   "GroupKey": "WG_03_11",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_12_1",
+   "GroupKey": "WG_03_12",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.72,
+   "SpawnCount": 18,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_12_2",
+   "GroupKey": "WG_03_12",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 5,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_12_3",
+   "GroupKey": "WG_03_12",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_13_1",
+   "GroupKey": "WG_03_13",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.68,
+   "SpawnCount": 19,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_13_2",
+   "GroupKey": "WG_03_13",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 6,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_13_3",
+   "GroupKey": "WG_03_13",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_14_1",
+   "GroupKey": "WG_03_14",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.64,
+   "SpawnCount": 20,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_14_2",
+   "GroupKey": "WG_03_14",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 6,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_14_3",
+   "GroupKey": "WG_03_14",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_15_1",
+   "GroupKey": "WG_03_15",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 21,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_15_2",
+   "GroupKey": "WG_03_15",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 7,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_15_3",
+   "GroupKey": "WG_03_15",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 4,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_15_4",
+   "GroupKey": "WG_03_15",
+   "UnitKey": "71001_RedWolf",
+   "SpawnTime": 20.0,
+   "SpawnInterval": 6.0,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_16_1",
+   "GroupKey": "WG_03_16",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.56,
+   "SpawnCount": 22,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_16_2",
+   "GroupKey": "WG_03_16",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 7,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_16_3",
+   "GroupKey": "WG_03_16",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 4,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_17_1",
+   "GroupKey": "WG_03_17",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.52,
+   "SpawnCount": 23,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_17_2",
+   "GroupKey": "WG_03_17",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 8,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_17_3",
+   "GroupKey": "WG_03_17",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 4,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_18_1",
+   "GroupKey": "WG_03_18",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.48,
+   "SpawnCount": 24,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_18_2",
+   "GroupKey": "WG_03_18",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 8,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_18_3",
+   "GroupKey": "WG_03_18",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 5,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_19_1",
+   "GroupKey": "WG_03_19",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.44,
+   "SpawnCount": 25,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_19_2",
+   "GroupKey": "WG_03_19",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 9,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_19_3",
+   "GroupKey": "WG_03_19",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 5,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_20_1",
+   "GroupKey": "WG_03_20",
+   "UnitKey": "80002_GreyWolfKing",
+   "SpawnTime": 2.0,
+   "SpawnInterval": 0.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_20_2",
+   "GroupKey": "WG_03_20",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 6.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 12,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_20_3",
+   "GroupKey": "WG_03_20",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 12.0,
+   "SpawnInterval": 2.5,
+   "SpawnCount": 4,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_20_4",
+   "GroupKey": "WG_03_20",
+   "UnitKey": "71001_RedWolf",
+   "SpawnTime": 20.0,
+   "SpawnInterval": 8.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_21_1",
+   "GroupKey": "WG_03_21",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.36,
+   "SpawnCount": 27,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_21_2",
+   "GroupKey": "WG_03_21",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_21_3",
+   "GroupKey": "WG_03_21",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 6,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_22_1",
+   "GroupKey": "WG_03_22",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.32,
+   "SpawnCount": 28,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_22_2",
+   "GroupKey": "WG_03_22",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_22_3",
+   "GroupKey": "WG_03_22",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 6,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_23_1",
+   "GroupKey": "WG_03_23",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.28,
+   "SpawnCount": 28,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_23_2",
+   "GroupKey": "WG_03_23",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_23_3",
+   "GroupKey": "WG_03_23",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 6,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_24_1",
+   "GroupKey": "WG_03_24",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.24,
+   "SpawnCount": 28,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_24_2",
+   "GroupKey": "WG_03_24",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_24_3",
+   "GroupKey": "WG_03_24",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 7,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_25_1",
+   "GroupKey": "WG_03_25",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.2,
+   "SpawnCount": 28,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_25_2",
+   "GroupKey": "WG_03_25",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_25_3",
+   "GroupKey": "WG_03_25",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 7,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_25_4",
+   "GroupKey": "WG_03_25",
+   "UnitKey": "71001_RedWolf",
+   "SpawnTime": 20.0,
+   "SpawnInterval": 6.0,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_26_1",
+   "GroupKey": "WG_03_26",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.16,
+   "SpawnCount": 28,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_26_2",
+   "GroupKey": "WG_03_26",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_26_3",
+   "GroupKey": "WG_03_26",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 7,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_27_1",
+   "GroupKey": "WG_03_27",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.12,
+   "SpawnCount": 28,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_27_2",
+   "GroupKey": "WG_03_27",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_27_3",
+   "GroupKey": "WG_03_27",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 8,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_28_1",
+   "GroupKey": "WG_03_28",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.08,
+   "SpawnCount": 28,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_28_2",
+   "GroupKey": "WG_03_28",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_28_3",
+   "GroupKey": "WG_03_28",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 8,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_29_1",
+   "GroupKey": "WG_03_29",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 1.0,
+   "SpawnInterval": 1.04,
+   "SpawnCount": 28,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_29_2",
+   "GroupKey": "WG_03_29",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 8.0,
+   "SpawnInterval": 1.6,
+   "SpawnCount": 10,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_29_3",
+   "GroupKey": "WG_03_29",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 14.0,
+   "SpawnInterval": 3.0,
+   "SpawnCount": 8,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_30_1",
+   "GroupKey": "WG_03_30",
+   "UnitKey": "80003_ShadowWolfLord",
+   "SpawnTime": 2.0,
+   "SpawnInterval": 0.0,
+   "SpawnCount": 1,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_30_2",
+   "GroupKey": "WG_03_30",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 6.0,
+   "SpawnInterval": 2.0,
+   "SpawnCount": 16,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_30_3",
+   "GroupKey": "WG_03_30",
+   "UnitKey": "70002_SwiftWolf",
+   "SpawnTime": 12.0,
+   "SpawnInterval": 2.5,
+   "SpawnCount": 5,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  },
+  {
+   "Key": "WG_03_30_4",
+   "GroupKey": "WG_03_30",
+   "UnitKey": "71001_RedWolf",
+   "SpawnTime": 20.0,
+   "SpawnInterval": 8.0,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000
+  }
+ ]
+}

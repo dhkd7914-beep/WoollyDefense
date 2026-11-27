@@ -1,0 +1,29 @@
+{
+    "name": "WoollyDefense.AdMob",
+    "rootNamespace": "WoollyDefense.AdMob",
+    "references": [
+        "WoollyDefense.Runtime",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Android",
+        "Editor",
+        "iOS"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "WOOLLY_ADMOB"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.google.ads.mobile",
+            "expression": "11.0.0",
+            "define": "WOOLLY_ADMOB"
+        }
+    ],
+    "noEngineReferences": false
+}

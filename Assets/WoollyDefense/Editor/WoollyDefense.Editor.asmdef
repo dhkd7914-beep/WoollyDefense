@@ -1,0 +1,27 @@
+{
+    "name": "WoollyDefense.Editor",
+    "rootNamespace": "WoollyDefense.EditorTools",
+    "references": [
+        "WoollyDefense.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime",
+        "Unity.2D.Tilemap.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.google.ads.mobile",
+            "expression": "11.0.0",
+            "define": "WOOLLY_ADMOB"
+        }
+    ],
+    "noEngineReferences": false
+}

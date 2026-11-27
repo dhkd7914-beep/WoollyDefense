@@ -1,0 +1,255 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+using WoollyDefense.Data;
+using WoollyDefense.Meta;
+using WoollyDefense.View;
+using LK = WoollyDefense.UI.LobbyKit;
+
+namespace WoollyDefense.UI
+{
+    /// <summary>장비 상세 · 슬롯 장비 고르기 · 일괄 머지 팝업 (UI 기획서 p.08 · p.27).</summary>
+    public static class LobbyEquipPopup
+    {
+        // ------------------------------------------------------------------ 장비 상세
+
+        public static void Show(int uid)
+        {
+            if (Outgame.EquipByUid(uid) == null) return;
+            LobbyPopup.Show(null, 316f, 376f, p => Build(p, uid));
+        }
+
+        static void Build(LobbyPopup p, int uid)
+        {
+            var e = Outgame.EquipByUid(uid);
+            if (e == null) { p.Close(); return; }
+            var r = Outgame.Row(e);
+            var g = GradeUtil.Parse(r.GradeType);
+            var gc = Pal.Grade(g);
+            string name = DB.Text(r.NameKey);
+            p.SetRibbon($"{GradeUtil.Ko(g)} · {name}", gc, Color.Lerp(gc, Color.black, 0.35f));
+            var b = p.Body;
+            var slot = Outgame.SlotOf(r);
+            bool equipped = Outgame.IsEquipped(e);
+
+            // 아이콘 + 등급 (색약 대응: 등급 이름 항상 표시)
+            var tile = LK.EquipTile(b, e, 78f, null, false);
+            tile.At(18f, 30f, 78f, 78f);
+            var gchip = UIK.Box(b, gc, 7f, "Grade");
+            gchip.rectTransform.At(18f, 112f, 78f, 17f);
+            LK.Txt(gchip.transform, GradeUtil.Ko(g) + " 등급", 10, Color.white, TextAnchor.MiddleCenter, true).rectTransform.Fill();
+
+            string stat = r.MainOptions.Length > 0 ? r.MainOptions[0] : "";
+            string apply = r.MainOptionApplyTypes.Length > 0 ? r.MainOptionApplyTypes[0] : "Add";
+            float v = Outgame.EquipMainValue(e);
+            bool maxLv = e.Level >= r.MaxLevel;
+
+            LK.Txt(b, LK.SlotKo(slot) + (equipped ? " · 장착 중" : ""), 10.5f, LK.BrownSoft, TextAnchor.MiddleLeft).rectTransform.At(110f, 32f, 190f, 16f);
+            var main = LK.Txt(b, $"{Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, v)}", 19, LK.Brown, TextAnchor.MiddleLeft);
+            main.rectTransform.At(110f, 50f, 192f, 28f);
+            main.OneLine();
+            string next = maxLv ? "최대 레벨" : "다음 레벨 " + Outgame.FormatStat(stat, apply, Outgame.LobbyMainValue(r, e.Level + 1) - Outgame.LobbyMainValue(r, e.Level));
+            LK.Txt(b, $"Lv.{e.Level} / {r.MaxLevel} · {next}", 10.5f, LK.BrownSoft, TextAnchor.MiddleLeft).rectTransform.At(110f, 80f, 192f, 16f);
+            if (r.MainOptions.Length > 1)
+            {
+                var sub = new List<string>();
+                for (int i = 1; i < r.MainOptions.Length; i++)
+                    sub.Add($"{Outgame.StatLabel(r.MainOptions[i])} {Outgame.FormatStat(r.MainOptions[i], i < r.MainOptionApplyTypes.Length ? r.MainOptionApplyTypes[i] : "Add", Outgame.EquipMainValue(e, i))}");
+                LK.Txt(b, string.Join(" · ", sub), 10, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(110f, 97f, 192f, 14f);
+            }
+
+            // 장비 스킬 (영웅 등급부터)
+            bool hasSkill = !string.IsNullOrEmpty(r.EquipSkill);
+            var box = UIK.Panel(b, Pal.Hex("f3e2c2"), Pal.Hex("d8bd8f"), 10f, 2f, "Skill");
+            LK.Outer(box).At(14f, 136f, 282f, 58f);
+            var sk = LK.Txt(box.transform, hasSkill ? "장비 스킬 · " + GradeUtil.Ko(g) : "장비 스킬", 10, hasSkill ? LK.GradeInk(g) : LK.BrownSoft, TextAnchor.MiddleLeft);
+            sk.rectTransform.TopBand(4f, 14f, 10f, 10f);
+            var sd = LK.Txt(box.transform, hasSkill ? LK.StripTag(DB.Text(r.DescKey)) : "영웅 등급부터 장비 스킬이 열립니다", 11, hasSkill ? LK.Brown : LK.BrownSoft, TextAnchor.UpperLeft);
+            sd.rectTransform.Fill(10f, 20f, 10f, 2f);
+
+            // 다음 등급 미리보기
+            var rule = Outgame.MergeRule(e);
+            EquipRow nextRow = null;
+            if (rule != null) DB.EquipByFamilyGrade.TryGetValue(r.FamilyKey + "|" + rule.ToGrade, out nextRow);
+            string preview;
+            if (nextRow != null)
+            {
+                var ng = GradeUtil.Parse(nextRow.GradeType);
+                int keepLv = rule.KeepLevel ? Mathf.Min(e.Level, nextRow.MaxLevel) : 1;
+                preview = $"다음 등급 {LK.C(GradeUtil.Ko(ng), LK.GradeInk(ng))}: {Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, Outgame.LobbyMainValue(nextRow, keepLv))}";
+                if (!string.IsNullOrEmpty(nextRow.EquipSkill)) preview += " · " + LK.StripTag(DB.Text(nextRow.DescKey));
+                preview += $"\n같은 장비 {rule.NeedSameCount}개를 모으면 다음 등급으로 머지됩니다";
+            }
+            else preview = "최고 등급 장비입니다";
+            var pv = LK.Txt(b, preview, 10, LK.BrownSoft, TextAnchor.UpperLeft);
+            pv.rectTransform.At(16f, 198f, 280f, 42f);
+
+            // 필요 재료
+            LK.Txt(b, "필요 재료", 11, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(16f, 244f, 90f, 20f);
+            var cost = Outgame.EnhanceCost(e);
+            if (!maxLv && cost.Count > 0)
+            {
+                var cr = LK.CostRow(b, cost, 11, LK.Brown, LK.RedText, false, true);
+                cr.AtRight(16f, 254f, 0f, 20f);
+            }
+            else LK.Txt(b, "—", 11, LK.BrownSoft, TextAnchor.MiddleRight).rectTransform.At(150f, 244f, 146f, 20f);
+
+            // 강화 / 머지
+            var en = UIK.Button(b, maxLv ? "최대 레벨" : "강화", Pal.Green, Pal.GreenDark, 17, () =>
+            {
+                var ee = Outgame.EquipByUid(uid);
+                if (ee != null && Outgame.Enhance(ee)) GameRoot.I.Toast($"{Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, v)} → {Outgame.FormatStat(stat, apply, Outgame.EquipMainValue(ee))}");
+            });
+            en.Rt.At(14f, 272f, 136f, 48f);
+            en.SetEnabled(!maxLv && Outgame.CanEnhance(e));
+
+            UIButton mg;
+            if (rule != null && nextRow != null)
+            {
+                int have = Mathf.Min(rule.NeedSameCount, 1 + Outgame.MergeMaterials(e).Count);
+                var mcost = new List<(string key, long n)> { ("Gold", rule.GoldCost) };
+                mg = LK.CostButton(b, $"머지 {have}/{rule.NeedSameCount}", mcost, Pal.Orange, Pal.OrangeDark, () =>
+                {
+                    var ee = Outgame.EquipByUid(uid);
+                    if (ee == null) return;
+                    string from = GradeUtil.Ko(Outgame.Row(ee).GradeType);
+                    var res = Outgame.Merge(ee);
+                    if (res != null) GameRoot.I.Toast($"{DB.Text(Outgame.Row(res).NameKey)} {from} → {GradeUtil.Ko(Outgame.Row(res).GradeType)} 머지 완료!");
+                }, 14f);
+                mg.SetEnabled(Outgame.CanMerge(e));
+            }
+            else
+            {
+                mg = UIK.Button(b, "최고 등급", Pal.Gray, Pal.GrayDark, 15, null);
+                mg.SetEnabled(false);
+            }
+            mg.Rt.At(160f, 272f, 136f, 48f);
+
+            // 장착 · 해제
+            if (equipped)
+            {
+                var un = UIK.Button(b, "장착 해제", Pal.Gray, Pal.GrayDark, 13, () =>
+                {
+                    Outgame.Unequip(slot);
+                    p.Close();
+                }, 10f);
+                un.Rt.AtBottom(0f, 10f, 150f, 36f);
+            }
+            else if (!Outgame.SlotUnlocked(slot))
+            {
+                var lk = UIK.Button(b, $"계정 Lv.{Outgame.SlotUnlockLevel(slot)}에 열림", Pal.Gray, Pal.GrayDark, 13, null, 10f);
+                lk.Rt.AtBottom(0f, 10f, 200f, 36f);
+                lk.SetEnabled(false);
+            }
+            else
+            {
+                bool swap = Outgame.Equipped(slot) != null;
+                var eq = UIK.Button(b, swap ? "교체" : "장착", Pal.Blue, Pal.BlueDark, 15, () =>
+                {
+                    var ee = Outgame.EquipByUid(uid);
+                    if (ee == null) return;
+                    Outgame.Equip(ee);
+                    p.Close();
+                    GameRoot.I.Toast($"{DB.Text(Outgame.Row(ee).NameKey)} 장착");
+                }, 10f);
+                eq.Rt.AtBottom(0f, 10f, 180f, 38f);
+            }
+        }
+
+        // ------------------------------------------------------------------ 빈 슬롯 → 보관함에서 고르기
+
+        public static void ShowPicker(EquipSlot s)
+        {
+            var items = Outgame.P.Equips.Where(e => Outgame.SlotOf(Outgame.Row(e)) == s).ToList();
+            if (items.Count == 0)
+            {
+                GameRoot.I.Toast($"보관함에 {LK.SlotKo(s)}가 없습니다 — 상점에서 장비 상자를 열어 보세요");
+                return;
+            }
+            int rows = (items.Count + 4) / 5;
+            LobbyPopup.Show($"{LK.SlotKo(s)} 선택", 330f, 150f + rows * 66f, p =>
+            {
+                var list = Outgame.P.Equips.Where(e => Outgame.SlotOf(Outgame.Row(e)) == s)
+                                  .OrderByDescending(e => (int)GradeUtil.Parse(Outgame.Row(e).GradeType))
+                                  .ThenByDescending(e => e.Level).ToList();
+                var cap = LK.Txt(p.Body, "장착할 장비를 고르세요", 11, LK.BrownSoft);
+                cap.rectTransform.TopBand(30f, 16f, 10f, 10f);
+                var content = UIK.VScroll(p.Body, out var sr, 0f, new RectOffset(6, 6, 6, 6));
+                LK.RT(sr).Fill(8f, 50f, 8f, 66f);
+                var grid = LK.Grid(content, 5, new Vector2(54f, 54f), new Vector2(8f, 12f));
+                foreach (var e in list)
+                {
+                    int uid = e.Uid;
+                    LK.EquipTile(grid.transform, e, 54f, () =>
+                    {
+                        p.Close();
+                        Show(uid);
+                    });
+                }
+                var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 15, p.Close);
+                close.Rt.AtBottom(0f, 12f, 140f, 44f);
+            });
+        }
+
+        // ------------------------------------------------------------------ 일괄 머지 (미리보기 1회 → 실행)
+
+        public static void ShowBulk()
+        {
+            var log = Outgame.BulkMerge(true, out long gold);
+            if (log.Count == 0)
+            {
+                GameRoot.I.Toast("머지할 수 있는 장비가 없습니다 (장착 중인 장비 제외)");
+                return;
+            }
+            float h = 214f + Mathf.Min(log.Count, 10) * 22f;
+            var popup = LobbyPopup.Show("일괄 머지", 304f, h, p =>
+            {
+                var cap = LK.Txt(p.Body, "장착 중인 장비는 빼고, 낮은 등급부터 모두 머지합니다", 10, LK.BrownSoft);
+                cap.rectTransform.TopBand(30f, 28f, 12f, 12f);
+
+                var listBg = UIK.Panel(p.Body, Pal.Hex("f3e2c2"), Pal.Hex("d8bd8f"), 10f, 2f, "List");
+                LK.Outer(listBg).Fill(12f, 60f, 12f, 112f);
+                var content = UIK.VScroll(listBg.transform, out var sr, 2f, new RectOffset(10, 10, 6, 6));
+                LK.RT(sr).Fill(2f, 2f, 2f, 2f);
+                foreach (var line in log)
+                {
+                    var row = LK.Row(content, 20f);
+                    LK.Txt(row, ColorizeMergeLine(line), 11, LK.Brown, TextAnchor.MiddleLeft).rectTransform.Fill();
+                }
+
+                bool enough = Outgame.P.Gold >= gold;
+                var gr = LK.HRow(p.Body, 4f);
+                LK.RowText(gr, $"{log.Count}회 머지 · 필요 골드", 11, LK.Brown);
+                LK.RowIcon(gr, SpriteLib.Icon("Coin"), 15f);
+                LK.RowText(gr, LK.Num(gold), 12, enough ? LK.Brown : LK.RedText);
+                gr.AtAnchor(0.5f, 0f, 0f, 92f, 0f, 20f);
+                if (!enough)
+                {
+                    var warn = LK.Txt(p.Body, "골드가 부족하면 가능한 만큼만 머지됩니다", 9.5f, LK.RedText);
+                    warn.rectTransform.BottomBand(66f, 14f, 10f, 10f);
+                }
+
+                var no = UIK.Button(p.Body, "취소", Pal.Gray, Pal.GrayDark, 16, p.Close);
+                no.Rt.AtBottom(-70f, 12f, 124f, 46f);
+                var ok = UIK.Button(p.Body, "머지", Pal.Green, Pal.GreenDark, 17, () =>
+                {
+                    p.Close();
+                    var done = Outgame.BulkMerge(false, out _);
+                    GameRoot.I.Toast(done.Count > 0 ? $"일괄 머지 {done.Count}회 완료!" : "골드가 부족해 머지하지 못했습니다");
+                });
+                ok.Rt.AtBottom(70f, 12f, 124f, 46f);
+            });
+            popup.Live = false;
+        }
+
+        /// <summary>"나무 검 일반 → 고급" 의 등급 이름에 등급 색을 입힌다.</summary>
+        static string ColorizeMergeLine(string line)
+        {
+            var parts = line.Split(' ');
+            for (int i = 0; i < parts.Length; i++)
+                if (LK.TryGradeFromKo(parts[i], out var g)) parts[i] = LK.C(parts[i], LK.GradeInk(g));
+            return string.Join(" ", parts);
+        }
+    }
+}

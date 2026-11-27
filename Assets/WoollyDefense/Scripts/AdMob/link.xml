@@ -1,0 +1,4 @@
+<!-- AdMob 연결부는 아무 어셈블리도 참조하지 않고 시작할 때(RuntimeInitializeOnLoadMethod) 스스로 등록하므로 코드 제거(IL2CPP 스트리핑)에서 지킨다 -->
+<linker>
+    <assembly fullname="WoollyDefense.AdMob" preserve="all" />
+</linker>

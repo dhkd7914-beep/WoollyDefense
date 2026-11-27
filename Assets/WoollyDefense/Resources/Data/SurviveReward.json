@@ -1,0 +1,52 @@
+{
+ "rows": [
+  {
+   "Key": "SR_S_01_05",
+   "StageKey": "S_01",
+   "Day": 5,
+   "RewardKey": "RW_S_01_Day05"
+  },
+  {
+   "Key": "SR_S_01_10",
+   "StageKey": "S_01",
+   "Day": 10,
+   "RewardKey": "RW_S_01_Day10"
+  },
+  {
+   "Key": "SR_S_02_05",
+   "StageKey": "S_02",
+   "Day": 5,
+   "RewardKey": "RW_S_02_Day05"
+  },
+  {
+   "Key": "SR_S_02_10",
+   "StageKey": "S_02",
+   "Day": 10,
+   "RewardKey": "RW_S_02_Day10"
+  },
+  {
+   "Key": "SR_S_02_15",
+   "StageKey": "S_02",
+   "Day": 15,
+   "RewardKey": "RW_S_02_Day15"
+  },
+  {
+   "Key": "SR_S_03_10",
+   "StageKey": "S_03",
+   "Day": 10,
+   "RewardKey": "RW_S_03_Day10"
+  },
+  {
+   "Key": "SR_S_03_20",
+   "StageKey": "S_03",
+   "Day": 20,
+   "RewardKey": "RW_S_03_Day20"
+  },
+  {
+   "Key": "SR_S_03_30",
+   "StageKey": "S_03",
+   "Day": 30,
+   "RewardKey": "RW_S_03_Day30"
+  }
+ ]
+}

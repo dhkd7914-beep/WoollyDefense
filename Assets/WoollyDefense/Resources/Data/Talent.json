@@ -1,0 +1,112 @@
+{
+ "rows": [
+  {
+   "Key": "TL_StartRunCoin",
+   "Order": 1,
+   "RequireAccountLevel": 2,
+   "StatType": "StartRunCoin",
+   "ApplyType": "Add",
+   "ValuePerLevel": 20,
+   "MaxLevel": 5,
+   "CostKey": "Gold",
+   "CostBase": 500,
+   "CostGrowth": 3000
+  },
+  {
+   "Key": "TL_Luck",
+   "Order": 2,
+   "RequireAccountLevel": 3,
+   "StatType": "Luck",
+   "ApplyType": "Add",
+   "ValuePerLevel": 50,
+   "MaxLevel": 10,
+   "CostKey": "Gold",
+   "CostBase": 800,
+   "CostGrowth": 2500
+  },
+  {
+   "Key": "TL_BarricadeHP",
+   "Order": 3,
+   "RequireAccountLevel": 4,
+   "StatType": "BarricadeMaxHP",
+   "ApplyType": "Rate",
+   "ValuePerLevel": 300,
+   "MaxLevel": 10,
+   "CostKey": "Gold",
+   "CostBase": 800,
+   "CostGrowth": 2500
+  },
+  {
+   "Key": "TL_HeroHP",
+   "Order": 4,
+   "RequireAccountLevel": 5,
+   "StatType": "MaxHP",
+   "ApplyType": "Rate",
+   "ValuePerLevel": 200,
+   "MaxLevel": 10,
+   "CostKey": "Gold",
+   "CostBase": 1000,
+   "CostGrowth": 2500
+  },
+  {
+   "Key": "TL_MinionAttack",
+   "Order": 5,
+   "RequireAccountLevel": 6,
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "ValuePerLevel": 200,
+   "MaxLevel": 10,
+   "CostKey": "Gold",
+   "CostBase": 1000,
+   "CostGrowth": 2500
+  },
+  {
+   "Key": "TL_WaveCoin",
+   "Order": 6,
+   "RequireAccountLevel": 8,
+   "StatType": "RunCoinGain",
+   "ApplyType": "Rate",
+   "ValuePerLevel": 500,
+   "MaxLevel": 10,
+   "CostKey": "Gold",
+   "CostBase": 1200,
+   "CostGrowth": 2500
+  },
+  {
+   "Key": "TL_TimeoutGuard",
+   "Order": 7,
+   "RequireAccountLevel": 10,
+   "StatType": "TimeoutDamageReduce",
+   "ApplyType": "Rate",
+   "ValuePerLevel": 500,
+   "MaxLevel": 5,
+   "CostKey": "Gold",
+   "CostBase": 1500,
+   "CostGrowth": 3000
+  },
+  {
+   "Key": "TL_ReviveBarricade",
+   "Order": 8,
+   "RequireAccountLevel": 12,
+   "StatType": "ReviveBarricadeRate",
+   "ApplyType": "Add",
+   "ValuePerLevel": 500,
+   "MaxLevel": 5,
+   "CostKey": "Gem",
+   "CostBase": 50,
+   "CostGrowth": 5000
+  },
+  {
+   "Key": "TL_FreeReroll",
+   "Order": 9,
+   "RequireAccountLevel": 15,
+   "StatType": "FreeChoiceReroll",
+   "ApplyType": "Add",
+   "ValuePerLevel": 1,
+   "MaxLevel": 2,
+   "CostKey": "Gem",
+   "CostBase": 100,
+   "CostGrowth": 10000
+  }
+ ]
+}

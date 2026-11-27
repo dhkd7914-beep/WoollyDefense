@@ -1,0 +1,894 @@
+{
+ "rows": [
+  {
+   "Key": "Equip_Normal_C_W01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W01_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_W02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W02_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_W03",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W03_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_A01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A01_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_A02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A02_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_A03",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A03_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_R01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R01_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_R02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R02_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_N01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N01_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_C_N02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Common",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N02_C",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_W01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W01_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_W02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W02_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_W03",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W03_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_A01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A01_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_A02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A02_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_A03",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A03_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_R01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R01_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_R02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R02_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_N01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N01_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_U_N02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N02_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_W01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W01_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_W02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W02_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_W03",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W03_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_A01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A01_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_A02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A02_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_A03",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A03_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_R01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R01_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_R02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R02_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_N01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N01_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_R_N02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N02_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_W01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W01_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_W02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W02_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_W03",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W03_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_A01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A01_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_A02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A02_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_A03",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A03_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_R01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R01_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_R02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R02_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_N01",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N01_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Normal_E_N02",
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N02_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_W01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W01_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_W02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W02_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_W03",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W03_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_A01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A01_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_A02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A02_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_A03",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A03_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_R01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R01_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_R02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R02_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_N01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N01_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_U_N02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Uncommon",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N02_U",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_W01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W01_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_W02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W02_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_W03",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W03_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_A01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A01_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_A02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A02_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_A03",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A03_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_R01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R01_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_R02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R02_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_N01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N01_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_R_N02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Rare",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N02_R",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_W01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W01_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_W02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W02_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_W03",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W03_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_A01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A01_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_A02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A02_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_A03",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A03_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_R01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R01_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_R02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R02_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_N01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N01_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_E_N02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Epic",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N02_E",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_W01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W01_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_W02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W02_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_W03",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_W03_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_A01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A01_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_A02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A02_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_A03",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_A03_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_R01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R01_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_R02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_R02_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_N01",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N01_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Equip_Premium_L_N02",
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "GachaGrade": "Legendary",
+   "RewardType": "Equip",
+   "RewardKey": "EQ_N02_L",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Hero_Shard_R_Captain",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10001_Captain",
+   "RewardValue": 5,
+   "RewardRate": 3333
+  },
+  {
+   "Key": "Hero_Shard_R_Shield",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10002_Shield",
+   "RewardValue": 5,
+   "RewardRate": 3333
+  },
+  {
+   "Key": "Hero_Shard_R_Carpenter",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10003_Carpenter",
+   "RewardValue": 5,
+   "RewardRate": 3334
+  },
+  {
+   "Key": "Hero_Shard_E_Captain",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10001_Captain",
+   "RewardValue": 15,
+   "RewardRate": 3333
+  },
+  {
+   "Key": "Hero_Shard_E_Shield",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10002_Shield",
+   "RewardValue": 15,
+   "RewardRate": 3333
+  },
+  {
+   "Key": "Hero_Shard_E_Carpenter",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10003_Carpenter",
+   "RewardValue": 15,
+   "RewardRate": 3334
+  },
+  {
+   "Key": "Hero_Shard_L_Captain",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10001_Captain",
+   "RewardValue": 40,
+   "RewardRate": 3333
+  },
+  {
+   "Key": "Hero_Shard_L_Shield",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10002_Shield",
+   "RewardValue": 40,
+   "RewardRate": 3333
+  },
+  {
+   "Key": "Hero_Shard_L_Carpenter",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10003_Carpenter",
+   "RewardValue": 40,
+   "RewardRate": 3334
+  }
+ ]
+}

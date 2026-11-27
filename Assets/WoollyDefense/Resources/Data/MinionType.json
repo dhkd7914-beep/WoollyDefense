@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "Key": "MT_Sword",
+   "MinionKey": "20001_SwordSheep",
+   "SummonWeight": 3000,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "Sword"
+  },
+  {
+   "Key": "MT_Bow",
+   "MinionKey": "20002_BowSheep",
+   "SummonWeight": 3000,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "Bow"
+  },
+  {
+   "Key": "MT_Gun",
+   "MinionKey": "20003_GunSheep",
+   "SummonWeight": 2000,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "Gun"
+  },
+  {
+   "Key": "MT_Medic",
+   "MinionKey": "20004_MedicSheep",
+   "SummonWeight": 1000,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "Medic"
+  },
+  {
+   "Key": "MT_Mage",
+   "MinionKey": "20005_MageSheep",
+   "SummonWeight": 1000,
+   "GreatSummonStar": 2,
+   "SplashRadius": 15000,
+   "SkillTag": "Mage"
+  }
+ ]
+}

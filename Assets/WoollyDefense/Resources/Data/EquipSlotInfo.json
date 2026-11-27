@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "EquipSlot": "Weapon",
+   "LevelUpMaterial": "EquipScroll_Weapon",
+   "UnlockAccountLevel": 1,
+   "IconPath": "_Atlas_Equip@Slot_Weapon"
+  },
+  {
+   "EquipSlot": "Armor",
+   "LevelUpMaterial": "EquipScroll_Armor",
+   "UnlockAccountLevel": 1,
+   "IconPath": "_Atlas_Equip@Slot_Armor"
+  },
+  {
+   "EquipSlot": "Ring",
+   "LevelUpMaterial": "EquipScroll_Ring",
+   "UnlockAccountLevel": 3,
+   "IconPath": "_Atlas_Equip@Slot_Ring"
+  },
+  {
+   "EquipSlot": "Necklace",
+   "LevelUpMaterial": "EquipScroll_Necklace",
+   "UnlockAccountLevel": 5,
+   "IconPath": "_Atlas_Equip@Slot_Necklace"
+  }
+ ]
+}

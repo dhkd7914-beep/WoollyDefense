@@ -1,0 +1,53 @@
+# Unity 자동 생성 폴더 (다시 열면 Unity가 새로 만듦)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]serSettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/.utmp/
+
+# 빌드 결과물
+/[Bb]uild/
+/[Bb]uilds/
+*.apk
+*.aab
+*.exe
+crashlytics-buildid.txt
+sysinfo.txt
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.unityproj
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Python (Tools/*.py 실행 시 생기는 캐시)
+__pycache__/
+*.pyc
+
+# 서명 키 / 비밀 정보 (나중에 생기면 절대 커밋하지 않기)
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.stackdump

@@ -1,0 +1,358 @@
+{
+ "rows": [
+  {
+   "Level": 1,
+   "AttackBonus": 0,
+   "MaterialsKey": [],
+   "MaterialsValue": []
+  },
+  {
+   "Level": 2,
+   "AttackBonus": 300,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    2,
+    150
+   ]
+  },
+  {
+   "Level": 3,
+   "AttackBonus": 600,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    3,
+    160
+   ]
+  },
+  {
+   "Level": 4,
+   "AttackBonus": 900,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    4,
+    170
+   ]
+  },
+  {
+   "Level": 5,
+   "AttackBonus": 1200,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    5,
+    190
+   ]
+  },
+  {
+   "Level": 6,
+   "AttackBonus": 1500,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    6,
+    200
+   ]
+  },
+  {
+   "Level": 7,
+   "AttackBonus": 1800,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    7,
+    220
+   ]
+  },
+  {
+   "Level": 8,
+   "AttackBonus": 2100,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    8,
+    240
+   ]
+  },
+  {
+   "Level": 9,
+   "AttackBonus": 2400,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    9,
+    260
+   ]
+  },
+  {
+   "Level": 10,
+   "AttackBonus": 2700,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    10,
+    280
+   ]
+  },
+  {
+   "Level": 11,
+   "AttackBonus": 3000,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    11,
+    300
+   ]
+  },
+  {
+   "Level": 12,
+   "AttackBonus": 3300,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    12,
+    320
+   ]
+  },
+  {
+   "Level": 13,
+   "AttackBonus": 3600,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    13,
+    350
+   ]
+  },
+  {
+   "Level": 14,
+   "AttackBonus": 3900,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    14,
+    380
+   ]
+  },
+  {
+   "Level": 15,
+   "AttackBonus": 4200,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    15,
+    410
+   ]
+  },
+  {
+   "Level": 16,
+   "AttackBonus": 4500,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    16,
+    440
+   ]
+  },
+  {
+   "Level": 17,
+   "AttackBonus": 4800,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    17,
+    480
+   ]
+  },
+  {
+   "Level": 18,
+   "AttackBonus": 5100,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    18,
+    510
+   ]
+  },
+  {
+   "Level": 19,
+   "AttackBonus": 5400,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    19,
+    560
+   ]
+  },
+  {
+   "Level": 20,
+   "AttackBonus": 5700,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    20,
+    600
+   ]
+  },
+  {
+   "Level": 21,
+   "AttackBonus": 6000,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    21,
+    650
+   ]
+  },
+  {
+   "Level": 22,
+   "AttackBonus": 6300,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    22,
+    700
+   ]
+  },
+  {
+   "Level": 23,
+   "AttackBonus": 6600,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    23,
+    760
+   ]
+  },
+  {
+   "Level": 24,
+   "AttackBonus": 6900,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    24,
+    820
+   ]
+  },
+  {
+   "Level": 25,
+   "AttackBonus": 7200,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    25,
+    880
+   ]
+  },
+  {
+   "Level": 26,
+   "AttackBonus": 7500,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    26,
+    950
+   ]
+  },
+  {
+   "Level": 27,
+   "AttackBonus": 7800,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    27,
+    1030
+   ]
+  },
+  {
+   "Level": 28,
+   "AttackBonus": 8100,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    28,
+    1110
+   ]
+  },
+  {
+   "Level": 29,
+   "AttackBonus": 8400,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    29,
+    1200
+   ]
+  },
+  {
+   "Level": 30,
+   "AttackBonus": 8700,
+   "MaterialsKey": [
+    "MinionCard",
+    "Gold"
+   ],
+   "MaterialsValue": [
+    30,
+    1290
+   ]
+  }
+ ]
+}

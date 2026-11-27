@@ -1,0 +1,531 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using WoollyDefense.Data;
+
+namespace WoollyDefense.Battle
+{
+    /// <summary>
+    /// 스킬 구조 (전투 기획서 p.24~28): PassiveSkill(발동 조건 · 대상 · 투사체) → SkillEffect → BuffEffect.
+    /// 상시(Always) 스탯 효과는 RunState.Recompute 에서 시트로 합산하고, 여기서는 발동형 스킬과 투사체를 처리한다.
+    /// </summary>
+    public partial class BattleWorld
+    {
+        static readonly HashSet<string> PerMinionTriggers = new HashSet<string> { "Periodic", "OnAttack", "OnHit", "OnCrit", "AttackCount" };
+        static readonly HashSet<string> EnemyTargets = new HashSet<string> { "FrontEnemy", "RandomEnemy", "AllEnemy", "NearEnemy", "HitTarget" };
+        int _critDepth;
+
+        void BuildSkills()
+        {
+            var seen = new HashSet<string>();
+            foreach (var key in Run.AllSkills)
+            {
+                if (!seen.Add(key) || !DB.Skills.TryGetValue(key, out var s)) continue;
+                if (s.TriggerType == "Always") { AlwaysNonStat(s); continue; }
+                bool typeOwned = s.OwnerType == "Run" && s.Owner != "Hero";
+                if (typeOwned && PerMinionTriggers.Contains(s.TriggerType))
+                {
+                    foreach (var m in Minions)
+                        if (m.Tag == s.Owner) m.Skills.Add(NewInst(s, minion: m));
+                }
+                else
+                {
+                    var si = NewInst(s);
+                    si.HeroOwned = !typeOwned;
+                    si.OwnerTag = typeOwned ? s.Owner : null;
+                    PlayerSkills.Add(si);
+                }
+            }
+        }
+
+        /// <summary>상시 스킬 중 스탯이 아닌 버프 (가시 울타리의 반사).</summary>
+        void AlwaysNonStat(PassiveSkillRow s)
+        {
+            foreach (var k in s.EffectKeys)
+            {
+                if (!DB.SkillEffects.TryGetValue(k, out var fx) || fx.SkillEffectType != "ApplyBuff") continue;
+                if (DB.Buffs.TryGetValue(fx.BuffKey, out var b) && b.BuffEffectType == "Thorns")
+                    ThornsRate = Mathf.Max(ThornsRate, b.Value / 10000f);
+            }
+        }
+
+        SkillInst NewInst(PassiveSkillRow s, MinionUnit minion = null, Enemy enemy = null)
+        {
+            var si = new SkillInst
+            {
+                S = s, Trigger = s.TriggerType, TargetType = s.TargetType, Minion = minion, Enemy = enemy,
+                OwnerTag = minion?.Tag,
+            };
+            si.Fx = s.EffectKeys.Where(DB.SkillEffects.ContainsKey).Select(k => DB.SkillEffects[k]).ToArray();
+            if (!string.IsNullOrEmpty(s.ProjectileKey)) DB.Projectiles.TryGetValue(s.ProjectileKey, out si.Pj);
+            si.Timer = s.TriggerType == "Periodic" ? s.StartCooltime : 0f;
+            return si;
+        }
+
+        bool TagPresent(SkillInst si)
+        {
+            if (si.OwnerTag == null || si.Minion != null) return true;
+            foreach (var m in Minions) if (m.Tag == si.OwnerTag) return true;
+            return false;
+        }
+
+        void UpdatePlayerSkills(float dt)
+        {
+            float hpRatio = Run.HeroHp / Mathf.Max(1f, Run.HeroMaxHp);
+            foreach (var si in PlayerSkills)
+            {
+                switch (si.Trigger)
+                {
+                    case "Periodic":
+                        si.Timer -= dt;
+                        if (si.Timer > 0f) break;
+                        if ((EnemyTargets.Contains(si.TargetType) && !AnyTargetable()) || !TagPresent(si)) { si.Timer = 0f; break; }
+                        Fire(si, null);
+                        si.Timer = si.S.Cooltime;
+                        break;
+                    case "HpBelow":
+                    {
+                        bool cond = Run.HeroHp > 0f && hpRatio <= si.S.TriggerValue / 10000f && TagPresent(si);
+                        if (si.S.Cooltime > 0f)
+                        {
+                            si.Timer -= dt;
+                            if (cond && si.Timer <= 0f) { Fire(si, null); si.Timer = si.S.Cooltime; }
+                        }
+                        else if (cond != si.CondActive)
+                        {
+                            si.CondActive = cond;
+                            if (cond) Fire(si, null);
+                            else PlayerBuffs.RemoveAll(b => b.SourceKey == si.S.Key);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        public void FireTrigger(string trigger, Enemy hit)
+        {
+            foreach (var si in PlayerSkills.ToList())
+                if (si.Trigger == trigger && TagPresent(si)) Fire(si, hit);
+        }
+
+        /// <summary>웨이브 종료 트리거 (손재주 · 양털 재생 등). 런 컨트롤러가 종료 판정 뒤 부른다.</summary>
+        public void FireWaveEnd()
+        {
+            FireTrigger("WaveEnd", null);
+            SyncToRun();
+        }
+
+        void OnBasicImpact(Projectile p, Enemy target)
+        {
+            if (p.NoTriggers || target == null) return;
+            if (p.Src.IsHero)
+            {
+                foreach (var si in PlayerSkills.ToList())
+                    if (si.HeroOwned && (si.Trigger == "OnAttack" || si.Trigger == "OnHit")) Fire(si, target);
+            }
+            else if (p.Src.Minion != null)
+            {
+                foreach (var si in p.Src.Minion.Skills.ToList())
+                    if (si.Trigger == "OnAttack" || si.Trigger == "OnHit") Fire(si, target);
+            }
+        }
+
+        void OnCritHit(Attacker a, Enemy target)
+        {
+            if (_critDepth > 0) return;
+            _critDepth++;
+            if (a.IsHero)
+            {
+                foreach (var si in PlayerSkills.ToList())
+                    if (si.HeroOwned && si.Trigger == "OnCrit") Fire(si, target);
+            }
+            else if (a.Minion != null)
+            {
+                foreach (var si in a.Minion.Skills.ToList())
+                    if (si.Trigger == "OnCrit") Fire(si, target);
+            }
+            _critDepth--;
+        }
+
+        Attacker AttackerFor(SkillInst si)
+        {
+            if (si.Enemy != null) return new Attacker { EnemyOwner = si.Enemy, Atk = EnemyAttackNow(si.Enemy), Pos = si.Enemy.Pos };
+            if (si.Minion != null) return MinionAttacker(si.Minion);
+            return HeroAttacker();
+        }
+
+        Vector2 FrontBarricadeCenter()
+        {
+            // 가장 바깥(스폰 쪽) 살아 있는 바리케이드 바로 앞
+            BarricadeUnit outer = null;
+            foreach (var b in Barricades) if (b.Alive && (outer == null || b.Dist < outer.Dist)) outer = b;
+            return outer != null ? Map.Eval(outer.Dist - 0.3f) : Hero.Pos + new Vector2(0f, 0.8f);
+        }
+
+        float MaxRadius(SkillInst si)
+        {
+            float r = 0f;
+            foreach (var fx in si.Fx) r = Mathf.Max(r, fx.Radius / 10000f);
+            return r;
+        }
+
+        /// <summary>스킬 발동 — 확률 · 웨이브당 횟수 확인 후 대상 타입별로 투사체 / 효과를 낸다.</summary>
+        public void Fire(SkillInst si, Enemy hit)
+        {
+            if (si.S.TriggerChance < 10000 && !Rng.Chance(si.S.TriggerChance)) return;
+            if (si.S.MaxActivateCount > 0 && si.Activations >= si.S.MaxActivateCount) return;
+            si.Activations++;
+            var a = AttackerFor(si);
+            int n = Mathf.Max(1, si.S.TargetCount);
+            switch (si.TargetType)
+            {
+                case "FrontEnemy":
+                {
+                    var list = FrontEnemies(n, a.Pos, 0f);
+                    if (list.Count == 0) return;
+                    for (int i = 0; i < n; i++) LaunchSkill(si, a, list[i % list.Count], i);
+                    break;
+                }
+                case "RandomEnemy":
+                {
+                    var cand = Enemies.Where(Targetable).ToList();
+                    Rng.Shuffle(cand);
+                    if (cand.Count == 0) return;
+                    for (int i = 0; i < Mathf.Min(n, cand.Count); i++) LaunchSkill(si, a, cand[i], i);
+                    break;
+                }
+                case "HitTarget":
+                {
+                    if (hit == null) return;
+                    LaunchSkill(si, a, hit, 0);
+                    if (si.Pj != null && si.Pj.ProjectileMoveType == "Fixed" && n > 1)
+                    {
+                        // 연쇄 폭발 — 첫 폭발은 맞은 늑대, 나머지는 가까운 늑대로 퍼짐
+                        var near = Enemies.Where(e => Targetable(e) && e != hit && (e.Pos - hit.Pos).sqrMagnitude < 9f)
+                                          .OrderBy(e => (e.Pos - hit.Pos).sqrMagnitude).Take(n - 1).ToList();
+                        for (int k = 0; k < near.Count; k++) LaunchSkill(si, a, near[k], k + 1);
+                    }
+                    break;
+                }
+                case "NearEnemy":
+                {
+                    var c = hit != null ? hit.Pos : FrontBarricadeCenter();
+                    Emit(FxKind.Shockwave, c, 0f, 0, si.Pj != null ? si.Pj.Key : "PJ_Shockwave", MaxRadius(si));
+                    ApplyEffects(si, a, c, null);
+                    break;
+                }
+                case "AllEnemy":
+                    ApplyEffects(si, a, Hero.Pos, null);
+                    break;
+                default: // Self · Hero · Barricade · AllMinion · OwnerMinion · MergedMinion · NearSlot
+                    ApplyEffects(si, a, si.Enemy != null ? si.Enemy.Pos : Hero.Pos, si.Enemy);
+                    break;
+            }
+            if (si.Minion != null)
+            {
+                if (si.Minion.SkillAnim <= 0f)
+                    Emit(FxKind.MinionSkill, si.Minion.Pos, 0f, si.Minion.Slot, si.Minion.Tag);
+                si.Minion.SkillAnim = 0.45f;
+            }
+            else if (si.HeroOwned) Hero.AbilityAnim = 0.45f;
+        }
+
+        void LaunchSkill(SkillInst si, Attacker a, Enemy target, int index)
+        {
+            if (si.Pj == null) { ApplyEffects(si, a, target.Pos, target); return; }
+            var p = NewProjectile(si.Pj, a, target, si);
+            if (p.Move == "Fixed")
+            {
+                p.Pos = target.Pos;
+                p.Delay = 0.1f + 0.07f * index;
+            }
+            else if (index > 0)
+            {
+                // 여러 발 — 살짝 퍼뜨려 쏨
+                p.Pos += new Vector2((index % 2 == 0 ? 1 : -1) * 0.25f * ((index + 1) / 2), 0f);
+                p.Origin = p.Pos;
+            }
+        }
+
+        float RefValue(SkillEffectRow fx, Attacker a)
+        {
+            float v = fx.Value / 10000f;
+            switch (fx.ValueRefType)
+            {
+                case "OwnerAttack": return a.Atk * v;
+                case "HeroMaxHp": return Run.HeroMaxHp * v;
+                case "BarricadeMaxHp": return Barricades[0].Max * v;
+                default: return fx.Value;
+            }
+        }
+
+        public void ApplyEffects(SkillInst si, Attacker a, Vector2 center, Enemy target)
+        {
+            foreach (var fx in si.Fx)
+            {
+                float r = fx.Radius / 10000f;
+                switch (fx.SkillEffectType)
+                {
+                    case "Damage":
+                    case "AdditionalDamage":
+                    {
+                        if (r <= 0f && si.Pj != null && si.Pj.ProjectileHitType == "Area") r = si.Pj.Radius / 10000f;
+                        float raw = RefValue(fx, a);
+                        bool canCrit = fx.SkillEffectType == "Damage";
+                        if (r > 0f)
+                        {
+                            foreach (var e in EnemiesInRadius(center, r)) DealDamage(e, raw, a, canCrit, false, si.S.Key);
+                            Emit(FxKind.Explosion, center, 0f, 0, si.Pj != null ? si.Pj.Key : "PJ_Explosion", r);
+                        }
+                        else if (target != null && !target.Dead) DealDamage(target, raw, a, canCrit, false, si.S.Key);
+                        break;
+                    }
+                    case "Heal":
+                    {
+                        float amt = fx.ValueRefType == "Flat" ? fx.Value : Run.HeroMaxHp * fx.Value / 10000f;
+                        Run.HealHero(amt);
+                        Emit(FxKind.Heal, Hero.Pos + new Vector2(0f, 1.4f), amt, 0, "hero");
+                        break;
+                    }
+                    case "Repair":
+                    {
+                        float amt = fx.ValueRefType == "Flat" ? fx.Value : Barricades[0].Max * fx.Value / 10000f;
+                        RepairMain(amt * Run.RepairMul, si.HeroOwned && si.Trigger != "OnRepair");
+                        break;
+                    }
+                    case "ApplyBuff":
+                        ApplyBuffFx(si, fx, a, center, target, r);
+                        break;
+                    case "Summon":
+                    {
+                        if (!DB.Units.TryGetValue(fx.SummonUnitKey, out var def)) break;
+                        // 소환한 늑대 바로 뒤(길을 거슬러)에 무리가 나타난다
+                        var from = si.Enemy != null ? si.Enemy.Pos : Map.Spawn;
+                        float baseDist = si.Enemy != null ? si.Enemy.Dist : 0f;
+                        for (int i = 0; i < Mathf.Max(1, fx.SummonCount); i++)
+                        {
+                            SpawnEnemy(def, 1f, 1f, baseDist - Rng.Range(0.3f, 0.9f));
+                            TotalEnemies++;
+                        }
+                        Emit(FxKind.Summon, from, fx.SummonCount);
+                        break;
+                    }
+                    case "GrantRunCoin":
+                        Run.GainCoin(fx.Value);
+                        Emit(FxKind.Coin, Hero.Pos + new Vector2(0f, 1.6f), fx.Value);
+                        break;
+                    case "Knockback":
+                    {
+                        float dist = fx.Value / 10000f;
+                        if (r > 0f) foreach (var e in EnemiesInRadius(center, r)) Knockback(e, dist);
+                        else if (target != null) Knockback(target, dist);
+                        break;
+                    }
+                }
+            }
+        }
+
+        void ApplyBuffFx(SkillInst si, SkillEffectRow fx, Attacker a, Vector2 center, Enemy target, float r)
+        {
+            if (!DB.Buffs.TryGetValue(fx.BuffKey, out var bd)) return;
+            var kind = Buff.ParseKind(bd.BuffEffectType);
+            switch (si.TargetType)
+            {
+                case "NearSlot":
+                {
+                    var from = si.Enemy != null ? si.Enemy.Pos : center;
+                    MinionUnit best = null;
+                    foreach (var m in Minions)
+                        if (best == null || (m.Pos - from).sqrMagnitude < (best.Pos - from).sqrMagnitude) best = m;
+                    if (best == null) return;
+                    SlotBlock[best.Slot] = Mathf.Max(SlotBlock[best.Slot], fx.BuffTime > 0f ? fx.BuffTime : 6f);
+                    Emit(FxKind.SlotBlocked, best.Pos, SlotBlock[best.Slot], best.Slot);
+                    return;
+                }
+                case "Self" when si.Enemy != null:
+                    AddEnemyBuff(si.Enemy, bd, fx.BuffTime, a.Atk, si.S.Key);
+                    return;
+                case "AllMinion":
+                case "OwnerMinion":
+                case "MergedMinion":
+                case "Hero":
+                case "Self":
+                case "Barricade":
+                    if (kind == BuffKind.Thorns) { ThornsRate = Mathf.Max(ThornsRate, bd.Value / 10000f); return; }
+                    AddPlayerBuff(bd, fx.BuffTime, si.S.Key);
+                    if (si.Enemy != null && si.TargetType == "AllMinion") Emit(FxKind.Roar, si.Enemy.Pos, fx.BuffTime, si.Enemy.Id, bd.Key);
+                    return;
+            }
+            // 적 대상
+            if (r > 0f)
+            {
+                foreach (var e in EnemiesInRadius(center, r)) AddEnemyBuff(e, bd, fx.BuffTime, a.Atk, si.S.Key);
+            }
+            else if (target != null) AddEnemyBuff(target, bd, fx.BuffTime, a.Atk, si.S.Key);
+        }
+
+        public void AddPlayerBuff(BuffEffectRow bd, float time, string srcKey)
+        {
+            var ex = PlayerBuffs.Find(b => b.Def.Key == bd.Key && b.SourceKey == srcKey);
+            if (ex != null)
+            {
+                ex.Remaining = time > 0f ? Mathf.Max(ex.Remaining, time) : float.PositiveInfinity;
+                return;
+            }
+            PlayerBuffs.Add(MakeBuff(bd, time, 0f, srcKey));
+        }
+
+        // ------------------------------------------------------------------ projectiles
+
+        Projectile NewProjectile(ProjectileRow def, Attacker a, Enemy target, SkillInst si)
+        {
+            var p = new Projectile
+            {
+                Id = ++_nextId,
+                Def = def,
+                Move = def.ProjectileMoveType,
+                Src = a,
+                Skill = si,
+                Target = target,
+                Origin = a.Pos,
+                Pos = a.Pos,
+                Speed = Mathf.Max(1f, def.Speed / 10000f),
+                MaxDist = def.MaxDistance > 0 ? def.MaxDistance / 10000f : 14f,
+                Area = def.ProjectileHitType == "Area" ? def.Radius / 10000f : 0f,
+                Pierce = def.ProjectileHitType == "Penetration",
+                PierceLeft = def.ProjectileHitType == "Penetration" ? Mathf.Max(1, def.PenetrationCount) : 1,
+            };
+            if (target != null)
+            {
+                p.TargetPos = target.Pos;
+                var d = target.Pos + new Vector2(0f, 0.35f) - p.Pos;
+                p.Dir = d.sqrMagnitude > 0.0001f ? d.normalized : Vector2.up;
+            }
+            else p.Dir = Vector2.up;
+            Projectiles.Add(p);
+            return p;
+        }
+
+        Projectile FireBasic(Attacker a, Enemy t, string pjKey, int pen)
+        {
+            if (string.IsNullOrEmpty(pjKey) || !DB.Projectiles.TryGetValue(pjKey, out var def)) def = DB.Projectiles["PJ_Arrow"];
+            var p = NewProjectile(def, a, t, null);
+            if (pen > 0 && def.ProjectileHitType == "Single")
+            {
+                // 관통 공격 (런 기술) — 직선으로 날아가며 1 + 관통 수만큼 맞힘
+                p.Move = "Direction";
+                p.Pierce = true;
+                p.PierceLeft = 1 + pen;
+                p.MaxDist = Mathf.Max(p.MaxDist, 12f);
+            }
+            if (p.Move == "Fixed") { p.Pos = t.Pos; p.Delay = 0.05f; }
+            if (!p.Pierce && p.Area <= 0f)
+            {
+                float exp = Mathf.Max(_minDamage, a.Atk - t.Defence);
+                t.Pending += exp;
+                p.Reserved = exp;
+            }
+            return p;
+        }
+
+        void Release(Projectile p)
+        {
+            if (p.Reserved > 0f && p.Target != null)
+            {
+                p.Target.Pending = Mathf.Max(0f, p.Target.Pending - p.Reserved);
+                p.Reserved = 0f;
+            }
+        }
+
+        void UpdateProjectiles(float dt)
+        {
+            const float hitR2 = 0.45f * 0.45f;
+            for (int i = Projectiles.Count - 1; i >= 0; i--)
+            {
+                if (i >= Projectiles.Count) continue;
+                var p = Projectiles[i];
+                if (!p.Done)
+                {
+                    p.Life += dt;
+                    switch (p.Move)
+                    {
+                        case "Instant":
+                            Impact(p, p.Target, p.Target != null ? p.Target.Pos : p.Pos);
+                            p.Done = true;
+                            break;
+                        case "Fixed":
+                            p.Delay -= dt;
+                            if (p.Delay <= 0f)
+                            {
+                                if (p.Target != null && !p.Target.Dead) p.Pos = p.Target.Pos;
+                                Impact(p, p.Target, p.Pos);
+                                p.Done = true;
+                            }
+                            break;
+                        case "Homing":
+                        case "Arc":
+                        {
+                            if (p.Target == null || p.Target.Dead || p.Target.Retreating) { Release(p); p.Done = true; break; }
+                            var aim = p.Target.Pos + new Vector2(0f, 0.35f);
+                            p.TargetPos = aim;
+                            float step = p.Speed * dt;
+                            var d = aim - p.Pos;
+                            if (d.magnitude <= step + 0.05f)
+                            {
+                                p.Pos = aim;
+                                Impact(p, p.Target, aim);
+                                p.Done = true;
+                            }
+                            else
+                            {
+                                p.Dir = d.normalized;
+                                p.Pos += p.Dir * step;
+                                p.Traveled += step;
+                                if (p.Traveled > p.MaxDist * 1.6f) { Release(p); p.Done = true; }
+                            }
+                            break;
+                        }
+                        default: // Direction
+                        {
+                            float step = p.Speed * dt;
+                            p.Pos += p.Dir * step;
+                            p.Traveled += step;
+                            for (int k = 0; k < Enemies.Count && !p.Done; k++)
+                            {
+                                var e = Enemies[k];
+                                if (!Targetable(e) || p.HitIds.Contains(e.Id)) continue;
+                                if ((e.Pos + new Vector2(0f, 0.35f) - p.Pos).sqrMagnitude > hitR2) continue;
+                                p.HitIds.Add(e.Id);
+                                Impact(p, e, e.Pos);
+                                if (!p.Pierce || --p.PierceLeft <= 0) p.Done = true;
+                            }
+                            if (!p.Done && (p.Traveled >= p.MaxDist || !Map.Bounds.Contains(p.Pos))) p.Done = true;
+                            if (p.Done) Release(p);
+                            break;
+                        }
+                    }
+                }
+                if (p.Done && i < Projectiles.Count && Projectiles[i] == p) Projectiles.RemoveAt(i);
+            }
+        }
+
+        void Impact(Projectile p, Enemy enemy, Vector2 pos)
+        {
+            Release(p);
+            Events.Add(new BattleEvent { Kind = FxKind.Hit, Pos = pos, Key = p.Def.Key, Radius = p.Area, Value = p.Scale });
+            if (p.Skill != null)
+            {
+                ApplyEffects(p.Skill, p.Src, pos, enemy);
+                return;
+            }
+            float raw = p.Src.Atk * p.Mul;
+            if (p.Area > 0f)
+            {
+                foreach (var e in EnemiesInRadius(pos, p.Area)) DealDamage(e, raw, p.Src, true, false);
+            }
+            else if (enemy != null && !enemy.Dead) DealDamage(enemy, raw, p.Src, true, false);
+            OnBasicImpact(p, enemy);
+        }
+    }
+}

@@ -1,0 +1,3356 @@
+{
+ "rows": [
+  {
+   "Key": "10001_Captain_Desc",
+   "Ko": "공격형 — 기존 Woolly 영웅"
+  },
+  {
+   "Key": "10001_Captain_Name",
+   "Ko": "대장 양"
+  },
+  {
+   "Key": "10002_Shield_Desc",
+   "Ko": "방어형 — 바리케이드 추가 설치"
+  },
+  {
+   "Key": "10002_Shield_Name",
+   "Ko": "방패 양"
+  },
+  {
+   "Key": "10003_Carpenter_Desc",
+   "Ko": "수복형 — 바리케이드 복구"
+  },
+  {
+   "Key": "10003_Carpenter_Name",
+   "Ko": "목수 양"
+  },
+  {
+   "Key": "20001_SwordSheep_Desc",
+   "Ko": "체력 없음 · 1성 기준"
+  },
+  {
+   "Key": "20001_SwordSheep_Name",
+   "Ko": "검사 양"
+  },
+  {
+   "Key": "20002_BowSheep_Name",
+   "Ko": "궁수 양"
+  },
+  {
+   "Key": "20003_GunSheep_Name",
+   "Ko": "뱅뱅 양"
+  },
+  {
+   "Key": "20004_MedicSheep_Desc",
+   "Ko": "Attack = 회복량 (바리케이드)"
+  },
+  {
+   "Key": "20004_MedicSheep_Name",
+   "Ko": "메딕 양"
+  },
+  {
+   "Key": "20005_MageSheep_Desc",
+   "Ko": "신규 · 범위 공격"
+  },
+  {
+   "Key": "20005_MageSheep_Name",
+   "Ko": "마법사 양"
+  },
+  {
+   "Key": "70001_Wolf_Desc",
+   "Ko": "기본형"
+  },
+  {
+   "Key": "70001_Wolf_Name",
+   "Ko": "늑대"
+  },
+  {
+   "Key": "70002_SwiftWolf_Desc",
+   "Ko": "낮은 체력 · 빠름"
+  },
+  {
+   "Key": "70002_SwiftWolf_Name",
+   "Ko": "날쌘 늑대"
+  },
+  {
+   "Key": "70003_ArmorWolf_Desc",
+   "Ko": "높은 체력 · 느림"
+  },
+  {
+   "Key": "70003_ArmorWolf_Name",
+   "Ko": "갑옷 늑대"
+  },
+  {
+   "Key": "71001_RedWolf_Desc",
+   "Ko": "정예 — 시간 초과 피해 가중"
+  },
+  {
+   "Key": "71001_RedWolf_Name",
+   "Ko": "붉은 늑대"
+  },
+  {
+   "Key": "80001_WolfChief_Desc",
+   "Ko": "10일차 보스"
+  },
+  {
+   "Key": "80001_WolfChief_Name",
+   "Ko": "늑대 두목"
+  },
+  {
+   "Key": "80002_GreyWolfKing_Desc",
+   "Ko": "칸 봉쇄 (결정 10: 적 능력으로 칸 감소)"
+  },
+  {
+   "Key": "80002_GreyWolfKing_Name",
+   "Ko": "회색 늑대 왕"
+  },
+  {
+   "Key": "80003_ShadowWolfLord_Desc",
+   "Ko": "30일 최종 보스"
+  },
+  {
+   "Key": "80003_ShadowWolfLord_Name",
+   "Ko": "그림자 늑대 군주"
+  },
+  {
+   "Key": "90001_Barricade_Desc",
+   "Ko": "MaxHP = 내구도 · 다음날 이월 (결정 1)"
+  },
+  {
+   "Key": "90001_Barricade_Name",
+   "Ko": "바리케이드"
+  },
+  {
+   "Key": "AB_Captain_Slash_Desc",
+   "Ko": "8초마다 가장 앞 늑대에게 공격력 300% 피해"
+  },
+  {
+   "Key": "AB_Captain_Slash_Name",
+   "Ko": "강타"
+  },
+  {
+   "Key": "AB_Carpenter_Repair_Desc",
+   "Ko": "8초마다 바리케이드 최대 내구도의 4% 수리 · 파괴된 바리케이드도 복구"
+  },
+  {
+   "Key": "AB_Carpenter_Repair_Name",
+   "Ko": "긴급 수리"
+  },
+  {
+   "Key": "AB_Shield_Build_Desc",
+   "Ko": "20초마다 기존 바리케이드 위쪽에 내구도 150짜리 추가 설치, 최대 2개 · 다음 날로 이월 (GameRule ExtraBarricadeCarryOver)"
+  },
+  {
+   "Key": "AB_Shield_Build_Name",
+   "Ko": "바리케이드 추가 설치"
+  },
+  {
+   "Key": "AD_DoubleReward_Name",
+   "Ko": "보상 2배"
+  },
+  {
+   "Key": "AD_GachaNormal_Name",
+   "Ko": "일반 상자 광고 뽑기"
+  },
+  {
+   "Key": "AD_GemBig_Name",
+   "Ko": "보석 주머니"
+  },
+  {
+   "Key": "AD_GemSmall_Name",
+   "Ko": "보석 한 줌"
+  },
+  {
+   "Key": "AD_Reroll_Name",
+   "Ko": "선택지 리롤"
+  },
+  {
+   "Key": "AD_Revive_Name",
+   "Ko": "광고 부활"
+  },
+  {
+   "Key": "AD_Stamina_Name",
+   "Ko": "광고 스태미나"
+  },
+  {
+   "Key": "Armor_Name",
+   "Ko": "방어구"
+  },
+  {
+   "Key": "Awaken_1_Desc",
+   "Ko": "2성 각성 — 레벨 상한 40 · 고유 능력 Lv2 (쿨타임 90% · 수치 120%)"
+  },
+  {
+   "Key": "Awaken_2_Desc",
+   "Ko": "3성 각성 — 레벨 상한 60 · 고유 능력 Lv3 (80% · 140%)"
+  },
+  {
+   "Key": "Awaken_3_Desc",
+   "Ko": "4성 각성 — 고유 능력 Lv4 (70% · 160%) · 단계별 수치는 Character.xlsx HeroAbilityLevel"
+  },
+  {
+   "Key": "BN_Top_Name",
+   "Ko": "상단 배너"
+  },
+  {
+   "Key": "CG_Boss_Name",
+   "Ko": "보스 처치 보상"
+  },
+  {
+   "Key": "CG_Normal_Name",
+   "Ko": "선택지"
+  },
+  {
+   "Key": "CG_Start_Name",
+   "Ko": "출정 선택"
+  },
+  {
+   "Key": "CG_Upper_Name",
+   "Ko": "상위 선택지"
+  },
+  {
+   "Key": "Chip_RE_Aspd_10",
+   "Ko": "공격 속도 +10%"
+  },
+  {
+   "Key": "Chip_RE_AtkDown_10_2d",
+   "Ko": "공격력 -10% (2일)"
+  },
+  {
+   "Key": "Chip_RE_Atk_10",
+   "Ko": "공격력 +10%"
+  },
+  {
+   "Key": "Chip_RE_Atk_20",
+   "Ko": "공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_Atk_25",
+   "Ko": "공격력 +25%"
+  },
+  {
+   "Key": "Chip_RE_BarricadeDmg_20",
+   "Ko": "내구도 -20%"
+  },
+  {
+   "Key": "Chip_RE_BarricadeMax_20",
+   "Ko": "최대 내구도 +20%"
+  },
+  {
+   "Key": "Chip_RE_CoinGain_20",
+   "Ko": "양털 획득 +20%"
+  },
+  {
+   "Key": "Chip_RE_CoinLoss_30",
+   "Ko": "재화 -30%"
+  },
+  {
+   "Key": "Chip_RE_Coin_200",
+   "Ko": "양털 +200"
+  },
+  {
+   "Key": "Chip_RE_Coin_60",
+   "Ko": "양털 +60"
+  },
+  {
+   "Key": "Chip_RE_Crit_12",
+   "Ko": "치명타 확률 +12%"
+  },
+  {
+   "Key": "Chip_RE_Crit_5",
+   "Ko": "치명타 확률 +5%"
+  },
+  {
+   "Key": "Chip_RE_Heal_100",
+   "Ko": "체력 모두 회복"
+  },
+  {
+   "Key": "Chip_RE_Heal_30",
+   "Ko": "체력 30% 회복"
+  },
+  {
+   "Key": "Chip_RE_Heal_40",
+   "Ko": "체력 40% 회복"
+  },
+  {
+   "Key": "Chip_RE_HeroDmg_10",
+   "Ko": "체력 -10%"
+  },
+  {
+   "Key": "Chip_RE_Luck_15",
+   "Ko": "행운 +15%"
+  },
+  {
+   "Key": "Chip_RE_Luck_5",
+   "Ko": "행운 +5%"
+  },
+  {
+   "Key": "Chip_RE_MaxHpDown_5",
+   "Ko": "최대 체력 -5%"
+  },
+  {
+   "Key": "Chip_RE_MaxHp_15",
+   "Ko": "최대 체력 +15%"
+  },
+  {
+   "Key": "Chip_RE_MaxHp_35",
+   "Ko": "최대 체력 +35%"
+  },
+  {
+   "Key": "Chip_RE_MinionAspdDown_15_1d",
+   "Ko": "미니언 공속 -15% (1일)"
+  },
+  {
+   "Key": "Chip_RE_MinionAspd_10",
+   "Ko": "미니언 공속 +10%"
+  },
+  {
+   "Key": "Chip_RE_MinionAtk_12",
+   "Ko": "미니언 공격력 +12%"
+  },
+  {
+   "Key": "Chip_RE_MinionAtk_25",
+   "Ko": "미니언 공격력 +25%"
+  },
+  {
+   "Key": "Chip_RE_MinionAtk_30",
+   "Ko": "미니언 공격력 +30%"
+  },
+  {
+   "Key": "Chip_RE_MinionCrit_8",
+   "Ko": "미니언 치명타 +8%"
+  },
+  {
+   "Key": "Chip_RE_NoFail_3d",
+   "Ko": "3일간 실패 없음"
+  },
+  {
+   "Key": "Chip_RE_Repair_30",
+   "Ko": "내구도 30% 수리"
+  },
+  {
+   "Key": "Chip_RE_Repair_50",
+   "Ko": "내구도 50% 수리"
+  },
+  {
+   "Key": "Chip_RE_StarUp_1",
+   "Ko": "성급 +1"
+  },
+  {
+   "Key": "Chip_RE_Summon_Bow_1",
+   "Ko": "궁수 양 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_Summon_Bow_2x",
+   "Ko": "궁수 양 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_Summon_Gun_1",
+   "Ko": "뱅뱅 양 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_Summon_Gun_2x",
+   "Ko": "뱅뱅 양 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_Summon_Mage_1",
+   "Ko": "마법사 양 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_Summon_Medic_1",
+   "Ko": "메딕 양 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_Summon_Random_1",
+   "Ko": "미니언 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_Summon_Random_2",
+   "Ko": "미니언 2성 소환"
+  },
+  {
+   "Key": "Chip_RE_Summon_Sword_1",
+   "Ko": "검사 양 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_Summon_Sword_2x",
+   "Ko": "검사 양 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_TypeAtk_Bow_20",
+   "Ko": "궁수 양 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_TypeAtk_Gun_20",
+   "Ko": "뱅뱅 양 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_TypeAtk_Sword_20",
+   "Ko": "검사 양 공격력 +20%"
+  },
+  {
+   "Key": "Desc_BE_Boss_Roar",
+   "Ko": "미니언 공격 속도 -30%"
+  },
+  {
+   "Key": "Desc_BE_Burn_10",
+   "Ko": "0.5초마다 시전자 공격력 10% 피해, 3중첩"
+  },
+  {
+   "Key": "Desc_BE_EQ_A01_1",
+   "Ko": "장비 A01 1단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_A01_2",
+   "Ko": "장비 A01 2단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_A01_3",
+   "Ko": "장비 A01 3단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_A02_1",
+   "Ko": "장비 A02 1단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_A02_2",
+   "Ko": "장비 A02 2단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_A02_3",
+   "Ko": "장비 A02 3단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_N01_1",
+   "Ko": "장비 N01 1단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_N01_2",
+   "Ko": "장비 N01 2단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_N01_3",
+   "Ko": "장비 N01 3단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_N02_1",
+   "Ko": "장비 N02 1단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_N02_2",
+   "Ko": "장비 N02 2단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_N02_3",
+   "Ko": "장비 N02 3단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_W02_1",
+   "Ko": "장비 W02 1단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_W02_2",
+   "Ko": "장비 W02 2단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_W02_3",
+   "Ko": "장비 W02 3단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_W03_1",
+   "Ko": "장비 W03 1단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_W03_2",
+   "Ko": "장비 W03 2단계"
+  },
+  {
+   "Key": "Desc_BE_EQ_W03_3",
+   "Ko": "장비 W03 3단계"
+  },
+  {
+   "Key": "Desc_BE_EliteRage_Atk",
+   "Ko": "공격력 +30%"
+  },
+  {
+   "Key": "Desc_BE_EliteRage_Spd",
+   "Ko": "이동 속도 +30%"
+  },
+  {
+   "Key": "Desc_BE_Freeze",
+   "Ko": "이동 · 공격 정지, 얼음 연출"
+  },
+  {
+   "Key": "Desc_BE_Hero_Captain",
+   "Ko": "미니언 공격력 +5%"
+  },
+  {
+   "Key": "Desc_BE_Hero_Shield",
+   "Ko": "바리케이드 최대 내구도 +15%"
+  },
+  {
+   "Key": "Desc_BE_Paralyze",
+   "Ko": "이동 · 공격 정지 (짧게)"
+  },
+  {
+   "Key": "Desc_BE_Run_BowRapid",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_Combo_1",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_Combo_2a",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_Combo_2b",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_GunRapid",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_MageAmp",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_Pierce_1",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_Pierce_2",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_QuickFix_1",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_QuickFix_2",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_SteelFence_1",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_SteelFence_2",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_SwordTrain",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_WeakShot_1",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_WeakShot_2a",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_WeakShot_2b",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_Run_WeakShot_3",
+   "Ko": "런 기술"
+  },
+  {
+   "Key": "Desc_BE_SlotBlock",
+   "Ko": "그 칸의 미니언이 공격하지 못함 (결정 10: 적 능력으로 칸 감소)"
+  },
+  {
+   "Key": "Desc_BE_Slow_20",
+   "Ko": "이동 속도 -20%"
+  },
+  {
+   "Key": "Desc_BE_Stun",
+   "Ko": "이동 · 공격 정지"
+  },
+  {
+   "Key": "Desc_BE_Thorns_30",
+   "Ko": "바리케이드를 공격한 늑대에게 받은 피해 30% 반사"
+  },
+  {
+   "Key": "Desc_CH_K_Bow_1",
+   "Ko": "궁수 양 치명타 확률 +15%"
+  },
+  {
+   "Key": "Desc_CH_K_Bow_2",
+   "Ko": "궁수 양 치명타 확률 +20% · 치명타 피해 +30%"
+  },
+  {
+   "Key": "Desc_CH_K_Bow_2S",
+   "Ko": "궁수 양 공격 속도 +20%"
+  },
+  {
+   "Key": "Desc_CH_K_Bow_3",
+   "Ko": "궁수 양 치명타 +25%, 치명타 시 추가 피해 100%"
+  },
+  {
+   "Key": "Desc_CH_K_Bow_F",
+   "Ko": "궁수 양 치명타 시 30% 추가 피해 + 1.5초 둔화"
+  },
+  {
+   "Key": "Desc_CH_K_Combo_1",
+   "Ko": "공격형 전용 — 고유 능력(강타) 쿨타임 -30%"
+  },
+  {
+   "Key": "Desc_CH_K_Combo_2",
+   "Ko": "공격형 전용 — 강타 쿨타임 -50%, 대상 +2"
+  },
+  {
+   "Key": "Desc_CH_K_Explosion_1",
+   "Ko": "기본 공격이 폭발 — 반경 1m에 40%"
+  },
+  {
+   "Key": "Desc_CH_K_Explosion_2",
+   "Ko": "폭발이 주변으로 2번 더 퍼짐 (50%)"
+  },
+  {
+   "Key": "Desc_CH_K_Frost_1",
+   "Ko": "영웅 주변 3m 늑대 이동 속도 -20%"
+  },
+  {
+   "Key": "Desc_CH_K_Frost_2",
+   "Ko": "8초마다 가장 앞 늑대 2초 빙결 + 50% 피해"
+  },
+  {
+   "Key": "Desc_CH_K_Gun_1",
+   "Ko": "탄환이 반경 0.6m 폭발 (30%)"
+  },
+  {
+   "Key": "Desc_CH_K_Gun_2",
+   "Ko": "탄환이 반경 0.8m 폭발 (40%)"
+  },
+  {
+   "Key": "Desc_CH_K_Gun_2S",
+   "Ko": "뱅뱅 양 공격 속도 +20%"
+  },
+  {
+   "Key": "Desc_CH_K_Gun_3",
+   "Ko": "반경 0.9m 폭발 (50%) + 2초 화상"
+  },
+  {
+   "Key": "Desc_CH_K_Gun_F",
+   "Ko": "탄환 명중 시 10% 확률로 큰 폭발 (반경 1.2m · 80%)"
+  },
+  {
+   "Key": "Desc_CH_K_Illusion_1",
+   "Ko": "5초마다 분신 3발 (60%) — 기존 Illusion"
+  },
+  {
+   "Key": "Desc_CH_K_Illusion_2",
+   "Ko": "3초마다 분신 5발 (70%)"
+  },
+  {
+   "Key": "Desc_CH_K_Lightning_1",
+   "Ko": "2초마다 번개 1개 (공격력 80%) · 0.5초 마비"
+  },
+  {
+   "Key": "Desc_CH_K_Lightning_2",
+   "Ko": "1초마다 번개 3개 (100%) · 0.8초 마비"
+  },
+  {
+   "Key": "Desc_CH_K_Mage_1",
+   "Ko": "공격 시 20% 확률로 번개 (100%)"
+  },
+  {
+   "Key": "Desc_CH_K_Mage_2",
+   "Ko": "공격 시 25% 확률로 번개 (130%)"
+  },
+  {
+   "Key": "Desc_CH_K_Mage_2S",
+   "Ko": "마법사 양 공격력 +25%"
+  },
+  {
+   "Key": "Desc_CH_K_Mage_3",
+   "Ko": "35% 확률 번개 (120%, 반경 0.8m) + 0.5초 마비"
+  },
+  {
+   "Key": "Desc_CH_K_Mage_F",
+   "Ko": "마법사 양 4번째 공격마다 충격파 (반경 1.2m · 70%) + 0.8m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_CH_K_Medic_1",
+   "Ko": "영웅 체력 30% 이하일 때 10% 회복 (쿨타임 20초)"
+  },
+  {
+   "Key": "Desc_CH_K_Medic_2",
+   "Ko": "영웅 체력 40% 이하일 때 12% 회복 (쿨타임 18초)"
+  },
+  {
+   "Key": "Desc_CH_K_Medic_2S",
+   "Ko": "웨이브가 끝날 때 체력 4% 회복"
+  },
+  {
+   "Key": "Desc_CH_K_Medic_3",
+   "Ko": "체력 40% 이하일 때 15% 회복 + 웨이브 시작 시 내구도 10% 수리"
+  },
+  {
+   "Key": "Desc_CH_K_Medic_F",
+   "Ko": "메딕 양마다 10초마다 영웅 체력 3% 회복"
+  },
+  {
+   "Key": "Desc_CH_K_Pierce_1",
+   "Ko": "기본 공격이 늑대 1마리를 더 관통"
+  },
+  {
+   "Key": "Desc_CH_K_Pierce_2",
+   "Ko": "기본 공격이 라인 위 모든 늑대 관통"
+  },
+  {
+   "Key": "Desc_CH_K_QuickFix_1",
+   "Ko": "수복형 전용 — 수리량 +50%"
+  },
+  {
+   "Key": "Desc_CH_K_QuickFix_2",
+   "Ko": "수복형 전용 — 수리량 +100%, 수리 시 주변 늑대 기절"
+  },
+  {
+   "Key": "Desc_CH_K_Regen_1",
+   "Ko": "웨이브가 끝날 때 체력 5% 회복"
+  },
+  {
+   "Key": "Desc_CH_K_Regen_2",
+   "Ko": "웨이브가 끝날 때 체력 10% + 내구도 5% 회복"
+  },
+  {
+   "Key": "Desc_CH_K_Shockwave_1",
+   "Ko": "5번째 공격마다 충격파 — 앞줄 반경 1m에 60% 피해 + 1m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_CH_K_Shockwave_2",
+   "Ko": "3번째 공격마다 반경 1.5m에 80% 피해 + 1.5m 밀어냄 + 1.5초 둔화 (보스는 피해 · 둔화만)"
+  },
+  {
+   "Key": "Desc_CH_K_SteelFence_1",
+   "Ko": "방어형 전용 — 바리케이드 최대 내구도 +50%"
+  },
+  {
+   "Key": "Desc_CH_K_SteelFence_2",
+   "Ko": "방어형 전용 — 최대 내구도 +100%, 받은 피해 30% 반사"
+  },
+  {
+   "Key": "Desc_CH_K_Sword_1",
+   "Ko": "검사 양이 5초마다 검기 (150%)"
+  },
+  {
+   "Key": "Desc_CH_K_Sword_2",
+   "Ko": "검사 양이 4초마다 큰 검기 (220%)"
+  },
+  {
+   "Key": "Desc_CH_K_Sword_2S",
+   "Ko": "검사 양 공격력 +25%"
+  },
+  {
+   "Key": "Desc_CH_K_Sword_3",
+   "Ko": "검사 양이 3초마다 관통 검기 (200%)"
+  },
+  {
+   "Key": "Desc_CH_K_Sword_F",
+   "Ko": "검사 양 공격 시 15% 확률로 번개 (120%) · 0.3초 마비"
+  },
+  {
+   "Key": "Desc_CH_N_ST_Aspd_10",
+   "Ko": "공격 속도 +10% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_Atk_10",
+   "Ko": "공격력 +10% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_BarricadeMax_20",
+   "Ko": "울타리 최대 내구도 +20% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_CoinGain_20",
+   "Ko": "양털 획득 +20% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_Crit_5",
+   "Ko": "치명타 확률 +5% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_Luck_5",
+   "Ko": "행운 +5% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_MaxHp_15",
+   "Ko": "최대 체력 +15% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_MinionAspd_10",
+   "Ko": "미니언 공격 속도 +10% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_MinionAtk_12",
+   "Ko": "미니언 공격력 +12% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_ST_MinionCrit_8",
+   "Ko": "미니언 치명타 +8% (런 끝까지 · 중복 가능)"
+  },
+  {
+   "Key": "Desc_CH_N_SU_Bow",
+   "Ko": "1성 궁수 양 1마리 — 궁수 양 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_Gun",
+   "Ko": "1성 뱅뱅 양 1마리 — 뱅뱅 양 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_Mage",
+   "Ko": "1성 마법사 양 1마리 — 마법사 양 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_Medic",
+   "Ko": "1성 메딕 양 1마리 — 메딕 양 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_Random",
+   "Ko": "랜덤 타입 1성 미니언 1마리"
+  },
+  {
+   "Key": "Desc_CH_N_SU_Sword",
+   "Ko": "1성 검사 양 1마리 — 검사 양 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_S_Bow",
+   "Ko": "1성 궁수 양 2마리 + 궁수 양 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_Gun",
+   "Ko": "1성 뱅뱅 양 2마리 + 뱅뱅 양 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_Sword",
+   "Ko": "1성 검사 양 2마리 + 검사 양 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_U_SP_Clover",
+   "Ko": "앞으로 3일 동안 실패 판정 없음"
+  },
+  {
+   "Key": "Desc_CH_U_SP_Hero",
+   "Ko": "랜덤 타입 2성 미니언 1마리"
+  },
+  {
+   "Key": "Desc_CH_U_SP_StarUp",
+   "Ko": "가장 성급이 낮은 미니언 1기 성급 +1"
+  },
+  {
+   "Key": "Desc_CH_U_ST_Atk_25",
+   "Ko": "공격력 +25%"
+  },
+  {
+   "Key": "Desc_CH_U_ST_Crit_12",
+   "Ko": "치명타 확률 +12%"
+  },
+  {
+   "Key": "Desc_CH_U_ST_Luck_15",
+   "Ko": "행운 +15%"
+  },
+  {
+   "Key": "Desc_CH_U_ST_MaxHp_35",
+   "Ko": "최대 체력 +35%"
+  },
+  {
+   "Key": "Desc_CH_U_ST_MinionAtk_30",
+   "Ko": "미니언 공격력 +30%"
+  },
+  {
+   "Key": "Desc_EQ_A01_E",
+   "Ko": "[영웅] 체력 30% 이하일 때 받는 피해 -15%"
+  },
+  {
+   "Key": "Desc_EQ_A01_L",
+   "Ko": "[전설] 체력 30% 이하일 때 받는 피해 -25%"
+  },
+  {
+   "Key": "Desc_EQ_A01_M",
+   "Ko": "[신화] 체력 30% 이하일 때 받는 피해 -35%"
+  },
+  {
+   "Key": "Desc_EQ_A02_E",
+   "Ko": "[영웅] 바리케이드 최대 내구도 +10%"
+  },
+  {
+   "Key": "Desc_EQ_A02_L",
+   "Ko": "[전설] 바리케이드 최대 내구도 +18%"
+  },
+  {
+   "Key": "Desc_EQ_A02_M",
+   "Ko": "[신화] 바리케이드 최대 내구도 +28%"
+  },
+  {
+   "Key": "Desc_EQ_A03_E",
+   "Ko": "[영웅] 10초마다 바리케이드 앞 늑대를 1.5m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_EQ_A03_L",
+   "Ko": "[전설] 8초마다 바리케이드 앞 늑대를 1.5m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_EQ_A03_M",
+   "Ko": "[신화] 6초마다 바리케이드 앞 늑대를 1.5m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_EQ_N01_E",
+   "Ko": "[영웅] 머지된 미니언 공격 속도 +30% (15초)"
+  },
+  {
+   "Key": "Desc_EQ_N01_L",
+   "Ko": "[전설] 머지된 미니언 공격 속도 +45% (15초)"
+  },
+  {
+   "Key": "Desc_EQ_N01_M",
+   "Ko": "[신화] 머지된 미니언 공격 속도 +65% (15초)"
+  },
+  {
+   "Key": "Desc_EQ_N02_E",
+   "Ko": "[영웅] 웨이브 시작 시 미니언 치명타 피해 +20%"
+  },
+  {
+   "Key": "Desc_EQ_N02_L",
+   "Ko": "[전설] 웨이브 시작 시 미니언 치명타 피해 +35%"
+  },
+  {
+   "Key": "Desc_EQ_N02_M",
+   "Ko": "[신화] 웨이브 시작 시 미니언 치명타 피해 +55%"
+  },
+  {
+   "Key": "Desc_EQ_R01_E",
+   "Ko": "[영웅] 대성공 판정마다 양털 +30"
+  },
+  {
+   "Key": "Desc_EQ_R01_L",
+   "Ko": "[전설] 대성공 판정마다 양털 +50"
+  },
+  {
+   "Key": "Desc_EQ_R01_M",
+   "Ko": "[신화] 대성공 판정마다 양털 +80"
+  },
+  {
+   "Key": "Desc_EQ_R02_E",
+   "Ko": "[영웅] 치명타 시 20% 확률로 추가 타격"
+  },
+  {
+   "Key": "Desc_EQ_R02_L",
+   "Ko": "[전설] 치명타 시 30% 확률로 추가 타격"
+  },
+  {
+   "Key": "Desc_EQ_R02_M",
+   "Ko": "[신화] 치명타 시 45% 확률로 추가 타격"
+  },
+  {
+   "Key": "Desc_EQ_W01_E",
+   "Ko": "[영웅] 3번째 공격마다 관통 검기 (피해 150%)"
+  },
+  {
+   "Key": "Desc_EQ_W01_L",
+   "Ko": "[전설] 3번째 공격마다 관통 검기 (피해 220%)"
+  },
+  {
+   "Key": "Desc_EQ_W01_M",
+   "Ko": "[신화] 3번째 공격마다 관통 검기 (피해 320%)"
+  },
+  {
+   "Key": "Desc_EQ_W02_E",
+   "Ko": "[영웅] 보스에게 주는 미니언 피해 +15%"
+  },
+  {
+   "Key": "Desc_EQ_W02_L",
+   "Ko": "[전설] 보스에게 주는 미니언 피해 +25%"
+  },
+  {
+   "Key": "Desc_EQ_W02_M",
+   "Ko": "[신화] 보스에게 주는 미니언 피해 +40%"
+  },
+  {
+   "Key": "Desc_EQ_W03_E",
+   "Ko": "[영웅] 바리케이드 수리량 +20%"
+  },
+  {
+   "Key": "Desc_EQ_W03_L",
+   "Ko": "[전설] 바리케이드 수리량 +35%"
+  },
+  {
+   "Key": "Desc_EQ_W03_M",
+   "Ko": "[신화] 바리케이드 수리량 +55%"
+  },
+  {
+   "Key": "Desc_Item_ChestKey_Normal",
+   "Ko": "일반 상자 열쇠 — 일반 장비 뽑기"
+  },
+  {
+   "Key": "Desc_Item_ChestKey_Premium",
+   "Ko": "고급 상자 열쇠 — 고급 장비 뽑기"
+  },
+  {
+   "Key": "Desc_Item_EquipScroll_Armor",
+   "Ko": "방어구 주문서"
+  },
+  {
+   "Key": "Desc_Item_EquipScroll_Necklace",
+   "Ko": "목걸이 주문서"
+  },
+  {
+   "Key": "Desc_Item_EquipScroll_Ring",
+   "Ko": "반지 주문서"
+  },
+  {
+   "Key": "Desc_Item_EquipScroll_Weapon",
+   "Ko": "무기 주문서"
+  },
+  {
+   "Key": "Desc_Item_Gem",
+   "Ko": "보석 (유료·무료 공용)"
+  },
+  {
+   "Key": "Desc_Item_Gold",
+   "Ko": "골드 (아웃게임 기본 재화)"
+  },
+  {
+   "Key": "Desc_Item_HeroScroll",
+   "Ko": "영웅 주문서 — 영웅 레벨업 재료"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10001_Captain",
+   "Ko": "대장 양 조각 — 각성 재료"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10002_Shield",
+   "Ko": "방패 양 조각 — 해금·각성"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10003_Carpenter",
+   "Ko": "목수 양 조각 — 해금·각성"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_20001_SwordSheep",
+   "Ko": "검사 양 카드 — 미니언 레벨업"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_20002_BowSheep",
+   "Ko": "궁수 양 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_20003_GunSheep",
+   "Ko": "뱅뱅 양 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_20004_MedicSheep",
+   "Ko": "메딕 양 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_20005_MageSheep",
+   "Ko": "마법사 양 카드"
+  },
+  {
+   "Key": "Desc_Item_RunCoin",
+   "Ko": "양털 — 런 전용 재화 (런 종료 시 소멸)"
+  },
+  {
+   "Key": "Desc_Item_Stamina",
+   "Ko": "스태미나 — 스테이지 입장"
+  },
+  {
+   "Key": "Desc_PS_Boss_Roar",
+   "Ko": "12초마다 미니언 전체 공격 속도 -30% (3초)"
+  },
+  {
+   "Key": "Desc_PS_Boss_SlotBlock",
+   "Ko": "15초마다 가장 가까운 미니언 칸 1개를 6초 봉쇄 (결정 10)"
+  },
+  {
+   "Key": "Desc_PS_Boss_Summon",
+   "Ko": "10초마다 늑대 3마리 소환"
+  },
+  {
+   "Key": "Desc_PS_EQ_A01_1",
+   "Ko": "체력 30% 이하일 때 받는 피해 -15%"
+  },
+  {
+   "Key": "Desc_PS_EQ_A01_2",
+   "Ko": "체력 30% 이하일 때 받는 피해 -25%"
+  },
+  {
+   "Key": "Desc_PS_EQ_A01_3",
+   "Ko": "체력 30% 이하일 때 받는 피해 -35%"
+  },
+  {
+   "Key": "Desc_PS_EQ_A02_1",
+   "Ko": "바리케이드 최대 내구도 +10%"
+  },
+  {
+   "Key": "Desc_PS_EQ_A02_2",
+   "Ko": "바리케이드 최대 내구도 +18%"
+  },
+  {
+   "Key": "Desc_PS_EQ_A02_3",
+   "Ko": "바리케이드 최대 내구도 +28%"
+  },
+  {
+   "Key": "Desc_PS_EQ_A03_1",
+   "Ko": "10초마다 바리케이드 앞 2m 늑대를 1.5m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_PS_EQ_A03_2",
+   "Ko": "8초마다 바리케이드 앞 2m 늑대를 1.5m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_PS_EQ_A03_3",
+   "Ko": "6초마다 바리케이드 앞 2m 늑대를 1.5m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_PS_EQ_N01_1",
+   "Ko": "머지된 미니언 공격 속도 +30% (15초)"
+  },
+  {
+   "Key": "Desc_PS_EQ_N01_2",
+   "Ko": "머지된 미니언 공격 속도 +45% (15초)"
+  },
+  {
+   "Key": "Desc_PS_EQ_N01_3",
+   "Ko": "머지된 미니언 공격 속도 +65% (15초)"
+  },
+  {
+   "Key": "Desc_PS_EQ_N02_1",
+   "Ko": "웨이브 시작 시 미니언 치명타 피해 +20% (웨이브 끝까지)"
+  },
+  {
+   "Key": "Desc_PS_EQ_N02_2",
+   "Ko": "웨이브 시작 시 미니언 치명타 피해 +35% (웨이브 끝까지)"
+  },
+  {
+   "Key": "Desc_PS_EQ_N02_3",
+   "Ko": "웨이브 시작 시 미니언 치명타 피해 +55% (웨이브 끝까지)"
+  },
+  {
+   "Key": "Desc_PS_EQ_R01_1",
+   "Ko": "대성공 판정마다 양털 +30"
+  },
+  {
+   "Key": "Desc_PS_EQ_R01_2",
+   "Ko": "대성공 판정마다 양털 +50"
+  },
+  {
+   "Key": "Desc_PS_EQ_R01_3",
+   "Ko": "대성공 판정마다 양털 +80"
+  },
+  {
+   "Key": "Desc_PS_EQ_R02_1",
+   "Ko": "치명타 시 20% 확률로 추가 타격 (100%)"
+  },
+  {
+   "Key": "Desc_PS_EQ_R02_2",
+   "Ko": "치명타 시 30% 확률로 추가 타격 (100%)"
+  },
+  {
+   "Key": "Desc_PS_EQ_R02_3",
+   "Ko": "치명타 시 45% 확률로 추가 타격 (100%)"
+  },
+  {
+   "Key": "Desc_PS_EQ_W01_1",
+   "Ko": "3번째 공격마다 관통 검기 (150%)"
+  },
+  {
+   "Key": "Desc_PS_EQ_W01_2",
+   "Ko": "3번째 공격마다 관통 검기 (220%)"
+  },
+  {
+   "Key": "Desc_PS_EQ_W01_3",
+   "Ko": "3번째 공격마다 관통 검기 (320%)"
+  },
+  {
+   "Key": "Desc_PS_EQ_W02_1",
+   "Ko": "보스에게 주는 미니언 피해 +15%"
+  },
+  {
+   "Key": "Desc_PS_EQ_W02_2",
+   "Ko": "보스에게 주는 미니언 피해 +25%"
+  },
+  {
+   "Key": "Desc_PS_EQ_W02_3",
+   "Ko": "보스에게 주는 미니언 피해 +40%"
+  },
+  {
+   "Key": "Desc_PS_EQ_W03_1",
+   "Ko": "바리케이드 수리량 +20%"
+  },
+  {
+   "Key": "Desc_PS_EQ_W03_2",
+   "Ko": "바리케이드 수리량 +35%"
+  },
+  {
+   "Key": "Desc_PS_EQ_W03_3",
+   "Ko": "바리케이드 수리량 +55%"
+  },
+  {
+   "Key": "Desc_PS_Elite_Rage",
+   "Ko": "체력 50% 이하가 되면 공격력 · 이동 속도 +30%"
+  },
+  {
+   "Key": "Desc_PS_Hero_Captain",
+   "Ko": "대장 양 기본 — 미니언 공격력 +5%"
+  },
+  {
+   "Key": "Desc_PS_Hero_Carpenter",
+   "Ko": "목수 양 기본 — 웨이브가 끝날 때 내구도 5% 수리"
+  },
+  {
+   "Key": "Desc_PS_Hero_Shield",
+   "Ko": "방패 양 기본 — 바리케이드 최대 내구도 +15%"
+  },
+  {
+   "Key": "Desc_PS_Run_BlastShot_1",
+   "Ko": "탄환이 반경 0.6m 폭발 (30%)"
+  },
+  {
+   "Key": "Desc_PS_Run_BlastShot_2",
+   "Ko": "탄환이 반경 0.8m 폭발 (40%)"
+  },
+  {
+   "Key": "Desc_PS_Run_BlastShot_3",
+   "Ko": "반경 0.9m 폭발 (50%) + 2초 화상"
+  },
+  {
+   "Key": "Desc_PS_Run_BowRapid",
+   "Ko": "궁수 양 공격 속도 +20%"
+  },
+  {
+   "Key": "Desc_PS_Run_Combo_1",
+   "Ko": "공격형 전용 — 고유 능력(강타) 쿨타임 -30%"
+  },
+  {
+   "Key": "Desc_PS_Run_Combo_2",
+   "Ko": "공격형 전용 — 강타 쿨타임 -50%, 대상 +2"
+  },
+  {
+   "Key": "Desc_PS_Run_Explosion_1",
+   "Ko": "기본 공격이 폭발 — 반경 1m에 40%"
+  },
+  {
+   "Key": "Desc_PS_Run_Explosion_2",
+   "Ko": "폭발이 주변으로 2번 더 퍼짐 (50%)"
+  },
+  {
+   "Key": "Desc_PS_Run_FirstAid_1",
+   "Ko": "영웅 체력 30% 이하일 때 10% 회복 (쿨타임 20초)"
+  },
+  {
+   "Key": "Desc_PS_Run_FirstAid_2",
+   "Ko": "영웅 체력 40% 이하일 때 12% 회복 (쿨타임 18초)"
+  },
+  {
+   "Key": "Desc_PS_Run_FirstAid_3",
+   "Ko": "체력 40% 이하일 때 15% 회복 + 웨이브 시작 시 내구도 10% 수리"
+  },
+  {
+   "Key": "Desc_PS_Run_FirstAid_3b",
+   "Ko": "(연결 기술) 웨이브 시작 시 내구도 10% 수리"
+  },
+  {
+   "Key": "Desc_PS_Run_Frost_1",
+   "Ko": "영웅 주변 3m 늑대 이동 속도 -20%"
+  },
+  {
+   "Key": "Desc_PS_Run_Frost_2",
+   "Ko": "8초마다 가장 앞 늑대 2초 빙결 + 50% 피해"
+  },
+  {
+   "Key": "Desc_PS_Run_Fusion_BowFrost",
+   "Ko": "궁수 양 치명타 시 30% 추가 피해 + 1.5초 둔화"
+  },
+  {
+   "Key": "Desc_PS_Run_Fusion_GunExplosion",
+   "Ko": "탄환 명중 시 10% 확률로 큰 폭발 (반경 1.2m · 80%)"
+  },
+  {
+   "Key": "Desc_PS_Run_Fusion_MageShock",
+   "Ko": "마법사 양 4번째 공격마다 충격파 (반경 1.2m · 70%) + 0.8m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_PS_Run_Fusion_MedicRegen",
+   "Ko": "메딕 양마다 10초마다 영웅 체력 3% 회복"
+  },
+  {
+   "Key": "Desc_PS_Run_Fusion_SwordLightning",
+   "Ko": "검사 양 공격 시 15% 확률로 번개 (120%) · 0.3초 마비"
+  },
+  {
+   "Key": "Desc_PS_Run_GunRapid",
+   "Ko": "뱅뱅 양 공격 속도 +20%"
+  },
+  {
+   "Key": "Desc_PS_Run_Illusion_1",
+   "Ko": "5초마다 분신 3발 (60%) — 기존 Illusion"
+  },
+  {
+   "Key": "Desc_PS_Run_Illusion_2",
+   "Ko": "3초마다 분신 5발 (70%)"
+  },
+  {
+   "Key": "Desc_PS_Run_Lightning_1",
+   "Ko": "2초마다 번개 1개 (공격력 80%) · 0.5초 마비"
+  },
+  {
+   "Key": "Desc_PS_Run_Lightning_2",
+   "Ko": "1초마다 번개 3개 (100%) · 0.8초 마비"
+  },
+  {
+   "Key": "Desc_PS_Run_MageAmp",
+   "Ko": "마법사 양 공격력 +25%"
+  },
+  {
+   "Key": "Desc_PS_Run_MedicBandage",
+   "Ko": "웨이브가 끝날 때 체력 4% 회복"
+  },
+  {
+   "Key": "Desc_PS_Run_Pierce_1",
+   "Ko": "기본 공격이 늑대 1마리를 더 관통"
+  },
+  {
+   "Key": "Desc_PS_Run_Pierce_2",
+   "Ko": "기본 공격이 라인 위 모든 늑대 관통"
+  },
+  {
+   "Key": "Desc_PS_Run_QuickFix_1",
+   "Ko": "수복형 전용 — 수리량 +50%"
+  },
+  {
+   "Key": "Desc_PS_Run_QuickFix_2",
+   "Ko": "수복형 전용 — 수리량 +100%, 수리 시 주변 늑대 기절"
+  },
+  {
+   "Key": "Desc_PS_Run_QuickFix_2b",
+   "Ko": "(연결 기술) 수리할 때 바리케이드 주변 2m 늑대 1초 기절"
+  },
+  {
+   "Key": "Desc_PS_Run_Regen_1",
+   "Ko": "웨이브가 끝날 때 체력 5% 회복"
+  },
+  {
+   "Key": "Desc_PS_Run_Regen_2",
+   "Ko": "웨이브가 끝날 때 체력 10% + 내구도 5% 회복"
+  },
+  {
+   "Key": "Desc_PS_Run_Shockwave_1",
+   "Ko": "5번째 공격마다 충격파 — 앞줄 반경 1m에 60% 피해 + 1m 밀어냄 (보스 제외)"
+  },
+  {
+   "Key": "Desc_PS_Run_Shockwave_2",
+   "Ko": "3번째 공격마다 반경 1.5m에 80% 피해 + 1.5m 밀어냄 + 1.5초 둔화 (보스는 피해 · 둔화만)"
+  },
+  {
+   "Key": "Desc_PS_Run_SteelFence_1",
+   "Ko": "방어형 전용 — 바리케이드 최대 내구도 +50%"
+  },
+  {
+   "Key": "Desc_PS_Run_SteelFence_2",
+   "Ko": "방어형 전용 — 최대 내구도 +100%, 받은 피해 30% 반사"
+  },
+  {
+   "Key": "Desc_PS_Run_SwordTrain",
+   "Ko": "검사 양 공격력 +25%"
+  },
+  {
+   "Key": "Desc_PS_Run_SwordWave_1",
+   "Ko": "검사 양이 5초마다 검기 (150%)"
+  },
+  {
+   "Key": "Desc_PS_Run_SwordWave_2",
+   "Ko": "검사 양이 4초마다 큰 검기 (220%)"
+  },
+  {
+   "Key": "Desc_PS_Run_SwordWave_3",
+   "Ko": "검사 양이 3초마다 관통 검기 (200%)"
+  },
+  {
+   "Key": "Desc_PS_Run_Thunder_1",
+   "Ko": "공격 시 20% 확률로 번개 (100%)"
+  },
+  {
+   "Key": "Desc_PS_Run_Thunder_2",
+   "Ko": "공격 시 25% 확률로 번개 (130%)"
+  },
+  {
+   "Key": "Desc_PS_Run_Thunder_3",
+   "Ko": "35% 확률 번개 (120%, 반경 0.8m) + 0.5초 마비"
+  },
+  {
+   "Key": "Desc_PS_Run_WeakShot_1",
+   "Ko": "궁수 양 치명타 확률 +15%"
+  },
+  {
+   "Key": "Desc_PS_Run_WeakShot_2",
+   "Ko": "궁수 양 치명타 확률 +20% · 치명타 피해 +30%"
+  },
+  {
+   "Key": "Desc_PS_Run_WeakShot_3",
+   "Ko": "궁수 양 치명타 +25%, 치명타 시 추가 피해 100%"
+  },
+  {
+   "Key": "Desc_PS_Run_WeakShot_3b",
+   "Ko": "(연결 기술) 치명타 시 추가 피해 100%"
+  },
+  {
+   "Key": "EV_F_Ambush_Name",
+   "Ko": "기습"
+  },
+  {
+   "Key": "EV_F_Cold_Name",
+   "Ko": "감기"
+  },
+  {
+   "Key": "EV_F_Curse_Name",
+   "Ko": "늑대의 저주"
+  },
+  {
+   "Key": "EV_F_Fear_Name",
+   "Ko": "겁먹은 양떼"
+  },
+  {
+   "Key": "EV_F_Storm_Name",
+   "Ko": "폭풍"
+  },
+  {
+   "Key": "EV_F_Thief_Name",
+   "Ko": "도둑 늑대"
+  },
+  {
+   "Key": "EV_G_Clover_Name",
+   "Ko": "네잎클로버"
+  },
+  {
+   "Key": "EV_G_Feast_Name",
+   "Ko": "마을 잔치"
+  },
+  {
+   "Key": "EV_G_Hero_Name",
+   "Ko": "떠돌이 용사"
+  },
+  {
+   "Key": "EV_G_Promotion_Name",
+   "Ko": "승급 시험"
+  },
+  {
+   "Key": "EV_G_Supply_Name",
+   "Ko": "왕국의 보급 상자"
+  },
+  {
+   "Key": "EV_G_Treasure_Name",
+   "Ko": "양털 보따리"
+  },
+  {
+   "Key": "EV_N_BigMerchant_Name",
+   "Ko": "상인 대목"
+  },
+  {
+   "Key": "EV_N_Harvest_Name",
+   "Ko": "양털 수확"
+  },
+  {
+   "Key": "EV_N_Merchant_Name",
+   "Ko": "떠돌이 상인"
+  },
+  {
+   "Key": "EV_N_Repair_Name",
+   "Ko": "마을 목수"
+  },
+  {
+   "Key": "EV_N_Rest_Name",
+   "Ko": "모닥불"
+  },
+  {
+   "Key": "EV_N_Stone_Name",
+   "Ko": "오래된 비석"
+  },
+  {
+   "Key": "EV_N_Summon_Name",
+   "Ko": "길 잃은 양"
+  },
+  {
+   "Key": "EV_S_Depart_Name",
+   "Ko": "출정 준비"
+  },
+  {
+   "Key": "Equip_Normal_Desc",
+   "Ko": "일반~영웅 등급 · 광고·일반 열쇠·보석 · 30%는 미니언 카드 2장"
+  },
+  {
+   "Key": "Equip_Normal_Name",
+   "Ko": "일반 상자"
+  },
+  {
+   "Key": "Equip_Premium_Desc",
+   "Ko": "고급~전설 · 40회 안에 전설 1개 확정 · 20%는 미니언 카드 5장 · 전설은 카드 포함 실제 3% (GradeRate 375)"
+  },
+  {
+   "Key": "Equip_Premium_Name",
+   "Ko": "고급 상자"
+  },
+  {
+   "Key": "F_A01_Name",
+   "Ko": "양털 조끼"
+  },
+  {
+   "Key": "F_A02_Name",
+   "Ko": "철판 갑옷"
+  },
+  {
+   "Key": "F_A03_Name",
+   "Ko": "뿔 방패"
+  },
+  {
+   "Key": "F_N01_Name",
+   "Ko": "방울 목걸이"
+  },
+  {
+   "Key": "F_N02_Name",
+   "Ko": "목동의 피리"
+  },
+  {
+   "Key": "F_R01_Name",
+   "Ko": "네잎클로버 반지"
+  },
+  {
+   "Key": "F_R02_Name",
+   "Ko": "사냥꾼 반지"
+  },
+  {
+   "Key": "F_W01_Name",
+   "Ko": "나무 검"
+  },
+  {
+   "Key": "F_W02_Name",
+   "Ko": "양치기 지팡이"
+  },
+  {
+   "Key": "F_W03_Name",
+   "Ko": "뿔 망치"
+  },
+  {
+   "Key": "Hero_10_Name",
+   "Ko": "영웅 모집 10회"
+  },
+  {
+   "Key": "Hero_1_Name",
+   "Ko": "영웅 모집 1회"
+  },
+  {
+   "Key": "Hero_Shard_Desc",
+   "Ko": "영웅 조각 전용 뽑기 · 40회 안에 전설(조각 40개) 확정"
+  },
+  {
+   "Key": "Hero_Shard_Name",
+   "Ko": "영웅 모집"
+  },
+  {
+   "Key": "Log_EV_F_Ambush",
+   "Ko": "한밤중에 늑대가 기습했습니다."
+  },
+  {
+   "Key": "Log_EV_F_Cold",
+   "Ko": "대장이 감기에 걸렸습니다."
+  },
+  {
+   "Key": "Log_EV_F_Curse",
+   "Ko": "늑대 무당의 저주가 마을에 내렸습니다."
+  },
+  {
+   "Key": "Log_EV_F_Fear",
+   "Ko": "늑대 울음소리에 양들이 겁을 먹었습니다."
+  },
+  {
+   "Key": "Log_EV_F_Storm",
+   "Ko": "거센 폭풍에 울타리가 부서졌습니다."
+  },
+  {
+   "Key": "Log_EV_F_Thief",
+   "Ko": "밤사이 도둑 늑대가 창고를 털어 갔습니다."
+  },
+  {
+   "Key": "Log_EV_G_Clover",
+   "Ko": "네잎클로버를 찾았습니다! 행운이 따릅니다."
+  },
+  {
+   "Key": "Log_EV_G_Feast",
+   "Ko": "마을 잔치가 열렸습니다! 모두 기운을 되찾았습니다."
+  },
+  {
+   "Key": "Log_EV_G_Hero",
+   "Ko": "이름난 용사 {Minion}이 합류했습니다!"
+  },
+  {
+   "Key": "Log_EV_G_Promotion",
+   "Ko": "{Minion}이 승급 시험을 통과했습니다!"
+  },
+  {
+   "Key": "Log_EV_G_Supply",
+   "Ko": "숨겨진 왕국의 보급 상자를 발견했습니다!"
+  },
+  {
+   "Key": "Log_EV_G_Treasure",
+   "Ko": "땅속에 묻힌 양털 보따리를 찾았습니다!"
+  },
+  {
+   "Key": "Log_EV_N_BigMerchant",
+   "Ko": "늑대 두목이 쓰러지자 상인들이 몰려왔습니다."
+  },
+  {
+   "Key": "Log_EV_N_Harvest",
+   "Ko": "양털을 깎아 시장에 팔았습니다."
+  },
+  {
+   "Key": "Log_EV_N_Merchant",
+   "Ko": "떠돌이 양털 상인을 만났습니다. 무엇을 살까요?"
+  },
+  {
+   "Key": "Log_EV_N_Repair",
+   "Ko": "마을 목수가 울타리를 손봐 주었습니다."
+  },
+  {
+   "Key": "Log_EV_N_Rest",
+   "Ko": "모닥불 앞에서 푹 쉬었습니다."
+  },
+  {
+   "Key": "Log_EV_N_Stone",
+   "Ko": "오래된 비석에서 새로운 힘이 느껴집니다."
+  },
+  {
+   "Key": "Log_EV_N_Summon",
+   "Ko": "길을 잃은 {Minion}이 마을에 합류했습니다."
+  },
+  {
+   "Key": "Log_EV_S_Depart",
+   "Ko": "어서 오세요, 대장! 함께 싸울 양을 골라 주세요."
+  },
+  {
+   "Key": "MS_A_Fusion_Desc",
+   "Ko": "선택지 트리 4단계 (조합) 카드"
+  },
+  {
+   "Key": "MS_A_Tier3_Desc",
+   "Ko": "선택지 트리 3단계 (완성) 카드"
+  },
+  {
+   "Key": "MS_D_Ad_Desc",
+   "Ko": "보상형 광고 아무거나"
+  },
+  {
+   "Key": "MS_D_All_Desc",
+   "Ko": "위 일일 미션 6개 보상 받기"
+  },
+  {
+   "Key": "MS_D_Choice_Desc",
+   "Ko": "런 안 선택지 (출정 포함)"
+  },
+  {
+   "Key": "MS_D_Growth_Desc",
+   "Ko": "영웅 레벨업 · 훈련 · 각성 · 장비 강화 · 미니언 레벨업 · 특성"
+  },
+  {
+   "Key": "MS_D_Kill_Desc",
+   "Ko": "양떼 마을 한 판 ≈ 130마리"
+  },
+  {
+   "Key": "MS_D_Login_Desc",
+   "Ko": "로비에 들어오면 하루 1번"
+  },
+  {
+   "Key": "MS_D_Play_Desc",
+   "Ko": "스테이지 시작"
+  },
+  {
+   "Key": "MS_W_Gacha_Desc",
+   "Ko": "10회 뽑기는 10번"
+  },
+  {
+   "Key": "MT_Bow_Desc",
+   "Ko": "원거리 단일 · 긴 사거리"
+  },
+  {
+   "Key": "MT_Bow_Name",
+   "Ko": "궁수 양"
+  },
+  {
+   "Key": "MT_Gun_Desc",
+   "Ko": "원거리 연사"
+  },
+  {
+   "Key": "MT_Gun_Name",
+   "Ko": "뱅뱅 양"
+  },
+  {
+   "Key": "MT_Mage_Desc",
+   "Ko": "범위 · 상태 이상 (신규)"
+  },
+  {
+   "Key": "MT_Mage_Name",
+   "Ko": "마법사 양"
+  },
+  {
+   "Key": "MT_Medic_Desc",
+   "Ko": "바리케이드 회복 — 내구도 이월 규칙과 연결"
+  },
+  {
+   "Key": "MT_Medic_Name",
+   "Ko": "메딕 양"
+  },
+  {
+   "Key": "MT_Sword_Desc",
+   "Ko": "근거리 단일 · 바리케이드 앞 늑대 우선"
+  },
+  {
+   "Key": "MT_Sword_Name",
+   "Ko": "검사 양"
+  },
+  {
+   "Key": "Map_FrostHill_Name",
+   "Ko": "설원 라인"
+  },
+  {
+   "Key": "Map_Meadow_Name",
+   "Ko": "초원 라인"
+  },
+  {
+   "Key": "Map_ShadowForest_Name",
+   "Ko": "숲 라인"
+  },
+  {
+   "Key": "Name_BE_Boss_Roar",
+   "Ko": "공포"
+  },
+  {
+   "Key": "Name_BE_Burn_10",
+   "Ko": "화상"
+  },
+  {
+   "Key": "Name_BE_EQ_A01_1",
+   "Ko": "받는 피해 감소 +15%"
+  },
+  {
+   "Key": "Name_BE_EQ_A01_2",
+   "Ko": "받는 피해 감소 +25%"
+  },
+  {
+   "Key": "Name_BE_EQ_A01_3",
+   "Ko": "받는 피해 감소 +35%"
+  },
+  {
+   "Key": "Name_BE_EQ_A02_1",
+   "Ko": "바리케이드 최대 내구도 +10%"
+  },
+  {
+   "Key": "Name_BE_EQ_A02_2",
+   "Ko": "바리케이드 최대 내구도 +18%"
+  },
+  {
+   "Key": "Name_BE_EQ_A02_3",
+   "Ko": "바리케이드 최대 내구도 +28%"
+  },
+  {
+   "Key": "Name_BE_EQ_N01_1",
+   "Ko": "미니언 공격 속도 +30%"
+  },
+  {
+   "Key": "Name_BE_EQ_N01_2",
+   "Ko": "미니언 공격 속도 +45%"
+  },
+  {
+   "Key": "Name_BE_EQ_N01_3",
+   "Ko": "미니언 공격 속도 +65%"
+  },
+  {
+   "Key": "Name_BE_EQ_N02_1",
+   "Ko": "미니언 치명타 피해 +20%"
+  },
+  {
+   "Key": "Name_BE_EQ_N02_2",
+   "Ko": "미니언 치명타 피해 +35%"
+  },
+  {
+   "Key": "Name_BE_EQ_N02_3",
+   "Ko": "미니언 치명타 피해 +55%"
+  },
+  {
+   "Key": "Name_BE_EQ_W02_1",
+   "Ko": "보스에게 주는 미니언 피해 +15%"
+  },
+  {
+   "Key": "Name_BE_EQ_W02_2",
+   "Ko": "보스에게 주는 미니언 피해 +25%"
+  },
+  {
+   "Key": "Name_BE_EQ_W02_3",
+   "Ko": "보스에게 주는 미니언 피해 +40%"
+  },
+  {
+   "Key": "Name_BE_EQ_W03_1",
+   "Ko": "바리케이드 수리량 +20%"
+  },
+  {
+   "Key": "Name_BE_EQ_W03_2",
+   "Ko": "바리케이드 수리량 +35%"
+  },
+  {
+   "Key": "Name_BE_EQ_W03_3",
+   "Ko": "바리케이드 수리량 +55%"
+  },
+  {
+   "Key": "Name_BE_EliteRage_Atk",
+   "Ko": "분노 (공격)"
+  },
+  {
+   "Key": "Name_BE_EliteRage_Spd",
+   "Ko": "분노 (속도)"
+  },
+  {
+   "Key": "Name_BE_Freeze",
+   "Ko": "빙결"
+  },
+  {
+   "Key": "Name_BE_Hero_Captain",
+   "Ko": "지휘"
+  },
+  {
+   "Key": "Name_BE_Hero_Shield",
+   "Ko": "든든한 수비"
+  },
+  {
+   "Key": "Name_BE_Paralyze",
+   "Ko": "마비"
+  },
+  {
+   "Key": "Name_BE_Run_BowRapid",
+   "Ko": "공격 속도 +20%"
+  },
+  {
+   "Key": "Name_BE_Run_Combo_1",
+   "Ko": "고유 능력 쿨타임 -30%"
+  },
+  {
+   "Key": "Name_BE_Run_Combo_2a",
+   "Ko": "고유 능력 쿨타임 -50%"
+  },
+  {
+   "Key": "Name_BE_Run_Combo_2b",
+   "Ko": "고유 능력 대상 +2"
+  },
+  {
+   "Key": "Name_BE_Run_GunRapid",
+   "Ko": "공격 속도 +20%"
+  },
+  {
+   "Key": "Name_BE_Run_MageAmp",
+   "Ko": "공격력 +25%"
+  },
+  {
+   "Key": "Name_BE_Run_Pierce_1",
+   "Ko": "관통 +1"
+  },
+  {
+   "Key": "Name_BE_Run_Pierce_2",
+   "Ko": "모두 관통"
+  },
+  {
+   "Key": "Name_BE_Run_QuickFix_1",
+   "Ko": "수리량 +50%"
+  },
+  {
+   "Key": "Name_BE_Run_QuickFix_2",
+   "Ko": "수리량 +100%"
+  },
+  {
+   "Key": "Name_BE_Run_SteelFence_1",
+   "Ko": "최대 내구도 +50%"
+  },
+  {
+   "Key": "Name_BE_Run_SteelFence_2",
+   "Ko": "최대 내구도 +100%"
+  },
+  {
+   "Key": "Name_BE_Run_SwordTrain",
+   "Ko": "공격력 +25%"
+  },
+  {
+   "Key": "Name_BE_Run_WeakShot_1",
+   "Ko": "치명타 +15%"
+  },
+  {
+   "Key": "Name_BE_Run_WeakShot_2a",
+   "Ko": "치명타 +20%"
+  },
+  {
+   "Key": "Name_BE_Run_WeakShot_2b",
+   "Ko": "치명타 피해 +30%"
+  },
+  {
+   "Key": "Name_BE_Run_WeakShot_3",
+   "Ko": "치명타 +25%"
+  },
+  {
+   "Key": "Name_BE_SlotBlock",
+   "Ko": "칸 봉쇄"
+  },
+  {
+   "Key": "Name_BE_Slow_20",
+   "Ko": "둔화 20%"
+  },
+  {
+   "Key": "Name_BE_Stun",
+   "Ko": "기절"
+  },
+  {
+   "Key": "Name_BE_Thorns_30",
+   "Ko": "가시"
+  },
+  {
+   "Key": "Name_CH_K_Bow_1",
+   "Ko": "약점 저격"
+  },
+  {
+   "Key": "Name_CH_K_Bow_2",
+   "Ko": "정밀 조준"
+  },
+  {
+   "Key": "Name_CH_K_Bow_2S",
+   "Ko": "연속 사격"
+  },
+  {
+   "Key": "Name_CH_K_Bow_3",
+   "Ko": "저격수의 눈"
+  },
+  {
+   "Key": "Name_CH_K_Bow_F",
+   "Ko": "서리 화살"
+  },
+  {
+   "Key": "Name_CH_K_Combo_1",
+   "Ko": "연속 베기"
+  },
+  {
+   "Key": "Name_CH_K_Combo_2",
+   "Ko": "폭풍 베기"
+  },
+  {
+   "Key": "Name_CH_K_Explosion_1",
+   "Ko": "폭발 공격"
+  },
+  {
+   "Key": "Name_CH_K_Explosion_2",
+   "Ko": "연쇄 폭발"
+  },
+  {
+   "Key": "Name_CH_K_Frost_1",
+   "Ko": "서리 오라"
+  },
+  {
+   "Key": "Name_CH_K_Frost_2",
+   "Ko": "얼음 감옥"
+  },
+  {
+   "Key": "Name_CH_K_Gun_1",
+   "Ko": "착탄 폭발"
+  },
+  {
+   "Key": "Name_CH_K_Gun_2",
+   "Ko": "대구경 탄환"
+  },
+  {
+   "Key": "Name_CH_K_Gun_2S",
+   "Ko": "속사"
+  },
+  {
+   "Key": "Name_CH_K_Gun_3",
+   "Ko": "화약 과잉"
+  },
+  {
+   "Key": "Name_CH_K_Gun_F",
+   "Ko": "연쇄 폭탄"
+  },
+  {
+   "Key": "Name_CH_K_Illusion_1",
+   "Ko": "분신 발사"
+  },
+  {
+   "Key": "Name_CH_K_Illusion_2",
+   "Ko": "분신 난무"
+  },
+  {
+   "Key": "Name_CH_K_Lightning_1",
+   "Ko": "휴대용 번개"
+  },
+  {
+   "Key": "Name_CH_K_Lightning_2",
+   "Ko": "번개 폭풍"
+  },
+  {
+   "Key": "Name_CH_K_Mage_1",
+   "Ko": "번개 낙하"
+  },
+  {
+   "Key": "Name_CH_K_Mage_2",
+   "Ko": "번개 집중"
+  },
+  {
+   "Key": "Name_CH_K_Mage_2S",
+   "Ko": "마력 증폭"
+  },
+  {
+   "Key": "Name_CH_K_Mage_3",
+   "Ko": "천둥 구름"
+  },
+  {
+   "Key": "Name_CH_K_Mage_F",
+   "Ko": "뇌진 마법진"
+  },
+  {
+   "Key": "Name_CH_K_Medic_1",
+   "Ko": "긴급 치료"
+  },
+  {
+   "Key": "Name_CH_K_Medic_2",
+   "Ko": "응급 키트"
+  },
+  {
+   "Key": "Name_CH_K_Medic_2S",
+   "Ko": "붕대 감기"
+  },
+  {
+   "Key": "Name_CH_K_Medic_3",
+   "Ko": "응급 처치반"
+  },
+  {
+   "Key": "Name_CH_K_Medic_F",
+   "Ko": "생명의 노래"
+  },
+  {
+   "Key": "Name_CH_K_Pierce_1",
+   "Ko": "관통 공격"
+  },
+  {
+   "Key": "Name_CH_K_Pierce_2",
+   "Ko": "관통 폭풍"
+  },
+  {
+   "Key": "Name_CH_K_QuickFix_1",
+   "Ko": "날랜 손"
+  },
+  {
+   "Key": "Name_CH_K_QuickFix_2",
+   "Ko": "망치질 충격파"
+  },
+  {
+   "Key": "Name_CH_K_Regen_1",
+   "Ko": "양털 재생"
+  },
+  {
+   "Key": "Name_CH_K_Regen_2",
+   "Ko": "대지의 축복"
+  },
+  {
+   "Key": "Name_CH_K_Shockwave_1",
+   "Ko": "충격파"
+  },
+  {
+   "Key": "Name_CH_K_Shockwave_2",
+   "Ko": "대지 진동"
+  },
+  {
+   "Key": "Name_CH_K_SteelFence_1",
+   "Ko": "강철 울타리"
+  },
+  {
+   "Key": "Name_CH_K_SteelFence_2",
+   "Ko": "가시 울타리"
+  },
+  {
+   "Key": "Name_CH_K_Sword_1",
+   "Ko": "검기 발사"
+  },
+  {
+   "Key": "Name_CH_K_Sword_2",
+   "Ko": "검기 강화"
+  },
+  {
+   "Key": "Name_CH_K_Sword_2S",
+   "Ko": "검술 수련"
+  },
+  {
+   "Key": "Name_CH_K_Sword_3",
+   "Ko": "검기 난무"
+  },
+  {
+   "Key": "Name_CH_K_Sword_F",
+   "Ko": "뇌전 검사"
+  },
+  {
+   "Key": "Name_CH_N_ST_Aspd_10",
+   "Ko": "공격 속도 +10%"
+  },
+  {
+   "Key": "Name_CH_N_ST_Atk_10",
+   "Ko": "공격력 +10%"
+  },
+  {
+   "Key": "Name_CH_N_ST_BarricadeMax_20",
+   "Ko": "울타리 최대 내구도 +20%"
+  },
+  {
+   "Key": "Name_CH_N_ST_CoinGain_20",
+   "Ko": "양털 획득 +20%"
+  },
+  {
+   "Key": "Name_CH_N_ST_Crit_5",
+   "Ko": "치명타 확률 +5%"
+  },
+  {
+   "Key": "Name_CH_N_ST_Luck_5",
+   "Ko": "행운 +5%"
+  },
+  {
+   "Key": "Name_CH_N_ST_MaxHp_15",
+   "Ko": "최대 체력 +15%"
+  },
+  {
+   "Key": "Name_CH_N_ST_MinionAspd_10",
+   "Ko": "미니언 공격 속도 +10%"
+  },
+  {
+   "Key": "Name_CH_N_ST_MinionAtk_12",
+   "Ko": "미니언 공격력 +12%"
+  },
+  {
+   "Key": "Name_CH_N_ST_MinionCrit_8",
+   "Ko": "미니언 치명타 +8%"
+  },
+  {
+   "Key": "Name_CH_N_SU_Bow",
+   "Ko": "궁수 양 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_Gun",
+   "Ko": "뱅뱅 양 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_Mage",
+   "Ko": "마법사 양 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_Medic",
+   "Ko": "메딕 양 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_Random",
+   "Ko": "미니언 소환"
+  },
+  {
+   "Key": "Name_CH_N_SU_Sword",
+   "Ko": "검사 양 합류"
+  },
+  {
+   "Key": "Name_CH_S_Bow",
+   "Ko": "궁수 양 2마리"
+  },
+  {
+   "Key": "Name_CH_S_Gun",
+   "Ko": "뱅뱅 양 2마리"
+  },
+  {
+   "Key": "Name_CH_S_Sword",
+   "Ko": "검사 양 2마리"
+  },
+  {
+   "Key": "Name_CH_U_SP_Clover",
+   "Ko": "행운의 클로버"
+  },
+  {
+   "Key": "Name_CH_U_SP_Hero",
+   "Ko": "용사 양 합류"
+  },
+  {
+   "Key": "Name_CH_U_SP_StarUp",
+   "Ko": "승급"
+  },
+  {
+   "Key": "Name_CH_U_ST_Atk_25",
+   "Ko": "공격력 +25%"
+  },
+  {
+   "Key": "Name_CH_U_ST_Crit_12",
+   "Ko": "치명타 확률 +12%"
+  },
+  {
+   "Key": "Name_CH_U_ST_Luck_15",
+   "Ko": "행운 +15%"
+  },
+  {
+   "Key": "Name_CH_U_ST_MaxHp_35",
+   "Ko": "최대 체력 +35%"
+  },
+  {
+   "Key": "Name_CH_U_ST_MinionAtk_30",
+   "Ko": "미니언 공격력 +30%"
+  },
+  {
+   "Key": "Name_EQ_A01_C",
+   "Ko": "양털 조끼"
+  },
+  {
+   "Key": "Name_EQ_A01_E",
+   "Ko": "양털 조끼"
+  },
+  {
+   "Key": "Name_EQ_A01_L",
+   "Ko": "양털 조끼"
+  },
+  {
+   "Key": "Name_EQ_A01_M",
+   "Ko": "양털 조끼"
+  },
+  {
+   "Key": "Name_EQ_A01_R",
+   "Ko": "양털 조끼"
+  },
+  {
+   "Key": "Name_EQ_A01_U",
+   "Ko": "양털 조끼"
+  },
+  {
+   "Key": "Name_EQ_A02_C",
+   "Ko": "철판 갑옷"
+  },
+  {
+   "Key": "Name_EQ_A02_E",
+   "Ko": "철판 갑옷"
+  },
+  {
+   "Key": "Name_EQ_A02_L",
+   "Ko": "철판 갑옷"
+  },
+  {
+   "Key": "Name_EQ_A02_M",
+   "Ko": "철판 갑옷"
+  },
+  {
+   "Key": "Name_EQ_A02_R",
+   "Ko": "철판 갑옷"
+  },
+  {
+   "Key": "Name_EQ_A02_U",
+   "Ko": "철판 갑옷"
+  },
+  {
+   "Key": "Name_EQ_A03_C",
+   "Ko": "뿔 방패"
+  },
+  {
+   "Key": "Name_EQ_A03_E",
+   "Ko": "뿔 방패"
+  },
+  {
+   "Key": "Name_EQ_A03_L",
+   "Ko": "뿔 방패"
+  },
+  {
+   "Key": "Name_EQ_A03_M",
+   "Ko": "뿔 방패"
+  },
+  {
+   "Key": "Name_EQ_A03_R",
+   "Ko": "뿔 방패"
+  },
+  {
+   "Key": "Name_EQ_A03_U",
+   "Ko": "뿔 방패"
+  },
+  {
+   "Key": "Name_EQ_N01_C",
+   "Ko": "방울 목걸이"
+  },
+  {
+   "Key": "Name_EQ_N01_E",
+   "Ko": "방울 목걸이"
+  },
+  {
+   "Key": "Name_EQ_N01_L",
+   "Ko": "방울 목걸이"
+  },
+  {
+   "Key": "Name_EQ_N01_M",
+   "Ko": "방울 목걸이"
+  },
+  {
+   "Key": "Name_EQ_N01_R",
+   "Ko": "방울 목걸이"
+  },
+  {
+   "Key": "Name_EQ_N01_U",
+   "Ko": "방울 목걸이"
+  },
+  {
+   "Key": "Name_EQ_N02_C",
+   "Ko": "목동의 피리"
+  },
+  {
+   "Key": "Name_EQ_N02_E",
+   "Ko": "목동의 피리"
+  },
+  {
+   "Key": "Name_EQ_N02_L",
+   "Ko": "목동의 피리"
+  },
+  {
+   "Key": "Name_EQ_N02_M",
+   "Ko": "목동의 피리"
+  },
+  {
+   "Key": "Name_EQ_N02_R",
+   "Ko": "목동의 피리"
+  },
+  {
+   "Key": "Name_EQ_N02_U",
+   "Ko": "목동의 피리"
+  },
+  {
+   "Key": "Name_EQ_R01_C",
+   "Ko": "네잎클로버 반지"
+  },
+  {
+   "Key": "Name_EQ_R01_E",
+   "Ko": "네잎클로버 반지"
+  },
+  {
+   "Key": "Name_EQ_R01_L",
+   "Ko": "네잎클로버 반지"
+  },
+  {
+   "Key": "Name_EQ_R01_M",
+   "Ko": "네잎클로버 반지"
+  },
+  {
+   "Key": "Name_EQ_R01_R",
+   "Ko": "네잎클로버 반지"
+  },
+  {
+   "Key": "Name_EQ_R01_U",
+   "Ko": "네잎클로버 반지"
+  },
+  {
+   "Key": "Name_EQ_R02_C",
+   "Ko": "사냥꾼 반지"
+  },
+  {
+   "Key": "Name_EQ_R02_E",
+   "Ko": "사냥꾼 반지"
+  },
+  {
+   "Key": "Name_EQ_R02_L",
+   "Ko": "사냥꾼 반지"
+  },
+  {
+   "Key": "Name_EQ_R02_M",
+   "Ko": "사냥꾼 반지"
+  },
+  {
+   "Key": "Name_EQ_R02_R",
+   "Ko": "사냥꾼 반지"
+  },
+  {
+   "Key": "Name_EQ_R02_U",
+   "Ko": "사냥꾼 반지"
+  },
+  {
+   "Key": "Name_EQ_W01_C",
+   "Ko": "나무 검"
+  },
+  {
+   "Key": "Name_EQ_W01_E",
+   "Ko": "나무 검"
+  },
+  {
+   "Key": "Name_EQ_W01_L",
+   "Ko": "나무 검"
+  },
+  {
+   "Key": "Name_EQ_W01_M",
+   "Ko": "나무 검"
+  },
+  {
+   "Key": "Name_EQ_W01_R",
+   "Ko": "나무 검"
+  },
+  {
+   "Key": "Name_EQ_W01_U",
+   "Ko": "나무 검"
+  },
+  {
+   "Key": "Name_EQ_W02_C",
+   "Ko": "양치기 지팡이"
+  },
+  {
+   "Key": "Name_EQ_W02_E",
+   "Ko": "양치기 지팡이"
+  },
+  {
+   "Key": "Name_EQ_W02_L",
+   "Ko": "양치기 지팡이"
+  },
+  {
+   "Key": "Name_EQ_W02_M",
+   "Ko": "양치기 지팡이"
+  },
+  {
+   "Key": "Name_EQ_W02_R",
+   "Ko": "양치기 지팡이"
+  },
+  {
+   "Key": "Name_EQ_W02_U",
+   "Ko": "양치기 지팡이"
+  },
+  {
+   "Key": "Name_EQ_W03_C",
+   "Ko": "뿔 망치"
+  },
+  {
+   "Key": "Name_EQ_W03_E",
+   "Ko": "뿔 망치"
+  },
+  {
+   "Key": "Name_EQ_W03_L",
+   "Ko": "뿔 망치"
+  },
+  {
+   "Key": "Name_EQ_W03_M",
+   "Ko": "뿔 망치"
+  },
+  {
+   "Key": "Name_EQ_W03_R",
+   "Ko": "뿔 망치"
+  },
+  {
+   "Key": "Name_EQ_W03_U",
+   "Ko": "뿔 망치"
+  },
+  {
+   "Key": "Name_Item_ChestKey_Normal",
+   "Ko": "일반 상자 열쇠"
+  },
+  {
+   "Key": "Name_Item_ChestKey_Premium",
+   "Ko": "고급 상자 열쇠"
+  },
+  {
+   "Key": "Name_Item_EquipScroll_Armor",
+   "Ko": "방어구 주문서"
+  },
+  {
+   "Key": "Name_Item_EquipScroll_Necklace",
+   "Ko": "목걸이 주문서"
+  },
+  {
+   "Key": "Name_Item_EquipScroll_Ring",
+   "Ko": "반지 주문서"
+  },
+  {
+   "Key": "Name_Item_EquipScroll_Weapon",
+   "Ko": "무기 주문서"
+  },
+  {
+   "Key": "Name_Item_Gem",
+   "Ko": "보석"
+  },
+  {
+   "Key": "Name_Item_Gold",
+   "Ko": "골드"
+  },
+  {
+   "Key": "Name_Item_HeroScroll",
+   "Ko": "영웅 주문서"
+  },
+  {
+   "Key": "Name_Item_HeroShard_10001_Captain",
+   "Ko": "대장 양 조각"
+  },
+  {
+   "Key": "Name_Item_HeroShard_10002_Shield",
+   "Ko": "방패 양 조각"
+  },
+  {
+   "Key": "Name_Item_HeroShard_10003_Carpenter",
+   "Ko": "목수 양 조각"
+  },
+  {
+   "Key": "Name_Item_MinionCard_20001_SwordSheep",
+   "Ko": "검사 양 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_20002_BowSheep",
+   "Ko": "궁수 양 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_20003_GunSheep",
+   "Ko": "뱅뱅 양 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_20004_MedicSheep",
+   "Ko": "메딕 양 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_20005_MageSheep",
+   "Ko": "마법사 양 카드"
+  },
+  {
+   "Key": "Name_Item_RunCoin",
+   "Ko": "양털"
+  },
+  {
+   "Key": "Name_Item_Stamina",
+   "Ko": "스태미나"
+  },
+  {
+   "Key": "Name_MS_A_Ad30",
+   "Ko": "광고 30번 보기"
+  },
+  {
+   "Key": "Name_MS_A_Fusion",
+   "Ko": "조합 기술 처음 얻기"
+  },
+  {
+   "Key": "Name_MS_A_Gacha200",
+   "Ko": "상자 · 모집 200번 열기"
+  },
+  {
+   "Key": "Name_MS_A_Gacha50",
+   "Ko": "상자 · 모집 50번 열기"
+  },
+  {
+   "Key": "Name_MS_A_Kill1000",
+   "Ko": "늑대 1,000마리 처치"
+  },
+  {
+   "Key": "Name_MS_A_Kill20000",
+   "Ko": "늑대 20,000마리 처치"
+  },
+  {
+   "Key": "Name_MS_A_Kill5000",
+   "Ko": "늑대 5,000마리 처치"
+  },
+  {
+   "Key": "Name_MS_A_Level05",
+   "Ko": "계정 Lv.5 달성"
+  },
+  {
+   "Key": "Name_MS_A_Level10",
+   "Ko": "계정 Lv.10 달성"
+  },
+  {
+   "Key": "Name_MS_A_Level15",
+   "Ko": "계정 Lv.15 달성"
+  },
+  {
+   "Key": "Name_MS_A_Level20",
+   "Ko": "계정 Lv.20 달성"
+  },
+  {
+   "Key": "Name_MS_A_Tier3",
+   "Ko": "3단계 기술 처음 완성"
+  },
+  {
+   "Key": "Name_MS_D_Ad",
+   "Ko": "광고 3번 보기"
+  },
+  {
+   "Key": "Name_MS_D_All",
+   "Ko": "일일 미션 모두 완료"
+  },
+  {
+   "Key": "Name_MS_D_Choice",
+   "Ko": "선택지 8번 고르기"
+  },
+  {
+   "Key": "Name_MS_D_Growth",
+   "Ko": "성장 3번 하기"
+  },
+  {
+   "Key": "Name_MS_D_Kill",
+   "Ko": "늑대 150마리 처치"
+  },
+  {
+   "Key": "Name_MS_D_Login",
+   "Ko": "출석하기"
+  },
+  {
+   "Key": "Name_MS_D_Play",
+   "Ko": "모험 2번 떠나기"
+  },
+  {
+   "Key": "Name_MS_W_Clear",
+   "Ko": "스테이지 클리어 5번"
+  },
+  {
+   "Key": "Name_MS_W_DailyAll",
+   "Ko": "일일 미션 모두 완료 5일"
+  },
+  {
+   "Key": "Name_MS_W_Gacha",
+   "Ko": "상자 · 모집 20번 열기"
+  },
+  {
+   "Key": "Name_MS_W_Login",
+   "Ko": "5일 출석"
+  },
+  {
+   "Key": "Name_MS_W_Survive",
+   "Ko": "생존 일수 합계 60일"
+  },
+  {
+   "Key": "Name_PS_Boss_Roar",
+   "Ko": "포효"
+  },
+  {
+   "Key": "Name_PS_Boss_SlotBlock",
+   "Ko": "칸 봉쇄"
+  },
+  {
+   "Key": "Name_PS_Boss_Summon",
+   "Ko": "무리 소환"
+  },
+  {
+   "Key": "Name_PS_EQ_A01_1",
+   "Ko": "양털 보호 1"
+  },
+  {
+   "Key": "Name_PS_EQ_A01_2",
+   "Ko": "양털 보호 2"
+  },
+  {
+   "Key": "Name_PS_EQ_A01_3",
+   "Ko": "양털 보호 3"
+  },
+  {
+   "Key": "Name_PS_EQ_A02_1",
+   "Ko": "철판 보강 1"
+  },
+  {
+   "Key": "Name_PS_EQ_A02_2",
+   "Ko": "철판 보강 2"
+  },
+  {
+   "Key": "Name_PS_EQ_A02_3",
+   "Ko": "철판 보강 3"
+  },
+  {
+   "Key": "Name_PS_EQ_A03_1",
+   "Ko": "뿔 방패 밀치기 1"
+  },
+  {
+   "Key": "Name_PS_EQ_A03_2",
+   "Ko": "뿔 방패 밀치기 2"
+  },
+  {
+   "Key": "Name_PS_EQ_A03_3",
+   "Ko": "뿔 방패 밀치기 3"
+  },
+  {
+   "Key": "Name_PS_EQ_N01_1",
+   "Ko": "방울 소리 1"
+  },
+  {
+   "Key": "Name_PS_EQ_N01_2",
+   "Ko": "방울 소리 2"
+  },
+  {
+   "Key": "Name_PS_EQ_N01_3",
+   "Ko": "방울 소리 3"
+  },
+  {
+   "Key": "Name_PS_EQ_N02_1",
+   "Ko": "피리 연주 1"
+  },
+  {
+   "Key": "Name_PS_EQ_N02_2",
+   "Ko": "피리 연주 2"
+  },
+  {
+   "Key": "Name_PS_EQ_N02_3",
+   "Ko": "피리 연주 3"
+  },
+  {
+   "Key": "Name_PS_EQ_R01_1",
+   "Ko": "클로버 행운 1"
+  },
+  {
+   "Key": "Name_PS_EQ_R01_2",
+   "Ko": "클로버 행운 2"
+  },
+  {
+   "Key": "Name_PS_EQ_R01_3",
+   "Ko": "클로버 행운 3"
+  },
+  {
+   "Key": "Name_PS_EQ_R02_1",
+   "Ko": "사냥꾼의 일격 1"
+  },
+  {
+   "Key": "Name_PS_EQ_R02_2",
+   "Ko": "사냥꾼의 일격 2"
+  },
+  {
+   "Key": "Name_PS_EQ_R02_3",
+   "Ko": "사냥꾼의 일격 3"
+  },
+  {
+   "Key": "Name_PS_EQ_W01_1",
+   "Ko": "관통 검기 1"
+  },
+  {
+   "Key": "Name_PS_EQ_W01_2",
+   "Ko": "관통 검기 2"
+  },
+  {
+   "Key": "Name_PS_EQ_W01_3",
+   "Ko": "관통 검기 3"
+  },
+  {
+   "Key": "Name_PS_EQ_W02_1",
+   "Ko": "양치기의 지휘 1"
+  },
+  {
+   "Key": "Name_PS_EQ_W02_2",
+   "Ko": "양치기의 지휘 2"
+  },
+  {
+   "Key": "Name_PS_EQ_W02_3",
+   "Ko": "양치기의 지휘 3"
+  },
+  {
+   "Key": "Name_PS_EQ_W03_1",
+   "Ko": "뿔 망치 수리 1"
+  },
+  {
+   "Key": "Name_PS_EQ_W03_2",
+   "Ko": "뿔 망치 수리 2"
+  },
+  {
+   "Key": "Name_PS_EQ_W03_3",
+   "Ko": "뿔 망치 수리 3"
+  },
+  {
+   "Key": "Name_PS_Elite_Rage",
+   "Ko": "분노"
+  },
+  {
+   "Key": "Name_PS_Hero_Captain",
+   "Ko": "지휘"
+  },
+  {
+   "Key": "Name_PS_Hero_Carpenter",
+   "Ko": "손재주"
+  },
+  {
+   "Key": "Name_PS_Hero_Shield",
+   "Ko": "든든한 수비"
+  },
+  {
+   "Key": "Name_PS_Run_BlastShot_1",
+   "Ko": "착탄 폭발"
+  },
+  {
+   "Key": "Name_PS_Run_BlastShot_2",
+   "Ko": "대구경 탄환"
+  },
+  {
+   "Key": "Name_PS_Run_BlastShot_3",
+   "Ko": "화약 과잉"
+  },
+  {
+   "Key": "Name_PS_Run_BowRapid",
+   "Ko": "연속 사격"
+  },
+  {
+   "Key": "Name_PS_Run_Combo_1",
+   "Ko": "연속 베기"
+  },
+  {
+   "Key": "Name_PS_Run_Combo_2",
+   "Ko": "폭풍 베기"
+  },
+  {
+   "Key": "Name_PS_Run_Explosion_1",
+   "Ko": "폭발 공격"
+  },
+  {
+   "Key": "Name_PS_Run_Explosion_2",
+   "Ko": "연쇄 폭발"
+  },
+  {
+   "Key": "Name_PS_Run_FirstAid_1",
+   "Ko": "긴급 치료"
+  },
+  {
+   "Key": "Name_PS_Run_FirstAid_2",
+   "Ko": "응급 키트"
+  },
+  {
+   "Key": "Name_PS_Run_FirstAid_3",
+   "Ko": "응급 처치반"
+  },
+  {
+   "Key": "Name_PS_Run_FirstAid_3b",
+   "Ko": "응급 처치반 (수리)"
+  },
+  {
+   "Key": "Name_PS_Run_Frost_1",
+   "Ko": "서리 오라"
+  },
+  {
+   "Key": "Name_PS_Run_Frost_2",
+   "Ko": "얼음 감옥"
+  },
+  {
+   "Key": "Name_PS_Run_Fusion_BowFrost",
+   "Ko": "서리 화살"
+  },
+  {
+   "Key": "Name_PS_Run_Fusion_GunExplosion",
+   "Ko": "연쇄 폭탄"
+  },
+  {
+   "Key": "Name_PS_Run_Fusion_MageShock",
+   "Ko": "뇌진 마법진"
+  },
+  {
+   "Key": "Name_PS_Run_Fusion_MedicRegen",
+   "Ko": "생명의 노래"
+  },
+  {
+   "Key": "Name_PS_Run_Fusion_SwordLightning",
+   "Ko": "뇌전 검사"
+  },
+  {
+   "Key": "Name_PS_Run_GunRapid",
+   "Ko": "속사"
+  },
+  {
+   "Key": "Name_PS_Run_Illusion_1",
+   "Ko": "분신 발사"
+  },
+  {
+   "Key": "Name_PS_Run_Illusion_2",
+   "Ko": "분신 난무"
+  },
+  {
+   "Key": "Name_PS_Run_Lightning_1",
+   "Ko": "휴대용 번개"
+  },
+  {
+   "Key": "Name_PS_Run_Lightning_2",
+   "Ko": "번개 폭풍"
+  },
+  {
+   "Key": "Name_PS_Run_MageAmp",
+   "Ko": "마력 증폭"
+  },
+  {
+   "Key": "Name_PS_Run_MedicBandage",
+   "Ko": "붕대 감기"
+  },
+  {
+   "Key": "Name_PS_Run_Pierce_1",
+   "Ko": "관통 공격"
+  },
+  {
+   "Key": "Name_PS_Run_Pierce_2",
+   "Ko": "관통 폭풍"
+  },
+  {
+   "Key": "Name_PS_Run_QuickFix_1",
+   "Ko": "날랜 손"
+  },
+  {
+   "Key": "Name_PS_Run_QuickFix_2",
+   "Ko": "망치질 충격파"
+  },
+  {
+   "Key": "Name_PS_Run_QuickFix_2b",
+   "Ko": "망치질 충격파 (기절)"
+  },
+  {
+   "Key": "Name_PS_Run_Regen_1",
+   "Ko": "양털 재생"
+  },
+  {
+   "Key": "Name_PS_Run_Regen_2",
+   "Ko": "대지의 축복"
+  },
+  {
+   "Key": "Name_PS_Run_Shockwave_1",
+   "Ko": "충격파"
+  },
+  {
+   "Key": "Name_PS_Run_Shockwave_2",
+   "Ko": "대지 진동"
+  },
+  {
+   "Key": "Name_PS_Run_SteelFence_1",
+   "Ko": "강철 울타리"
+  },
+  {
+   "Key": "Name_PS_Run_SteelFence_2",
+   "Ko": "가시 울타리"
+  },
+  {
+   "Key": "Name_PS_Run_SwordTrain",
+   "Ko": "검술 수련"
+  },
+  {
+   "Key": "Name_PS_Run_SwordWave_1",
+   "Ko": "검기 발사"
+  },
+  {
+   "Key": "Name_PS_Run_SwordWave_2",
+   "Ko": "검기 강화"
+  },
+  {
+   "Key": "Name_PS_Run_SwordWave_3",
+   "Ko": "검기 난무"
+  },
+  {
+   "Key": "Name_PS_Run_Thunder_1",
+   "Ko": "번개 낙하"
+  },
+  {
+   "Key": "Name_PS_Run_Thunder_2",
+   "Ko": "번개 집중"
+  },
+  {
+   "Key": "Name_PS_Run_Thunder_3",
+   "Ko": "천둥 구름"
+  },
+  {
+   "Key": "Name_PS_Run_WeakShot_1",
+   "Ko": "약점 저격"
+  },
+  {
+   "Key": "Name_PS_Run_WeakShot_2",
+   "Ko": "정밀 조준"
+  },
+  {
+   "Key": "Name_PS_Run_WeakShot_3",
+   "Ko": "저격수의 눈"
+  },
+  {
+   "Key": "Name_PS_Run_WeakShot_3b",
+   "Ko": "저격수의 눈 (추가 피해)"
+  },
+  {
+   "Key": "Necklace_Name",
+   "Ko": "목걸이"
+  },
+  {
+   "Key": "Normal_10_Name",
+   "Ko": "일반 상자 10회"
+  },
+  {
+   "Key": "Normal_1_Name",
+   "Ko": "일반 상자 1회"
+  },
+  {
+   "Key": "Normal_AD_Name",
+   "Ko": "일반 상자 광고"
+  },
+  {
+   "Key": "Premium_10_Name",
+   "Ko": "고급 상자 10회"
+  },
+  {
+   "Key": "Premium_1_Name",
+   "Ko": "고급 상자 1회"
+  },
+  {
+   "Key": "RE_Aspd_10_Name",
+   "Ko": "공격 속도 +10%"
+  },
+  {
+   "Key": "RE_AtkDown_10_2d_Name",
+   "Ko": "공격력 -10% 2일"
+  },
+  {
+   "Key": "RE_Atk_10_Name",
+   "Ko": "공격력 +10%"
+  },
+  {
+   "Key": "RE_Atk_20_Name",
+   "Ko": "공격력 +20%"
+  },
+  {
+   "Key": "RE_Atk_25_Name",
+   "Ko": "공격력 +25%"
+  },
+  {
+   "Key": "RE_BarricadeDmg_20_Name",
+   "Ko": "울타리 -20%"
+  },
+  {
+   "Key": "RE_BarricadeMax_20_Name",
+   "Ko": "울타리 최대 내구도 +20%"
+  },
+  {
+   "Key": "RE_Choice_Normal_Name",
+   "Ko": "선택지"
+  },
+  {
+   "Key": "RE_Choice_Start_Name",
+   "Ko": "출정 선택"
+  },
+  {
+   "Key": "RE_Choice_Upper_Name",
+   "Ko": "상위 선택지"
+  },
+  {
+   "Key": "RE_CoinGain_20_Name",
+   "Ko": "양털 획득 +20%"
+  },
+  {
+   "Key": "RE_CoinLoss_30_Name",
+   "Ko": "양털 -30%"
+  },
+  {
+   "Key": "RE_Coin_200_Name",
+   "Ko": "양털 +200"
+  },
+  {
+   "Key": "RE_Coin_60_Name",
+   "Ko": "양털 +60"
+  },
+  {
+   "Key": "RE_Crit_12_Name",
+   "Ko": "치명타 +12%"
+  },
+  {
+   "Key": "RE_Crit_5_Name",
+   "Ko": "치명타 +5%"
+  },
+  {
+   "Key": "RE_Heal_100_Name",
+   "Ko": "체력 100% 회복"
+  },
+  {
+   "Key": "RE_Heal_30_Name",
+   "Ko": "체력 30% 회복"
+  },
+  {
+   "Key": "RE_Heal_40_Name",
+   "Ko": "체력 40% 회복"
+  },
+  {
+   "Key": "RE_HeroDmg_10_Name",
+   "Ko": "체력 -10%"
+  },
+  {
+   "Key": "RE_Luck_15_Name",
+   "Ko": "행운 +15%"
+  },
+  {
+   "Key": "RE_Luck_5_Name",
+   "Ko": "행운 +5%"
+  },
+  {
+   "Key": "RE_MaxHpDown_5_Name",
+   "Ko": "최대 체력 -5% 영구"
+  },
+  {
+   "Key": "RE_MaxHp_15_Name",
+   "Ko": "최대 체력 +15%"
+  },
+  {
+   "Key": "RE_MaxHp_35_Name",
+   "Ko": "최대 체력 +35%"
+  },
+  {
+   "Key": "RE_MinionAspdDown_15_1d_Name",
+   "Ko": "미니언 공속 -15% 1일"
+  },
+  {
+   "Key": "RE_MinionAspd_10_Name",
+   "Ko": "미니언 공속 +10%"
+  },
+  {
+   "Key": "RE_MinionAtk_12_Name",
+   "Ko": "미니언 공격력 +12%"
+  },
+  {
+   "Key": "RE_MinionAtk_25_Name",
+   "Ko": "미니언 공격력 +25%"
+  },
+  {
+   "Key": "RE_MinionAtk_30_Name",
+   "Ko": "미니언 공격력 +30%"
+  },
+  {
+   "Key": "RE_MinionCrit_8_Name",
+   "Ko": "미니언 치명타 +8%"
+  },
+  {
+   "Key": "RE_NoFail_3d_Name",
+   "Ko": "3일간 실패 없음"
+  },
+  {
+   "Key": "RE_Repair_30_Name",
+   "Ko": "울타리 30% 수리"
+  },
+  {
+   "Key": "RE_Repair_50_Name",
+   "Ko": "울타리 50% 수리"
+  },
+  {
+   "Key": "RE_Shop_Big_Name",
+   "Ko": "상인 대목"
+  },
+  {
+   "Key": "RE_Shop_Normal_Name",
+   "Ko": "떠돌이 상인"
+  },
+  {
+   "Key": "RE_StarUp_1_Name",
+   "Ko": "미니언 1기 성급 +1"
+  },
+  {
+   "Key": "RE_Summon_Bow_1_Name",
+   "Ko": "궁수 양 1성"
+  },
+  {
+   "Key": "RE_Summon_Bow_2x_Name",
+   "Ko": "궁수 양 1성 2마리"
+  },
+  {
+   "Key": "RE_Summon_Gun_1_Name",
+   "Ko": "뱅뱅 양 1성"
+  },
+  {
+   "Key": "RE_Summon_Gun_2x_Name",
+   "Ko": "뱅뱅 양 1성 2마리"
+  },
+  {
+   "Key": "RE_Summon_Mage_1_Name",
+   "Ko": "마법사 양 1성"
+  },
+  {
+   "Key": "RE_Summon_Medic_1_Name",
+   "Ko": "메딕 양 1성"
+  },
+  {
+   "Key": "RE_Summon_Random_1_Name",
+   "Ko": "랜덤 1성 소환"
+  },
+  {
+   "Key": "RE_Summon_Random_2_Name",
+   "Ko": "랜덤 2성 소환"
+  },
+  {
+   "Key": "RE_Summon_Sword_1_Name",
+   "Ko": "검사 양 1성"
+  },
+  {
+   "Key": "RE_Summon_Sword_2x_Name",
+   "Ko": "검사 양 1성 2마리"
+  },
+  {
+   "Key": "RE_TypeAtk_Bow_20_Name",
+   "Ko": "궁수 양 공격력 +20%"
+  },
+  {
+   "Key": "RE_TypeAtk_Gun_20_Name",
+   "Ko": "뱅뱅 양 공격력 +20%"
+  },
+  {
+   "Key": "RE_TypeAtk_Sword_20_Name",
+   "Ko": "검사 양 공격력 +20%"
+  },
+  {
+   "Key": "Ring_Name",
+   "Ko": "반지"
+  },
+  {
+   "Key": "SH_Big_Name",
+   "Ko": "상인 대목"
+  },
+  {
+   "Key": "SH_Normal_Name",
+   "Ko": "떠돌이 상인"
+  },
+  {
+   "Key": "SP_D_FreeGold_Desc",
+   "Ko": "매일 1회 무료"
+  },
+  {
+   "Key": "SP_D_FreeGold_Name",
+   "Ko": "무료 골드"
+  },
+  {
+   "Key": "SP_D_HeroScroll_Desc",
+   "Ko": "골드 소모처"
+  },
+  {
+   "Key": "SP_D_HeroScroll_Name",
+   "Ko": "영웅 주문서"
+  },
+  {
+   "Key": "SP_D_Shard_Captain_Desc",
+   "Ko": "영웅 조각 획득처 (상점)"
+  },
+  {
+   "Key": "SP_D_Shard_Captain_Name",
+   "Ko": "대장 양 조각"
+  },
+  {
+   "Key": "SP_D_Shard_Carpenter_Name",
+   "Ko": "목수 양 조각"
+  },
+  {
+   "Key": "SP_D_Shard_Shield_Name",
+   "Ko": "방패 양 조각"
+  },
+  {
+   "Key": "SP_G_AdBig_Desc",
+   "Ko": "광고 1회당 보석 50 · 하루 2회 · 다시 보려면 30분 (AdPlacement.CooldownSec)"
+  },
+  {
+   "Key": "SP_G_AdBig_Name",
+   "Ko": "보석 주머니"
+  },
+  {
+   "Key": "SP_G_AdSmall_Desc",
+   "Ko": "광고 1회당 보석 25 · 하루 4회"
+  },
+  {
+   "Key": "SP_G_AdSmall_Name",
+   "Ko": "보석 한 줌"
+  },
+  {
+   "Key": "SP_S_AdStamina_Desc",
+   "Ko": "광고 1회당 스태미나 10 · 하루 3회"
+  },
+  {
+   "Key": "SP_S_AdStamina_Name",
+   "Ko": "광고 스태미나"
+  },
+  {
+   "Key": "SP_S_GemStamina_Desc",
+   "Ko": "구매할 때마다 +50 보석 (50 → 100 → 150)"
+  },
+  {
+   "Key": "SP_S_GemStamina_Name",
+   "Ko": "보석 스태미나"
+  },
+  {
+   "Key": "S_01_Name",
+   "Ko": "양떼 마을"
+  },
+  {
+   "Key": "S_02_Name",
+   "Ko": "서리 언덕"
+  },
+  {
+   "Key": "S_03_Name",
+   "Ko": "그림자 숲"
+  },
+  {
+   "Key": "TL_BarricadeHP_Desc",
+   "Ko": "바리케이드 최대 내구도 +3%"
+  },
+  {
+   "Key": "TL_BarricadeHP_Name",
+   "Ko": "튼튼한 울타리"
+  },
+  {
+   "Key": "TL_FreeReroll_Desc",
+   "Ko": "런마다 무료 선택지 리롤 +1"
+  },
+  {
+   "Key": "TL_FreeReroll_Name",
+   "Ko": "현명한 선택"
+  },
+  {
+   "Key": "TL_HeroHP_Desc",
+   "Ko": "영웅 체력 +2%"
+  },
+  {
+   "Key": "TL_HeroHP_Name",
+   "Ko": "강인함"
+  },
+  {
+   "Key": "TL_Luck_Desc",
+   "Ko": "대성공 확률 +0.5%"
+  },
+  {
+   "Key": "TL_Luck_Name",
+   "Ko": "행운"
+  },
+  {
+   "Key": "TL_MinionAttack_Desc",
+   "Ko": "미니언 공통 공격력 +2% (결정 4)"
+  },
+  {
+   "Key": "TL_MinionAttack_Name",
+   "Ko": "양떼 훈련"
+  },
+  {
+   "Key": "TL_ReviveBarricade_Desc",
+   "Ko": "광고 부활 시 울타리 회복 +5%p (기본 30%, GameRule)"
+  },
+  {
+   "Key": "TL_ReviveBarricade_Name",
+   "Ko": "재기"
+  },
+  {
+   "Key": "TL_StartRunCoin_Desc",
+   "Ko": "런 시작 양털 +20"
+  },
+  {
+   "Key": "TL_StartRunCoin_Name",
+   "Ko": "시작 양털"
+  },
+  {
+   "Key": "TL_TimeoutGuard_Desc",
+   "Ko": "시간 초과 피해 -5% (결정 5)"
+  },
+  {
+   "Key": "TL_TimeoutGuard_Name",
+   "Ko": "버티기"
+  },
+  {
+   "Key": "TL_WaveCoin_Desc",
+   "Ko": "웨이브 양털 +5%"
+  },
+  {
+   "Key": "TL_WaveCoin_Name",
+   "Ko": "양털 수확"
+  },
+  {
+   "Key": "TR_Attack_Name",
+   "Ko": "공격력 훈련"
+  },
+  {
+   "Key": "TR_CriticalChance_Name",
+   "Ko": "치명타 훈련"
+  },
+  {
+   "Key": "TR_MaxHP_Name",
+   "Ko": "체력 훈련"
+  },
+  {
+   "Key": "Weapon_Name",
+   "Ko": "무기"
+  }
+ ]
+}

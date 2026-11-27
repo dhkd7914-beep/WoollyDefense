@@ -1,0 +1,104 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using WoollyDefense.Battle;
+using WoollyDefense.Data;
+using WoollyDefense.Maps;
+using WoollyDefense.Meta;
+using WoollyDefense.Run;
+
+namespace WoollyDefense.Tests
+{
+    /// <summary>타일맵 전투 맵 — 프리팹에서 길 · 칸을 읽는지, 늑대가 길을 따라 걷고 바리케이드 앞에 줄 서는지.</summary>
+    public class MapTests
+    {
+        [OneTimeSetUp]
+        public void Setup()
+        {
+            DB.Reload();
+            Outgame.SaveEnabled = false;
+        }
+
+        [Test]
+        public void EveryMap_BakesFromTilemapPrefab()
+        {
+            foreach (var row in DB.T.BattleMap)
+            {
+                var prefab = Resources.Load<GameObject>(row.BgPrefab);
+                Assert.IsNotNull(prefab, $"{row.Key}: 맵 프리팹 없음 ({row.BgPrefab})");
+                var info = new BattleMapInfo { Key = row.Key, PrefabPath = row.BgPrefab };
+                Assert.IsTrue(MapBaker.Bake(prefab, info, out var err), $"{row.Key}: {err}");
+                Assert.IsTrue(DB.Maps[row.Key].FromTilemap, $"{row.Key}: DB 가 타일맵을 쓰지 않음");
+
+                // 길은 한 칸씩 이어진다
+                for (int i = 1; i < info.Path.Length; i++)
+                    Assert.AreEqual(info.CellSize, Vector2.Distance(info.Path[i - 1], info.Path[i]), 1e-3, $"{row.Key}: {i}번째 길 칸이 떨어져 있음");
+                Assert.Greater(info.BarricadeDist, 2f, $"{row.Key}: 바리케이드가 스폰에 너무 가까움");
+                Assert.Less(info.BarricadeDist, info.HeroDist - 1f, $"{row.Key}: 바리케이드가 영웅에 너무 가까움");
+                Assert.AreEqual(0f, info.Hero.x, 0.01f, $"{row.Key}: 영웅이 화면 가운데가 아님");
+
+                // 스테이지가 쓰는 칸 수만큼 배치 칸이 있고, 영웅에 가까운 칸부터 채운다
+                foreach (var st in DB.StageList.Where(s => s.BattleMapKey == row.Key))
+                    Assert.GreaterOrEqual(info.Slots.Length, st.SlotCount, $"{st.Key}: 칸 부족");
+                for (int i = 1; i < info.Slots.Length; i++)
+                    Assert.LessOrEqual((info.Slots[i - 1] - info.Hero).sqrMagnitude, (info.Slots[i] - info.Hero).sqrMagnitude + 1e-4f);
+            }
+        }
+
+        [Test]
+        public void Wolves_WalkOnThePath_AndQueueAtBarricade()
+        {
+            foreach (var stage in new[] { "S_01", "S_02", "S_03" })
+            {
+                var s = new RunState(DB.Stages[stage], RunLoadout.CreateDefault(), 5) { Day = 1 };
+                s.BarricadeHp = s.BarricadeMax;
+                var w = new BattleWorld(s);
+                var map = w.Map;
+                Assert.IsTrue(map.FromTilemap, stage);
+                // 미니언 · 영웅이 못 잡도록 체력을 크게
+                var wolves = Enumerable.Range(0, 7).Select(i => w.SpawnEnemy(DB.Units["70001_Wolf"], 1000f, 1f, -0.8f - i * 0.4f)).ToList();
+                float hp0 = w.Barricades[0].Hp;
+                float maxOff = 0f;
+                string Dbg() => $"t={w.Time:0.0} bar(d={w.Barricades[0].Dist:0.0}, hp={w.Barricades[0].Hp:0}) | " +
+                                string.Join(" ", wolves.Select(e => $"[d={e.Dist:0.0} b={e.BlockIndex}]"));
+                void Run(System.Func<bool> until, float seconds)
+                {
+                    for (int t = 0; t < 60 * seconds && !w.Ended && !until(); t++)
+                    {
+                        w.Step(BattleWorld.FixedDt);
+                        foreach (var e in wolves.Where(e => !e.Dead && e.Dist >= 0f))
+                            maxOff = Mathf.Max(maxOff, Vector2.Distance(e.Pos, map.Eval(map.Project(e.Pos))));
+                    }
+                }
+
+                // 1) 바리케이드 앞에 줄을 서고 맨 앞 줄이 친다
+                Run(() => w.Barricades[0].Hp < hp0, 30f);
+                Assert.Less(w.Barricades[0].Hp, hp0, $"{stage}: 맨 앞 줄이 바리케이드를 치지 않음 {Dbg()}");
+                Run(() => false, 1.5f);
+                var queued = wolves.Where(e => !e.Dead && e.InQueue && e.BlockIndex == 0).ToList();
+                Assert.GreaterOrEqual(queued.Count, 3, $"{stage}: 바리케이드 앞 대열이 없음 {Dbg()}");
+                Assert.IsTrue(queued.All(e => e.Dist < w.Barricades[0].Dist), $"{stage}: 바리케이드를 지나친 늑대 {Dbg()}");
+
+                // 2) 바리케이드가 무너지면 다시 길을 따라 영웅 앞까지 가서 줄을 선다
+                Run(() => !w.Barricades[0].Alive, 40f);
+                Assert.IsFalse(w.Barricades[0].Alive, $"{stage}: 바리케이드가 안 무너짐 {Dbg()}");
+                Run(() => w.HeroQueue.Count >= 3, 10f);
+                Assert.GreaterOrEqual(w.HeroQueue.Count, 3, $"{stage}: 무너진 뒤 영웅 앞 대열이 없음 {Dbg()}");
+                Assert.IsTrue(w.HeroQueue.All(e => e.Dist > w.Barricades[0].Dist && e.Dist < map.HeroDist), $"{stage}: 영웅 앞 대열 위치 {Dbg()}");
+                Assert.Less(maxOff, map.CellSize * 0.5f, $"{stage}: 늑대가 길 밖으로 나감");
+            }
+        }
+
+        [Test]
+        public void TargetPriority_Front_IsFarthestAlongPath()
+        {
+            var s = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault(), 3) { Day = 1 };
+            var w = new BattleWorld(s);
+            var back = w.SpawnEnemy(DB.Units["70001_Wolf"], 10f, 1f, 2f);
+            var front = w.SpawnEnemy(DB.Units["70001_Wolf"], 10f, 1f, w.Map.BarricadeDist - 1f);
+            Assert.AreEqual(front, w.SelectTarget(w.Hero.Pos, 99f, "Front"));
+            Assert.AreEqual(front, w.FrontEnemies(1, w.Hero.Pos, 0f)[0]);
+            Assert.AreNotEqual(back, w.SelectTarget(w.Hero.Pos, 99f, "Front"));
+        }
+    }
+}

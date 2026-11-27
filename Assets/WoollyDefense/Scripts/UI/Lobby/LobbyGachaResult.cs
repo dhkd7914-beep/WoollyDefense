@@ -1,0 +1,274 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using WoollyDefense.Data;
+using WoollyDefense.Meta;
+using WoollyDefense.View;
+using LK = WoollyDefense.UI.LobbyKit;
+
+namespace WoollyDefense.UI
+{
+    /// <summary>
+    /// 뽑기 결과 (UI 기획서 p.29) — 5 × 2 그리드, 카드가 0.1초 간격으로 한 장씩 뒤집힘,
+    /// 전설 이상은 멈춤 + 빛, NEW 배지, 미니언 카드는 초록 카드 + 타입 초상. 화면을 누르면 나머지를 한 번에 연다.
+    /// </summary>
+    public static class LobbyGachaResult
+    {
+        class Slot
+        {
+            public RectTransform Root, Back, Front, Label, Glow;
+            public bool Big;
+        }
+
+        class State
+        {
+            public bool Skip;
+        }
+
+        public static void Show(GachaProductRow prod, List<GachaItem> items)
+        {
+            var root = UIK.Node("GachaResult", GameRoot.I.PopupLayer);
+            root.Fill();
+            var st = new State();
+            var dim = UIK.Box(root, new Color(0.09f, 0.06f, 0.04f, 0.95f), 0f, "Dim");
+            dim.rectTransform.Fill();
+            dim.raycastTarget = true;
+            UIK.Hit(dim.rectTransform, () => st.Skip = true);
+            // 테두리가 딱딱한 원 대신 흐릿한 빛 (화면 전체를 덮는 노란 원처럼 보이던 문제)
+            var glow = UIK.Box(root, new Color(1f, 0.8f, 0.4f, 0.22f), 0f, "Glow");
+            glow.sprite = SpriteLib.Fx("Glow");
+            glow.rectTransform.AtCenter(0f, 110f, 470f, 470f);
+
+            DB.GachaGroups.TryGetValue(prod.GachaGroup, out var g);
+            var rib = UIK.Ribbon(root, DB.Text(prod.ProductNameKey), Pal.Gold, Pal.GoldDark, 236f, 44f);
+            rib.anchoredPosition = new Vector2(0f, 248f);
+            UIK.Pop(rib, 0.7f, 0.25f);
+
+            int n = items.Count;
+            bool single = n == 1;
+            int rows = Mathf.Max(1, (n + 4) / 5);
+            var slots = new List<Slot>();
+            for (int i = 0; i < n; i++)
+            {
+                float size = single ? 86f : 56f;
+                float x = single ? 0f : ((i % 5) - 2) * 64f;
+                float y = single ? 130f : 170f - (i / 5) * 94f;
+                slots.Add(MakeSlot(root, items[i], x, y, size));
+            }
+
+            // 요약 · 버튼 (다 열린 뒤에 보임)
+            float bottom = single ? 130f - 43f - 24f : 170f - (rows - 1) * 94f - 28f - 22f;
+            var after = UIK.Node("After", root);
+            after.Fill();
+            var inner = UIK.Node("Inner", after);
+            inner.Fill();
+
+            var best = items.Where(it => !it.IsCard).OrderByDescending(it => GradeUtil.Parse(it.Grade)).FirstOrDefault();
+            string highlight = $"신규 {items.Count(it => it.IsNew)}개" + (best == null ? "" : $" · 최고 {GradeUtil.Ko(GradeUtil.Parse(best.Grade))}");
+            LK.Txt(inner, highlight, 12, Pal.Gold).rectTransform.AtCenter(0f, bottom - 62f, 330f, 18f);
+            var sum = LK.Txt(inner, Summary(items), 13, Color.white, TextAnchor.MiddleCenter, true);
+            sum.rectTransform.AtCenter(0f, bottom - 18f, 330f, 20f);
+            sum.OneLine();
+            if (g != null && g.PityCount > 0)
+            {
+                var pg = GradeUtil.Parse(g.PityGrade);
+                bool hit = items.Any(it => !it.IsCard && GradeUtil.Parse(it.Grade) >= pg);
+                string pity = $"{GradeUtil.Ko(pg)} 확정까지 {Outgame.Pity(g.GroupKey)} / {g.PityCount}" + (hit ? " (초기화)" : "");
+                LK.Txt(inner, pity, 11, Pal.Hex("d9c3a0")).rectTransform.AtCenter(0f, bottom - 40f, 330f, 16f);
+            }
+
+            float byy = bottom - 104f;
+            var ok = UIK.Button(inner, "확인", Pal.Green, Pal.GreenDark, 19, () => LK.Kill(root));
+            ok.Rt.AtCenter(-74f, byy, 134f, 52f);
+
+            bool can = Outgame.CanPull(prod, out var pay);
+            string again = prod.CostType == "AD" ? "다시 (광고)" : $"다시 {prod.PullCount}회";
+            Sprite icon;
+            string cost;
+            if (prod.CostType == "AD")
+            {
+                icon = SpriteLib.Icon("Play");
+                cost = prod.LimitCount > 0 ? $"남은 {System.Math.Max(0, prod.LimitCount - Outgame.DailyCount(prod.Key))}/{prod.LimitCount}" : "무료";
+            }
+            else if (!string.IsNullOrEmpty(prod.SubCostKey) && pay == prod.SubCostKey)
+            {
+                icon = SpriteLib.Icon("Key");
+                cost = "x" + prod.SubCostValue;
+            }
+            else
+            {
+                icon = LK.ItemSprite(prod.CostKey);
+                cost = LK.Num(prod.CostValue);
+            }
+            var re = LK.TwoLineButton(inner, again, icon, cost, Pal.Gold, Pal.GoldDark, () =>
+            {
+                LK.Kill(root);
+                LobbyShopPage.DoPull(prod);
+            }, 14f);
+            re.Rt.AtCenter(74f, byy, 134f, 52f);
+            re.SetEnabled(can);
+
+            after.gameObject.SetActive(false);
+            var skip = UIK.Button(root, "한 번에 열기", Pal.Blue, Pal.BlueDark, 14, () => st.Skip = true);
+            skip.Rt.AtCenter(0f, byy, 146f, 46f);
+            UIK.Run(Reveal(slots, after, st, skip));
+        }
+
+        static string Summary(List<GachaItem> items)
+        {
+            var parts = new List<string>();
+            for (var gr = EquipGrade.Mythic; gr >= EquipGrade.Common; gr--)
+            {
+                var g = gr;
+                int c = items.Count(it => !it.IsCard && GradeUtil.Parse(it.Grade) == g);
+                if (c > 0) parts.Add(LK.C($"{GradeUtil.Ko(g)} {c}", Color.Lerp(Pal.Grade(g), Color.white, 0.35f)));
+            }
+            int cards = items.Count(it => it.IsCard);
+            if (cards > 0) parts.Add(LK.C($"미니언 카드 {cards}", LK.GreenLight));
+            return string.Join(" · ", parts);
+        }
+
+        static Slot MakeSlot(RectTransform root, GachaItem it, float x, float y, float size)
+        {
+            var s = new Slot();
+            s.Root = UIK.Node("Card", root);
+            s.Root.AtCenter(x, y, size, size);
+            var grade = it.IsCard ? EquipGrade.Uncommon : GradeUtil.Parse(it.Grade);
+            s.Big = !it.IsCard && grade >= EquipGrade.Legendary;
+            float r = Mathf.Round(size * 0.17f);
+
+            if (s.Big)
+            {
+                var gl = UIK.Box(s.Root, Pal.Grade(grade).A(0.65f), 0f, "Glow");
+                gl.sprite = SpriteLib.Circle(64);
+                gl.rectTransform.AtCenter(0f, 0f, size * 2.1f, size * 2.1f);
+                gl.gameObject.SetActive(false);
+                s.Glow = gl.rectTransform;
+            }
+
+            var back = LK.GradeFrame(s.Root, Pal.Hex("6a4a32"), r);
+            back.Fill();
+            LK.Txt(back, "?", size * 0.45f, Pal.Hex("f0d39a"), TextAnchor.MiddleCenter, true).rectTransform.Fill(0f, 0f, 0f, 3f);
+            s.Back = back;
+
+            var front = UIK.Node("Front", s.Root);
+            front.Fill();
+            s.Front = front;
+            string label;
+            Color labelColor;
+            BuildFront(front, it, grade, size, r, out label, out labelColor);
+            front.gameObject.SetActive(false);
+
+            var lt = LK.Txt(root, label, 10.5f, labelColor, TextAnchor.MiddleCenter, true);
+            lt.rectTransform.AtCenter(x, y - size * 0.5f - 11f, 86f, 16f);
+            lt.OneLine();
+            s.Label = lt.rectTransform;
+            lt.gameObject.SetActive(false);
+            return s;
+        }
+
+        static void BuildFront(RectTransform front, GachaItem it, EquipGrade grade, float size, float r, out string label, out Color labelColor)
+        {
+            labelColor = Color.Lerp(Pal.Grade(grade), Color.white, 0.25f);
+            if (it.RewardType == "Equip" && DB.Equips.TryGetValue(it.Key, out var er))
+            {
+                var tile = LK.EquipTileRaw(front, er, 1, size, false, null);
+                tile.Fill();
+                if (it.IsNew) LK.Badge(tile, "NEW", Pal.Green, 34f, 16f).AtAnchor(1f, 1f, -8f, 0f, 34f, 16f);
+                label = GradeUtil.Ko(grade);
+                return;
+            }
+            if (it.IsCard)
+            {
+                var fr = LK.GradeFrame(front, Pal.Green, r);
+                fr.Fill();
+                LK.Avatar(fr, LK.PortraitUnit(it.Key), size * 0.7f, Pal.Hex("c9efb5"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
+                LK.Txt(fr, "카드 x" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
+                label = "미니언 카드";
+                labelColor = LK.GreenLight;
+                return;
+            }
+            var f2 = LK.GradeFrame(front, Pal.Grade(grade), r);
+            f2.Fill();
+            if (LK.IsPortraitKey(it.Key))
+            {
+                LK.Avatar(f2, LK.PortraitUnit(it.Key), size * 0.7f, Pal.Hex("e9dcff"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
+                LK.Txt(f2, "조각 x" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
+                label = GradeUtil.Ko(grade) + " 조각";
+            }
+            else
+            {
+                var ic = UIK.Pic(f2, LK.ItemSprite(it.Key), "Icon");
+                ic.rectTransform.AtCenter(0f, 3f, size * 0.6f, size * 0.6f);
+                LK.Txt(f2, "x" + LK.Short(it.Amount), Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerRight, true).rectTransform.Fill(3f, 3f, 5f, 6f);
+                label = LK.ItemName(it.Key);
+            }
+        }
+
+        static IEnumerator Reveal(List<Slot> slots, RectTransform after, State st, UIButton skip)
+        {
+            yield return Wait(0.3f, st);
+            foreach (var s in slots)
+            {
+                if (s.Root == null) yield break;
+                if (st.Skip)
+                {
+                    Open(s);
+                    continue;
+                }
+                const float d = 0.07f;
+                float e = 0f;
+                while (e < d)
+                {
+                    if (s.Root == null) yield break;
+                    e += Time.unscaledDeltaTime;
+                    s.Root.localScale = new Vector3(Mathf.Max(0f, 1f - e / d), 1f, 1f);
+                    yield return null;
+                }
+                if (s.Root == null) yield break;
+                Open(s);
+                e = 0f;
+                while (e < d)
+                {
+                    if (s.Root == null) yield break;
+                    e += Time.unscaledDeltaTime;
+                    s.Root.localScale = new Vector3(Mathf.Min(1f, e / d), 1f, 1f);
+                    yield return null;
+                }
+                if (s.Root == null) yield break;
+                s.Root.localScale = Vector3.one;
+                if (s.Big)
+                {
+                    UIK.Pop(s.Root, 1.35f, 0.3f);
+                    yield return Wait(0.6f, st);
+                }
+                else yield return Wait(0.1f, st);
+            }
+            if (after == null) yield break;
+            skip.Show(false);
+            after.gameObject.SetActive(true);
+            UIK.FadeUp(after, 10f, 0.25f);
+        }
+
+        static void Open(Slot s)
+        {
+            if (s.Root == null) return;
+            s.Root.localScale = Vector3.one;
+            s.Back.gameObject.SetActive(false);
+            s.Front.gameObject.SetActive(true);
+            s.Label.gameObject.SetActive(true);
+            if (s.Glow != null) s.Glow.gameObject.SetActive(true);
+        }
+
+        static IEnumerator Wait(float sec, State st)
+        {
+            float e = 0f;
+            while (e < sec && !st.Skip)
+            {
+                e += Time.unscaledDeltaTime;
+                yield return null;
+            }
+        }
+    }
+}

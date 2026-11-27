@@ -1,0 +1,180 @@
+{
+ "rows": [
+  {
+   "Key": "PJ_HeroSlash",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 120000,
+   "Radius": 0,
+   "MaxDistance": 80000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_HeroSlash",
+   "HitParticleKey": "FX_Hit_HeroSlash"
+  },
+  {
+   "Key": "PJ_ShieldBash",
+   "ProjectileMoveType": "Instant",
+   "ProjectileHitType": "Single",
+   "Speed": 0,
+   "Radius": 0,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_ShieldBash",
+   "HitParticleKey": "FX_Hit_ShieldBash"
+  },
+  {
+   "Key": "PJ_Hammer",
+   "ProjectileMoveType": "Arc",
+   "ProjectileHitType": "Single",
+   "Speed": 90000,
+   "Radius": 0,
+   "MaxDistance": 60000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Hammer",
+   "HitParticleKey": "FX_Hit_Hammer"
+  },
+  {
+   "Key": "PJ_SwordWave",
+   "ProjectileMoveType": "Direction",
+   "ProjectileHitType": "Single",
+   "Speed": 92000,
+   "Radius": 0,
+   "MaxDistance": 40000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_SwordWave",
+   "HitParticleKey": "FX_Hit_SwordWave"
+  },
+  {
+   "Key": "PJ_Arrow",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 152000,
+   "Radius": 0,
+   "MaxDistance": 80000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Arrow",
+   "HitParticleKey": "FX_Hit_Arrow"
+  },
+  {
+   "Key": "PJ_Bullet",
+   "ProjectileMoveType": "Direction",
+   "ProjectileHitType": "Single",
+   "Speed": 184000,
+   "Radius": 0,
+   "MaxDistance": 60000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Bullet",
+   "HitParticleKey": "FX_Hit_Bullet"
+  },
+  {
+   "Key": "PJ_Heal",
+   "ProjectileMoveType": "Instant",
+   "ProjectileHitType": "Single",
+   "Speed": 0,
+   "Radius": 0,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Heal",
+   "HitParticleKey": "FX_Hit_Heal"
+  },
+  {
+   "Key": "PJ_MagicOrb",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Area",
+   "Speed": 100000,
+   "Radius": 15000,
+   "MaxDistance": 70000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_MagicOrb",
+   "HitParticleKey": "FX_Hit_MagicOrb"
+  },
+  {
+   "Key": "PJ_Lightning",
+   "ProjectileMoveType": "Fixed",
+   "ProjectileHitType": "Single",
+   "Speed": 0,
+   "Radius": 0,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Lightning",
+   "HitParticleKey": "FX_Hit_Lightning"
+  },
+  {
+   "Key": "PJ_Explosion",
+   "ProjectileMoveType": "Fixed",
+   "ProjectileHitType": "Area",
+   "Speed": 0,
+   "Radius": 10000,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Explosion",
+   "HitParticleKey": "FX_Hit_Explosion"
+  },
+  {
+   "Key": "PJ_Illusion",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 110000,
+   "Radius": 0,
+   "MaxDistance": 80000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Illusion",
+   "HitParticleKey": "FX_Hit_Illusion"
+  },
+  {
+   "Key": "PJ_Ice",
+   "ProjectileMoveType": "Fixed",
+   "ProjectileHitType": "Single",
+   "Speed": 0,
+   "Radius": 0,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Ice",
+   "HitParticleKey": "FX_Hit_Ice"
+  },
+  {
+   "Key": "PJ_SwordWaveSkill",
+   "ProjectileMoveType": "Direction",
+   "ProjectileHitType": "Single",
+   "Speed": 100000,
+   "Radius": 0,
+   "MaxDistance": 60000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_SwordWaveSkill",
+   "HitParticleKey": "FX_Hit_SwordWaveSkill"
+  },
+  {
+   "Key": "PJ_SwordWavePierce",
+   "ProjectileMoveType": "Direction",
+   "ProjectileHitType": "Penetration",
+   "Speed": 100000,
+   "Radius": 0,
+   "MaxDistance": 100000,
+   "PenetrationCount": 99,
+   "PrefabPath": "Projectile/PJ_SwordWavePierce",
+   "HitParticleKey": "FX_Hit_SwordWavePierce"
+  },
+  {
+   "Key": "PJ_SmallBlast",
+   "ProjectileMoveType": "Fixed",
+   "ProjectileHitType": "Area",
+   "Speed": 0,
+   "Radius": 6000,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_SmallBlast",
+   "HitParticleKey": "FX_Hit_SmallBlast"
+  },
+  {
+   "Key": "PJ_Shockwave",
+   "ProjectileMoveType": "Fixed",
+   "ProjectileHitType": "Area",
+   "Speed": 0,
+   "Radius": 10000,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_Shockwave",
+   "HitParticleKey": "FX_Hit_Shockwave"
+  }
+ ]
+}

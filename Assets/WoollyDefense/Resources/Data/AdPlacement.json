@@ -1,0 +1,84 @@
+{
+ "rows": [
+  {
+   "Key": "AD_Revive",
+   "AdType": "Rewarded",
+   "DailyLimit": 0,
+   "CooldownSec": 0,
+   "ShowInLobby": false,
+   "ShowInBattle": false,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/5224354917",
+   "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
+  },
+  {
+   "Key": "AD_Reroll",
+   "AdType": "Rewarded",
+   "DailyLimit": 0,
+   "CooldownSec": 0,
+   "ShowInLobby": false,
+   "ShowInBattle": false,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/5224354917",
+   "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
+  },
+  {
+   "Key": "AD_DoubleReward",
+   "AdType": "Rewarded",
+   "DailyLimit": 0,
+   "CooldownSec": 0,
+   "ShowInLobby": false,
+   "ShowInBattle": false,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/5224354917",
+   "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
+  },
+  {
+   "Key": "AD_Stamina",
+   "AdType": "Rewarded",
+   "DailyLimit": 0,
+   "CooldownSec": 0,
+   "ShowInLobby": false,
+   "ShowInBattle": false,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/5224354917",
+   "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
+  },
+  {
+   "Key": "AD_GachaNormal",
+   "AdType": "Rewarded",
+   "DailyLimit": 0,
+   "CooldownSec": 0,
+   "ShowInLobby": false,
+   "ShowInBattle": false,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/5224354917",
+   "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
+  },
+  {
+   "Key": "AD_GemSmall",
+   "AdType": "Rewarded",
+   "DailyLimit": 0,
+   "CooldownSec": 0,
+   "ShowInLobby": false,
+   "ShowInBattle": false,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/5224354917",
+   "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
+  },
+  {
+   "Key": "AD_GemBig",
+   "AdType": "Rewarded",
+   "DailyLimit": 0,
+   "CooldownSec": 1800,
+   "ShowInLobby": false,
+   "ShowInBattle": false,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/5224354917",
+   "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
+  },
+  {
+   "Key": "BN_Top",
+   "AdType": "Banner",
+   "DailyLimit": 0,
+   "CooldownSec": 0,
+   "ShowInLobby": true,
+   "ShowInBattle": true,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/9214589741",
+   "AdUnitIos": "ca-app-pub-3940256099942544/2435281174"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "Key": "Damage",
+   "DisplayValueType": "Rate",
+   "IsPositive": false
+  },
+  {
+   "Key": "AdditionalDamage",
+   "DisplayValueType": "Rate",
+   "IsPositive": false
+  },
+  {
+   "Key": "Heal",
+   "DisplayValueType": "Rate",
+   "IsPositive": true
+  },
+  {
+   "Key": "Repair",
+   "DisplayValueType": "Rate",
+   "IsPositive": true
+  },
+  {
+   "Key": "ApplyBuff",
+   "DisplayValueType": "None",
+   "IsPositive": true
+  },
+  {
+   "Key": "Summon",
+   "DisplayValueType": "None",
+   "IsPositive": false
+  },
+  {
+   "Key": "GrantRunCoin",
+   "DisplayValueType": "Add",
+   "IsPositive": true
+  },
+  {
+   "Key": "Knockback",
+   "DisplayValueType": "Add",
+   "IsPositive": false
+  }
+ ]
+}

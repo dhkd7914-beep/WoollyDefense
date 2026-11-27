@@ -1,0 +1,40 @@
+{
+ "rows": [
+  {
+   "Key": "AB_Captain_Slash",
+   "HeroKey": "10001_Captain",
+   "AbilityType": "PowerAttack",
+   "Cooltime": 8.0,
+   "StartCooltime": 4.0,
+   "Value": 30000,
+   "ValueApplyType": "Rate",
+   "MaxCount": 0,
+   "TargetUnitKey": "",
+   "DescKey": "AB_Captain_Slash_Desc"
+  },
+  {
+   "Key": "AB_Shield_Build",
+   "HeroKey": "10002_Shield",
+   "AbilityType": "BarricadeBuild",
+   "Cooltime": 20.0,
+   "StartCooltime": 10.0,
+   "Value": 150,
+   "ValueApplyType": "Add",
+   "MaxCount": 2,
+   "TargetUnitKey": "90001_Barricade",
+   "DescKey": "AB_Shield_Build_Desc"
+  },
+  {
+   "Key": "AB_Carpenter_Repair",
+   "HeroKey": "10003_Carpenter",
+   "AbilityType": "BarricadeRepair",
+   "Cooltime": 8.0,
+   "StartCooltime": 2.0,
+   "Value": 400,
+   "ValueApplyType": "Rate",
+   "MaxCount": 0,
+   "TargetUnitKey": "90001_Barricade",
+   "DescKey": "AB_Carpenter_Repair_Desc"
+  }
+ ]
+}

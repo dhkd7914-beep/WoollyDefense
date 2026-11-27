@@ -1,0 +1,301 @@
+{
+ "rows": [
+  {
+   "Key": "EG_Start_S_Depart",
+   "GroupKey": "EG_Start",
+   "EventKey": "EV_S_Depart",
+   "Weight": 10000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Fail_F_Thief",
+   "GroupKey": "EG_Fail",
+   "EventKey": "EV_F_Thief",
+   "Weight": 2500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Fail_F_Storm",
+   "GroupKey": "EG_Fail",
+   "EventKey": "EV_F_Storm",
+   "Weight": 2500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Fail_F_Cold",
+   "GroupKey": "EG_Fail",
+   "EventKey": "EV_F_Cold",
+   "Weight": 2000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Fail_F_Ambush",
+   "GroupKey": "EG_Fail",
+   "EventKey": "EV_F_Ambush",
+   "Weight": 1500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Fail_F_Fear",
+   "GroupKey": "EG_Fail",
+   "EventKey": "EV_F_Fear",
+   "Weight": 1000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Fail_F_Curse",
+   "GroupKey": "EG_Fail",
+   "EventKey": "EV_F_Curse",
+   "Weight": 500,
+   "MinDay": 10,
+   "MaxDay": 99,
+   "MaxPerRun": 1,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Normal_N_Summon",
+   "GroupKey": "EG_Normal",
+   "EventKey": "EV_N_Summon",
+   "Weight": 3000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Normal_N_Stone",
+   "GroupKey": "EG_Normal",
+   "EventKey": "EV_N_Stone",
+   "Weight": 2000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Normal_N_Rest",
+   "GroupKey": "EG_Normal",
+   "EventKey": "EV_N_Rest",
+   "Weight": 1500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "HeroHpBelow",
+   "ConditionValue": 9000
+  },
+  {
+   "Key": "EG_Normal_N_Merchant",
+   "GroupKey": "EG_Normal",
+   "EventKey": "EV_N_Merchant",
+   "Weight": 1500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Normal_N_Repair",
+   "GroupKey": "EG_Normal",
+   "EventKey": "EV_N_Repair",
+   "Weight": 1000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "BarricadeHpBelow",
+   "ConditionValue": 9000
+  },
+  {
+   "Key": "EG_Normal_N_Harvest",
+   "GroupKey": "EG_Normal",
+   "EventKey": "EV_N_Harvest",
+   "Weight": 1000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_BeforeBoss_N_Rest",
+   "GroupKey": "EG_BeforeBoss",
+   "EventKey": "EV_N_Rest",
+   "Weight": 2500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "HeroHpBelow",
+   "ConditionValue": 9000
+  },
+  {
+   "Key": "EG_BeforeBoss_N_Repair",
+   "GroupKey": "EG_BeforeBoss",
+   "EventKey": "EV_N_Repair",
+   "Weight": 2500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "BarricadeHpBelow",
+   "ConditionValue": 9000
+  },
+  {
+   "Key": "EG_BeforeBoss_N_Merchant",
+   "GroupKey": "EG_BeforeBoss",
+   "EventKey": "EV_N_Merchant",
+   "Weight": 2000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_BeforeBoss_N_Stone",
+   "GroupKey": "EG_BeforeBoss",
+   "EventKey": "EV_N_Stone",
+   "Weight": 1500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_BeforeBoss_N_Summon",
+   "GroupKey": "EG_BeforeBoss",
+   "EventKey": "EV_N_Summon",
+   "Weight": 1500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_AfterBoss_N_BigMerchant",
+   "GroupKey": "EG_AfterBoss",
+   "EventKey": "EV_N_BigMerchant",
+   "Weight": 6000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_AfterBoss_N_Rest",
+   "GroupKey": "EG_AfterBoss",
+   "EventKey": "EV_N_Rest",
+   "Weight": 2000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "HeroHpBelow",
+   "ConditionValue": 9000
+  },
+  {
+   "Key": "EG_AfterBoss_N_Summon",
+   "GroupKey": "EG_AfterBoss",
+   "EventKey": "EV_N_Summon",
+   "Weight": 2000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Great_G_Supply",
+   "GroupKey": "EG_Great",
+   "EventKey": "EV_G_Supply",
+   "Weight": 3000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Great_G_Hero",
+   "GroupKey": "EG_Great",
+   "EventKey": "EV_G_Hero",
+   "Weight": 2000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Great_G_Feast",
+   "GroupKey": "EG_Great",
+   "EventKey": "EV_G_Feast",
+   "Weight": 1500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Great_G_Treasure",
+   "GroupKey": "EG_Great",
+   "EventKey": "EV_G_Treasure",
+   "Weight": 1500,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Great_G_Clover",
+   "GroupKey": "EG_Great",
+   "EventKey": "EV_G_Clover",
+   "Weight": 1000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 1,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Great_G_Promotion",
+   "GroupKey": "EG_Great",
+   "EventKey": "EV_G_Promotion",
+   "Weight": 1000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "HasMinion",
+   "ConditionValue": 0
+  }
+ ]
+}

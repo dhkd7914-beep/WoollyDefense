@@ -1,0 +1,67 @@
+{
+ "rows": [
+  {
+   "Key": "StatUp",
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "DisplayValueType": "Rate",
+   "IconPath": "_Atlas_Buff@StatUp"
+  },
+  {
+   "Key": "StatDown",
+   "IsPositive": false,
+   "TickTime": 0.0,
+   "DisplayValueType": "Rate",
+   "IconPath": "_Atlas_Buff@StatDown"
+  },
+  {
+   "Key": "Slow",
+   "IsPositive": false,
+   "TickTime": 0.0,
+   "DisplayValueType": "Rate",
+   "IconPath": "_Atlas_Buff@Slow"
+  },
+  {
+   "Key": "Paralyze",
+   "IsPositive": false,
+   "TickTime": 0.0,
+   "DisplayValueType": "None",
+   "IconPath": "_Atlas_Buff@Paralyze"
+  },
+  {
+   "Key": "Freeze",
+   "IsPositive": false,
+   "TickTime": 0.0,
+   "DisplayValueType": "None",
+   "IconPath": "_Atlas_Buff@Freeze"
+  },
+  {
+   "Key": "Stun",
+   "IsPositive": false,
+   "TickTime": 0.0,
+   "DisplayValueType": "None",
+   "IconPath": "_Atlas_Buff@Stun"
+  },
+  {
+   "Key": "Burn",
+   "IsPositive": false,
+   "TickTime": 0.5,
+   "DisplayValueType": "Rate",
+   "IconPath": "_Atlas_Buff@Burn"
+  },
+  {
+   "Key": "Thorns",
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "DisplayValueType": "Rate",
+   "IconPath": "_Atlas_Buff@Thorns"
+  },
+  {
+   "Key": "SlotBlock",
+   "IsPositive": false,
+   "TickTime": 0.0,
+   "DisplayValueType": "None",
+   "IconPath": "_Atlas_Buff@SlotBlock"
+  }
+ ]
+}

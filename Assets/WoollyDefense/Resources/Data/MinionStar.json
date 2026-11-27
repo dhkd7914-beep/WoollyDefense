@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "Star": 1,
+   "AttackMul": 10000,
+   "AttackSpeedMul": 10000,
+   "ScaleMul": 10000,
+   "MergeNeed": 3,
+   "SellValue": 20
+  },
+  {
+   "Star": 2,
+   "AttackMul": 24000,
+   "AttackSpeedMul": 11000,
+   "ScaleMul": 11200,
+   "MergeNeed": 3,
+   "SellValue": 70
+  },
+  {
+   "Star": 3,
+   "AttackMul": 55000,
+   "AttackSpeedMul": 12000,
+   "ScaleMul": 12400,
+   "MergeNeed": 3,
+   "SellValue": 230
+  },
+  {
+   "Star": 4,
+   "AttackMul": 120000,
+   "AttackSpeedMul": 13000,
+   "ScaleMul": 13600,
+   "MergeNeed": 3,
+   "SellValue": 760
+  },
+  {
+   "Star": 5,
+   "AttackMul": 260000,
+   "AttackSpeedMul": 14000,
+   "ScaleMul": 14800,
+   "MergeNeed": 0,
+   "SellValue": 2510
+  }
+ ]
+}

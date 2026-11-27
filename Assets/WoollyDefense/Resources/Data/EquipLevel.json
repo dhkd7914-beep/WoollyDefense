@@ -1,0 +1,2698 @@
+{
+ "rows": [
+  {
+   "Grade": "Common",
+   "Level": 1,
+   "MainBonus": 0,
+   "MaterialsKey": [],
+   "MaterialsValue": []
+  },
+  {
+   "Grade": "Common",
+   "Level": 2,
+   "MainBonus": 800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    200,
+    1
+   ]
+  },
+  {
+   "Grade": "Common",
+   "Level": 3,
+   "MainBonus": 1600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    210,
+    2
+   ]
+  },
+  {
+   "Grade": "Common",
+   "Level": 4,
+   "MainBonus": 2400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    230,
+    2
+   ]
+  },
+  {
+   "Grade": "Common",
+   "Level": 5,
+   "MainBonus": 3200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    250,
+    3
+   ]
+  },
+  {
+   "Grade": "Common",
+   "Level": 6,
+   "MainBonus": 4000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    260,
+    3
+   ]
+  },
+  {
+   "Grade": "Common",
+   "Level": 7,
+   "MainBonus": 4800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    280,
+    4
+   ]
+  },
+  {
+   "Grade": "Common",
+   "Level": 8,
+   "MainBonus": 5600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    300,
+    4
+   ]
+  },
+  {
+   "Grade": "Common",
+   "Level": 9,
+   "MainBonus": 6400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    320,
+    5
+   ]
+  },
+  {
+   "Grade": "Common",
+   "Level": 10,
+   "MainBonus": 7200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    340,
+    5
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 1,
+   "MainBonus": 0,
+   "MaterialsKey": [],
+   "MaterialsValue": []
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 2,
+   "MainBonus": 800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    300,
+    1
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 3,
+   "MainBonus": 1600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    320,
+    2
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 4,
+   "MainBonus": 2400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    340,
+    2
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 5,
+   "MainBonus": 3200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    370,
+    3
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 6,
+   "MainBonus": 4000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    390,
+    3
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 7,
+   "MainBonus": 4800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    420,
+    4
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 8,
+   "MainBonus": 5600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    450,
+    4
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 9,
+   "MainBonus": 6400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    480,
+    5
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 10,
+   "MainBonus": 7200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    520,
+    5
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 11,
+   "MainBonus": 8000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    550,
+    6
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 12,
+   "MainBonus": 8800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    590,
+    6
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 13,
+   "MainBonus": 9600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    630,
+    7
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 14,
+   "MainBonus": 10400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    680,
+    7
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 15,
+   "MainBonus": 11200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    720,
+    8
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 16,
+   "MainBonus": 12000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    770,
+    8
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 17,
+   "MainBonus": 12800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    830,
+    9
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 18,
+   "MainBonus": 13600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    890,
+    9
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 19,
+   "MainBonus": 14400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    950,
+    10
+   ]
+  },
+  {
+   "Grade": "Uncommon",
+   "Level": 20,
+   "MainBonus": 15200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1010,
+    10
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 1,
+   "MainBonus": 0,
+   "MaterialsKey": [],
+   "MaterialsValue": []
+  },
+  {
+   "Grade": "Rare",
+   "Level": 2,
+   "MainBonus": 800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    440,
+    1
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 3,
+   "MainBonus": 1600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    470,
+    2
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 4,
+   "MainBonus": 2400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    500,
+    2
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 5,
+   "MainBonus": 3200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    540,
+    3
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 6,
+   "MainBonus": 4000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    580,
+    3
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 7,
+   "MainBonus": 4800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    620,
+    4
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 8,
+   "MainBonus": 5600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    660,
+    4
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 9,
+   "MainBonus": 6400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    710,
+    5
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 10,
+   "MainBonus": 7200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    760,
+    5
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 11,
+   "MainBonus": 8000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    810,
+    6
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 12,
+   "MainBonus": 8800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    870,
+    6
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 13,
+   "MainBonus": 9600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    930,
+    7
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 14,
+   "MainBonus": 10400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    990,
+    7
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 15,
+   "MainBonus": 11200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1060,
+    8
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 16,
+   "MainBonus": 12000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1130,
+    8
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 17,
+   "MainBonus": 12800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1210,
+    9
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 18,
+   "MainBonus": 13600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1300,
+    9
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 19,
+   "MainBonus": 14400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1390,
+    10
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 20,
+   "MainBonus": 15200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1490,
+    10
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 21,
+   "MainBonus": 16000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1590,
+    11
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 22,
+   "MainBonus": 16800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1700,
+    11
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 23,
+   "MainBonus": 17600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1820,
+    12
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 24,
+   "MainBonus": 18400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1950,
+    12
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 25,
+   "MainBonus": 19200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2090,
+    13
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 26,
+   "MainBonus": 20000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2230,
+    13
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 27,
+   "MainBonus": 20800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2390,
+    14
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 28,
+   "MainBonus": 21600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2560,
+    14
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 29,
+   "MainBonus": 22400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2730,
+    15
+   ]
+  },
+  {
+   "Grade": "Rare",
+   "Level": 30,
+   "MainBonus": 23200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2930,
+    15
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 1,
+   "MainBonus": 0,
+   "MaterialsKey": [],
+   "MaterialsValue": []
+  },
+  {
+   "Grade": "Epic",
+   "Level": 2,
+   "MainBonus": 800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    640,
+    1
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 3,
+   "MainBonus": 1600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    680,
+    2
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 4,
+   "MainBonus": 2400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    730,
+    2
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 5,
+   "MainBonus": 3200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    780,
+    3
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 6,
+   "MainBonus": 4000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    840,
+    3
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 7,
+   "MainBonus": 4800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    900,
+    4
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 8,
+   "MainBonus": 5600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    960,
+    4
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 9,
+   "MainBonus": 6400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1030,
+    5
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 10,
+   "MainBonus": 7200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1100,
+    5
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 11,
+   "MainBonus": 8000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1180,
+    6
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 12,
+   "MainBonus": 8800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1260,
+    6
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 13,
+   "MainBonus": 9600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1350,
+    7
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 14,
+   "MainBonus": 10400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1440,
+    7
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 15,
+   "MainBonus": 11200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1540,
+    8
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 16,
+   "MainBonus": 12000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1650,
+    8
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 17,
+   "MainBonus": 12800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1770,
+    9
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 18,
+   "MainBonus": 13600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1890,
+    9
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 19,
+   "MainBonus": 14400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2020,
+    10
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 20,
+   "MainBonus": 15200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2160,
+    10
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 21,
+   "MainBonus": 16000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2310,
+    11
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 22,
+   "MainBonus": 16800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2480,
+    11
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 23,
+   "MainBonus": 17600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2650,
+    12
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 24,
+   "MainBonus": 18400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2840,
+    12
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 25,
+   "MainBonus": 19200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3030,
+    13
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 26,
+   "MainBonus": 20000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3250,
+    13
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 27,
+   "MainBonus": 20800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3470,
+    14
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 28,
+   "MainBonus": 21600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3720,
+    14
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 29,
+   "MainBonus": 22400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3980,
+    15
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 30,
+   "MainBonus": 23200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4260,
+    15
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 31,
+   "MainBonus": 24000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4550,
+    16
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 32,
+   "MainBonus": 24800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4870,
+    16
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 33,
+   "MainBonus": 25600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    5210,
+    17
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 34,
+   "MainBonus": 26400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    5580,
+    17
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 35,
+   "MainBonus": 27200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    5970,
+    18
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 36,
+   "MainBonus": 28000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    6390,
+    18
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 37,
+   "MainBonus": 28800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    6830,
+    19
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 38,
+   "MainBonus": 29600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    7310,
+    19
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 39,
+   "MainBonus": 30400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    7820,
+    20
+   ]
+  },
+  {
+   "Grade": "Epic",
+   "Level": 40,
+   "MainBonus": 31200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    8370,
+    20
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 1,
+   "MainBonus": 0,
+   "MaterialsKey": [],
+   "MaterialsValue": []
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 2,
+   "MainBonus": 800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    900,
+    1
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 3,
+   "MainBonus": 1600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    960,
+    2
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 4,
+   "MainBonus": 2400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1030,
+    2
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 5,
+   "MainBonus": 3200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1100,
+    3
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 6,
+   "MainBonus": 4000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1180,
+    3
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 7,
+   "MainBonus": 4800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1260,
+    4
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 8,
+   "MainBonus": 5600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1350,
+    4
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 9,
+   "MainBonus": 6400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1450,
+    5
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 10,
+   "MainBonus": 7200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1550,
+    5
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 11,
+   "MainBonus": 8000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1650,
+    6
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 12,
+   "MainBonus": 8800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1770,
+    6
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 13,
+   "MainBonus": 9600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1890,
+    7
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 14,
+   "MainBonus": 10400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2030,
+    7
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 15,
+   "MainBonus": 11200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2170,
+    8
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 16,
+   "MainBonus": 12000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2320,
+    8
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 17,
+   "MainBonus": 12800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2480,
+    9
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 18,
+   "MainBonus": 13600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2660,
+    9
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 19,
+   "MainBonus": 14400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2840,
+    10
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 20,
+   "MainBonus": 15200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3040,
+    10
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 21,
+   "MainBonus": 16000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3250,
+    11
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 22,
+   "MainBonus": 16800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3480,
+    11
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 23,
+   "MainBonus": 17600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3730,
+    12
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 24,
+   "MainBonus": 18400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3990,
+    12
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 25,
+   "MainBonus": 19200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4270,
+    13
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 26,
+   "MainBonus": 20000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4570,
+    13
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 27,
+   "MainBonus": 20800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4880,
+    14
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 28,
+   "MainBonus": 21600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    5230,
+    14
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 29,
+   "MainBonus": 22400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    5590,
+    15
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 30,
+   "MainBonus": 23200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    5980,
+    15
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 31,
+   "MainBonus": 24000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    6400,
+    16
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 32,
+   "MainBonus": 24800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    6850,
+    16
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 33,
+   "MainBonus": 25600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    7330,
+    17
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 34,
+   "MainBonus": 26400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    7840,
+    17
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 35,
+   "MainBonus": 27200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    8390,
+    18
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 36,
+   "MainBonus": 28000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    8980,
+    18
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 37,
+   "MainBonus": 28800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    9610,
+    19
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 38,
+   "MainBonus": 29600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    10280,
+    19
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 39,
+   "MainBonus": 30400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    11000,
+    20
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 40,
+   "MainBonus": 31200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    11770,
+    20
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 41,
+   "MainBonus": 32000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    12600,
+    21
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 42,
+   "MainBonus": 32800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    13480,
+    21
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 43,
+   "MainBonus": 33600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    14420,
+    22
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 44,
+   "MainBonus": 34400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    15430,
+    22
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 45,
+   "MainBonus": 35200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    16510,
+    23
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 46,
+   "MainBonus": 36000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    17670,
+    23
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 47,
+   "MainBonus": 36800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    18900,
+    24
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 48,
+   "MainBonus": 37600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    20230,
+    24
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 49,
+   "MainBonus": 38400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    21640,
+    25
+   ]
+  },
+  {
+   "Grade": "Legendary",
+   "Level": 50,
+   "MainBonus": 39200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    23160,
+    25
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 1,
+   "MainBonus": 0,
+   "MaterialsKey": [],
+   "MaterialsValue": []
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 2,
+   "MainBonus": 800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1200,
+    1
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 3,
+   "MainBonus": 1600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1280,
+    2
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 4,
+   "MainBonus": 2400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1370,
+    2
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 5,
+   "MainBonus": 3200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1470,
+    3
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 6,
+   "MainBonus": 4000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1570,
+    3
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 7,
+   "MainBonus": 4800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1680,
+    4
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 8,
+   "MainBonus": 5600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1800,
+    4
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 9,
+   "MainBonus": 6400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    1930,
+    5
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 10,
+   "MainBonus": 7200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2060,
+    5
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 11,
+   "MainBonus": 8000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2210,
+    6
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 12,
+   "MainBonus": 8800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2360,
+    6
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 13,
+   "MainBonus": 9600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2530,
+    7
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 14,
+   "MainBonus": 10400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2700,
+    7
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 15,
+   "MainBonus": 11200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    2890,
+    8
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 16,
+   "MainBonus": 12000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3090,
+    8
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 17,
+   "MainBonus": 12800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3310,
+    9
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 18,
+   "MainBonus": 13600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3540,
+    9
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 19,
+   "MainBonus": 14400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    3790,
+    10
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 20,
+   "MainBonus": 15200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4060,
+    10
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 21,
+   "MainBonus": 16000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4340,
+    11
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 22,
+   "MainBonus": 16800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4640,
+    11
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 23,
+   "MainBonus": 17600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    4970,
+    12
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 24,
+   "MainBonus": 18400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    5320,
+    12
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 25,
+   "MainBonus": 19200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    5690,
+    13
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 26,
+   "MainBonus": 20000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    6090,
+    13
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 27,
+   "MainBonus": 20800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    6510,
+    14
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 28,
+   "MainBonus": 21600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    6970,
+    14
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 29,
+   "MainBonus": 22400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    7460,
+    15
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 30,
+   "MainBonus": 23200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    7980,
+    15
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 31,
+   "MainBonus": 24000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    8540,
+    16
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 32,
+   "MainBonus": 24800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    9130,
+    16
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 33,
+   "MainBonus": 25600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    9770,
+    17
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 34,
+   "MainBonus": 26400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    10460,
+    17
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 35,
+   "MainBonus": 27200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    11190,
+    18
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 36,
+   "MainBonus": 28000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    11970,
+    18
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 37,
+   "MainBonus": 28800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    12810,
+    19
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 38,
+   "MainBonus": 29600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    13710,
+    19
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 39,
+   "MainBonus": 30400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    14670,
+    20
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 40,
+   "MainBonus": 31200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    15700,
+    20
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 41,
+   "MainBonus": 32000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    16790,
+    21
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 42,
+   "MainBonus": 32800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    17970,
+    21
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 43,
+   "MainBonus": 33600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    19230,
+    22
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 44,
+   "MainBonus": 34400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    20570,
+    22
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 45,
+   "MainBonus": 35200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    22010,
+    23
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 46,
+   "MainBonus": 36000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    23550,
+    23
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 47,
+   "MainBonus": 36800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    25200,
+    24
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 48,
+   "MainBonus": 37600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    26970,
+    24
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 49,
+   "MainBonus": 38400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    28850,
+    25
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 50,
+   "MainBonus": 39200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    30870,
+    25
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 51,
+   "MainBonus": 40000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    33040,
+    26
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 52,
+   "MainBonus": 40800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    35350,
+    26
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 53,
+   "MainBonus": 41600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    37820,
+    27
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 54,
+   "MainBonus": 42400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    40470,
+    27
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 55,
+   "MainBonus": 43200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    43300,
+    28
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 56,
+   "MainBonus": 44000,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    46330,
+    28
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 57,
+   "MainBonus": 44800,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    49580,
+    29
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 58,
+   "MainBonus": 45600,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    53050,
+    29
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 59,
+   "MainBonus": 46400,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    56760,
+    30
+   ]
+  },
+  {
+   "Grade": "Mythic",
+   "Level": 60,
+   "MainBonus": 47200,
+   "MaterialsKey": [
+    "Gold",
+    "EquipScroll"
+   ],
+   "MaterialsValue": [
+    60740,
+    30
+   ]
+  }
+ ]
+}

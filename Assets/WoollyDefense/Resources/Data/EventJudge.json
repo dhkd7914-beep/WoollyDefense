@@ -1,0 +1,100 @@
+{
+ "rows": [
+  {
+   "Key": "JG_Default_Fail",
+   "JudgeGroup": "JG_Default",
+   "Result": "Fail",
+   "BaseRate": 1500,
+   "LuckMul": -5000,
+   "IsRemainder": false
+  },
+  {
+   "Key": "JG_Default_Normal",
+   "JudgeGroup": "JG_Default",
+   "Result": "Normal",
+   "BaseRate": 7500,
+   "LuckMul": 0,
+   "IsRemainder": true
+  },
+  {
+   "Key": "JG_Default_Great",
+   "JudgeGroup": "JG_Default",
+   "Result": "Great",
+   "BaseRate": 1000,
+   "LuckMul": 10000,
+   "IsRemainder": false
+  },
+  {
+   "Key": "JG_Start_Fail",
+   "JudgeGroup": "JG_Start",
+   "Result": "Fail",
+   "BaseRate": 0,
+   "LuckMul": 0,
+   "IsRemainder": false
+  },
+  {
+   "Key": "JG_Start_Normal",
+   "JudgeGroup": "JG_Start",
+   "Result": "Normal",
+   "BaseRate": 10000,
+   "LuckMul": 0,
+   "IsRemainder": true
+  },
+  {
+   "Key": "JG_Start_Great",
+   "JudgeGroup": "JG_Start",
+   "Result": "Great",
+   "BaseRate": 0,
+   "LuckMul": 0,
+   "IsRemainder": false
+  },
+  {
+   "Key": "JG_BeforeBoss_Fail",
+   "JudgeGroup": "JG_BeforeBoss",
+   "Result": "Fail",
+   "BaseRate": 1000,
+   "LuckMul": -5000,
+   "IsRemainder": false
+  },
+  {
+   "Key": "JG_BeforeBoss_Normal",
+   "JudgeGroup": "JG_BeforeBoss",
+   "Result": "Normal",
+   "BaseRate": 7500,
+   "LuckMul": 0,
+   "IsRemainder": true
+  },
+  {
+   "Key": "JG_BeforeBoss_Great",
+   "JudgeGroup": "JG_BeforeBoss",
+   "Result": "Great",
+   "BaseRate": 1500,
+   "LuckMul": 10000,
+   "IsRemainder": false
+  },
+  {
+   "Key": "JG_Safe_Fail",
+   "JudgeGroup": "JG_Safe",
+   "Result": "Fail",
+   "BaseRate": 0,
+   "LuckMul": 0,
+   "IsRemainder": false
+  },
+  {
+   "Key": "JG_Safe_Normal",
+   "JudgeGroup": "JG_Safe",
+   "Result": "Normal",
+   "BaseRate": 8000,
+   "LuckMul": 0,
+   "IsRemainder": true
+  },
+  {
+   "Key": "JG_Safe_Great",
+   "JudgeGroup": "JG_Safe",
+   "Result": "Great",
+   "BaseRate": 2000,
+   "LuckMul": 10000,
+   "IsRemainder": false
+  }
+ ]
+}

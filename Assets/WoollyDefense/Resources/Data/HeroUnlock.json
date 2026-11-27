@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "Key": "Unlock_10001_Captain",
+   "HeroKey": "10001_Captain",
+   "UnlockType": "Default",
+   "ConditionKey": "",
+   "MaterialKey": "",
+   "MaterialValue": 0
+  },
+  {
+   "Key": "Unlock_10002_Shield",
+   "HeroKey": "10002_Shield",
+   "UnlockType": "StageClear",
+   "ConditionKey": "S_01",
+   "MaterialKey": "HeroShard_10002_Shield",
+   "MaterialValue": 30
+  },
+  {
+   "Key": "Unlock_10003_Carpenter",
+   "HeroKey": "10003_Carpenter",
+   "UnlockType": "StageClear",
+   "ConditionKey": "S_02",
+   "MaterialKey": "HeroShard_10003_Carpenter",
+   "MaterialValue": 30
+  }
+ ]
+}

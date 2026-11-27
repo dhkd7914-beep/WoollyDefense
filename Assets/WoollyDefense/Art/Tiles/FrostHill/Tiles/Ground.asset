@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6e5425ce4be8054bb4658c761c5d100, type: 3}
+  m_Name: Ground
+  m_EditorClassIdentifier: WoollyDefense.Runtime::WoollyDefense.Maps.CheckerTile
+  Even:
+  - {fileID: 21300000, guid: 631ef45818050954f8dc9b5f3cd53252, type: 3}
+  - {fileID: 21300000, guid: 93cb6a3c77977304c85ab6855994c9ef, type: 3}
+  Odd:
+  - {fileID: 21300000, guid: 4a4779e0475b7114e837df9bc425adfb, type: 3}
+  - {fileID: 21300000, guid: ccb25b15374d1dc4db83163adf5fbe19, type: 3}
+  VariantEvery: 4

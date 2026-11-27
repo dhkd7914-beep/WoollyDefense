@@ -1,0 +1,392 @@
+# -*- coding: utf-8 -*-
+"""Generate UI icons, deployment markers and combat effects. Unit and map paintings are authored PNGs."""
+import os, math, shutil
+from PIL import Image, ImageDraw, ImageFilter
+
+PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RES = os.path.join(PROJ, 'Assets', 'WoollyDefense', 'Resources')
+FONT_DIRS = [os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Microsoft', 'Windows', 'Fonts'), r'C:\Windows\Fonts']
+
+OUT = '#372a21'   # 굵은 외곽선 색
+SS = 4            # 슈퍼샘플링 배율
+
+
+def mk(path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return path
+
+
+def canvas(w, h):
+    return Image.new('RGBA', (w * SS, h * SS), (0, 0, 0, 0))
+
+
+def finish(im, w, h, path):
+    im = im.resize((w, h), Image.LANCZOS)
+    im.save(mk(path))
+
+
+def S(v):
+    return int(round(v * SS))
+
+
+def poly(d, pts, fill, outline=OUT, width=6):
+    pts = [(S(x), S(y)) for x, y in pts]
+    if outline and width:
+        d.line(pts + [pts[0]], fill=outline, width=S(width), joint='curve')
+    d.polygon(pts, fill=fill)
+    if outline and width:
+        d.line(pts + [pts[0]], fill=outline, width=S(width * 0.55), joint='curve')
+
+
+def ellipse(d, cx, cy, rx, ry, fill, outline=OUT, width=6):
+    box = [S(cx - rx), S(cy - ry), S(cx + rx), S(cy + ry)]
+    if outline and width:
+        d.ellipse([box[0] - S(width / 2), box[1] - S(width / 2), box[2] + S(width / 2), box[3] + S(width / 2)], fill=outline)
+    d.ellipse(box, fill=fill)
+
+
+def rrect(d, x0, y0, x1, y1, r, fill, outline=OUT, width=6):
+    if outline and width:
+        d.rounded_rectangle([S(x0 - width / 2), S(y0 - width / 2), S(x1 + width / 2), S(y1 + width / 2)], radius=S(r + width / 2), fill=outline)
+    d.rounded_rectangle([S(x0), S(y0), S(x1), S(y1)], radius=S(r), fill=fill)
+
+
+def fonts():
+    dst = os.path.join(RES, 'Fonts')
+    os.makedirs(dst, exist_ok=True)
+    for name in ('NanumSquareRoundB.ttf', 'NanumSquareRoundEB.ttf'):
+        for d in FONT_DIRS:
+            p = os.path.join(d, name)
+            if os.path.exists(p):
+                shutil.copy(p, os.path.join(dst, name))
+                break
+        else:
+            print('!! font not found:', name)
+    print('fonts ok')
+
+
+def slot_plate():
+    for name, plus in (('SlotEmpty', True), ('SlotPlate', False)):
+        im = canvas(160, 80)
+        d = ImageDraw.Draw(im)
+        ellipse(d, 80, 43, 53, 16, (57, 45, 30, 38), outline=None)
+        if plus:
+            ellipse(d, 80, 40, 23, 14, (238, 226, 182, 200), outline=OUT, width=3)
+            d.line([(S(72), S(40)), (S(88), S(40))], fill=OUT, width=S(3))
+            d.line([(S(80), S(34)), (S(80), S(46))], fill=OUT, width=S(3))
+        finish(im, 160, 80, os.path.join(RES, 'Sprites', 'Battle', name + '.png'))
+    im = canvas(128, 48)
+    d = ImageDraw.Draw(im)
+    ellipse(d, 64, 24, 60, 20, (57, 41, 26, 72), outline=None)
+    finish(im.filter(ImageFilter.GaussianBlur(S(1))), 128, 48, os.path.join(RES, 'Sprites', 'Battle', 'Shadow.png'))
+
+
+# ---------------------------------------------------------------- icons (128px)
+def icon(name, draw_fn, size=128):
+    im = canvas(size, size)
+    d = ImageDraw.Draw(im)
+    draw_fn(d, size)
+    finish(im, size, size, os.path.join(RES, 'Sprites', 'UI', 'Icon_' + name + '.png'))
+
+
+def star_pts(cx, cy, r0, r1, n=5, rot=-90):
+    pts = []
+    for i in range(n * 2):
+        r = r0 if i % 2 == 0 else r1
+        a = math.radians(rot + i * 180 / n)
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def i_heart(d, s):
+    ellipse(d, 44, 48, 24, 24, (232, 72, 85), width=8)
+    ellipse(d, 84, 48, 24, 24, (232, 72, 85), width=8)
+    poly(d, [(22, 58), (106, 58), (64, 108)], (232, 72, 85), width=8)
+    d.ellipse([S(28), S(34), S(100), S(80)], fill=(232, 72, 85))
+    ellipse(d, 42, 44, 7, 7, (255, 170, 170), outline=None)
+
+
+def i_coin(d, s):
+    ellipse(d, 64, 64, 50, 50, (230, 169, 58), width=8)
+    ellipse(d, 64, 64, 34, 34, (255, 207, 88), outline=(214, 154, 40), width=5)
+    ellipse(d, 52, 50, 9, 9, (255, 240, 180), outline=None)
+
+
+def i_sword(d, s):
+    poly(d, [(92, 14), (112, 14), (112, 34), (52, 94), (34, 76)], (220, 228, 236), width=8)
+    poly(d, [(26, 66), (36, 56), (72, 92), (62, 102)], (160, 110, 60), width=7)
+    poly(d, [(16, 100), (30, 86), (42, 98), (28, 112)], (120, 80, 48), width=7)
+
+
+def i_gem(d, s):
+    poly(d, [(34, 22), (94, 22), (116, 50), (64, 110), (12, 50)], (176, 96, 230), width=8)
+    poly(d, [(34, 22), (94, 22), (82, 50), (46, 50)], (206, 150, 250), outline=None, width=0)
+    poly(d, [(46, 50), (82, 50), (64, 104)], (150, 72, 210), outline=None, width=0)
+
+
+def i_bolt(d, s):
+    poly(d, [(72, 8), (26, 72), (58, 72), (48, 120), (102, 52), (68, 52), (84, 8)], (74, 163, 255), width=8)
+
+
+def i_skull(d, s):
+    ellipse(d, 64, 56, 44, 40, (240, 240, 244), width=8)
+    rrect(d, 40, 76, 88, 108, 8, (240, 240, 244), width=8)
+    d.ellipse([S(30), S(40), S(60), S(70)], fill=OUT)
+    d.ellipse([S(68), S(40), S(98), S(70)], fill=OUT)
+    poly(d, [(64, 72), (56, 86), (72, 86)], OUT, outline=None, width=0)
+
+
+def i_star(d, s):
+    poly(d, star_pts(64, 68, 56, 24), (255, 205, 60), width=8)
+    poly(d, star_pts(64, 68, 30, 13), (255, 230, 130), outline=None, width=0)
+
+
+def i_gear(d, s):
+    pts = []
+    for i in range(16):
+        r = 56 if i % 2 == 0 else 42
+        a = math.radians(i * 22.5)
+        pts.append((64 + r * math.cos(a), 64 + r * math.sin(a)))
+    poly(d, pts, (236, 240, 246), width=8)
+    ellipse(d, 64, 64, 16, 16, (90, 100, 130), width=6)
+
+
+def i_lock(d, s):
+    d.arc([S(34), S(14), S(94), S(80)], 180, 360, fill=OUT, width=S(16))
+    d.arc([S(34), S(14), S(94), S(80)], 180, 360, fill=(200, 204, 214), width=S(8))
+    rrect(d, 22, 54, 106, 116, 12, (246, 196, 72), width=8)
+    ellipse(d, 64, 80, 9, 9, OUT, outline=None)
+    rrect(d, 60, 82, 68, 100, 2, OUT, outline=None, width=0)
+
+
+def i_chest(d, s):
+    rrect(d, 14, 54, 114, 112, 8, (190, 120, 66), width=8)
+    rrect(d, 14, 24, 114, 60, 20, (214, 140, 76), width=8)
+    rrect(d, 54, 46, 74, 74, 4, (250, 206, 80), width=6)
+    d.line([(S(14), S(84)), (S(114), S(84))], fill=OUT, width=S(5))
+
+
+def i_plus(d, s):
+    rrect(d, 50, 16, 78, 112, 8, (255, 255, 255), width=8)
+    rrect(d, 16, 50, 112, 78, 8, (255, 255, 255), width=8)
+    d.rounded_rectangle([S(50), S(16), S(78), S(112)], radius=S(8), fill=(255, 255, 255))
+
+
+def i_shop(d, s):
+    rrect(d, 20, 56, 108, 112, 6, (238, 222, 196), width=8)
+    rrect(d, 46, 74, 82, 112, 4, (176, 112, 70), width=6)
+    poly(d, [(10, 56), (118, 56), (104, 18), (24, 18)], (232, 90, 80), width=8)
+    for x in (38, 64, 90):
+        d.line([(S(x), S(20)), (S(x - 4 if x < 64 else x + 4 if x > 64 else x), S(55))], fill=(255, 240, 230), width=S(6))
+
+
+def i_battle(d, s):
+    for flip in (1, -1):
+        def X(x):
+            return 64 + (x - 64) * flip
+        poly(d, [(X(100), 12), (X(116), 12), (X(116), 28), (X(48), 96), (X(32), 80)], (226, 232, 240), width=7)
+        poly(d, [(X(26), 70), (X(36), 60), (X(68), 92), (X(58), 102)], (160, 110, 60), width=6)
+
+
+def i_scroll(d, s):
+    rrect(d, 24, 22, 104, 106, 10, (244, 230, 196), width=8)
+    ellipse(d, 24, 30, 12, 12, (214, 190, 150), width=6)
+    ellipse(d, 104, 98, 12, 12, (214, 190, 150), width=6)
+    for y in (48, 64, 80):
+        d.line([(S(40), S(y)), (S(88), S(y))], fill=(170, 140, 100), width=S(5))
+
+
+def i_key(d, s):
+    ellipse(d, 40, 44, 26, 26, (250, 200, 70), width=8)
+    ellipse(d, 40, 44, 9, 9, OUT, outline=None)
+    poly(d, [(56, 58), (66, 48), (114, 96), (104, 106)], (250, 200, 70), width=8)
+    poly(d, [(88, 80), (98, 70), (108, 80), (98, 90)], (250, 200, 70), width=6)
+
+
+def i_card(d, s):
+    rrect(d, 28, 12, 100, 116, 10, (110, 200, 110), width=8)
+    rrect(d, 38, 24, 90, 76, 6, (236, 250, 230), width=5)
+    poly(d, star_pts(64, 94, 13, 6), (255, 230, 120), width=4)
+
+
+def i_play(d, s):
+    ellipse(d, 64, 64, 52, 52, (60, 64, 80), width=8)
+    poly(d, [(50, 36), (50, 92), (94, 64)], (255, 255, 255), width=0, outline=None)
+
+
+def i_refresh(d, s):
+    d.arc([S(20), S(20), S(108), S(108)], 30, 300, fill=OUT, width=S(22))
+    d.arc([S(20), S(20), S(108), S(108)], 30, 300, fill=(255, 255, 255), width=S(12))
+    poly(d, [(96, 20), (118, 58), (78, 54)], (255, 255, 255), width=6)
+
+
+def i_check(d, s):
+    d.line([(S(22), S(66)), (S(52), S(96)), (S(108), S(30))], fill=OUT, width=S(28), joint='curve')
+    d.line([(S(22), S(66)), (S(52), S(96)), (S(108), S(30))], fill=(120, 220, 120), width=S(16), joint='curve')
+
+
+def i_close(d, s):
+    for a, b in (((26, 26), (102, 102)), ((102, 26), (26, 102))):
+        d.line([(S(a[0]), S(a[1])), (S(b[0]), S(b[1]))], fill=OUT, width=S(28))
+    for a, b in (((26, 26), (102, 102)), ((102, 26), (26, 102))):
+        d.line([(S(a[0]), S(a[1])), (S(b[0]), S(b[1]))], fill=(255, 255, 255), width=S(14))
+
+
+def i_shield(d, s):
+    poly(d, [(64, 10), (112, 26), (106, 76), (64, 118), (22, 76), (16, 26)], (90, 140, 220), width=8)
+    poly(d, [(64, 24), (98, 36), (94, 72), (64, 102)], (130, 180, 245), outline=None, width=0)
+
+
+def i_hammer(d, s):
+    poly(d, [(56, 50), (70, 40), (114, 104), (100, 114)], (170, 116, 66), width=7)
+    rrect(d, 14, 18, 84, 56, 8, (190, 196, 210), width=8)
+
+
+def i_clover(d, s):
+    for ox, oy in ((-22, -20), (22, -20), (-22, 20), (22, 20)):
+        ellipse(d, 64 + ox, 56 + oy, 22, 22, (90, 190, 90), width=7)
+    ellipse(d, 64, 56, 14, 14, (90, 190, 90), outline=None)
+    d.line([(S(64), S(70)), (S(76), S(118))], fill=OUT, width=S(10))
+
+
+def i_fence(d, s):
+    for x in (24, 54, 84):
+        poly(d, [(x, 110), (x, 34), (x + 10, 20), (x + 20, 34), (x + 20, 110)], (214, 146, 84), width=7)
+    rrect(d, 12, 50, 116, 62, 3, (196, 128, 70), width=6)
+    rrect(d, 12, 84, 116, 96, 3, (196, 128, 70), width=6)
+
+
+def i_hourglass(d, s):
+    poly(d, [(28, 16), (100, 16), (64, 64)], (250, 220, 150), width=8)
+    poly(d, [(64, 64), (100, 112), (28, 112)], (250, 220, 150), width=8)
+    poly(d, [(46, 112), (82, 112), (64, 84)], (230, 180, 80), outline=None, width=0)
+
+
+def i_menu(d, s):
+    for y in (32, 64, 96):
+        rrect(d, 18, y - 8, 110, y + 8, 8, (255, 255, 255), width=6)
+
+
+def i_speed(d, s):
+    poly(d, [(14, 26), (62, 64), (14, 102)], (255, 255, 255), width=7)
+    poly(d, [(62, 26), (110, 64), (62, 102)], (255, 255, 255), width=7)
+
+
+def i_arrow_down(d, s):
+    poly(d, [(40, 10), (88, 10), (88, 60), (114, 60), (64, 116), (14, 60), (40, 60)], (240, 70, 70), width=8)
+
+
+def icons():
+    for n, f in [('Heart', i_heart), ('Coin', i_coin), ('Sword', i_sword), ('Gem', i_gem), ('Bolt', i_bolt),
+                 ('Skull', i_skull), ('Star', i_star), ('Gear', i_gear), ('Lock', i_lock), ('Chest', i_chest),
+                 ('Plus', i_plus), ('Shop', i_shop), ('Battle', i_battle), ('Scroll', i_scroll), ('Key', i_key),
+                 ('Card', i_card), ('Play', i_play), ('Refresh', i_refresh), ('Check', i_check), ('Close', i_close),
+                 ('Shield', i_shield), ('Hammer', i_hammer), ('Clover', i_clover), ('Fence', i_fence),
+                 ('Hourglass', i_hourglass), ('Menu', i_menu), ('Speed', i_speed), ('ArrowDown', i_arrow_down)]:
+        if n not in {"Coin", "Gem", "Heart", "Star", "Sword", "Shield", "Chest", "Scroll"}:
+            icon(n, f)
+    print('icons ok')
+
+
+# ---------------------------------------------------------------- projectiles / fx (위쪽을 향한 모양, 코드에서 회전)
+def fx(name, w, h, fn, blur=0):
+    im = canvas(w, h)
+    d = ImageDraw.Draw(im)
+    fn(d, w, h)
+    if blur:
+        im = im.filter(ImageFilter.GaussianBlur(S(blur)))
+    finish(im, w, h, os.path.join(RES, 'Sprites', 'FX', name + '.png'))
+
+
+def crescent(color, inner=(255, 255, 255)):
+    def f(d, w, h):
+        d.pieslice([S(4), S(10), S(w - 4), S(h + 40)], 200, 340, fill=OUT)
+        d.pieslice([S(8), S(14), S(w - 8), S(h + 36)], 202, 338, fill=color)
+        d.pieslice([S(14), S(26), S(w - 14), S(h + 48)], 195, 345, fill=(0, 0, 0, 0))
+    return f
+
+
+def fx_all():
+    fx('PJ_HeroSlash', 96, 48, crescent((255, 214, 80)))
+    fx('PJ_SwordWave', 80, 40, crescent((170, 220, 255)))
+    fx('PJ_SwordWaveSkill', 112, 52, crescent((120, 200, 255)))
+    fx('PJ_SwordWavePierce', 128, 56, crescent((90, 170, 255)))
+    fx('PJ_Illusion', 80, 40, crescent((200, 160, 255)))
+
+    def arrow(d, w, h):
+        d.line([(S(w / 2), S(12)), (S(w / 2), S(h - 6))], fill=OUT, width=S(8))
+        d.line([(S(w / 2), S(12)), (S(w / 2), S(h - 6))], fill=(170, 120, 70), width=S(4))
+        poly(d, [(w / 2, 2), (w / 2 + 8, 16), (w / 2 - 8, 16)], (210, 214, 224), width=3)
+        poly(d, [(w / 2, h - 16), (w / 2 + 7, h - 2), (w / 2 - 7, h - 2)], (240, 240, 240), width=3)
+    fx('PJ_Arrow', 24, 64, arrow)
+
+    def bullet(d, w, h):
+        rrect(d, 4, 4, w - 4, h - 4, (w - 8) / 2, (255, 196, 70), width=4)
+    fx('PJ_Bullet', 20, 36, bullet)
+
+    def hammer(d, w, h):
+        poly(d, [(w / 2 - 4, 20), (w / 2 + 4, 20), (w / 2 + 4, h - 4), (w / 2 - 4, h - 4)], (170, 116, 66), width=4)
+        rrect(d, 6, 4, w - 6, 24, 4, (190, 196, 210), width=5)
+    fx('PJ_Hammer', 48, 56, hammer)
+
+    def orb(d, w, h):
+        ellipse(d, w / 2, h / 2, w / 2 - 6, h / 2 - 6, (170, 90, 240), width=5)
+        ellipse(d, w / 2 - 5, h / 2 - 5, 7, 7, (240, 210, 255), outline=None)
+    fx('PJ_MagicOrb', 48, 48, orb)
+
+    def bolt(d, w, h):
+        poly(d, [(w * 0.62, 0), (w * 0.2, h * 0.56), (w * 0.48, h * 0.56), (w * 0.36, h), (w * 0.86, h * 0.38), (w * 0.56, h * 0.38), (w * 0.74, 0)], (255, 236, 90), width=5)
+    fx('PJ_Lightning', 64, 160, bolt)
+
+    def burst(color, spikes=6):
+        def f(d, w, h):
+            poly(d, star_pts(w / 2, h / 2, w / 2 - 4, w / 2 * 0.46, spikes, -90), color, width=5)
+            ellipse(d, w / 2, h / 2, w * 0.24, h * 0.24, (255, 250, 220), outline=None)
+        return f
+    fx('PJ_Explosion', 128, 128, burst((255, 150, 60)))
+    fx('PJ_SmallBlast', 96, 96, burst((255, 190, 70), 8))
+    fx('PJ_ShieldBash', 72, 72, burst((240, 240, 255), 8))
+    fx('Hit', 64, 64, burst((255, 255, 255), 6))
+
+    def ice(d, w, h):
+        for x, hh, ww in ((w * 0.3, 0.7, 14), (w * 0.7, 0.62, 12), (w * 0.5, 0.95, 18)):
+            poly(d, [(x, h * (1 - hh)), (x + ww, h - 6), (x - ww, h - 6)], (150, 230, 255), width=5)
+    fx('PJ_Ice', 96, 96, ice)
+
+    def heal(d, w, h):
+        ellipse(d, w / 2, h / 2, w / 2 - 2, h / 2 - 2, (120, 255, 140, 90), outline=None)
+        rrect(d, w / 2 - 8, 12, w / 2 + 8, h - 12, 4, (90, 220, 110), width=5)
+        rrect(d, 12, h / 2 - 8, w - 12, h / 2 + 8, 4, (90, 220, 110), width=5)
+        d.rounded_rectangle([S(w / 2 - 8), S(12), S(w / 2 + 8), S(h - 12)], radius=S(4), fill=(90, 220, 110))
+    fx('PJ_Heal', 64, 64, heal)
+
+    def ring(d, w, h):
+        d.ellipse([S(6), S(6), S(w - 6), S(h - 6)], outline=(255, 245, 203), width=S(6))
+        d.ellipse([S(16), S(16), S(w - 16), S(h - 16)], outline=(115, 85, 54), width=S(2))
+    fx('PJ_Shockwave', 128, 128, ring)
+
+    def glow(d, w, h):
+        ellipse(d, w / 2, h / 2, w / 2 - 8, h / 2 - 8, (255, 255, 255), outline=None)
+    fx('Glow', 64, 64, glow, blur=5)
+
+    def white(d, w, h):
+        d.rectangle([0, 0, S(w), S(h)], fill=(255, 255, 255))
+    fx('White', 8, 8, white)
+
+    def ring_sel(d, w, h):
+        d.ellipse([S(4), S(4), S(w - 4), S(h - 4)], outline=(255, 230, 80), width=S(8))
+    fx('SelectRing', 128, 64, ring_sel)
+
+    def blockx(d, w, h):
+        ellipse(d, w / 2, h / 2, w / 2 - 4, h / 2 - 4, (120, 60, 180, 160), outline=(80, 30, 130), width=5)
+        for a, b in (((30, 30), (w - 30, h - 30)), ((w - 30, 30), (30, h - 30))):
+            d.line([(S(a[0]), S(a[1])), (S(b[0]), S(b[1]))], fill=(230, 200, 255), width=S(12))
+    fx('SlotBlock', 96, 96, blockx)
+    print('fx ok')
+
+
+if __name__ == '__main__':
+    fonts()
+    slot_plate()
+    icons()
+    fx_all()

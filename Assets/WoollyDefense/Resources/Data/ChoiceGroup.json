@@ -1,0 +1,63 @@
+{
+ "rows": [
+  {
+   "Key": "CG_Start",
+   "PoolKeys": [
+    "PL_Start"
+   ],
+   "Grade": "Normal",
+   "CardCount": 3,
+   "MinTier": 0,
+   "MaxTier": 0,
+   "FollowUpSlots": 0,
+   "RibbonStyle": "Normal",
+   "RerollType": "None",
+   "RerollLimit": 0
+  },
+  {
+   "Key": "CG_Normal",
+   "PoolKeys": [
+    "PL_Normal",
+    "PL_Skill"
+   ],
+   "Grade": "Normal",
+   "CardCount": 3,
+   "MinTier": 1,
+   "MaxTier": 3,
+   "FollowUpSlots": 1,
+   "RibbonStyle": "Normal",
+   "RerollType": "AD",
+   "RerollLimit": 1
+  },
+  {
+   "Key": "CG_Upper",
+   "PoolKeys": [
+    "PL_Upper",
+    "PL_Skill"
+   ],
+   "Grade": "Upper",
+   "CardCount": 3,
+   "MinTier": 2,
+   "MaxTier": 4,
+   "FollowUpSlots": 1,
+   "RibbonStyle": "Gold",
+   "RerollType": "AD",
+   "RerollLimit": 1
+  },
+  {
+   "Key": "CG_Boss",
+   "PoolKeys": [
+    "PL_Upper",
+    "PL_Skill"
+   ],
+   "Grade": "Upper",
+   "CardCount": 3,
+   "MinTier": 2,
+   "MaxTier": 4,
+   "FollowUpSlots": 1,
+   "RibbonStyle": "Gold",
+   "RerollType": "AD",
+   "RerollLimit": 1
+  }
+ ]
+}

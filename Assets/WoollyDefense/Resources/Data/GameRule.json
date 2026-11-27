@@ -1,0 +1,249 @@
+{
+ "rows": [
+  {
+   "Key": "DefenseFormula",
+   "Category": "Battle",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "Subtract"
+  },
+  {
+   "Key": "MinDamage",
+   "Category": "Battle",
+   "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "EnemyQueueRows",
+   "Category": "Battle",
+   "IntValue": 3,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "EnemyQueueSpacing",
+   "Category": "Battle",
+   "IntValue": 6000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "KnockbackBossImmune",
+   "Category": "Battle",
+   "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "BossCCDiminish",
+   "Category": "Battle",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "10000, 5000, 2500"
+  },
+  {
+   "Key": "BossCCImmuneTime",
+   "Category": "Battle",
+   "IntValue": 0,
+   "FloatValue": 4.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "BossCCResetTime",
+   "Category": "Battle",
+   "IntValue": 0,
+   "FloatValue": 8.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "ExtraBarricadeCarryOver",
+   "Category": "Battle",
+   "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SpeedOptions",
+   "Category": "Battle",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "10000, 20000"
+  },
+  {
+   "Key": "SpeedUnlockAccountLevel",
+   "Category": "Battle",
+   "IntValue": 3,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "ReviveCount",
+   "Category": "Run",
+   "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "ReviveHpRate",
+   "Category": "Run",
+   "IntValue": 10000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "ReviveBarricadeRate",
+   "Category": "Run",
+   "IntValue": 3000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "ReviveRestart",
+   "Category": "Run",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "RestartWave"
+  },
+  {
+   "Key": "AccountExpPerDay",
+   "Category": "Outgame",
+   "IntValue": 2,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "StaminaRefundOnDefeat",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "GachaCardCountsPity",
+   "Category": "Outgame",
+   "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "BulkMergeEquipped",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "Exclude"
+  },
+  {
+   "Key": "BulkMergeOrder",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "LowGradeFirst"
+  },
+  {
+   "Key": "AutoNextDay",
+   "Category": "UI",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "JudgeSkip",
+   "Category": "UI",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "LogKeepScope",
+   "Category": "UI",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "Day"
+  },
+  {
+   "Key": "SpeedButtonPos",
+   "Category": "UI",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "TopHUD"
+  },
+  {
+   "Key": "MinionInfoInput",
+   "Category": "UI",
+   "IntValue": 0,
+   "FloatValue": 0.4,
+   "StrValue": "LongPress"
+  },
+  {
+   "Key": "TallScreenMode",
+   "Category": "UI",
+   "IntValue": 0,
+   "FloatValue": 1.15,
+   "StrValue": "ExpandBattle"
+  },
+  {
+   "Key": "TextAutoShrinkMin",
+   "Category": "UI",
+   "IntValue": 8000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "BannerGapDp",
+   "Category": "UI",
+   "IntValue": 6,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "BannerSimHeightDp",
+   "Category": "UI",
+   "IntValue": 50,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "AdMobAppIdAndroid",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "ca-app-pub-3940256099942544~3347511713"
+  },
+  {
+   "Key": "AdMobAppIdIos",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "ca-app-pub-3940256099942544~1458002511"
+  },
+  {
+   "Key": "AdMobTestMode",
+   "Category": "Outgame",
+   "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "AdMobChildDirected",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "AdMobMaxRating",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "T"
+  },
+  {
+   "Key": "AdLoadTimeoutSec",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 8.0,
+   "StrValue": ""
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "rows": [
+  {
+   "Key": "WR_Normal",
+   "WaveType": "Normal",
+   "Duration": 40,
+   "VictoryCondition": "AllEnemyDead",
+   "TimeoutRule": "RemainCountDamage",
+   "ReachRule": "EngageHero",
+   "BossFailRule": "None",
+   "BossFailDamageRate": 0,
+   "GiveRewardOnFail": true,
+   "RewardChoiceGroup": "",
+   "TimerUI": "TimerFill"
+  },
+  {
+   "Key": "WR_Elite",
+   "WaveType": "Elite",
+   "Duration": 45,
+   "VictoryCondition": "AllEnemyDead",
+   "TimeoutRule": "RemainCountDamage",
+   "ReachRule": "EngageHero",
+   "BossFailRule": "None",
+   "BossFailDamageRate": 0,
+   "GiveRewardOnFail": true,
+   "RewardChoiceGroup": "",
+   "TimerUI": "TimerFill"
+  },
+  {
+   "Key": "WR_Boss",
+   "WaveType": "Boss",
+   "Duration": 60,
+   "VictoryCondition": "BossDead",
+   "TimeoutRule": "RemainCountDamage",
+   "ReachRule": "EngageHero",
+   "BossFailRule": "BigDamage",
+   "BossFailDamageRate": 3000,
+   "GiveRewardOnFail": true,
+   "RewardChoiceGroup": "CG_Boss",
+   "TimerUI": "TimerDrain"
+  },
+  {
+   "Key": "WR_FinalBoss",
+   "WaveType": "FinalBoss",
+   "Duration": 75,
+   "VictoryCondition": "BossDead",
+   "TimeoutRule": "RemainCountDamage",
+   "ReachRule": "EngageHero",
+   "BossFailRule": "Defeat",
+   "BossFailDamageRate": 0,
+   "GiveRewardOnFail": false,
+   "RewardChoiceGroup": "",
+   "TimerUI": "TimerDrain"
+  }
+ ]
+}

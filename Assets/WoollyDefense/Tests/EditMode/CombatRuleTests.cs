@@ -1,0 +1,372 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using WoollyDefense.Battle;
+using WoollyDefense.Data;
+using WoollyDefense.Meta;
+using WoollyDefense.Run;
+
+namespace WoollyDefense.Tests
+{
+    /// <summary>데이터 테이블 v0.4 참조 무결성 + 전투 기획서 v0.2 의 예시 수치를 그대로 검증한다.</summary>
+    public class CombatRuleTests
+    {
+        [OneTimeSetUp]
+        public void Setup()
+        {
+            DB.Load();
+            Outgame.SaveEnabled = false;
+        }
+
+        static RunState NewRun(string stage = "S_01", int day = 1, string hero = "10001_Captain", int seed = 7)
+        {
+            var s = new RunState(DB.Stages[stage], RunLoadout.CreateDefault(hero), seed) { Day = day };
+            return s;
+        }
+
+        // ------------------------------------------------------------------ 데이터
+
+        [Test]
+        public void Tables_RowCountsMatchGuide()
+        {
+            Assert.AreEqual(16, DB.T.UnitData.Length);
+            Assert.AreEqual(55, DB.T.StageDay.Length);
+            Assert.AreEqual(154, DB.T.WaveGroup.Length);
+            // 선택지 트리 v0.5 — 미니언 계열 강화 · 보조 · 완성 · 조합 기술 15종, 기술 트리 카드 · 타입 소환 카드 추가
+            Assert.AreEqual(85, DB.T.PassiveSkill.Length);
+            Assert.AreEqual(101, DB.T.SkillEffect.Length);
+            Assert.AreEqual(72, DB.T.Choice.Length);
+            Assert.AreEqual(60, DB.T.Equip.Length);
+        }
+
+        [Test]
+        public void Tables_AllReferencesResolve()
+        {
+            var errors = new List<string>();
+            foreach (var d in DB.T.StageDay)
+            {
+                if (!DB.WaveRules.ContainsKey(d.WaveRuleKey)) errors.Add("WaveRule " + d.WaveRuleKey);
+                if (!DB.WaveGroups.ContainsKey(d.WaveGroupKey)) errors.Add("WaveGroup " + d.WaveGroupKey);
+                if (!DB.EventPools.ContainsKey(d.EventPoolKey)) errors.Add("EventPool " + d.EventPoolKey);
+            }
+            foreach (var g in DB.T.WaveGroup) if (!DB.Units.ContainsKey(g.UnitKey)) errors.Add("Unit " + g.UnitKey);
+            foreach (var e in DB.T.Event) foreach (var k in e.EffectKeys) if (!DB.RunEffects.ContainsKey(k)) errors.Add("RunEffect " + k);
+            foreach (var g in DB.T.EventGroup) if (!DB.Events.ContainsKey(g.EventKey)) errors.Add("Event " + g.EventKey);
+            foreach (var c in DB.T.Choice)
+            {
+                if (!string.IsNullOrEmpty(c.SkillKey) && !DB.Skills.ContainsKey(c.SkillKey)) errors.Add("Skill " + c.SkillKey);
+                foreach (var k in c.ReplaceSkills) if (!DB.Skills.ContainsKey(k)) errors.Add("Replace " + k);
+                foreach (var k in c.RequireChoices.Concat(c.RequireAnyChoices).Concat(c.ExcludeChoices)) if (!DB.Choices.ContainsKey(k)) errors.Add("Choice " + c.Key + " → " + k);
+                foreach (var k in c.EffectKeys) if (!DB.RunEffects.ContainsKey(k)) errors.Add("RunEffect " + k);
+            }
+            foreach (var s in DB.T.PassiveSkill)
+            {
+                foreach (var k in s.EffectKeys) if (!DB.SkillEffects.ContainsKey(k)) errors.Add("SkillEffect " + k);
+                foreach (var k in s.LinkedSkills) if (!DB.Skills.ContainsKey(k)) errors.Add("Linked " + k);
+                if (!string.IsNullOrEmpty(s.ProjectileKey) && !DB.Projectiles.ContainsKey(s.ProjectileKey)) errors.Add("Projectile " + s.ProjectileKey);
+            }
+            foreach (var fx in DB.T.SkillEffect)
+                if (fx.SkillEffectType == "ApplyBuff" && !DB.Buffs.ContainsKey(fx.BuffKey)) errors.Add("Buff " + fx.BuffKey);
+            foreach (var u in DB.T.UnitData)
+            {
+                if (!string.IsNullOrEmpty(u.ProjectileKey) && !DB.Projectiles.ContainsKey(u.ProjectileKey)) errors.Add("Projectile " + u.ProjectileKey);
+                foreach (var k in u.PassiveSkillList) if (!DB.Skills.ContainsKey(k)) errors.Add("Passive " + k);
+                Assert.IsNotNull(Resources.Load<Texture2D>("Sprites/Units/" + u.Key), "유닛 스프라이트 없음 " + u.Key);
+            }
+            foreach (var m in DB.Maps.Values) Assert.AreEqual(8, m.Slots.Length);
+            Assert.IsEmpty(errors, string.Join(", ", errors.Distinct()));
+        }
+
+        // ------------------------------------------------------------------ 피해 공식 (p.19 · p.20)
+
+        [Test]
+        public void Damage_CaptainLv10PowerAttackCritOnArmorWolf_Is204()
+        {
+            var s = NewRun();
+            var w = new BattleWorld(s);
+            var armor = w.SpawnEnemy(DB.Units["70003_ArmorWolf"], 1f, 1f, 5f);
+            armor.Hp = armor.MaxHp = 9999f;
+            var a = new Attacker { IsHero = true, Atk = 32f * 1.45f, CritChance = 1f, CritDamage = 1.5f };
+            float dmg = w.DealDamage(armor, a.Atk * 3f, a, true, false);
+            Assert.AreEqual(204f, dmg);
+        }
+
+        [Test]
+        public void Damage_Defense_MinimumIsOne()
+        {
+            var s = NewRun();
+            var w = new BattleWorld(s);
+            var boss = w.SpawnEnemy(DB.Units["80001_WolfChief"], 1f, 1f, 5f);
+            var gun = new Attacker { Atk = 7f, CritChance = 0f, CritDamage = 1.5f };
+            Assert.AreEqual(1f, w.DealDamage(boss, 7f, gun, false, false));
+            // 화상 · 가시는 방어 무시
+            Assert.AreEqual(7f, w.DealDamage(boss, 7f, gun, false, true));
+        }
+
+        [Test]
+        public void Timeout_Day7_RemainingDamageMatchesSpec()
+        {
+            // 7일차 (AtkMag 1.3401) · 늑대 2 + 붉은 늑대 1 → (30 + 30 + 90) × 1.3401 = 201
+            var s = NewRun(day: 7);
+            var w = new BattleWorld(s);
+            float sum = 0f;
+            sum += w.SpawnEnemy(DB.Units["70001_Wolf"], 1, 1, 0f).TimeoutDamage;
+            sum += w.SpawnEnemy(DB.Units["70001_Wolf"], 1, 1, 0f).TimeoutDamage;
+            sum += w.SpawnEnemy(DB.Units["71001_RedWolf"], 1, 1, 0f).TimeoutDamage;
+            Assert.AreEqual(201f, Mathf.Round(sum));
+        }
+
+        [Test]
+        public void Boss_CcDiminishes_100_50_25_ThenImmune()
+        {
+            var s = NewRun();
+            var w = new BattleWorld(s);
+            var boss = w.SpawnEnemy(DB.Units["80001_WolfChief"], 1, 1, 6f);
+            var para = DB.Buffs["BE_Paralyze"];
+            var got = new List<float>();
+            for (int i = 0; i < 4; i++)
+            {
+                boss.Buffs.Clear();
+                w.AddEnemyBuff(boss, para, 0.5f, 10f, "t");
+                got.Add(boss.Buffs.Count > 0 ? boss.Buffs[0].Remaining : 0f);
+            }
+            Assert.AreEqual(0.5f, got[0], 1e-4);
+            Assert.AreEqual(0.25f, got[1], 1e-4);
+            Assert.AreEqual(0.125f, got[2], 1e-4);
+            Assert.AreEqual(0f, got[3], "3번째 뒤에는 면역");
+        }
+
+        [Test]
+        public void Knockback_BossImmune_NormalPushed()
+        {
+            var s = NewRun();
+            var w = new BattleWorld(s);
+            var boss = w.SpawnEnemy(DB.Units["80001_WolfChief"], 1, 1, 5f);
+            var wolf = w.SpawnEnemy(DB.Units["70001_Wolf"], 1, 1, 5f);
+            w.Knockback(boss, 1.5f);
+            w.Knockback(wolf, 1.5f);
+            Assert.AreEqual(0f, boss.KnockDur);
+            Assert.Greater(wolf.KnockDur, 0f);
+            Assert.AreEqual(3.5f, wolf.KnockToDist, 1e-4, "길을 거슬러 1.5m 밀림");
+        }
+
+        [Test]
+        public void HeroAbilityLevel_Lv4()
+        {
+            var lv = DB.AbilityLevel("AB_Captain_Slash", 4);
+            Assert.AreEqual(5.6f, lv.Cooltime, 1e-4);
+            Assert.AreEqual(48000, lv.Value);
+        }
+
+        // ------------------------------------------------------------------ 미니언 칸 · 머지 (p.11)
+
+        [Test]
+        public void Merge_ThreeSameStar_ResultAtClosestSlot_AndChains()
+        {
+            var s = NewRun("S_02");
+            var b = s.Board;
+            var merges = new List<MergeInfo>();
+            for (int i = 0; i < 3; i++) b.Summon(b.Create("20001_SwordSheep", 1), merges, out _);
+            Assert.AreEqual(1, b.Count);
+            Assert.AreEqual(2, b.Slots[b.Order[0]].Star);
+            for (int i = 0; i < 6; i++) b.Summon(b.Create("20001_SwordSheep", 1), merges, out _);
+            Assert.AreEqual(1, b.Count, "1성 9개 → 3성 1개 (연쇄 머지)");
+            Assert.AreEqual(3, b.Slots[b.Order[0]].Star);
+        }
+
+        [Test]
+        public void Overflow_WhenFullAndNoMerge()
+        {
+            var s = NewRun("S_01");   // 양떼 마을 6칸
+            var b = s.Board;
+            var merges = new List<MergeInfo>();
+            string[] keys = { "20001_SwordSheep", "20002_BowSheep", "20003_GunSheep", "20004_MedicSheep" };
+            for (int i = 0; i < 6; i++) b.Summon(b.Create(keys[i % 4], 1), merges, out _);
+            Assert.AreEqual(6, b.Count);
+            // 검사 · 궁수는 2마리씩 → 3번째가 오면 칸이 없어도 바로 머지
+            var r1 = b.Summon(b.Create("20001_SwordSheep", 1), merges, out _);
+            Assert.AreEqual(SummonOutcome.Merged, r1);
+            var r2 = b.Summon(b.Create("20005_MageSheep", 1), merges, out _);
+            Assert.AreEqual(SummonOutcome.Placed, r2);
+            var r3 = b.Summon(b.Create("20005_MageSheep", 2), merges, out _);
+            Assert.AreEqual(SummonOutcome.Overflow, r3);
+            Assert.AreEqual(20, DB.SellValue(1));
+            Assert.AreEqual(70, DB.SellValue(2));
+        }
+
+        // ------------------------------------------------------------------ 판정 (Event.xlsx __판정_검증)
+
+        [Test]
+        public void Judge_LuckShiftsRates()
+        {
+            var s = NewRun(day: 3);
+            var rc = new RunController(s);
+            var j0 = rc.MakeJudge(false);
+            Assert.AreEqual(0.15f, j0.Fail, 1e-4);
+            Assert.AreEqual(0.10f, j0.Great, 1e-4);
+            s.Mods.Add(new RunMod { Target = "Hero", Stat = StatKind.Luck, Value = 1000 });
+            s.Recompute();
+            var j1 = rc.MakeJudge(false);
+            Assert.AreEqual(0.10f, j1.Fail, 1e-4);
+            Assert.AreEqual(0.70f, j1.Normal, 1e-4);
+            Assert.AreEqual(0.20f, j1.Great, 1e-4);
+            s.FailStreak = 2;
+            var j2 = rc.MakeJudge(false);
+            Assert.AreEqual(0f, j2.Fail);
+            Assert.IsTrue(j2.FailLocked);
+        }
+
+        [Test]
+        public void Judge_StartDayAlwaysNormal()
+        {
+            var s = NewRun(day: 1);
+            var rc = new RunController(s);
+            for (int i = 0; i < 20; i++) Assert.AreEqual(JudgeResult.Normal, rc.MakeJudge().Result);
+        }
+
+        // ------------------------------------------------------------------ 런 전체 (자동 진행)
+
+        static RunResult AutoRun(string stage, RunLoadout lo, int seed, out int reachedDay, out int timeouts)
+        {
+            var s = new RunState(DB.Stages[stage], lo, seed);
+            var rc = new RunController(s);
+            rc.Begin();
+            timeouts = 0;
+            int guard = 0;
+            while (rc.Result == null && guard++ < 5000)
+            {
+                if (rc.AwaitingRevive) { rc.Revive(); continue; }
+                if (rc.Phase == RunPhase.Judging) { rc.ConfirmJudge(); continue; }
+                if (rc.Choice != null) { rc.PickChoice(0); continue; }
+                if (rc.Overflow != null) { rc.OverflowSell(); continue; }
+                if (rc.Shop != null)
+                {
+                    int idx = rc.Shop.Offers.FindIndex(o => rc.CanBuy(o) && !o.PayWithHp);
+                    if (idx >= 0) rc.BuyShop(idx); else rc.SkipShop();
+                    continue;
+                }
+                if (rc.Phase == RunPhase.Battle)
+                {
+                    rc.RunBattleToEnd();
+                    if (rc.Log.Cards.Any(c => c.Badge == LogBadge.TimeOver)) timeouts++;
+                    continue;
+                }
+                if (rc.CanNextDay) { rc.NextDay(); continue; }
+                Assert.Fail("진행 불가 상태: " + rc.Phase);
+            }
+            reachedDay = s.Day;
+            Assert.IsNotNull(rc.Result, "런이 끝나지 않음");
+            return rc.Result;
+        }
+
+        [Test]
+        public void FullRun_AllStagesAndHeroes_FinishWithoutErrors()
+        {
+            foreach (var st in DB.StageList)
+                foreach (var hero in DB.Heroes)
+                {
+                    var lo = RunLoadout.CreateDefault(hero.Key, true);
+                    var r = AutoRun(st.Key, lo, 11, out int day, out int to);
+                    Debug.Log($"[Sim] {st.Key} {hero.Key}: {(r.Victory ? "WIN" : "LOSE")} day {day} survived {r.SurvivedDays} kills {r.Kills} timeouts {to}");
+                    Assert.GreaterOrEqual(day, 1);
+                }
+        }
+
+        [Test]
+        public void FullRun_Stage1_GrownCaptainUsuallyClears()
+        {
+            int wins = 0;
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var lo = RunLoadout.CreateDefault("10001_Captain");
+                // 아웃게임 성장 가정: 영웅 Lv10 (+45%) · 공격력 훈련 10 · 미니언 Lv5 (+12%)
+                lo.Meta.Apply(StatKind.Attack, true, 4500);
+                lo.Meta.Apply(StatKind.MaxHP, true, 4500);
+                lo.Meta.Apply(StatKind.Attack, false, 20);
+                foreach (var mt in DB.MinionTypes) lo.MinionLevelBonus[mt.SkillTag] = 0.12f;
+                if (AutoRun("S_01", lo, seed, out _, out _).Victory) wins++;
+            }
+            Debug.Log($"[Sim] S_01 성장 대장 양 승리 {wins}/6");
+            Assert.Greater(wins, 0, "성장한 영웅이 양떼 마을을 한 번도 못 깸 — 밸런스 확인 필요");
+        }
+
+        // ------------------------------------------------------------------ 상인 · 아웃게임
+
+        [Test]
+        public void ShopPrice_GrowsPerDay()
+        {
+            var r = DB.EventShops["SH_Normal"].First(x => x.Key == "SH_Normal_01");
+            Assert.AreEqual(192, r.BaseCost + r.CostPerDay * (10 - 1));
+        }
+
+        [Test]
+        public void Outgame_SettleExpAndFirstClearRewards()
+        {
+            Outgame.UseProfile(Outgame.NewProfile());
+            var st = Outgame.Settle(DB.Stages["S_01"], new RunResult { Victory = true, SurvivedDays = 10 });
+            Assert.AreEqual(10 * 2 + 20, st.AccountExp);
+            Assert.IsTrue(st.FirstClear);
+            Assert.AreEqual(30, Outgame.Count("HeroShard_10002_Shield"));
+            Assert.IsTrue(Outgame.CanUnlockHero("10002_Shield", out _));
+            Assert.IsTrue(Outgame.ChestReady(DB.Stages["S_01"]));
+            var lose = Outgame.Settle(DB.Stages["S_02"], new RunResult { Victory = false, SurvivedDays = 4 });
+            Assert.AreEqual(8, lose.AccountExp);
+        }
+
+        [Test]
+        public void Outgame_HeroLevelAndEquipMerge()
+        {
+            var p = Outgame.NewProfile();
+            p.Gold = 100000;
+            Outgame.UseProfile(p);
+            Outgame.Grant("HeroScroll", 100);
+            var h = Outgame.CurrentHero;
+            Assert.IsTrue(Outgame.LevelUpHero(h));
+            Assert.AreEqual(2, h.Level);
+            for (int i = 0; i < 3; i++) Outgame.AddEquip("EQ_W01_C");
+            var main = Outgame.P.Equips[0];
+            Assert.IsTrue(Outgame.CanMerge(main));
+            Outgame.Merge(main);
+            Assert.AreEqual("EQ_W01_U", main.Key);
+            Assert.AreEqual(1, Outgame.P.Equips.Count);
+            Outgame.Equip(main);
+            var lo = Outgame.BuildLoadout();
+            Assert.AreEqual(14f, lo.Meta.A(StatKind.Attack), 1e-3, "고급 나무 검 공격력 +14");
+        }
+
+        [Test]
+        public void Outgame_GachaPityGivesLegendaryWithin40()
+        {
+            var p = Outgame.NewProfile();
+            p.Gem = 1_000_000;
+            Outgame.UseProfile(p);
+            var prod = DB.GachaProducts.First(x => x.Key == "Premium_10");
+            bool legend = false;
+            for (int i = 0; i < 4 && !legend; i++)
+                legend = Outgame.Pull(prod).Any(r => r.Grade == "Legendary");
+            Assert.IsTrue(legend, "고급 상자 40회 안에 전설 확정");
+        }
+
+        [Test]
+        public void FinalBoss_Escaped_IsImmediateDefeat_NoRevive()
+        {
+            // 공격력 -500% (아무도 못 잡음) · 체력은 넉넉히 → 최종 보스가 시간 안에 안 죽고 빠져나감
+            var s = NewRun("S_01", 1);
+            s.Mods.Add(new RunMod { Target = "Hero", Stat = StatKind.Attack, IsRate = true, Value = -50000 });
+            s.Mods.Add(new RunMod { Target = "Hero", Stat = StatKind.MaxHP, IsRate = false, Value = 1000000 });
+            s.Recompute();
+            var rc = new RunController(s);
+            rc.Begin();
+            s.Day = s.TotalDays;   // 첫 '다음날' 은 일차를 올리지 않음
+            rc.NextDay();
+            Assert.IsTrue(s.IsBossDay(s.Day) && s.TodayRule.BossFailRule == "Defeat", "마지막 날이 최종 보스가 아님");
+            int guard = 0;
+            while (rc.Result == null && !rc.AwaitingRevive && guard++ < 1000) if (!AutoPlayer.Step(rc, useRevive: false)) break;
+            Assert.IsFalse(rc.AwaitingRevive, "최종 보스를 놓쳤는데 부활을 묻는다");
+            Assert.IsNotNull(rc.Result);
+            Assert.IsFalse(rc.Result.Victory);
+            Assert.IsFalse(s.ReviveUsed);
+        }
+    }
+}

@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "Key": "TR_MaxHP",
+   "StatType": "MaxHP",
+   "ApplyType": "Add",
+   "ValuePerLevel": 40,
+   "MaxLevel": 100,
+   "CostKey": "Gold"
+  },
+  {
+   "Key": "TR_Attack",
+   "StatType": "Attack",
+   "ApplyType": "Add",
+   "ValuePerLevel": 2,
+   "MaxLevel": 100,
+   "CostKey": "Gold"
+  },
+  {
+   "Key": "TR_CriticalChance",
+   "StatType": "CriticalChance",
+   "ApplyType": "Add",
+   "ValuePerLevel": 100,
+   "MaxLevel": 30,
+   "CostKey": "Gold"
+  }
+ ]
+}

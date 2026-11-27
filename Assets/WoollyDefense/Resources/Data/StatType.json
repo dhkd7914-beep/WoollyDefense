@@ -1,0 +1,234 @@
+{
+ "rows": [
+  {
+   "Key": "Attack",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": true,
+   "DisplayValueType": "Add",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "MaxHP",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": true,
+   "DisplayValueType": "Add",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "Defence",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": true,
+   "DisplayValueType": "Add",
+   "Scope": "Hero/Enemy"
+  },
+  {
+   "Key": "AttackSpeed",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "AttackRange",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": true,
+   "DisplayValueType": "Add",
+   "Scope": "Hero/Minion"
+  },
+  {
+   "Key": "CriticalChance",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 10000,
+   "PossibleModAdd": true,
+   "PossibleModRate": false,
+   "DisplayValueType": "Percent",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "CriticalDamage",
+   "DefaultValue": 15000,
+   "MinValue": 10000,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": false,
+   "DisplayValueType": "Percent",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "Luck",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 5000,
+   "PossibleModAdd": true,
+   "PossibleModRate": false,
+   "DisplayValueType": "Percent",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "MinionAttack",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Minion"
+  },
+  {
+   "Key": "MinionAttackSpeed",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Minion"
+  },
+  {
+   "Key": "MinionCriticalChance",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 10000,
+   "PossibleModAdd": true,
+   "PossibleModRate": false,
+   "DisplayValueType": "Percent",
+   "Scope": "Minion"
+  },
+  {
+   "Key": "MinionCriticalDamage",
+   "DefaultValue": 15000,
+   "MinValue": 10000,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": false,
+   "DisplayValueType": "Percent",
+   "Scope": "Minion"
+  },
+  {
+   "Key": "HealPower",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": true,
+   "DisplayValueType": "Add",
+   "Scope": "Minion"
+  },
+  {
+   "Key": "BarricadeMaxHP",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": true,
+   "DisplayValueType": "Add",
+   "Scope": "Run"
+  },
+  {
+   "Key": "BarricadeRepair",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Run"
+  },
+  {
+   "Key": "RunCoinGain",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Run"
+  },
+  {
+   "Key": "TimeoutDamageReduce",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 8000,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Run"
+  },
+  {
+   "Key": "MoveSpeed",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": true,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Enemy"
+  },
+  {
+   "Key": "AbilityCooltimeReduce",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 8000,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "AbilityTargetCount",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 99,
+   "PossibleModAdd": true,
+   "PossibleModRate": false,
+   "DisplayValueType": "Add",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "DamageTakenReduce",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 8000,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Hero"
+  },
+  {
+   "Key": "MinionBossDamage",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 999999,
+   "PossibleModAdd": false,
+   "PossibleModRate": true,
+   "DisplayValueType": "Rate",
+   "Scope": "Minion"
+  },
+  {
+   "Key": "PenetrationCount",
+   "DefaultValue": 0,
+   "MinValue": 0,
+   "MaxValue": 99,
+   "PossibleModAdd": true,
+   "PossibleModRate": false,
+   "DisplayValueType": "Add",
+   "Scope": "Hero"
+  }
+ ]
+}

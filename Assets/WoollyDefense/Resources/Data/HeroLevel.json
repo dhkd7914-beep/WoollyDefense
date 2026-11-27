@@ -1,0 +1,838 @@
+{
+ "rows": [
+  {
+   "Level": 1,
+   "ATKBonus": 0,
+   "MHPBonus": 0,
+   "RequireAwaken": 0,
+   "MaterialsKey": [],
+   "MaterialsValue": []
+  },
+  {
+   "Level": 2,
+   "ATKBonus": 500,
+   "MHPBonus": 500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    100,
+    2
+   ]
+  },
+  {
+   "Level": 3,
+   "ATKBonus": 1000,
+   "MHPBonus": 1000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    110,
+    3
+   ]
+  },
+  {
+   "Level": 4,
+   "ATKBonus": 1500,
+   "MHPBonus": 1500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    120,
+    4
+   ]
+  },
+  {
+   "Level": 5,
+   "ATKBonus": 2000,
+   "MHPBonus": 2000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    130,
+    5
+   ]
+  },
+  {
+   "Level": 6,
+   "ATKBonus": 2500,
+   "MHPBonus": 2500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    140,
+    6
+   ]
+  },
+  {
+   "Level": 7,
+   "ATKBonus": 3000,
+   "MHPBonus": 3000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    150,
+    7
+   ]
+  },
+  {
+   "Level": 8,
+   "ATKBonus": 3500,
+   "MHPBonus": 3500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    170,
+    8
+   ]
+  },
+  {
+   "Level": 9,
+   "ATKBonus": 4000,
+   "MHPBonus": 4000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    180,
+    9
+   ]
+  },
+  {
+   "Level": 10,
+   "ATKBonus": 4500,
+   "MHPBonus": 4500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    200,
+    10
+   ]
+  },
+  {
+   "Level": 11,
+   "ATKBonus": 5000,
+   "MHPBonus": 5000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    220,
+    11
+   ]
+  },
+  {
+   "Level": 12,
+   "ATKBonus": 5500,
+   "MHPBonus": 5500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    240,
+    12
+   ]
+  },
+  {
+   "Level": 13,
+   "ATKBonus": 6000,
+   "MHPBonus": 6000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    260,
+    13
+   ]
+  },
+  {
+   "Level": 14,
+   "ATKBonus": 6500,
+   "MHPBonus": 6500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    280,
+    14
+   ]
+  },
+  {
+   "Level": 15,
+   "ATKBonus": 7000,
+   "MHPBonus": 7000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    310,
+    15
+   ]
+  },
+  {
+   "Level": 16,
+   "ATKBonus": 7500,
+   "MHPBonus": 7500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    330,
+    16
+   ]
+  },
+  {
+   "Level": 17,
+   "ATKBonus": 8000,
+   "MHPBonus": 8000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    360,
+    17
+   ]
+  },
+  {
+   "Level": 18,
+   "ATKBonus": 8500,
+   "MHPBonus": 8500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    400,
+    18
+   ]
+  },
+  {
+   "Level": 19,
+   "ATKBonus": 9000,
+   "MHPBonus": 9000,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    430,
+    19
+   ]
+  },
+  {
+   "Level": 20,
+   "ATKBonus": 9500,
+   "MHPBonus": 9500,
+   "RequireAwaken": 0,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    470,
+    20
+   ]
+  },
+  {
+   "Level": 21,
+   "ATKBonus": 10000,
+   "MHPBonus": 10000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    510,
+    21
+   ]
+  },
+  {
+   "Level": 22,
+   "ATKBonus": 10500,
+   "MHPBonus": 10500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    560,
+    22
+   ]
+  },
+  {
+   "Level": 23,
+   "ATKBonus": 11000,
+   "MHPBonus": 11000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    610,
+    23
+   ]
+  },
+  {
+   "Level": 24,
+   "ATKBonus": 11500,
+   "MHPBonus": 11500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    670,
+    24
+   ]
+  },
+  {
+   "Level": 25,
+   "ATKBonus": 12000,
+   "MHPBonus": 12000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    730,
+    25
+   ]
+  },
+  {
+   "Level": 26,
+   "ATKBonus": 12500,
+   "MHPBonus": 12500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    790,
+    26
+   ]
+  },
+  {
+   "Level": 27,
+   "ATKBonus": 13000,
+   "MHPBonus": 13000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    860,
+    27
+   ]
+  },
+  {
+   "Level": 28,
+   "ATKBonus": 13500,
+   "MHPBonus": 13500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    940,
+    28
+   ]
+  },
+  {
+   "Level": 29,
+   "ATKBonus": 14000,
+   "MHPBonus": 14000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    1020,
+    29
+   ]
+  },
+  {
+   "Level": 30,
+   "ATKBonus": 14500,
+   "MHPBonus": 14500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    1120,
+    30
+   ]
+  },
+  {
+   "Level": 31,
+   "ATKBonus": 15000,
+   "MHPBonus": 15000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    1220,
+    31
+   ]
+  },
+  {
+   "Level": 32,
+   "ATKBonus": 15500,
+   "MHPBonus": 15500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    1330,
+    32
+   ]
+  },
+  {
+   "Level": 33,
+   "ATKBonus": 16000,
+   "MHPBonus": 16000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    1450,
+    33
+   ]
+  },
+  {
+   "Level": 34,
+   "ATKBonus": 16500,
+   "MHPBonus": 16500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    1580,
+    34
+   ]
+  },
+  {
+   "Level": 35,
+   "ATKBonus": 17000,
+   "MHPBonus": 17000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    1720,
+    35
+   ]
+  },
+  {
+   "Level": 36,
+   "ATKBonus": 17500,
+   "MHPBonus": 17500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    1870,
+    36
+   ]
+  },
+  {
+   "Level": 37,
+   "ATKBonus": 18000,
+   "MHPBonus": 18000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    2040,
+    37
+   ]
+  },
+  {
+   "Level": 38,
+   "ATKBonus": 18500,
+   "MHPBonus": 18500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    2230,
+    38
+   ]
+  },
+  {
+   "Level": 39,
+   "ATKBonus": 19000,
+   "MHPBonus": 19000,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    2430,
+    39
+   ]
+  },
+  {
+   "Level": 40,
+   "ATKBonus": 19500,
+   "MHPBonus": 19500,
+   "RequireAwaken": 1,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    2640,
+    40
+   ]
+  },
+  {
+   "Level": 41,
+   "ATKBonus": 20000,
+   "MHPBonus": 20000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    2880,
+    41
+   ]
+  },
+  {
+   "Level": 42,
+   "ATKBonus": 20500,
+   "MHPBonus": 20500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    3140,
+    42
+   ]
+  },
+  {
+   "Level": 43,
+   "ATKBonus": 21000,
+   "MHPBonus": 21000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    3420,
+    43
+   ]
+  },
+  {
+   "Level": 44,
+   "ATKBonus": 21500,
+   "MHPBonus": 21500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    3730,
+    44
+   ]
+  },
+  {
+   "Level": 45,
+   "ATKBonus": 22000,
+   "MHPBonus": 22000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    4070,
+    45
+   ]
+  },
+  {
+   "Level": 46,
+   "ATKBonus": 22500,
+   "MHPBonus": 22500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    4430,
+    46
+   ]
+  },
+  {
+   "Level": 47,
+   "ATKBonus": 23000,
+   "MHPBonus": 23000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    4830,
+    47
+   ]
+  },
+  {
+   "Level": 48,
+   "ATKBonus": 23500,
+   "MHPBonus": 23500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    5270,
+    48
+   ]
+  },
+  {
+   "Level": 49,
+   "ATKBonus": 24000,
+   "MHPBonus": 24000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    5740,
+    49
+   ]
+  },
+  {
+   "Level": 50,
+   "ATKBonus": 24500,
+   "MHPBonus": 24500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    6260,
+    50
+   ]
+  },
+  {
+   "Level": 51,
+   "ATKBonus": 25000,
+   "MHPBonus": 25000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    6820,
+    51
+   ]
+  },
+  {
+   "Level": 52,
+   "ATKBonus": 25500,
+   "MHPBonus": 25500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    7440,
+    52
+   ]
+  },
+  {
+   "Level": 53,
+   "ATKBonus": 26000,
+   "MHPBonus": 26000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    8100,
+    53
+   ]
+  },
+  {
+   "Level": 54,
+   "ATKBonus": 26500,
+   "MHPBonus": 26500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    8830,
+    54
+   ]
+  },
+  {
+   "Level": 55,
+   "ATKBonus": 27000,
+   "MHPBonus": 27000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    9630,
+    55
+   ]
+  },
+  {
+   "Level": 56,
+   "ATKBonus": 27500,
+   "MHPBonus": 27500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    10500,
+    56
+   ]
+  },
+  {
+   "Level": 57,
+   "ATKBonus": 28000,
+   "MHPBonus": 28000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    11440,
+    57
+   ]
+  },
+  {
+   "Level": 58,
+   "ATKBonus": 28500,
+   "MHPBonus": 28500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    12470,
+    58
+   ]
+  },
+  {
+   "Level": 59,
+   "ATKBonus": 29000,
+   "MHPBonus": 29000,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    13590,
+    59
+   ]
+  },
+  {
+   "Level": 60,
+   "ATKBonus": 29500,
+   "MHPBonus": 29500,
+   "RequireAwaken": 2,
+   "MaterialsKey": [
+    "Gold",
+    "HeroScroll"
+   ],
+   "MaterialsValue": [
+    14820,
+    60
+   ]
+  }
+ ]
+}

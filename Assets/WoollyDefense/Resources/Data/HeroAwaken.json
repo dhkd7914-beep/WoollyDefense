@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "Step": 1,
+   "RequireLevel": 20,
+   "MaterialsKey": "HeroShard",
+   "MaterialsValue": 20,
+   "StatBonusRate": 1000,
+   "UnlockAbility": "Lv2"
+  },
+  {
+   "Step": 2,
+   "RequireLevel": 40,
+   "MaterialsKey": "HeroShard",
+   "MaterialsValue": 50,
+   "StatBonusRate": 1500,
+   "UnlockAbility": "Lv3"
+  },
+  {
+   "Step": 3,
+   "RequireLevel": 60,
+   "MaterialsKey": "HeroShard",
+   "MaterialsValue": 100,
+   "StatBonusRate": 2000,
+   "UnlockAbility": "Lv4"
+  }
+ ]
+}

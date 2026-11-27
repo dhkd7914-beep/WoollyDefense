@@ -1,0 +1,75 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using WoollyDefense.Data;
+using WoollyDefense.Meta;
+using WoollyDefense.Run;
+
+namespace WoollyDefense.Tests
+{
+    /// <summary>런 이어 하기 — 저장 → JSON → 되살리기가 같은 상태를 만들고, 같은 날은 같은 판정이 나오며, 끝까지 진행되는지.</summary>
+    public class RunSaveTests
+    {
+        [OneTimeSetUp]
+        public void Setup()
+        {
+            DB.Load();
+            Outgame.SaveEnabled = false;
+        }
+
+        static string Board(RunState s) => string.Join(",", s.Board.Slots.Select(m => m == null ? "-" : $"{m.UnitKey}*{m.Star}#{m.Uid}"));
+
+        [Test]
+        public void RoundTrip_SameState_SameNextDay_AndFinishes()
+        {
+            var rc = new RunController(new RunState(DB.Stages["S_02"], RunLoadout.CreateDefault("10002_Shield"), 11));
+            rc.Begin();
+            int guard = 0;
+            while (!(rc.CanNextDay && rc.S.Day >= 4) && rc.Result == null && guard++ < 5000) AutoPlayer.Step(rc);
+            Assert.IsNull(rc.Result, "4일차 전에 런이 끝남");
+            Assert.IsTrue(rc.CanNextDay);
+
+            var json = JsonUtility.ToJson(RunSave.Capture(rc));
+            var sv = JsonUtility.FromJson<RunSave>(json);
+            var s2 = sv.CreateState();
+            var rc2 = new RunController(s2);
+            rc2.Resume(sv);
+
+            var s = rc.S;
+            Assert.AreEqual(s.Day, s2.Day);
+            Assert.AreEqual(rc.Started, rc2.Started);
+            Assert.AreEqual(s.HeroHp, s2.HeroHp, 0.01f);
+            Assert.AreEqual(s.HeroMaxHp, s2.HeroMaxHp, 0.01f);
+            Assert.AreEqual(s.BarricadeHp, s2.BarricadeHp, 0.01f);
+            Assert.AreEqual(s.BarricadeMax, s2.BarricadeMax, 0.01f);
+            Assert.AreEqual(s.Coin, s2.Coin);
+            Assert.AreEqual(s.Extras.Count, s2.Extras.Count);
+            CollectionAssert.AreEqual(s.RunSkills, s2.RunSkills);
+            CollectionAssert.AreEqual(s.AcquiredChoices, s2.AcquiredChoices);
+            Assert.AreEqual(s.Mods.Count, s2.Mods.Count);
+            Assert.AreEqual(Board(s), Board(s2), "미니언 칸");
+            CollectionAssert.AreEqual(s.Player.Add, s2.Player.Add, "스탯 (Add)");
+            CollectionAssert.AreEqual(s.Player.Rate, s2.Player.Rate, "스탯 (Rate)");
+            Assert.AreEqual(s.FailStreak, s2.FailStreak);
+            Assert.AreEqual(s.Kills, s2.Kills);
+            Assert.AreEqual(rc.Log.Cards.Count + 1, rc2.Log.Cards.Count, "로그 + '이어서 진행' 한 줄");
+            Assert.IsTrue(rc2.CanNextDay);
+
+            // 날마다 시드가 고정이라 같은 날은 같은 판정
+            rc.NextDay();
+            rc2.NextDay();
+            Assert.AreEqual(rc.Judge.Result, rc2.Judge.Result, "같은 날 판정");
+
+            guard = 0;
+            while (rc2.Result == null && guard++ < 20000) if (!AutoPlayer.Step(rc2)) break;
+            Assert.IsNotNull(rc2.Result, "이어 한 런이 끝까지 진행되지 않음");
+        }
+
+        [Test]
+        public void Load_RejectsUnknownStage()
+        {
+            var sv = new RunSave { StageKey = "S_NOPE", Loadout = SavedLoadout.From(RunLoadout.CreateDefault()) };
+            Assert.IsNull(sv.Stage);
+        }
+    }
+}

@@ -1,0 +1,203 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using WoollyDefense.Data;
+using WoollyDefense.Meta;
+using WoollyDefense.Run;
+
+namespace WoollyDefense.Tests
+{
+    /// <summary>
+    /// v0.6 BM — 인앱 없음 · 광고로 보석 · 미션 · 보석 수입. 광고 하루 제한 · 쿨타임 · 실패 처리, 미션 집계 · 받기 · 초기화.
+    /// </summary>
+    public class BmTests
+    {
+        [SetUp]
+        public void Setup()
+        {
+            DB.Load();
+            Outgame.SaveEnabled = false;
+            Outgame.UseProfile(Outgame.NewProfile());
+            Outgame.CheckDaily();
+            Outgame.CheckWeekly();
+            Ads.ResetForTests();
+        }
+
+        [TearDown]
+        public void TearDown() => Ads.ResetForTests();
+
+        static MissionRow M(string key) => DB.Missions.First(m => m.Key == key);
+
+        [Test]
+        public void Shop_HasNoCashProducts_AndEveryAdHasPlacement()
+        {
+            foreach (var p in DB.ShopProducts)
+            {
+                CollectionAssert.Contains(new[] { "Free", "AD", "Fund" }, p.CostType, p.Key + " — 인앱 상품이 남아 있음");
+                if (p.CostType == "AD") Assert.IsNotNull(Ads.Row(p.AdPlacementKey), p.Key + " 광고 위치 없음");
+            }
+            foreach (var g in DB.GachaProducts.Where(x => x.CostType == "AD")) Assert.IsNotNull(Ads.Row(g.AdPlacementKey), g.Key + " 광고 위치 없음");
+            Assert.IsTrue(DB.ShopProducts.Any(p => p.Tab == "Gem" && p.CostType == "AD" && p.RewardKey == "Gem"), "광고 보석 상품 없음");
+            Assert.IsTrue(Ads.BannerWanted(false) && Ads.BannerWanted(true), "상단 배너 (BN_Top) 가 로비 · 인게임에서 켜져 있어야 함");
+        }
+
+        [Test]
+        public void AdMob_TablesHaveIds_AndAssemblyCompilesWithPlugin()
+        {
+            StringAssert.StartsWith("ca-app-pub-", DB.RuleStr("AdMobAppIdAndroid"));
+            StringAssert.StartsWith("ca-app-pub-", DB.RuleStr("AdMobAppIdIos"));
+            foreach (var r in DB.AdPlacements.Values)
+            {
+                StringAssert.StartsWith("ca-app-pub-", r.AdUnitAndroid, r.Key);
+                StringAssert.StartsWith("ca-app-pub-", r.AdUnitIos, r.Key);
+            }
+            // 플러그인(com.google.ads.mobile)이 있으면 AdMob 연결부 어셈블리도 함께 컴파일되어야 함
+            var asms = AppDomain.CurrentDomain.GetAssemblies();
+            bool plugin = asms.Any(a => a.GetType("GoogleMobileAds.Api.MobileAds") != null);
+            var provider = asms.Select(a => a.GetType("WoollyDefense.AdMob.AdMobProvider")).FirstOrDefault(t => t != null);
+            UnityEngine.Debug.Log($"[BM] AdMob 플러그인 {(plugin ? "있음" : "없음")} · 연결부 {(provider != null ? "컴파일됨" : "없음")} · 테스트 모드 {DB.RuleInt("AdMobTestMode", 1)}");
+            if (plugin)
+            {
+                Assert.IsNotNull(provider, "플러그인이 있는데 WoollyDefense.AdMob 이 컴파일되지 않음");
+                Assert.IsTrue(typeof(IAdProvider).IsAssignableFrom(provider) && typeof(IAdPrivacy).IsAssignableFrom(provider));
+            }
+        }
+
+        [Test]
+        public void GemIncome_DailyPlayer_GetsPremiumTenPullWithinAWeek()
+        {
+            long daily = DB.Missions.Where(m => m.Type == "Daily" && m.RewardKey == "Gem").Sum(m => (long)m.RewardValue);
+            long weekly = DB.Missions.Where(m => m.Type == "Weekly" && m.RewardKey == "Gem").Sum(m => (long)m.RewardValue);
+            long ads = DB.ShopProducts.Where(p => p.Tab == "Gem" && p.CostType == "AD" && p.RewardKey == "Gem").Sum(p => (long)p.RewardValue * p.LimitCount);
+            long clear = DB.RewardGroup("RW_S_02_Clear").Where(r => r.ContentKey == "Gem").Sum(r => r.Amount);
+            double perDay = daily + weekly / 7.0 + ads + 3 * clear;
+            int tenPull = DB.GachaProducts.First(g => g.Key == "Premium_10").CostValue;
+            UnityEngine.Debug.Log($"[BM] 하루 보석 ≈ {perDay:0} (일일 {daily} · 주간 {weekly}/7 · 광고 {ads} · 반복 클리어 3 × {clear}) → 고급 10회 {tenPull / perDay:0.0}일");
+            Assert.GreaterOrEqual(perDay, 400, "하루 보석이 너무 적음");
+            Assert.LessOrEqual(tenPull / perDay, 7.0, "고급 상자 10회까지 일주일이 넘음");
+        }
+
+        [Test]
+        public void RewardedAd_GrantsOnce_RecordsCount_AndFeedsMission()
+        {
+            var p = DB.ShopProducts.First(x => x.Key == "SP_G_AdSmall");
+            long gem0 = Outgame.P.Gem;
+            int rewarded = 0;
+            Ads.ShowRewarded(p.AdPlacementKey, () => { rewarded++; Outgame.Buy(p); });
+            Assert.AreEqual(1, rewarded);
+            Assert.AreEqual(gem0 + p.RewardValue, Outgame.P.Gem);
+            Assert.AreEqual(1, Ads.ShownToday(p.AdPlacementKey));
+            Assert.AreEqual(1, Outgame.MissionProgress(M("MS_D_Ad")), "광고 미션 (WatchAd)");
+        }
+
+        [Test]
+        public void RewardedAd_ClosedEarly_GivesNothing()
+        {
+            Ads.ResetForTests(new InstantAdProvider { Succeed = false });
+            bool rewarded = false;
+            string why = null;
+            Ads.ShowRewarded("AD_GemSmall", () => rewarded = true, m => why = m);
+            Assert.IsFalse(rewarded);
+            Assert.IsNotNull(why);
+            Assert.AreEqual(0, Ads.ShownToday("AD_GemSmall"));
+            Assert.AreEqual(0, Outgame.MissionProgress(M("MS_D_Ad")));
+            Assert.IsFalse(Ads.Busy, "실패 뒤에도 Busy 가 풀려야 함");
+        }
+
+        [Test]
+        public void RewardedAd_Cooldown_BlocksUntilItPasses()
+        {
+            int n = 0;
+            Ads.ShowRewarded("AD_GemBig", () => n++);
+            Assert.AreEqual(1, n);
+            Assert.Greater(Ads.CooldownLeft("AD_GemBig"), 0, "보석 주머니는 30분 쿨타임");
+            string why = null;
+            Ads.ShowRewarded("AD_GemBig", () => n++, m => why = m);
+            Assert.AreEqual(1, n, "쿨타임 중에는 보상 없음");
+            StringAssert.Contains("뒤에 다시", why);
+            PlayerProfile.Set(Outgame.P.AdLast, "AD_GemBig", Outgame.Now() - 3600);
+            Ads.ShowRewarded("AD_GemBig", () => n++);
+            Assert.AreEqual(2, n, "쿨타임이 지나면 다시 볼 수 있음");
+        }
+
+        [Test]
+        public void Missions_TrackClaimAndDailyAllClear()
+        {
+            var play = M("MS_D_Play");
+            Assert.IsFalse(Outgame.CanClaimMission(play));
+            Outgame.Track("PlayStage", 2);
+            Assert.IsTrue(Outgame.CanClaimMission(play));
+            long gem0 = Outgame.P.Gem;
+            Assert.IsTrue(Outgame.ClaimMission(play));
+            Assert.AreEqual(gem0 + play.RewardValue, Outgame.P.Gem);
+            Assert.IsFalse(Outgame.ClaimMission(play), "두 번 받으면 안 됨");
+
+            // 나머지 일일 미션을 채우고 모두 받기 → '일일 미션 모두 완료'까지 한 번에
+            Outgame.TrackLogin();
+            Outgame.Track("KillWolf", 200);
+            Outgame.Track("PickChoice", 10);
+            Outgame.Track("WatchAd", 3);
+            Outgame.Track("Growth", 3);
+            var got = Outgame.ClaimAllMissions(Outgame.Daily);
+            Assert.IsTrue(Outgame.MissionClaimed(M("MS_D_All")), "모두 완료 보너스까지 받아야 함");
+            Assert.AreEqual(Outgame.MissionsOf(Outgame.Daily).Where(m => m.Key != "MS_D_Play").Sum(m => (long)m.RewardValue), got["Gem"]);
+            Assert.AreEqual(1, Outgame.MissionProgress(M("MS_W_DailyAll")), "주간 '일일 미션 모두 완료 5일' 1일 진행");
+            Assert.IsFalse(Outgame.AnyMissionClaimable(Outgame.Daily));
+        }
+
+        [Test]
+        public void Missions_DailyResetKeepsAchievements()
+        {
+            Outgame.Track("KillWolf", 1200);
+            Assert.IsTrue(Outgame.ClaimMission(M("MS_A_Kill1000")));
+            Outgame.Track("PlayStage", 2);
+            Assert.IsTrue(Outgame.ClaimMission(M("MS_D_Play")));
+            Outgame.P.DailyDate = "2000-01-01";   // 다음 날이 된 셈
+            Assert.IsFalse(Outgame.MissionClaimed(M("MS_D_Play")), "일일 미션은 다시 받을 수 있어야 함");
+            Assert.AreEqual(0, Outgame.MissionProgress(M("MS_D_Play")));
+            Assert.IsTrue(Outgame.MissionClaimed(M("MS_A_Kill1000")), "업적은 초기화되지 않음");
+            Assert.AreEqual(1200, Outgame.MissionProgress(M("MS_A_Kill1000")));
+        }
+
+        [Test]
+        public void Missions_WeekStartsOnMonday()
+        {
+            Assert.AreEqual("2026-11-23", Outgame.WeekKeyOf(new DateTime(2026, 11, 27)));   // 금
+            Assert.AreEqual("2026-11-23", Outgame.WeekKeyOf(new DateTime(2026, 11, 29)));   // 일
+            Assert.AreEqual("2026-11-30", Outgame.WeekKeyOf(new DateTime(2026, 11, 30)));   // 월
+            Outgame.Track("ClearStage", 3);
+            Outgame.P.WeekKey = "2000-01-03";
+            Assert.AreEqual(0, Outgame.MissionProgress(M("MS_W_Clear")), "새 주가 되면 주간 미션 초기화");
+        }
+
+        [Test]
+        public void Settle_FeedsRunMissions()
+        {
+            var r = new RunResult { Victory = true, SurvivedDays = 10, Kills = 140, ChoicesPicked = 8, Tier3Picked = 1, FusionPicked = 1 };
+            Outgame.Settle(DB.Stages["S_01"], r);
+            Assert.AreEqual(140, Outgame.MissionProgress(M("MS_D_Kill")));
+            Assert.AreEqual(8, Outgame.MissionProgress(M("MS_D_Choice")));
+            Assert.AreEqual(1, Outgame.MissionProgress(M("MS_W_Clear")));
+            Assert.AreEqual(10, Outgame.MissionProgress(M("MS_W_Survive")));
+            Assert.IsTrue(Outgame.CanClaimMission(M("MS_A_Tier3")));
+            Assert.IsTrue(Outgame.CanClaimMission(M("MS_A_Fusion")));
+            Assert.IsTrue(Outgame.CanClaimMission(M("MS_D_Choice")));
+        }
+
+        [Test]
+        public void RunResult_CountsChoiceTreePicks()
+        {
+            var s = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault(), 3);
+            s.ChoicePicks["CH_K_Sword_1"] = 1;
+            s.ChoicePicks["CH_K_Sword_3"] = 1;
+            s.ChoicePicks["CH_K_Sword_F"] = 1;
+            s.ChoicePicks["CH_N_ST_Atk_10"] = 2;
+            var rc = new RunController(s);
+            rc.Begin();
+            rc.GiveUp();
+            Assert.AreEqual(5, rc.Result.ChoicesPicked);
+            Assert.AreEqual(1, rc.Result.Tier3Picked);
+            Assert.AreEqual(1, rc.Result.FusionPicked);
+        }
+    }
+}

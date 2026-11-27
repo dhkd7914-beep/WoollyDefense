@@ -1,0 +1,61 @@
+{
+ "rows": [
+  {
+   "Key": "S_01",
+   "StageIndex": 1,
+   "TotalDays": 10,
+   "BattleMapKey": "Map_Meadow",
+   "SlotCount": 6,
+   "BarricadeHpMag": 10000,
+   "BarricadeCarryOver": true,
+   "StartRunCoin": 0,
+   "StaminaCost": 5,
+   "RecommendPower": 6000,
+   "UnlockStageKey": "",
+   "FirstClearReward": "RW_S_01_First",
+   "ClearReward": "RW_S_01_Clear",
+   "ClearAccountExp": 20,
+   "BgPath": "StageBg/Meadow",
+   "NameKey": "S_01_Name",
+   "DescKey": "S_01_Desc"
+  },
+  {
+   "Key": "S_02",
+   "StageIndex": 2,
+   "TotalDays": 15,
+   "BattleMapKey": "Map_FrostHill",
+   "SlotCount": 8,
+   "BarricadeHpMag": 11500,
+   "BarricadeCarryOver": true,
+   "StartRunCoin": 0,
+   "StaminaCost": 5,
+   "RecommendPower": 12000,
+   "UnlockStageKey": "S_01",
+   "FirstClearReward": "RW_S_02_First",
+   "ClearReward": "RW_S_02_Clear",
+   "ClearAccountExp": 30,
+   "BgPath": "StageBg/FrostHill",
+   "NameKey": "S_02_Name",
+   "DescKey": "S_02_Desc"
+  },
+  {
+   "Key": "S_03",
+   "StageIndex": 3,
+   "TotalDays": 30,
+   "BattleMapKey": "Map_ShadowForest",
+   "SlotCount": 8,
+   "BarricadeHpMag": 13500,
+   "BarricadeCarryOver": true,
+   "StartRunCoin": 0,
+   "StaminaCost": 6,
+   "RecommendPower": 24000,
+   "UnlockStageKey": "S_02",
+   "FirstClearReward": "RW_S_03_First",
+   "ClearReward": "RW_S_03_Clear",
+   "ClearAccountExp": 50,
+   "BgPath": "StageBg/ShadowForest",
+   "NameKey": "S_03_Name",
+   "DescKey": "S_03_Desc"
+  }
+ ]
+}

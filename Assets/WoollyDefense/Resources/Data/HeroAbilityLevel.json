@@ -1,0 +1,124 @@
+{
+ "rows": [
+  {
+   "Key": "AB_Captain_Slash_Lv1",
+   "AbilityKey": "AB_Captain_Slash",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 8.0,
+   "Value": 30000
+  },
+  {
+   "Key": "AB_Captain_Slash_Lv2",
+   "AbilityKey": "AB_Captain_Slash",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12000,
+   "Cooltime": 7.2,
+   "Value": 36000
+  },
+  {
+   "Key": "AB_Captain_Slash_Lv3",
+   "AbilityKey": "AB_Captain_Slash",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 14000,
+   "Cooltime": 6.4,
+   "Value": 42000
+  },
+  {
+   "Key": "AB_Captain_Slash_Lv4",
+   "AbilityKey": "AB_Captain_Slash",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 16000,
+   "Cooltime": 5.6,
+   "Value": 48000
+  },
+  {
+   "Key": "AB_Shield_Build_Lv1",
+   "AbilityKey": "AB_Shield_Build",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 20.0,
+   "Value": 150
+  },
+  {
+   "Key": "AB_Shield_Build_Lv2",
+   "AbilityKey": "AB_Shield_Build",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12000,
+   "Cooltime": 18.0,
+   "Value": 180
+  },
+  {
+   "Key": "AB_Shield_Build_Lv3",
+   "AbilityKey": "AB_Shield_Build",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 14000,
+   "Cooltime": 16.0,
+   "Value": 210
+  },
+  {
+   "Key": "AB_Shield_Build_Lv4",
+   "AbilityKey": "AB_Shield_Build",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 16000,
+   "Cooltime": 14.0,
+   "Value": 240
+  },
+  {
+   "Key": "AB_Carpenter_Repair_Lv1",
+   "AbilityKey": "AB_Carpenter_Repair",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 8.0,
+   "Value": 400
+  },
+  {
+   "Key": "AB_Carpenter_Repair_Lv2",
+   "AbilityKey": "AB_Carpenter_Repair",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12000,
+   "Cooltime": 7.2,
+   "Value": 480
+  },
+  {
+   "Key": "AB_Carpenter_Repair_Lv3",
+   "AbilityKey": "AB_Carpenter_Repair",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 14000,
+   "Cooltime": 6.4,
+   "Value": 560
+  },
+  {
+   "Key": "AB_Carpenter_Repair_Lv4",
+   "AbilityKey": "AB_Carpenter_Repair",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 16000,
+   "Cooltime": 5.6,
+   "Value": 640
+  }
+ ]
+}

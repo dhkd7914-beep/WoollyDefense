@@ -1,0 +1,32 @@
+{
+ "rows": [
+  {
+   "PoolKey": "EP_Start",
+   "JudgeGroupKey": "JG_Start",
+   "FailGroup": "",
+   "NormalGroup": "EG_Start",
+   "GreatGroup": ""
+  },
+  {
+   "PoolKey": "EP_Daily",
+   "JudgeGroupKey": "JG_Default",
+   "FailGroup": "EG_Fail",
+   "NormalGroup": "EG_Normal",
+   "GreatGroup": "EG_Great"
+  },
+  {
+   "PoolKey": "EP_BeforeBoss",
+   "JudgeGroupKey": "JG_BeforeBoss",
+   "FailGroup": "EG_Fail",
+   "NormalGroup": "EG_BeforeBoss",
+   "GreatGroup": "EG_Great"
+  },
+  {
+   "PoolKey": "EP_AfterBoss",
+   "JudgeGroupKey": "JG_Safe",
+   "FailGroup": "",
+   "NormalGroup": "EG_AfterBoss",
+   "GreatGroup": "EG_Great"
+  }
+ ]
+}

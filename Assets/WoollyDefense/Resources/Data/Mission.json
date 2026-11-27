@@ -1,0 +1,244 @@
+{
+ "rows": [
+  {
+   "Key": "MS_D_Login",
+   "Type": "Daily",
+   "Order": 1,
+   "Counter": "Login",
+   "Target": 1,
+   "RewardKey": "Gem",
+   "RewardValue": 10,
+   "NameKey": "Name_MS_D_Login"
+  },
+  {
+   "Key": "MS_D_Play",
+   "Type": "Daily",
+   "Order": 2,
+   "Counter": "PlayStage",
+   "Target": 2,
+   "RewardKey": "Gem",
+   "RewardValue": 20,
+   "NameKey": "Name_MS_D_Play"
+  },
+  {
+   "Key": "MS_D_Kill",
+   "Type": "Daily",
+   "Order": 3,
+   "Counter": "KillWolf",
+   "Target": 150,
+   "RewardKey": "Gem",
+   "RewardValue": 20,
+   "NameKey": "Name_MS_D_Kill"
+  },
+  {
+   "Key": "MS_D_Choice",
+   "Type": "Daily",
+   "Order": 4,
+   "Counter": "PickChoice",
+   "Target": 8,
+   "RewardKey": "Gem",
+   "RewardValue": 15,
+   "NameKey": "Name_MS_D_Choice"
+  },
+  {
+   "Key": "MS_D_Ad",
+   "Type": "Daily",
+   "Order": 5,
+   "Counter": "WatchAd",
+   "Target": 3,
+   "RewardKey": "Gem",
+   "RewardValue": 15,
+   "NameKey": "Name_MS_D_Ad"
+  },
+  {
+   "Key": "MS_D_Growth",
+   "Type": "Daily",
+   "Order": 6,
+   "Counter": "Growth",
+   "Target": 3,
+   "RewardKey": "Gem",
+   "RewardValue": 10,
+   "NameKey": "Name_MS_D_Growth"
+  },
+  {
+   "Key": "MS_D_All",
+   "Type": "Daily",
+   "Order": 7,
+   "Counter": "DailyMissionClear",
+   "Target": 6,
+   "RewardKey": "Gem",
+   "RewardValue": 30,
+   "NameKey": "Name_MS_D_All"
+  },
+  {
+   "Key": "MS_W_Login",
+   "Type": "Weekly",
+   "Order": 1,
+   "Counter": "Login",
+   "Target": 5,
+   "RewardKey": "Gem",
+   "RewardValue": 60,
+   "NameKey": "Name_MS_W_Login"
+  },
+  {
+   "Key": "MS_W_Clear",
+   "Type": "Weekly",
+   "Order": 2,
+   "Counter": "ClearStage",
+   "Target": 5,
+   "RewardKey": "Gem",
+   "RewardValue": 80,
+   "NameKey": "Name_MS_W_Clear"
+  },
+  {
+   "Key": "MS_W_Survive",
+   "Type": "Weekly",
+   "Order": 3,
+   "Counter": "SurviveDays",
+   "Target": 60,
+   "RewardKey": "Gem",
+   "RewardValue": 60,
+   "NameKey": "Name_MS_W_Survive"
+  },
+  {
+   "Key": "MS_W_Gacha",
+   "Type": "Weekly",
+   "Order": 4,
+   "Counter": "GachaPull",
+   "Target": 20,
+   "RewardKey": "Gem",
+   "RewardValue": 50,
+   "NameKey": "Name_MS_W_Gacha"
+  },
+  {
+   "Key": "MS_W_DailyAll",
+   "Type": "Weekly",
+   "Order": 5,
+   "Counter": "DailyAllClear",
+   "Target": 5,
+   "RewardKey": "Gem",
+   "RewardValue": 100,
+   "NameKey": "Name_MS_W_DailyAll"
+  },
+  {
+   "Key": "MS_A_Level05",
+   "Type": "Achievement",
+   "Order": 1,
+   "Counter": "AccountLevel",
+   "Target": 5,
+   "RewardKey": "Gem",
+   "RewardValue": 100,
+   "NameKey": "Name_MS_A_Level05"
+  },
+  {
+   "Key": "MS_A_Level10",
+   "Type": "Achievement",
+   "Order": 2,
+   "Counter": "AccountLevel",
+   "Target": 10,
+   "RewardKey": "Gem",
+   "RewardValue": 150,
+   "NameKey": "Name_MS_A_Level10"
+  },
+  {
+   "Key": "MS_A_Level15",
+   "Type": "Achievement",
+   "Order": 3,
+   "Counter": "AccountLevel",
+   "Target": 15,
+   "RewardKey": "Gem",
+   "RewardValue": 200,
+   "NameKey": "Name_MS_A_Level15"
+  },
+  {
+   "Key": "MS_A_Level20",
+   "Type": "Achievement",
+   "Order": 4,
+   "Counter": "AccountLevel",
+   "Target": 20,
+   "RewardKey": "Gem",
+   "RewardValue": 300,
+   "NameKey": "Name_MS_A_Level20"
+  },
+  {
+   "Key": "MS_A_Kill1000",
+   "Type": "Achievement",
+   "Order": 5,
+   "Counter": "KillWolf",
+   "Target": 1000,
+   "RewardKey": "Gem",
+   "RewardValue": 50,
+   "NameKey": "Name_MS_A_Kill1000"
+  },
+  {
+   "Key": "MS_A_Kill5000",
+   "Type": "Achievement",
+   "Order": 6,
+   "Counter": "KillWolf",
+   "Target": 5000,
+   "RewardKey": "Gem",
+   "RewardValue": 100,
+   "NameKey": "Name_MS_A_Kill5000"
+  },
+  {
+   "Key": "MS_A_Kill20000",
+   "Type": "Achievement",
+   "Order": 7,
+   "Counter": "KillWolf",
+   "Target": 20000,
+   "RewardKey": "Gem",
+   "RewardValue": 200,
+   "NameKey": "Name_MS_A_Kill20000"
+  },
+  {
+   "Key": "MS_A_Tier3",
+   "Type": "Achievement",
+   "Order": 8,
+   "Counter": "Tier3Skill",
+   "Target": 1,
+   "RewardKey": "Gem",
+   "RewardValue": 100,
+   "NameKey": "Name_MS_A_Tier3"
+  },
+  {
+   "Key": "MS_A_Fusion",
+   "Type": "Achievement",
+   "Order": 9,
+   "Counter": "FusionSkill",
+   "Target": 1,
+   "RewardKey": "Gem",
+   "RewardValue": 150,
+   "NameKey": "Name_MS_A_Fusion"
+  },
+  {
+   "Key": "MS_A_Gacha50",
+   "Type": "Achievement",
+   "Order": 10,
+   "Counter": "GachaPull",
+   "Target": 50,
+   "RewardKey": "Gem",
+   "RewardValue": 100,
+   "NameKey": "Name_MS_A_Gacha50"
+  },
+  {
+   "Key": "MS_A_Gacha200",
+   "Type": "Achievement",
+   "Order": 11,
+   "Counter": "GachaPull",
+   "Target": 200,
+   "RewardKey": "Gem",
+   "RewardValue": 200,
+   "NameKey": "Name_MS_A_Gacha200"
+  },
+  {
+   "Key": "MS_A_Ad30",
+   "Type": "Achievement",
+   "Order": 12,
+   "Counter": "WatchAd",
+   "Target": 30,
+   "RewardKey": "Gem",
+   "RewardValue": 100,
+   "NameKey": "Name_MS_A_Ad30"
+  }
+ ]
+}

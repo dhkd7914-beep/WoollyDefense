@@ -1,0 +1,166 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using WoollyDefense.Battle;
+using WoollyDefense.Data;
+using WoollyDefense.Meta;
+using WoollyDefense.Run;
+
+namespace WoollyDefense.Tests
+{
+    /// <summary>
+    /// 스킬 전수 검증 — 런 기술 · 장비 스킬 · 영웅 기본 패시브 · 정예 / 보스 패턴을 한 전투에 모두 넣고
+    /// 전투 안에서 발동하는 스킬이 각각 한 번 이상 발동했는지, 예외 없이 끝나는지 확인한다.
+    /// </summary>
+    public class SkillCoverageTests
+    {
+        [OneTimeSetUp]
+        public void Setup()
+        {
+            DB.Load();
+            Outgame.SaveEnabled = false;
+        }
+
+        static readonly HashSet<string> OutOfBattle = new HashSet<string> { "Always", "OnJudgeGreat", "OnMerge" };
+
+        static RunState LoadedRun(string hero, string stage, int day, int seed)
+        {
+            var lo = RunLoadout.CreateDefault(hero, true);
+            // 장비 스킬 (신화 = 3단계) 전부
+            foreach (var eq in DB.T.PassiveSkill.Where(x => x.OwnerType == "Equip" && x.Level == 3)) lo.EquipSkills.Add(eq.Key);
+            // 성장 — 끝까지 버티도록 넉넉하게
+            lo.Meta.Apply(StatKind.Attack, true, 30000);
+            lo.Meta.Apply(StatKind.MaxHP, true, 30000);
+            foreach (var mt in DB.MinionTypes) lo.MinionLevelBonus[mt.SkillTag] = 3f;
+            var s = new RunState(DB.Stages[stage], lo, seed) { Day = day };
+            // 런 기술 전부 (일반 + 상위, 연결 기술 포함)
+            foreach (var sk in DB.T.PassiveSkill.Where(x => x.OwnerType == "Run")) if (!s.RunSkills.Contains(sk.Key)) s.RunSkills.Add(sk.Key);
+            s.Recompute();
+            // 미니언 5타입 모두 배치 (머지되지 않게 성급을 섞어 8칸 채움)
+            var merges = new List<MergeInfo>();
+            foreach (var mt in DB.MinionTypes) s.Board.Summon(s.Board.Create(mt.MinionKey, 3), merges, out _);
+            foreach (var mt in DB.MinionTypes)
+                if (s.Board.FirstEmpty() >= 0) s.Board.Summon(s.Board.Create(mt.MinionKey, 2), merges, out _);
+            return s;
+        }
+
+        static RunState StunRun()
+        {
+            var s = new RunState(DB.Stages["S_03"], RunLoadout.CreateDefault("10003_Carpenter", true), 5) { Day = 25 };
+            s.RunSkills.Add("PS_Run_QuickFix_2");
+            s.RunSkills.Add("PS_Run_QuickFix_2b");
+            s.Recompute();
+            return s;
+        }
+
+        /// <summary>한 웨이브를 돌리며 발동한 스킬 키와 이벤트 종류를 모은다.</summary>
+        static void RunWave(RunState s, HashSet<string> fired, HashSet<FxKind> events, HashSet<string> enemyBuffs, float lowHpAt = -1f)
+        {
+            var w = new BattleWorld(s);
+            int guard = 0;
+            while (!w.Ended && guard++ < 60 * 120)
+            {
+                if (lowHpAt >= 0f && w.Time >= lowHpAt && w.Time < lowHpAt + BattleWorld.FixedDt * 1.5f)
+                    s.HeroHp = s.HeroMaxHp * 0.25f;   // HpBelow 계열 발동 확인
+                w.Step(BattleWorld.FixedDt);
+                foreach (var e in w.Events) events.Add(e.Kind);
+                w.Events.Clear();
+                foreach (var si in w.PlayerSkills) if (si.Activations > 0) fired.Add(si.S.Key);
+                foreach (var m in w.Minions) foreach (var si in m.Skills) if (si.Activations > 0) fired.Add(si.S.Key);
+                foreach (var en in w.Enemies)
+                {
+                    foreach (var si in en.Skills) if (si.Activations > 0) fired.Add(si.S.Key);
+                    foreach (var b in en.Buffs) enemyBuffs.Add(b.Def.Key);
+                }
+            }
+            w.FireWaveEnd();
+            foreach (var si in w.PlayerSkills) if (si.Activations > 0) fired.Add(si.S.Key);
+        }
+
+        [Test]
+        public void EveryInBattleSkill_Activates_AndNoExceptions()
+        {
+            var fired = new HashSet<string>();
+            var events = new HashSet<FxKind>();
+            var buffs = new HashSet<string>();
+            // 공격형 · 수복형 영웅으로 보스 · 정예 · 최종 보스 날을 돈다
+            foreach (var hero in new[] { "10001_Captain", "10003_Carpenter", "10002_Shield" })
+                foreach (var day in new[] { 20, 25, 30 })
+                    RunWave(LoadedRun(hero, "S_03", day, 3 + day), fired, events, buffs, lowHpAt: 6f);
+            // 망치질 충격파의 기절은 수리할 때 바리케이드 앞 늑대에게만 걸린다 — 런 기술을 전부 넣으면
+            // (선택지 트리 v0.5 의 조합 기술까지) 늑대가 바리케이드에 닿기 전에 쓰러지므로 성장 없는 목수 양으로 따로 확인
+            RunWave(StunRun(), fired, events, buffs);
+
+            var expected = DB.T.PassiveSkill
+                .Where(x => !OutOfBattle.Contains(x.TriggerType))
+                .Select(x => x.Key)
+                // 장비 스킬은 3단계만 넣었으므로 1 · 2단계는 제외
+                .Where(k => !(DB.Skills[k].OwnerType == "Equip" && DB.Skills[k].Level != 3))
+                .ToList();
+            // 보스 포효는 전 스킬을 넣으면 보스가 계속 행동 정지 · 빨리 처치되어 BossPatterns 테스트에서 따로 확인
+            var missing = expected.Where(k => !fired.Contains(k) && k != "PS_Boss_Roar" && k != "PS_Run_Frost_1").ToList();
+            Debug.Log($"[Skill] 발동 {fired.Count} · 이벤트 {string.Join(",", events)} · 적 버프 {string.Join(",", buffs)}");
+            Assert.IsEmpty(missing, "발동하지 않은 스킬: " + string.Join(", ", missing.Select(k => k + "(" + DB.Skills[k].TriggerType + ")")));
+            foreach (var k in new[] { FxKind.SlotBlocked, FxKind.Summon, FxKind.Knockback, FxKind.Cc, FxKind.BarricadeBuilt, FxKind.Explosion, FxKind.Shockwave })
+                Assert.IsTrue(events.Contains(k), "이벤트 없음: " + k);
+            foreach (var b in new[] { "BE_Paralyze", "BE_Freeze", "BE_Stun", "BE_Slow_20", "BE_Burn_10", "BE_EliteRage_Atk" })
+                Assert.IsTrue(buffs.Contains(b), "적에게 걸린 적 없는 버프: " + b);
+        }
+
+        [Test]
+        public void BossPatterns_RoarSlotBlockSummon_Fire()
+        {
+            // 영웅 공격력을 0 으로 만들어 보스가 오래 살아 있게 한 뒤 패턴 발동을 본다
+            foreach (var (stage, day, boss, kinds) in new[]
+            {
+                ("S_01", 10, "80001_WolfChief", new[] { FxKind.Roar }),
+                ("S_02", 15, "80002_GreyWolfKing", new[] { FxKind.Roar, FxKind.SlotBlocked }),
+                ("S_03", 30, "80003_ShadowWolfLord", new[] { FxKind.SlotBlocked, FxKind.Summon }),
+            })
+            {
+                var lo = RunLoadout.CreateDefault();
+                lo.Meta.Apply(StatKind.Attack, true, -10000);
+                lo.Meta.Apply(StatKind.MaxHP, true, 100000);
+                var s = new RunState(DB.Stages[stage], lo, 5) { Day = day };
+                var merges = new List<MergeInfo>();
+                s.Board.Summon(s.Board.Create("20004_MedicSheep", 1), merges, out _);
+                var w = new BattleWorld(s);
+                var seen = new HashSet<FxKind>();
+                for (int i = 0; i < 60 * 30 && !w.Ended; i++)
+                {
+                    w.Step(BattleWorld.FixedDt);
+                    foreach (var e in w.Events) seen.Add(e.Kind);
+                    w.Events.Clear();
+                }
+                Assert.IsNotNull(w.Boss, boss + " 등장 안 함");
+                Assert.AreEqual(boss, w.Boss.Def.Key);
+                foreach (var k in kinds) Assert.IsTrue(seen.Contains(k), $"{boss} 패턴 {k} 발동 안 함");
+            }
+        }
+
+        [Test]
+        public void FrostAura_SlowsOnlyNearHero()
+        {
+            var s = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault(), 9) { Day = 2 };
+            s.RunSkills.Add("PS_Run_Frost_1");
+            var w = new BattleWorld(s);
+            var near = w.SpawnEnemy(DB.Units["70001_Wolf"], 100f, 1f, w.Map.HeroDist - 2.0f);
+            var far = w.SpawnEnemy(DB.Units["70001_Wolf"], 100f, 1f, 1.0f);
+            w.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(0.2f, near.AuraSlow, 1e-4, "영웅 3m 안 늑대 이동 속도 -20%");
+            Assert.AreEqual(0f, far.AuraSlow, "3m 밖은 영향 없음");
+        }
+
+        [Test]
+        public void Josa_PicksCorrectParticle()
+        {
+            Assert.AreEqual("늑대 두목을", Josa.EulReul("늑대 두목"));
+            Assert.AreEqual("그림자 늑대 군주가", Josa.IGa("그림자 늑대 군주"));
+            Assert.AreEqual("<color=#f00>검사 양</color>이", Josa.IGa("<color=#f00>검사 양</color>"));
+            Assert.AreEqual("양떼 마을로", Josa.EuRo("양떼 마을"));
+            Assert.AreEqual("서리 언덕으로", Josa.EuRo("서리 언덕"));
+            Assert.AreEqual("휴대용 번개를", Josa.EulReul("휴대용 번개"));
+        }
+    }
+}

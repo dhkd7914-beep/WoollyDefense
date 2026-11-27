@@ -1,0 +1,39 @@
+{
+ "rows": [
+  {
+   "Key": "StreakFailGuard",
+   "IntValue": 2,
+   "StrValue": ""
+  },
+  {
+   "Key": "FailMinHeroHp",
+   "IntValue": 1,
+   "StrValue": ""
+  },
+  {
+   "Key": "SummonPickMode",
+   "IntValue": 0,
+   "StrValue": "MinionTypeWeight"
+  },
+  {
+   "Key": "SummonOverflow",
+   "IntValue": 0,
+   "StrValue": "AskReplaceOrSell"
+  },
+  {
+   "Key": "DayScaleBase",
+   "IntValue": 40,
+   "StrValue": "StageDay.RunCoinReward"
+  },
+  {
+   "Key": "ChoiceCardCount",
+   "IntValue": 3,
+   "StrValue": ""
+  },
+  {
+   "Key": "FollowUpWeightMul",
+   "IntValue": 15000,
+   "StrValue": ""
+  }
+ ]
+}

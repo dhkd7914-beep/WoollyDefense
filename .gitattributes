@@ -1,0 +1,31 @@
+# 텍스트 파일은 저장소 안에서 LF로 통일
+* text=auto
+
+# Unity YAML (씬/프리팹/에셋/메타) — Unity가 LF로 쓰므로 고정해 불필요한 diff 방지
+*.unity       text eol=lf
+*.prefab      text eol=lf
+*.asset       text eol=lf
+*.meta        text eol=lf
+*.mat         text eol=lf
+*.anim        text eol=lf
+*.controller  text eol=lf
+*.asmdef      text eol=lf
+*.inputactions text eol=lf
+*.scenetemplate text eol=lf
+
+# 바이너리
+*.png   binary
+*.jpg   binary
+*.gif   binary
+*.psd   binary
+*.wav   binary
+*.mp3   binary
+*.ogg   binary
+*.ttf   binary
+*.otf   binary
+*.fbx   binary
+*.xlsx  binary
+*.dll   binary
+*.so    binary
+*.aar   binary
+*.jar   binary

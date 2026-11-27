@@ -1,0 +1,278 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using WoollyDefense.Data;
+
+namespace WoollyDefense.Run
+{
+    public struct PendingBuff
+    {
+        public string BuffKey;
+        public float Time;
+    }
+
+    public class RunMinion
+    {
+        public int Uid;
+        public string UnitKey;
+        public UnitDataRow Def;
+        public MinionTypeRow Type;
+        public int Star = 1;
+        /// <summary>전투 밖에서 걸린 버프(머지 직후 방울 목걸이 등) — 다음 웨이브 시작 시 적용.</summary>
+        public readonly List<PendingBuff> PendingBuffs = new List<PendingBuff>();
+        public string Name => DB.UnitName(UnitKey);
+    }
+
+    /// <summary>런 효과(RunEffect StatMod)로 붙은 스탯 변화. DaysLeft 0 = 런 끝까지.</summary>
+    public class RunMod
+    {
+        public string Target;       // Hero / Minion / Barricade / Run / 미니언 타입 태그
+        public StatKind Stat;
+        public bool IsRate;
+        public float Value;
+        public int DaysLeft;
+        public string SourceKey;
+    }
+
+    public class ExtraBarricade
+    {
+        public float Hp, Max;
+    }
+
+    /// <summary>
+    /// 런 시작 시 아웃게임 성장에서 가져오는 값 (영웅 레벨 · 각성 · 훈련 · 장비 · 특성 · 미니언 레벨).
+    /// </summary>
+    public class RunLoadout
+    {
+        public string HeroKey = "10001_Captain";
+        public int HeroLevel = 1;
+        public int AwakenStep;
+        public readonly StatSheet Meta = new StatSheet();
+        /// <summary>미니언 타입 태그 → 아웃게임 레벨 공격력 보너스 (0.03 = +3%).</summary>
+        public readonly Dictionary<string, float> MinionLevelBonus = new Dictionary<string, float>();
+        public readonly List<string> EquipSkills = new List<string>();
+        public readonly List<string> UnlockedMinions = new List<string>();
+        public bool SpeedUnlocked = true;
+        public int AccountLevel = 1;
+
+        public UnitDataRow HeroDef => DB.Units[HeroKey];
+        public int AbilityLevel => Mathf.Clamp(1 + AwakenStep, 1, 4);
+
+        /// <summary>성장 없는 기본 로드아웃 (테스트 · 첫 플레이). 마법사 양은 그림자 숲 클리어 전까지 잠김.</summary>
+        public static RunLoadout CreateDefault(string heroKey = "10001_Captain", bool includeMage = false)
+        {
+            var l = new RunLoadout { HeroKey = heroKey };
+            foreach (var mt in DB.MinionTypes)
+                if (includeMage || mt.SkillTag != "Mage") l.UnlockedMinions.Add(mt.MinionKey);
+            return l;
+        }
+    }
+
+    /// <summary>한 판(런) 동안 유지되는 상태. 런이 끝나면 사라진다.</summary>
+    public class RunState
+    {
+        public StageRow Stage;
+        public BattleMapInfo Map;
+        public RunLoadout Loadout;
+        public Rng Rng;
+        /// <summary>런 시드 — 날마다 (시드, 일차)로 난수를 다시 정한다.</summary>
+        public int Seed;
+
+        public int Day;
+        public int TotalDays => Stage.TotalDays;
+
+        public float HeroHp;
+        public float HeroMaxHp;
+        public int Coin;
+        public MinionBoard Board;
+
+        public float BarricadeHp;
+        public readonly List<ExtraBarricade> Extras = new List<ExtraBarricade>();
+
+        public readonly List<string> RunSkills = new List<string>();
+        public readonly List<string> AcquiredChoices = new List<string>();
+        public readonly Dictionary<string, int> ChoicePicks = new Dictionary<string, int>();
+        public readonly Dictionary<string, int> EventPicks = new Dictionary<string, int>();
+        public readonly List<RunMod> Mods = new List<RunMod>();
+
+        public int NoFailDays;
+        public int FailStreak;
+        public bool ReviveUsed;
+        public int FreeRerolls;
+        public int Kills;
+        public int CoinEarned;
+
+        public readonly StatSheet Player = new StatSheet();
+        public readonly Dictionary<string, StatSheet> TypeSheets = new Dictionary<string, StatSheet>();
+
+        public UnitDataRow HeroDef => Loadout.HeroDef;
+
+        public RunState(StageRow stage, RunLoadout loadout, int seed)
+        {
+            Stage = stage;
+            Loadout = loadout;
+            Map = DB.Maps[stage.BattleMapKey];
+            Seed = seed;
+            Rng = new Rng(seed);
+            Board = new MinionBoard(Map, stage.SlotCount);
+            foreach (var mt in DB.MinionTypes) TypeSheets[mt.SkillTag] = new StatSheet();
+            Coin = stage.StartRunCoin + Mathf.RoundToInt(loadout.Meta.A(StatKind.StartRunCoin));
+            FreeRerolls = Mathf.RoundToInt(loadout.Meta.A(StatKind.FreeChoiceReroll));
+            Recompute(true);
+            HeroHp = HeroMaxHp;
+            BarricadeHp = BarricadeMax;
+        }
+
+        public StageDayRow Today => DB.StageDay(Stage.Key, Mathf.Max(1, Day));
+        public WaveRuleRow TodayRule => DB.WaveRules[Today.WaveRuleKey];
+
+        /// <summary>영웅 기본 패시브 + 장비 스킬 + 런 기술.</summary>
+        public IEnumerable<string> AllSkills
+        {
+            get
+            {
+                foreach (var s in HeroDef.PassiveSkillList) yield return s;
+                foreach (var s in Loadout.EquipSkills) yield return s;
+                foreach (var s in RunSkills) yield return s;
+            }
+        }
+
+        public bool HasSkill(string key) => RunSkills.Contains(key);
+
+        // ------------------------------------------------------------------ 스탯
+
+        /// <summary>
+        /// 아웃게임 + 런 효과 + 상시(Always) 스킬 스탯을 합쳐 Player / 타입별 시트를 다시 만든다.
+        /// 최대 체력 · 최대 내구도가 오르면 늘어난 만큼 현재 값도 올린다.
+        /// </summary>
+        public void Recompute(bool initial = false)
+        {
+            float oldHeroMax = HeroMaxHp;
+            float oldBarMax = initial ? 0f : BarricadeMax;
+
+            Player.CopyFrom(Loadout.Meta);
+            foreach (var s in TypeSheets.Values) s.Clear();
+
+            foreach (var m in Mods)
+            {
+                if (TypeSheets.TryGetValue(m.Target, out var ts)) ts.Apply(m.Stat, m.IsRate, m.Value);
+                else Player.Apply(m.Stat, m.IsRate, m.Value);
+            }
+
+            foreach (var key in AllSkills)
+            {
+                if (!DB.Skills.TryGetValue(key, out var sk) || sk.TriggerType != "Always") continue;
+                foreach (var fxKey in sk.EffectKeys)
+                {
+                    if (!DB.SkillEffects.TryGetValue(fxKey, out var fx) || fx.SkillEffectType != "ApplyBuff") continue;
+                    if (!DB.Buffs.TryGetValue(fx.BuffKey, out var b)) continue;
+                    if (b.BuffEffectType != "StatUp" && b.BuffEffectType != "StatDown") continue;
+                    if (!StatKindUtil.TryParse(b.BuffStatType, out var k)) continue;
+                    bool rate = b.StatModifierType == "Rate";
+                    if (sk.TargetType == "OwnerMinion" && TypeSheets.TryGetValue(sk.Owner, out var tsh)) tsh.Apply(k, rate, b.Value);
+                    else Player.Apply(k, rate, b.Value);
+                }
+            }
+
+            HeroMaxHp = Mathf.Max(1f, Player.Final(StatKind.MaxHP, HeroDef.MaxHP));
+            if (!initial)
+            {
+                if (HeroMaxHp > oldHeroMax) HeroHp += HeroMaxHp - oldHeroMax;
+                HeroHp = Mathf.Clamp(HeroHp, 0f, HeroMaxHp);
+                float newBar = BarricadeMax;
+                if (newBar > oldBarMax && BarricadeHp > 0f) BarricadeHp += newBar - oldBarMax;
+                BarricadeHp = Mathf.Clamp(BarricadeHp, 0f, newBar);
+            }
+        }
+
+        public float BarricadeBaseMax => DB.Units["90001_Barricade"].MaxHP * Stage.BarricadeHpMag / 10000f;
+        public float BarricadeMax => Mathf.Max(1f, Player.Final(StatKind.BarricadeMaxHP, BarricadeBaseMax));
+        public float RepairMul => 1f + Player.R(StatKind.BarricadeRepair);
+
+        public float HeroAttack => Player.Final(StatKind.Attack, HeroDef.Attack);
+        public float HeroDefence => Player.Final(StatKind.Defence, HeroDef.Defence);
+        public float HeroAttackSpeed => HeroDef.AttackSpeed / 10000f * Mathf.Max(0.1f, 1f + Player.R(StatKind.AttackSpeed));
+        public float HeroCritChance => Mathf.Clamp01((HeroDef.CriticalChance + Player.A(StatKind.CriticalChance)) / 10000f);
+        public float HeroCritDamage => (HeroDef.CriticalDamage + Player.A(StatKind.CriticalDamage)) / 10000f;
+        public float Luck => Mathf.Clamp(HeroDef.Luck + Player.A(StatKind.Luck), 0f, 5000f);
+        public float CoinGainMul => Mathf.Max(0f, 1f + Player.R(StatKind.RunCoinGain));
+
+        /// <summary>미니언 최종 공격력 = 타입 기본 × 성급 배율 × (1 + 미니언 레벨 + 미니언 공격력%) (전투 기획서 p.19).</summary>
+        public float MinionAttack(RunMinion m, StatSheet extra = null)
+        {
+            float bonus = MinionAtkBonus(m, extra);
+            return m.Def.Attack * StarMul(m.Star) * Mathf.Max(0f, 1f + bonus);
+        }
+
+        public float MinionAtkBonus(RunMinion m, StatSheet extra = null)
+        {
+            Loadout.MinionLevelBonus.TryGetValue(m.Type.SkillTag, out var lv);
+            float r = lv + Player.R(StatKind.MinionAttack) + TypeSheets[m.Type.SkillTag].R(StatKind.MinionAttack);
+            if (extra != null) r += extra.R(StatKind.MinionAttack);
+            return r;
+        }
+
+        public float MinionAttackSpeed(RunMinion m, StatSheet extra = null)
+        {
+            float r = Player.R(StatKind.MinionAttackSpeed) + TypeSheets[m.Type.SkillTag].R(StatKind.MinionAttackSpeed);
+            if (extra != null) r += extra.R(StatKind.MinionAttackSpeed);
+            return m.Def.AttackSpeed / 10000f * StarAspd(m.Star) * Mathf.Max(0.1f, 1f + r);
+        }
+
+        public float MinionCrit(RunMinion m, StatSheet extra = null)
+        {
+            float c = m.Def.CriticalChance + Player.A(StatKind.MinionCriticalChance)
+                      + TypeSheets[m.Type.SkillTag].A(StatKind.CriticalChance) + TypeSheets[m.Type.SkillTag].A(StatKind.MinionCriticalChance);
+            if (extra != null) c += extra.A(StatKind.MinionCriticalChance);
+            return Mathf.Clamp01(c / 10000f);
+        }
+
+        public float MinionCritDamage(RunMinion m, StatSheet extra = null)
+        {
+            float c = m.Def.CriticalDamage + Player.A(StatKind.MinionCriticalDamage) + TypeSheets[m.Type.SkillTag].A(StatKind.MinionCriticalDamage);
+            if (extra != null) c += extra.A(StatKind.MinionCriticalDamage);
+            return c / 10000f;
+        }
+
+        public static float StarMul(int star) => DB.MinionStars.TryGetValue(star, out var s) ? s.AttackMul / 10000f : 1f;
+        public static float StarAspd(int star) => DB.MinionStars.TryGetValue(star, out var s) ? s.AttackSpeedMul / 10000f : 1f;
+        public static float StarScale(int star) => DB.MinionStars.TryGetValue(star, out var s) ? s.ScaleMul / 10000f : 1f;
+
+        public bool HasMinionTag(string tag) => Board.All().Any(m => m.Type.SkillTag == tag);
+
+        // ------------------------------------------------------------------ 체력 · 내구도 · 재화
+
+        public void HealHero(float amount) => HeroHp = Mathf.Min(HeroMaxHp, HeroHp + Mathf.Max(0f, amount));
+
+        public void DamageHero(float amount, bool cannotKill = false)
+        {
+            HeroHp -= Mathf.Max(0f, amount);
+            if (cannotKill) HeroHp = Mathf.Max(1f, HeroHp);
+            HeroHp = Mathf.Max(0f, HeroHp);
+        }
+
+        public void RepairBarricade(float amount) => BarricadeHp = Mathf.Min(BarricadeMax, BarricadeHp + Mathf.Max(0f, amount));
+
+        public void GainCoin(int amount)
+        {
+            Coin = Mathf.Max(0, Coin + amount);
+            if (amount > 0) CoinEarned += amount;
+        }
+
+        public int DaysToNextBoss()
+        {
+            for (int d = Mathf.Max(1, Day); d <= TotalDays; d++)
+            {
+                var sd = DB.StageDay(Stage.Key, d);
+                if (sd != null && (sd.WaveRuleKey == "WR_Boss" || sd.WaveRuleKey == "WR_FinalBoss")) return d;
+            }
+            return TotalDays;
+        }
+
+        public bool IsBossDay(int day)
+        {
+            var sd = DB.StageDay(Stage.Key, day);
+            return sd != null && (sd.WaveRuleKey == "WR_Boss" || sd.WaveRuleKey == "WR_FinalBoss");
+        }
+    }
+}

@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "Key": "Merge_C_U",
+   "FromGrade": "Common",
+   "ToGrade": "Uncommon",
+   "NeedSameCount": 3,
+   "GoldCost": 500,
+   "KeepLevel": true
+  },
+  {
+   "Key": "Merge_U_R",
+   "FromGrade": "Uncommon",
+   "ToGrade": "Rare",
+   "NeedSameCount": 3,
+   "GoldCost": 1500,
+   "KeepLevel": true
+  },
+  {
+   "Key": "Merge_R_E",
+   "FromGrade": "Rare",
+   "ToGrade": "Epic",
+   "NeedSameCount": 3,
+   "GoldCost": 4000,
+   "KeepLevel": true
+  },
+  {
+   "Key": "Merge_E_L",
+   "FromGrade": "Epic",
+   "ToGrade": "Legendary",
+   "NeedSameCount": 3,
+   "GoldCost": 10000,
+   "KeepLevel": true
+  },
+  {
+   "Key": "Merge_L_M",
+   "FromGrade": "Legendary",
+   "ToGrade": "Mythic",
+   "NeedSameCount": 3,
+   "GoldCost": 25000,
+   "KeepLevel": true
+  }
+ ]
+}

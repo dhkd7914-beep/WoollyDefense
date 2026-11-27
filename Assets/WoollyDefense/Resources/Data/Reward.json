@@ -1,0 +1,580 @@
+{
+ "rows": [
+  {
+   "Key": "RW_S_01_First_1",
+   "GroupKey": "RW_S_01_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 300
+  },
+  {
+   "Key": "RW_S_01_First_2",
+   "GroupKey": "RW_S_01_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 1800
+  },
+  {
+   "Key": "RW_S_01_First_3",
+   "GroupKey": "RW_S_01_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroShard_10002_Shield",
+   "Amount": 30
+  },
+  {
+   "Key": "RW_S_01_Clear_1",
+   "GroupKey": "RW_S_01_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 600
+  },
+  {
+   "Key": "RW_S_01_Clear_2",
+   "GroupKey": "RW_S_01_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 15
+  },
+  {
+   "Key": "RW_S_01_Clear_3",
+   "GroupKey": "RW_S_01_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_S_01_Clear_4",
+   "GroupKey": "RW_S_01_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_01_Clear_5",
+   "GroupKey": "RW_S_01_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_01_Clear_6",
+   "GroupKey": "RW_S_01_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_01_Clear_7",
+   "GroupKey": "RW_S_01_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_02_First_1",
+   "GroupKey": "RW_S_02_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 500
+  },
+  {
+   "Key": "RW_S_02_First_2",
+   "GroupKey": "RW_S_02_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 2700
+  },
+  {
+   "Key": "RW_S_02_First_3",
+   "GroupKey": "RW_S_02_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroShard_10003_Carpenter",
+   "Amount": 30
+  },
+  {
+   "Key": "RW_S_02_Clear_1",
+   "GroupKey": "RW_S_02_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 900
+  },
+  {
+   "Key": "RW_S_02_Clear_2",
+   "GroupKey": "RW_S_02_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 20
+  },
+  {
+   "Key": "RW_S_02_Clear_3",
+   "GroupKey": "RW_S_02_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 7
+  },
+  {
+   "Key": "RW_S_02_Clear_4",
+   "GroupKey": "RW_S_02_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 4
+  },
+  {
+   "Key": "RW_S_02_Clear_5",
+   "GroupKey": "RW_S_02_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 4
+  },
+  {
+   "Key": "RW_S_02_Clear_6",
+   "GroupKey": "RW_S_02_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 4
+  },
+  {
+   "Key": "RW_S_02_Clear_7",
+   "GroupKey": "RW_S_02_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 4
+  },
+  {
+   "Key": "RW_S_03_First_1",
+   "GroupKey": "RW_S_03_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 800
+  },
+  {
+   "Key": "RW_S_03_First_2",
+   "GroupKey": "RW_S_03_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 4500
+  },
+  {
+   "Key": "RW_S_03_First_3",
+   "GroupKey": "RW_S_03_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Premium",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_03_Clear_1",
+   "GroupKey": "RW_S_03_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 1500
+  },
+  {
+   "Key": "RW_S_03_Clear_2",
+   "GroupKey": "RW_S_03_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 30
+  },
+  {
+   "Key": "RW_S_03_Clear_3",
+   "GroupKey": "RW_S_03_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_03_Clear_4",
+   "GroupKey": "RW_S_03_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_03_Clear_5",
+   "GroupKey": "RW_S_03_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_03_Clear_6",
+   "GroupKey": "RW_S_03_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_03_Clear_7",
+   "GroupKey": "RW_S_03_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_01_Day05_1",
+   "GroupKey": "RW_S_01_Day05",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 500
+  },
+  {
+   "Key": "RW_S_01_Day05_2",
+   "GroupKey": "RW_S_01_Day05",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 50
+  },
+  {
+   "Key": "RW_S_01_Day10_1",
+   "GroupKey": "RW_S_01_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 1000
+  },
+  {
+   "Key": "RW_S_01_Day10_2",
+   "GroupKey": "RW_S_01_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 75
+  },
+  {
+   "Key": "RW_S_01_Day10_3",
+   "GroupKey": "RW_S_01_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Normal",
+   "Amount": 1
+  },
+  {
+   "Key": "RW_S_02_Day05_1",
+   "GroupKey": "RW_S_02_Day05",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 1000
+  },
+  {
+   "Key": "RW_S_02_Day05_2",
+   "GroupKey": "RW_S_02_Day05",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 50
+  },
+  {
+   "Key": "RW_S_02_Day10_1",
+   "GroupKey": "RW_S_02_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 2000
+  },
+  {
+   "Key": "RW_S_02_Day10_2",
+   "GroupKey": "RW_S_02_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 75
+  },
+  {
+   "Key": "RW_S_02_Day10_3",
+   "GroupKey": "RW_S_02_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroShard_10002_Shield",
+   "Amount": 10
+  },
+  {
+   "Key": "RW_S_02_Day15_1",
+   "GroupKey": "RW_S_02_Day15",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 3000
+  },
+  {
+   "Key": "RW_S_02_Day15_2",
+   "GroupKey": "RW_S_02_Day15",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 100
+  },
+  {
+   "Key": "RW_S_02_Day15_3",
+   "GroupKey": "RW_S_02_Day15",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Normal",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_02_Day15_4",
+   "GroupKey": "RW_S_02_Day15",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroShard_10001_Captain",
+   "Amount": 10
+  },
+  {
+   "Key": "RW_S_03_Day10_1",
+   "GroupKey": "RW_S_03_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 3000
+  },
+  {
+   "Key": "RW_S_03_Day10_2",
+   "GroupKey": "RW_S_03_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 75
+  },
+  {
+   "Key": "RW_S_03_Day10_3",
+   "GroupKey": "RW_S_03_Day10",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroShard_10001_Captain",
+   "Amount": 10
+  },
+  {
+   "Key": "RW_S_03_Day20_1",
+   "GroupKey": "RW_S_03_Day20",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 6000
+  },
+  {
+   "Key": "RW_S_03_Day20_2",
+   "GroupKey": "RW_S_03_Day20",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 125
+  },
+  {
+   "Key": "RW_S_03_Day20_3",
+   "GroupKey": "RW_S_03_Day20",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroShard_10002_Shield",
+   "Amount": 15
+  },
+  {
+   "Key": "RW_S_03_Day30_1",
+   "GroupKey": "RW_S_03_Day30",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 9000
+  },
+  {
+   "Key": "RW_S_03_Day30_2",
+   "GroupKey": "RW_S_03_Day30",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 175
+  },
+  {
+   "Key": "RW_S_03_Day30_3",
+   "GroupKey": "RW_S_03_Day30",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Normal",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_03_Day30_4",
+   "GroupKey": "RW_S_03_Day30",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroShard_10003_Carpenter",
+   "Amount": 20
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_1",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20001_SwordSheep",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_2",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20002_BowSheep",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_3",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20003_GunSheep",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_4",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20004_MedicSheep",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_5",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20005_MageSheep",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_1",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20001_SwordSheep",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_2",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20002_BowSheep",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_3",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20003_GunSheep",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_4",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20004_MedicSheep",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_5",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 2000,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_20005_MageSheep",
+   "Amount": 5
+  }
+ ]
+}

@@ -1,0 +1,516 @@
+﻿using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using WoollyDefense.View;
+
+namespace WoollyDefense.UI
+{
+    /// <summary>UI 기획서 p.05 색 역할 — 같은 역할에는 항상 같은 색.</summary>
+    public static class Pal
+    {
+        public static Color HeroHealth(float fraction) => fraction <= 0.25f ? Red : new Color(0.48f, 0.78f, 0.27f);
+        public static readonly Color Outline = Hex("322d36");
+        public static readonly Color Ink = Hex("39303b");
+        public static readonly Color InkSoft = Hex("675a60");
+        public static readonly Color White = Color.white;
+
+        public static readonly Color Green = Hex("6d8268"), GreenDark = Hex("465949");
+        public static readonly Color Red = Hex("b45d63"), RedDark = Hex("763c4b");
+        public static readonly Color Orange = Hex("ad7852"), OrangeDark = Hex("74513e");
+        public static readonly Color Gold = Hex("dbb56a"), GoldDark = Hex("967242");
+        public static readonly Color Blue = Hex("687e94"), BlueDark = Hex("47586e");
+        public static readonly Color Gray = Hex("9a9193"), GrayDark = Hex("645e69");
+        public static readonly Color Purple = Hex("897294"), PurpleDark = Hex("594a67");
+
+        public static readonly Color CardCream = Hex("e7dbc4"), CardCreamLine = Hex("a58b72");
+        public static readonly Color CardSky = Hex("c9d4d4"), CardSkyLine = Hex("798b9d");
+        public static readonly Color CardPink = Hex("e3cac1"), CardPinkLine = Hex("a47275");
+        public static readonly Color CardGold = Hex("e8d3a2"), CardGoldLine = Hex("a78a53");
+        public static readonly Color CardPlain = Hex("e1d8cc"), CardPlainLine = Hex("9d9090");
+
+        public static readonly Color PanelDark = Hex("393747");
+        public static readonly Color PanelDark2 = Hex("504958");
+        public static readonly Color Cream = Hex("f1e5ce");
+        public static readonly Color Dim = new Color(0f, 0f, 0f, 0.74f);
+
+        // 장비 등급 색 (일반 회색 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 주황 · 신화 빨강)
+        public static Color Grade(EquipGrade g)
+        {
+            switch (g)
+            {
+                case EquipGrade.Common: return Hex("9aa1a8");
+                case EquipGrade.Uncommon: return Hex("67946e");
+                case EquipGrade.Rare: return Hex("678ab1");
+                case EquipGrade.Epic: return Hex("90759d");
+                case EquipGrade.Legendary: return Hex("bd9352");
+                default: return Hex("b45d63");
+            }
+        }
+
+        public static Color Chip(string color)
+        {
+            switch (color)
+            {
+                case "red": return Hex("b8352d");
+                case "blue": return Hex("2f6fbf");
+                case "green": return Hex("465949");
+                case "gold": return Hex("c48a12");
+                default: return Hex("3b3644");
+            }
+        }
+
+        public static Color Hex(string h)
+        {
+            ColorUtility.TryParseHtmlString("#" + h, out var c);
+            return c;
+        }
+
+        public static Color A(this Color c, float a) => new Color(c.r, c.g, c.b, a);
+    }
+
+    public class UIButton
+    {
+        public RectTransform Rt;
+        public Image Outer, Band, Face;
+        public Text Label, Sub;
+        public Image Icon;
+        public Button Btn;
+        Color _face, _band;
+        bool _enabled = true;
+
+        public void SetColors(Color face, Color band)
+        {
+            _face = face;
+            _band = band;
+            Apply();
+        }
+
+        public void SetEnabled(bool on)
+        {
+            _enabled = on;
+            Btn.interactable = on;
+            Apply();
+        }
+
+        public bool Enabled => _enabled;
+
+        void Apply()
+        {
+            Face.color = _enabled ? _face : Color.Lerp(_face, Pal.Gray, 0.75f);
+            Band.color = _enabled ? _band : Color.Lerp(_band, Pal.GrayDark, 0.75f);
+            if (Label != null) Label.color = _enabled ? Color.white : new Color(1f, 1f, 1f, 0.6f);
+        }
+
+        public void SetText(string s) { if (Label != null) Label.text = s; }
+        public void Show(bool on) => Rt.gameObject.SetActive(on);
+    }
+
+    /// <summary>누르면 0.92배로 눌렸다가 돌아옴 (UI 기획서 p.06).</summary>
+    public class PressScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        float _target = 1f;
+        public void OnPointerDown(PointerEventData e)
+        {
+            var s = GetComponent<Selectable>();
+            if (s != null && !s.interactable) return;   // 비활성 버튼은 소리 · 진동 없음 (UI 기획서 p.06)
+            _target = 0.92f;
+            Sound.Play("Click", 0.55f);
+            Haptics.Light();
+        }
+        public void OnPointerUp(PointerEventData e) => _target = 1f;
+        public void OnPointerExit(PointerEventData e) => _target = 1f;
+        void Update()
+        {
+            float s = Mathf.MoveTowards(transform.localScale.x, _target, Time.unscaledDeltaTime / 0.15f * 0.5f);
+            transform.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
+    /// <summary>코드로 uGUI 를 만드는 도우미. 좌표는 360 × 640 dp 기준.</summary>
+    public static class UIK
+    {
+        public static Font Font, FontBold;
+        public static MonoBehaviour Runner;
+
+        public static void Init(MonoBehaviour runner)
+        {
+            Runner = runner;
+            Font = Resources.Load<Font>("Fonts/neodgm");
+            FontBold = Font;
+            if (Font == null) Font = FontBold = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
+
+        // ------------------------------------------------------------------ 노드 · 배치
+
+        public static RectTransform Node(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = 5;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            return rt;
+        }
+
+        /// <summary>부모 왼쪽 위 기준 (x, y) 에 w × h.</summary>
+        public static RectTransform At(this RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        /// <summary>부모 가운데 위 기준 — x 는 가운데에서의 오프셋.</summary>
+        public static RectTransform AtTop(this RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        /// <summary>부모 가운데 기준.</summary>
+        public static RectTransform AtCenter(this RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, y);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        /// <summary>부모 가운데 아래 기준 — y 는 아래에서 위로.</summary>
+        public static RectTransform AtBottom(this RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(x, y);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        public static RectTransform Fill(this RectTransform rt, float l = 0, float t = 0, float r = 0, float b = 0)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.offsetMin = new Vector2(l, b);
+            rt.offsetMax = new Vector2(-r, -t);
+            return rt;
+        }
+
+        /// <summary>위쪽에 붙은 가로 전체 띠.</summary>
+        public static RectTransform TopBand(this RectTransform rt, float y, float h, float l = 0, float r = 0)
+        {
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(l, -y - h);
+            rt.offsetMax = new Vector2(-r, -y);
+            return rt;
+        }
+
+        /// <summary>아래쪽에 붙은 가로 전체 띠.</summary>
+        public static RectTransform BottomBand(this RectTransform rt, float y, float h, float l = 0, float r = 0)
+        {
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.offsetMin = new Vector2(l, y);
+            rt.offsetMax = new Vector2(-r, y + h);
+            return rt;
+        }
+
+        public static void Clear(Transform t)
+        {
+            for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject);
+        }
+
+        // ------------------------------------------------------------------ 그래픽
+
+        public static Image Box(Transform parent, Color c, float radius = 0f, string name = "Box")
+        {
+            var rt = Node(name, parent);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = c;
+            if (radius > 0f)
+            {
+                img.sprite = SpriteLib.Round(Mathf.RoundToInt(radius * 2f));
+                img.type = Image.Type.Sliced;
+            }
+            else img.sprite = SpriteLib.White;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>외곽선 있는 둥근 패널 (외곽 → 안쪽 채움). 반환값은 안쪽 이미지.</summary>
+        public static Image Panel(Transform parent, Color fill, Color line, float radius, float lineW = 2.5f, string name = "Panel")
+        {
+            var outer = Box(parent, line, radius, name);
+            var inner = Box(outer.transform, fill, Mathf.Max(1f, radius - lineW), "Fill");
+            inner.rectTransform.Fill(lineW, lineW, lineW, lineW);
+            return inner;
+        }
+
+        public static Image Icon(Transform parent, string icon, float size = 24f)
+        {
+            var img = Box(parent, Color.white, 0f, "Icon");
+            img.sprite = SpriteLib.Icon(icon);
+            img.preserveAspect = true;
+            img.rectTransform.sizeDelta = new Vector2(size, size);
+            return img;
+        }
+
+        public static Image Pic(Transform parent, Sprite s, string name = "Pic")
+        {
+            var img = Box(parent, Color.white, 0f, name);
+            img.sprite = s;
+            img.preserveAspect = true;
+            return img;
+        }
+
+        public static Text Label(Transform parent, string text, float size, Color color, TextAnchor anchor = TextAnchor.MiddleCenter,
+                                 bool bold = true, Color? outline = null, float outlineW = 1.2f)
+        {
+            var rt = Node("Text", parent);
+            var t = rt.gameObject.AddComponent<Text>();
+            t.font = bold ? FontBold : Font;
+            t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            t.fontSize = Mathf.Max(6, Mathf.RoundToInt(size));
+            t.color = color;
+            t.alignment = anchor;
+            t.text = text;
+            t.supportRichText = true;
+            t.raycastTarget = false;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.lineSpacing = 1.05f;
+            if (outline.HasValue)
+            {
+                var o = rt.gameObject.AddComponent<Outline>();
+                o.effectColor = outline.Value;
+                o.effectDistance = new Vector2(outlineW, -outlineW);
+            }
+            return t;
+        }
+
+        /// <summary>한 줄 유지 + 자동 축소 (최소 80%, GameRule TextAutoShrinkMin).</summary>
+        public static Text OneLine(this Text t)
+        {
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMaxSize = t.fontSize;
+            t.resizeTextMinSize = Mathf.Max(6, Mathf.RoundToInt(t.fontSize * 0.8f));
+            return t;
+        }
+
+        /// <summary>입체 버튼 — 둥근 모서리 · 아래쪽 어두운 띠 · 외곽선 (UI 기획서 p.06).</summary>
+        public static UIButton Button(Transform parent, string text, Color face, Color band, float fontSize, Action onClick, float radius = 12f)
+        {
+            radius = Mathf.Min(radius, 8f);
+            var b = new UIButton();
+            var outer = Box(parent, Pal.Outline, radius, "Button");
+            outer.raycastTarget = true;
+            b.Outer = outer;
+            b.Rt = outer.rectTransform;
+            b.Band = Box(outer.transform, band, radius - 2f, "Band");
+            b.Band.rectTransform.Fill(2.5f, 2.5f, 2.5f, 2.5f);
+            b.Face = Box(outer.transform, face, radius - 2f, "Face");
+            b.Face.rectTransform.Fill(2f, 2f, 2f, 4f);
+            if (!string.IsNullOrEmpty(text))
+            {
+                b.Label = Label(outer.transform, text, fontSize, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 1.5f);
+                b.Label.rectTransform.Fill(4f, 2f, 4f, 6f);
+                b.Label.OneLine();
+            }
+            b.Btn = outer.gameObject.AddComponent<Button>();
+            b.Btn.transition = Selectable.Transition.None;
+            b.Btn.targetGraphic = outer;
+            if (onClick != null) b.Btn.onClick.AddListener(() => onClick());
+            outer.gameObject.AddComponent<PressScale>();
+            b.SetColors(face, band);
+            return b;
+        }
+
+        /// <summary>투명한 클릭 영역.</summary>
+        public static Button Hit(RectTransform rt, Action onClick)
+        {
+            var img = rt.GetComponent<Image>();
+            if (img == null) { img = rt.gameObject.AddComponent<Image>(); img.color = new Color(0, 0, 0, 0); }
+            img.raycastTarget = true;
+            var b = rt.gameObject.GetComponent<Button>();
+            if (b == null) b = rt.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.onClick.RemoveAllListeners();
+            if (onClick != null) b.onClick.AddListener(() => onClick());
+            return b;
+        }
+
+        /// <summary>세로 스크롤 영역. 반환된 content 에 VerticalLayoutGroup 이 붙어 있다.</summary>
+        public static RectTransform VScroll(Transform parent, out ScrollRect sr, float spacing = 6f, RectOffset padding = null)
+        {
+            var view = Node("Scroll", parent);
+            var img = view.gameObject.AddComponent<Image>();
+            img.color = new Color(0, 0, 0, 0.003f);
+            view.gameObject.AddComponent<RectMask2D>();
+            sr = view.gameObject.AddComponent<ScrollRect>();
+            sr.horizontal = false;
+            sr.movementType = ScrollRect.MovementType.Clamped;
+            sr.scrollSensitivity = 30f;
+            var content = Node("Content", view);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.offsetMin = content.offsetMax = Vector2.zero;
+            var vl = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            vl.spacing = spacing;
+            vl.padding = padding ?? new RectOffset(0, 0, 0, 0);
+            vl.childControlHeight = true;
+            vl.childControlWidth = true;
+            vl.childForceExpandHeight = false;
+            vl.childForceExpandWidth = true;
+            var fit = content.gameObject.AddComponent<ContentSizeFitter>();
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            sr.content = content;
+            sr.viewport = view;
+            return content;
+        }
+
+        public static LayoutElement Layout(Component c, float prefH = -1, float prefW = -1, float minH = -1)
+        {
+            var le = c.GetComponent<LayoutElement>();
+            if (le == null) le = c.gameObject.AddComponent<LayoutElement>();
+            if (prefH >= 0) le.preferredHeight = prefH;
+            if (prefW >= 0) le.preferredWidth = prefW;
+            if (minH >= 0) le.minHeight = minH;
+            return le;
+        }
+
+        public static CanvasGroup Group(Component c)
+        {
+            var g = c.GetComponent<CanvasGroup>();
+            return g != null ? g : c.gameObject.AddComponent<CanvasGroup>();
+        }
+
+        /// <summary>화면을 74% 어둡게 덮는 팝업 바탕 (클릭 막기).</summary>
+        public static RectTransform Dim(Transform parent, float alpha = 0.74f, Action onClick = null)
+        {
+            var d = Box(parent, new Color(0, 0, 0, alpha), 0f, "Dim");
+            d.raycastTarget = true;
+            d.rectTransform.Fill();
+            if (onClick != null) Hit(d.rectTransform, onClick);
+            return d.rectTransform;
+        }
+
+        /// <summary>리본 제목 (일반 = 주황 · 대성공/보스 = 금색 · 실패/패배 = 회색).</summary>
+        public static RectTransform Ribbon(Transform parent, string text, Color face, Color dark, float w = 250f, float h = 44f)
+        {
+            var root = Node("Ribbon", parent);
+            root.sizeDelta = new Vector2(w, h);
+            var body = Panel(root, face, Pal.Outline, 8f, 2.5f, "Body");
+            body.transform.parent.GetComponent<RectTransform>().Fill();
+            var lbl = Label(root, text, 19, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 1.6f);
+            lbl.rectTransform.Fill(10, 0, 10, 2);
+            lbl.OneLine();
+            return root;
+        }
+
+        // ------------------------------------------------------------------ 애니메이션
+
+        public static Coroutine Run(IEnumerator e) => Runner != null ? Runner.StartCoroutine(e) : null;
+
+        public static void Pop(Transform t, float from = 0.6f, float dur = 0.25f, float delay = 0f) => Run(PopCo(t, from, dur, delay));
+
+        static IEnumerator PopCo(Transform t, float from, float dur, float delay)
+        {
+            if (t == null) yield break;
+            t.localScale = Vector3.one * from;
+            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            float e = 0f;
+            while (e < dur && t != null)
+            {
+                e += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(e / dur);
+                float s = Mathf.LerpUnclamped(from, 1f, 1f + 2.2f * Mathf.Pow(k - 1f, 3) + 1.2f * Mathf.Pow(k - 1f, 2));
+                t.localScale = Vector3.one * s;
+                yield return null;
+            }
+            if (t != null) t.localScale = Vector3.one;
+        }
+
+        /// <summary>아래에서 위로 올라오며 페이드 (로그 카드 등장 — 14dp, 0.35초).</summary>
+        public static void FadeUp(RectTransform rt, float dist = 14f, float dur = 0.35f, float delay = 0f) => Run(FadeUpCo(rt, dist, dur, delay));
+
+        static IEnumerator FadeUpCo(RectTransform rt, float dist, float dur, float delay)
+        {
+            // 레이아웃 그룹이 위치를 잡는 요소라 위치 대신 알파 + 아래쪽 기준 스케일로 '올라오는' 느낌을 낸다
+            if (rt == null) yield break;
+            var cg = Group(rt);
+            cg.alpha = 0f;
+            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            float e = 0f;
+            while (e < dur && rt != null)
+            {
+                e += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(e / dur);
+                cg.alpha = k;
+                float s = 1f - 0.06f * (1f - k) * (1f - k) * Mathf.Clamp01(dist / 14f);
+                rt.localScale = new Vector3(s, s, 1f);
+                yield return null;
+            }
+            if (rt != null)
+            {
+                cg.alpha = 1f;
+                rt.localScale = Vector3.one;
+            }
+        }
+
+        public static void Shake(RectTransform rt, float amp = 6f, float dur = 0.3f) => Run(ShakeCo(rt, amp, dur));
+
+        static IEnumerator ShakeCo(RectTransform rt, float amp, float dur)
+        {
+            if (rt == null) yield break;
+            var basePos = rt.anchoredPosition;
+            float e = 0f;
+            while (e < dur && rt != null)
+            {
+                e += Time.unscaledDeltaTime;
+                float k = 1f - e / dur;
+                rt.anchoredPosition = basePos + new Vector2(Mathf.Sin(e * 70f) * amp * k, 0f);
+                yield return null;
+            }
+            if (rt != null) rt.anchoredPosition = basePos;
+        }
+
+        public static void Flash(Image img, Color c, float dur = 0.5f) => Run(FlashCo(img, c, dur));
+
+        static IEnumerator FlashCo(Image img, Color c, float dur)
+        {
+            if (img == null) yield break;
+            img.gameObject.SetActive(true);
+            float e = 0f;
+            while (e < dur && img != null)
+            {
+                e += Time.unscaledDeltaTime;
+                img.color = c.A(c.a * (1f - e / dur));
+                yield return null;
+            }
+            if (img != null) img.gameObject.SetActive(false);
+        }
+
+        public static void After(float seconds, Action a) => Run(AfterCo(seconds, a));
+
+        static IEnumerator AfterCo(float s, Action a)
+        {
+            yield return new WaitForSecondsRealtime(s);
+            a?.Invoke();
+        }
+
+        public static string Num(long v) => v.ToString("N0");
+    }
+}

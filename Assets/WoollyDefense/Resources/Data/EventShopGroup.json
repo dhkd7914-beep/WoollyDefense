@@ -1,0 +1,18 @@
+{
+ "rows": [
+  {
+   "ShopGroupKey": "SH_Normal",
+   "ProductCount": 2,
+   "AllowSkip": true,
+   "DiscountChance": 1000,
+   "DiscountRate": 3000
+  },
+  {
+   "ShopGroupKey": "SH_Big",
+   "ProductCount": 3,
+   "AllowSkip": true,
+   "DiscountChance": 2000,
+   "DiscountRate": 3000
+  }
+ ]
+}

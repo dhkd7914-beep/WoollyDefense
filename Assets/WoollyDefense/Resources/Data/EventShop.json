@@ -1,0 +1,121 @@
+{
+ "rows": [
+  {
+   "Key": "SH_Normal_01",
+   "ShopGroupKey": "SH_Normal",
+   "EffectKey": "RE_Atk_10",
+   "Weight": 1500,
+   "CostType": "RunCoin",
+   "BaseCost": 120,
+   "CostPerDay": 8
+  },
+  {
+   "Key": "SH_Normal_02",
+   "ShopGroupKey": "SH_Normal",
+   "EffectKey": "RE_Aspd_10",
+   "Weight": 1500,
+   "CostType": "HeroHP",
+   "BaseCost": 150,
+   "CostPerDay": 5
+  },
+  {
+   "Key": "SH_Normal_03",
+   "ShopGroupKey": "SH_Normal",
+   "EffectKey": "RE_MinionAtk_12",
+   "Weight": 1500,
+   "CostType": "RunCoin",
+   "BaseCost": 130,
+   "CostPerDay": 8
+  },
+  {
+   "Key": "SH_Normal_04",
+   "ShopGroupKey": "SH_Normal",
+   "EffectKey": "RE_Crit_5",
+   "Weight": 1000,
+   "CostType": "HeroHP",
+   "BaseCost": 120,
+   "CostPerDay": 5
+  },
+  {
+   "Key": "SH_Normal_05",
+   "ShopGroupKey": "SH_Normal",
+   "EffectKey": "RE_Heal_40",
+   "Weight": 1000,
+   "CostType": "RunCoin",
+   "BaseCost": 100,
+   "CostPerDay": 6
+  },
+  {
+   "Key": "SH_Normal_06",
+   "ShopGroupKey": "SH_Normal",
+   "EffectKey": "RE_Repair_50",
+   "Weight": 1000,
+   "CostType": "RunCoin",
+   "BaseCost": 90,
+   "CostPerDay": 6
+  },
+  {
+   "Key": "SH_Normal_07",
+   "ShopGroupKey": "SH_Normal",
+   "EffectKey": "RE_Summon_Sword_1",
+   "Weight": 1000,
+   "CostType": "RunCoin",
+   "BaseCost": 150,
+   "CostPerDay": 10
+  },
+  {
+   "Key": "SH_Normal_08",
+   "ShopGroupKey": "SH_Normal",
+   "EffectKey": "RE_Choice_Normal",
+   "Weight": 1500,
+   "CostType": "RunCoin",
+   "BaseCost": 180,
+   "CostPerDay": 12
+  },
+  {
+   "Key": "SH_Big_01",
+   "ShopGroupKey": "SH_Big",
+   "EffectKey": "RE_Atk_20",
+   "Weight": 2000,
+   "CostType": "RunCoin",
+   "BaseCost": 300,
+   "CostPerDay": 10
+  },
+  {
+   "Key": "SH_Big_02",
+   "ShopGroupKey": "SH_Big",
+   "EffectKey": "RE_MinionAtk_25",
+   "Weight": 2000,
+   "CostType": "RunCoin",
+   "BaseCost": 300,
+   "CostPerDay": 10
+  },
+  {
+   "Key": "SH_Big_03",
+   "ShopGroupKey": "SH_Big",
+   "EffectKey": "RE_Summon_Random_2",
+   "Weight": 2000,
+   "CostType": "RunCoin",
+   "BaseCost": 350,
+   "CostPerDay": 12
+  },
+  {
+   "Key": "SH_Big_04",
+   "ShopGroupKey": "SH_Big",
+   "EffectKey": "RE_Choice_Upper",
+   "Weight": 2500,
+   "CostType": "RunCoin",
+   "BaseCost": 400,
+   "CostPerDay": 15
+  },
+  {
+   "Key": "SH_Big_05",
+   "ShopGroupKey": "SH_Big",
+   "EffectKey": "RE_Crit_12",
+   "Weight": 1500,
+   "CostType": "HeroHP",
+   "BaseCost": 250,
+   "CostPerDay": 6
+  }
+ ]
+}

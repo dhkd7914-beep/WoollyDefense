@@ -1,0 +1,31 @@
+{
+ "rows": [
+  {
+   "GroupKey": "Equip_Normal",
+   "GradeGroupKey": "Grade_Normal",
+   "PityCount": 0,
+   "PityGrade": "",
+   "TenPullMinGrade": "Uncommon",
+   "CardRate": 3000,
+   "CardReward": "RW_Gacha_Card_Normal"
+  },
+  {
+   "GroupKey": "Equip_Premium",
+   "GradeGroupKey": "Grade_Premium",
+   "PityCount": 40,
+   "PityGrade": "Legendary",
+   "TenPullMinGrade": "Rare",
+   "CardRate": 2000,
+   "CardReward": "RW_Gacha_Card_Premium"
+  },
+  {
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "PityCount": 40,
+   "PityGrade": "Legendary",
+   "TenPullMinGrade": "Epic",
+   "CardRate": 0,
+   "CardReward": ""
+  }
+ ]
+}

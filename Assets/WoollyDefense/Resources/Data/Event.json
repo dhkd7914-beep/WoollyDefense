@@ -1,0 +1,205 @@
+{
+ "rows": [
+  {
+   "Key": "EV_S_Depart",
+   "Result": "Normal",
+   "EventType": "Choice",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Choice_Start"
+   ],
+   "LogTextKey": "Log_EV_S_Depart"
+  },
+  {
+   "Key": "EV_F_Thief",
+   "Result": "Fail",
+   "EventType": "Loss",
+   "CardStyle": "Fail",
+   "EffectKeys": [
+    "RE_CoinLoss_30"
+   ],
+   "LogTextKey": "Log_EV_F_Thief"
+  },
+  {
+   "Key": "EV_F_Storm",
+   "Result": "Fail",
+   "EventType": "Loss",
+   "CardStyle": "Fail",
+   "EffectKeys": [
+    "RE_BarricadeDmg_20"
+   ],
+   "LogTextKey": "Log_EV_F_Storm"
+  },
+  {
+   "Key": "EV_F_Cold",
+   "Result": "Fail",
+   "EventType": "Debuff",
+   "CardStyle": "Fail",
+   "EffectKeys": [
+    "RE_AtkDown_10_2d"
+   ],
+   "LogTextKey": "Log_EV_F_Cold"
+  },
+  {
+   "Key": "EV_F_Ambush",
+   "Result": "Fail",
+   "EventType": "Loss",
+   "CardStyle": "Fail",
+   "EffectKeys": [
+    "RE_HeroDmg_10"
+   ],
+   "LogTextKey": "Log_EV_F_Ambush"
+  },
+  {
+   "Key": "EV_F_Fear",
+   "Result": "Fail",
+   "EventType": "Debuff",
+   "CardStyle": "Fail",
+   "EffectKeys": [
+    "RE_MinionAspdDown_15_1d"
+   ],
+   "LogTextKey": "Log_EV_F_Fear"
+  },
+  {
+   "Key": "EV_F_Curse",
+   "Result": "Fail",
+   "EventType": "Debuff",
+   "CardStyle": "Fail",
+   "EffectKeys": [
+    "RE_MaxHpDown_5"
+   ],
+   "LogTextKey": "Log_EV_F_Curse"
+  },
+  {
+   "Key": "EV_N_Rest",
+   "Result": "Normal",
+   "EventType": "Heal",
+   "CardStyle": "Buff",
+   "EffectKeys": [
+    "RE_Heal_30"
+   ],
+   "LogTextKey": "Log_EV_N_Rest"
+  },
+  {
+   "Key": "EV_N_Summon",
+   "Result": "Normal",
+   "EventType": "Summon",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Summon_Random_1"
+   ],
+   "LogTextKey": "Log_EV_N_Summon"
+  },
+  {
+   "Key": "EV_N_Stone",
+   "Result": "Normal",
+   "EventType": "Choice",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Choice_Normal"
+   ],
+   "LogTextKey": "Log_EV_N_Stone"
+  },
+  {
+   "Key": "EV_N_Merchant",
+   "Result": "Normal",
+   "EventType": "Shop",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Shop_Normal"
+   ],
+   "LogTextKey": "Log_EV_N_Merchant"
+  },
+  {
+   "Key": "EV_N_Repair",
+   "Result": "Normal",
+   "EventType": "Repair",
+   "CardStyle": "Buff",
+   "EffectKeys": [
+    "RE_Repair_30"
+   ],
+   "LogTextKey": "Log_EV_N_Repair"
+  },
+  {
+   "Key": "EV_N_Harvest",
+   "Result": "Normal",
+   "EventType": "Coin",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Coin_60"
+   ],
+   "LogTextKey": "Log_EV_N_Harvest"
+  },
+  {
+   "Key": "EV_N_BigMerchant",
+   "Result": "Normal",
+   "EventType": "Shop",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Shop_Big"
+   ],
+   "LogTextKey": "Log_EV_N_BigMerchant"
+  },
+  {
+   "Key": "EV_G_Supply",
+   "Result": "Great",
+   "EventType": "Choice",
+   "CardStyle": "Great",
+   "EffectKeys": [
+    "RE_Choice_Upper"
+   ],
+   "LogTextKey": "Log_EV_G_Supply"
+  },
+  {
+   "Key": "EV_G_Hero",
+   "Result": "Great",
+   "EventType": "Summon",
+   "CardStyle": "Great",
+   "EffectKeys": [
+    "RE_Summon_Random_2"
+   ],
+   "LogTextKey": "Log_EV_G_Hero"
+  },
+  {
+   "Key": "EV_G_Feast",
+   "Result": "Great",
+   "EventType": "Heal",
+   "CardStyle": "Great",
+   "EffectKeys": [
+    "RE_Heal_100",
+    "RE_Repair_50"
+   ],
+   "LogTextKey": "Log_EV_G_Feast"
+  },
+  {
+   "Key": "EV_G_Treasure",
+   "Result": "Great",
+   "EventType": "Coin",
+   "CardStyle": "Great",
+   "EffectKeys": [
+    "RE_Coin_200"
+   ],
+   "LogTextKey": "Log_EV_G_Treasure"
+  },
+  {
+   "Key": "EV_G_Clover",
+   "Result": "Great",
+   "EventType": "Blessing",
+   "CardStyle": "Great",
+   "EffectKeys": [
+    "RE_NoFail_3d"
+   ],
+   "LogTextKey": "Log_EV_G_Clover"
+  },
+  {
+   "Key": "EV_G_Promotion",
+   "Result": "Great",
+   "EventType": "MinionUp",
+   "CardStyle": "Great",
+   "EffectKeys": [
+    "RE_StarUp_1"
+   ],
+   "LogTextKey": "Log_EV_G_Promotion"
+  }
+ ]
+}

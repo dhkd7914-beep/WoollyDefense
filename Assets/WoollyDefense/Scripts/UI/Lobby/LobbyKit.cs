@@ -1,0 +1,664 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using WoollyDefense.Data;
+using WoollyDefense.Meta;
+using WoollyDefense.View;
+
+namespace WoollyDefense.UI
+{
+    /// <summary>로비(아웃게임) 공용 도우미 — 색 · 글자 · 아이콘 · 등급 틀 · 막대 · 빨간 점 · 비용 줄.</summary>
+    public static class LobbyKit
+    {
+        public static readonly Color Brown = Pal.Hex("39303b");
+        public static readonly Color BrownSoft = Pal.Hex("75636a");
+        public static readonly Color TopBarColor = Pal.Hex("454454");
+        public static readonly Color PillColor = Pal.Hex("33303c");
+        public static readonly Color TabBarColor = Pal.Hex("434452");
+        public static readonly Color TabFace = Pal.Hex("5e5867");
+        public static readonly Color TabLine = Pal.Hex("302a34");
+        public static readonly Color GoldText = Pal.Hex("edcf89");
+        public static readonly Color GreenText = Pal.Hex("2f9e3c");
+        public static readonly Color GreenLight = Pal.Hex("a6c495");
+        public static readonly Color RedText = Pal.Hex("d9443a");
+        public static readonly Color RedLight = Pal.Hex("efa69c");
+        public static readonly Color SkyText = Pal.Hex("b3ccdb");
+        public static readonly Color Lavender = Pal.Hex("c9c0e6");
+        public static readonly Color DarkBtn = Pal.Hex("5e5867");
+        public static readonly Color DarkBtnBand = Pal.Hex("2c221d");
+        public static readonly Color GradePurple = Pal.Hex("8a4fc8");
+
+        // ------------------------------------------------------------------ 문자열
+
+        public static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
+        public static string C(string s, Color c) => "<color=#" + Hex(c) + ">" + s + "</color>";
+        public static string Num(long v) => v.ToString("N0");
+
+        /// <summary>상단 재화 표기 — 10만 이상은 K, 100만 이상은 M.</summary>
+        public static string Short(long v)
+        {
+            if (v >= 1_000_000) return (v / 1_000_000.0).ToString("0.##") + "M";
+            if (v >= 100_000) return (v / 1000.0).ToString("0.#") + "K";
+            return v.ToString("N0");
+        }
+
+        public static string Pct(float frac) => "+" + (frac * 100f).ToString("0.#") + "%";
+
+        /// <summary>"[영웅] 3번째 공격마다 …" 처럼 앞에 붙은 등급 태그를 뗀다.</summary>
+        public static string StripTag(string s)
+        {
+            s = CleanDesc(s);
+            if (s.StartsWith("["))
+            {
+                int i = s.IndexOf(']');
+                if (i > 0 && i + 1 < s.Length) return s.Substring(i + 1).TrimStart();
+            }
+            return s;
+        }
+
+        /// <summary>설명 문구에 섞인 기획 메모 "(GameRule …)" · "(결정 4)" 를 화면에서는 뺀다.</summary>
+        public static string CleanDesc(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            s = System.Text.RegularExpressions.Regex.Replace(s, @"\s*\([^()]*(GameRule|결정\s*\d)[^()]*\)", "");
+            return s.Trim();
+        }
+
+        public static string SlotKo(EquipSlot s)
+        {
+            switch (s)
+            {
+                case EquipSlot.Weapon: return "무기";
+                case EquipSlot.Armor: return "방어구";
+                case EquipSlot.Ring: return "반지";
+                default: return "목걸이";
+            }
+        }
+
+        public static bool TryGradeFromKo(string ko, out EquipGrade g)
+        {
+            foreach (EquipGrade x in Enum.GetValues(typeof(EquipGrade)))
+                if (GradeUtil.Ko(x) == ko) { g = x; return true; }
+            g = EquipGrade.Common;
+            return false;
+        }
+
+        /// <summary>크림 패널 위에서도 읽히도록 등급 색을 조금 어둡게.</summary>
+        public static Color GradeInk(EquipGrade g) => Color.Lerp(Pal.Grade(g), Color.black, 0.18f);
+
+        // ------------------------------------------------------------------ 노드
+
+        public static RectTransform RT(Component c) => (RectTransform)c.transform;
+        public static RectTransform Outer(Image panelFill) => (RectTransform)panelFill.transform.parent;
+
+        /// <summary>가운데 정렬된 세로 기둥 (태블릿처럼 넓은 화면에서도 360dp 폭 유지).</summary>
+        public static RectTransform Column(Transform parent, float w = 360f)
+        {
+            var rt = UIK.Node("Col", parent);
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, 0f);
+            rt.anchoredPosition = Vector2.zero;
+            return rt;
+        }
+
+        /// <summary>임의 앵커 (ax, ay) 기준, 가운데 피벗.</summary>
+        public static RectTransform AtAnchor(this RectTransform rt, float ax, float ay, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(ax, ay);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, y);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        /// <summary>부모 오른쪽 위 기준 — 오른쪽 끝에서 right 만큼 안쪽, 위에서 y (세로 가운데).</summary>
+        public static RectTransform AtRight(this RectTransform rt, float right, float yCenter, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 0.5f);
+            rt.anchoredPosition = new Vector2(-right, -yCenter);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        /// <summary>세로 스크롤 content 안에 고정 높이 줄 하나.</summary>
+        public static RectTransform Row(Transform content, float h, string name = "Row")
+        {
+            var rt = UIK.Node(name, content);
+            UIK.Layout(rt, h);
+            return rt;
+        }
+
+        public static void Kill(Component c)
+        {
+            if (c == null) return;
+            c.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(c.gameObject);
+        }
+
+        public static void ClearChildren(Transform t)
+        {
+            if (t == null) return;
+            for (int i = t.childCount - 1; i >= 0; i--) Kill(t.GetChild(i));
+        }
+
+        public static GridLayoutGroup Grid(Transform parent, int cols, Vector2 cell, Vector2 spacing, TextAnchor align = TextAnchor.UpperCenter)
+        {
+            var rt = UIK.Node("Grid", parent);
+            var g = rt.gameObject.AddComponent<GridLayoutGroup>();
+            g.cellSize = cell;
+            g.spacing = spacing;
+            g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            g.constraintCount = Mathf.Max(1, cols);
+            g.childAlignment = align;
+            return g;
+        }
+
+        // ------------------------------------------------------------------ 글자
+
+        public static Text Txt(Transform parent, string s, float size, Color color, TextAnchor a = TextAnchor.MiddleCenter, bool outline = false)
+        {
+            Color? o = null;
+            if (outline) o = Pal.Outline;
+            return UIK.Label(parent, s, size, color, a, true, o, size >= 16f ? 1.6f : 1.2f);
+        }
+
+        // ------------------------------------------------------------------ 아이콘
+
+        public static string EquipIconName(EquipRow r)
+        {
+            switch (r.FamilyKey)
+            {
+                case "F_W01": return "Sword";
+                case "F_W02": return "Hammer";
+                case "F_W03": return "Hammer";
+                case "F_A01": return "Shield";
+                case "F_A02": return "Shield";
+                case "F_A03": return "Shield";
+                case "F_R01": return "Clover";
+                case "F_R02": return "Star";
+                case "F_N01": return "Bolt";
+                case "F_N02": return "Star";
+            }
+            switch (r.EquipSlot)
+            {
+                case "Weapon": return "Sword";
+                case "Armor": return "Shield";
+                case "Ring": return "Clover";
+                default: return "Star";
+            }
+        }
+
+        public static string SlotIconName(EquipSlot s)
+        {
+            switch (s)
+            {
+                case EquipSlot.Weapon: return "Sword";
+                case EquipSlot.Armor: return "Shield";
+                case EquipSlot.Ring: return "Clover";
+                default: return "Star";
+            }
+        }
+
+        public static bool IsPortraitKey(string key) =>
+            !string.IsNullOrEmpty(key) && (key.StartsWith("HeroShard_") || key.StartsWith("MinionCard_"));
+
+        public static string PortraitUnit(string key)
+        {
+            if (key.StartsWith("HeroShard_")) return key.Substring("HeroShard_".Length);
+            if (key.StartsWith("MinionCard_")) return key.Substring("MinionCard_".Length);
+            return key;
+        }
+
+        /// <summary>재화 · 재료 · 장비 키 → 아이콘 스프라이트.</summary>
+        public static Sprite ItemSprite(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return SpriteLib.Icon("Star");
+            switch (key)
+            {
+                case "Gold": return SpriteLib.Icon("Coin");
+                case "Gem": return SpriteLib.Icon("Gem");
+                case "Stamina": return SpriteLib.Icon("Bolt");
+                case "HeroScroll": return SpriteLib.Icon("Scroll");
+                case "RunCoin": return SpriteLib.Icon("Coin");
+            }
+            if (key.StartsWith("EquipScroll")) return SpriteLib.Icon("Scroll");
+            if (key.StartsWith("ChestKey")) return SpriteLib.Icon("Key");
+            if (IsPortraitKey(key))
+            {
+                var s = SpriteLib.Portrait(PortraitUnit(key));
+                if (s != null) return s;
+            }
+            if (DB.Equips != null && DB.Equips.TryGetValue(key, out var er)) return SpriteLib.Icon(EquipIconName(er));
+            return SpriteLib.Icon("Star");
+        }
+
+        public static string ItemName(string key)
+        {
+            if (DB.Equips != null && DB.Equips.TryGetValue(key, out var er)) return DB.Text(er.NameKey);
+            return DB.ItemName(key);
+        }
+
+        // ------------------------------------------------------------------ 위젯
+
+        /// <summary>빨간 점 (오른쪽 위 모서리 기준).</summary>
+        public static RectTransform Dot(Transform parent, float x = -3f, float y = -3f)
+        {
+            var o = UIK.Box(parent, Color.white, 6f, "Dot");
+            var rt = o.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, y);
+            rt.sizeDelta = new Vector2(13f, 13f);
+            var i = UIK.Box(o.transform, Pal.Red, 5f, "In");
+            i.rectTransform.Fill(2f, 2f, 2f, 2f);
+            return rt;
+        }
+
+        /// <summary>둥근 진행 막대. 반환값은 바깥 틀 (호출 쪽에서 위치 지정).</summary>
+        public static RectTransform Bar(Transform parent, float frac, Color fill, Color back, float h)
+        {
+            var outer = UIK.Box(parent, Pal.Outline, Mathf.Round(h * 0.5f + 1.5f), "Bar");
+            var bk = UIK.Box(outer.transform, back, Mathf.Round(h * 0.5f), "Back");
+            bk.rectTransform.Fill(1.5f, 1.5f, 1.5f, 1.5f);
+            frac = Mathf.Clamp01(frac);
+            if (frac > 0.001f)
+            {
+                var f = UIK.Box(bk.transform, fill, Mathf.Round(h * 0.5f), "Fill");
+                var rt = f.rectTransform;
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = new Vector2(frac, 1f);
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                var sh = UIK.Box(f.transform, new Color(1f, 1f, 1f, 0.25f), 0f, "Shine");
+                sh.rectTransform.TopBand(1f, Mathf.Max(1f, h * 0.22f), 3f, 3f);
+            }
+            return outer.rectTransform;
+        }
+
+        /// <summary>등급색 장비 틀 (외곽선 · 아래쪽 어두운 띠 · 윗면 하이라이트). 반환값은 바깥 틀.</summary>
+        public static RectTransform GradeFrame(Transform parent, Color face, float radius = 9f)
+        {
+            var outer = UIK.Box(parent, Pal.Outline, radius, "Frame");
+            var band = UIK.Box(outer.transform, Color.Lerp(face, Color.black, 0.32f), Mathf.Max(2f, radius - 2f), "Band");
+            band.rectTransform.Fill(2.5f, 2.5f, 2.5f, 2.5f);
+            var f = UIK.Box(outer.transform, face, Mathf.Max(2f, radius - 2f), "Face");
+            f.rectTransform.Fill(2.5f, 2.5f, 2.5f, 5.5f);
+            return outer.rectTransform;
+        }
+
+        /// <summary>얼굴이 보이게 잘라 낸 유닛 초상 (둥근 사각 테두리).</summary>
+        public static RectTransform Avatar(Transform parent, string unitKey, float size, Color bg, Color border, out Image pic)
+        {
+            float r = Mathf.Round(size * 0.2f);
+            var outer = UIK.Box(parent, border, r, "Avatar");
+            var rt = outer.rectTransform;
+            rt.sizeDelta = new Vector2(size, size);
+            var inner = UIK.Box(outer.transform, bg, Mathf.Max(2f, r - 2f), "In");
+            inner.rectTransform.Fill(2.5f, 2.5f, 2.5f, 2.5f);
+            inner.gameObject.AddComponent<RectMask2D>();
+            pic = UIK.Pic(inner.transform, SpriteLib.Portrait(unitKey), "Face");
+            float s = size * 1.55f;
+            float headY = unitKey.StartsWith("1") ? 0.40f : 0.52f;
+            pic.rectTransform.AtCenter(0f, -(0.5f - headY) * s, s, s);
+            return rt;
+        }
+
+        public static RectTransform Avatar(Transform parent, string unitKey, float size, Color bg, Color border) =>
+            Avatar(parent, unitKey, size, bg, border, out _);
+
+        /// <summary>동그란 초상 (Mask 로 원형 자르기).</summary>
+        public static RectTransform CircleAvatar(Transform parent, string unitKey, float size, Color bg, out Image pic)
+        {
+            var outer = UIK.Box(parent, Pal.Outline, Mathf.Round(size * 0.5f), "CircleAvatar");
+            var rt = outer.rectTransform;
+            rt.sizeDelta = new Vector2(size, size);
+            var inner = UIK.Box(outer.transform, bg, Mathf.Round(size * 0.5f - 3f), "In");
+            inner.rectTransform.Fill(3f, 3f, 3f, 3f);
+            inner.gameObject.AddComponent<Mask>();
+            pic = UIK.Pic(inner.transform, SpriteLib.Portrait(unitKey), "Face");
+            float s = size * 1.25f;
+            float headY = unitKey.StartsWith("1") ? 0.45f : 0.55f;
+            pic.rectTransform.AtCenter(0f, -(0.5f - headY) * s, s, s);
+            return rt;
+        }
+
+        /// <summary>장비 칸 (등급 틀 + 아이콘 + Lv). 키 · 레벨만으로 그린다.</summary>
+        public static RectTransform EquipTileRaw(Transform parent, EquipRow r, int level, float size, bool equipped, Action onClick)
+        {
+            var g = GradeUtil.Parse(r.GradeType);
+            var fr = GradeFrame(parent, Pal.Grade(g), Mathf.Round(size * 0.17f));
+            fr.sizeDelta = new Vector2(size, size);
+            float isz = size * 0.6f;
+            var ic = UIK.Icon(fr, EquipIconName(r), isz);
+            ic.rectTransform.AtCenter(0f, 2f, isz, isz);
+            if (level > 0)
+            {
+                var lv = Txt(fr, "Lv." + level, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerRight, true);
+                lv.rectTransform.Fill(3f, 3f, 5f, 6f);
+            }
+            if (equipped)
+            {
+                var eb = UIK.Box(fr, Pal.Hex("2b2733"), 5f, "E");
+                eb.rectTransform.At(3f, 3f, 16f, 15f);
+                var et = Txt(eb.transform, "E", 10, GoldText);
+                et.rectTransform.Fill();
+            }
+            if (onClick != null)
+            {
+                UIK.Hit(fr, onClick);
+                fr.gameObject.AddComponent<PressScale>();
+            }
+            return fr;
+        }
+
+        public static RectTransform EquipTile(Transform parent, EquipSave e, float size, Action onClick, bool showEquipped = true) =>
+            EquipTileRaw(parent, Outgame.Row(e), e.Level, size, showEquipped && Outgame.IsEquipped(e), onClick);
+
+        /// <summary>작은 알약 배지 (예: 2/3, NEW).</summary>
+        public static RectTransform Badge(Transform parent, string text, Color face, float w, float h = 16f)
+        {
+            var o = UIK.Box(parent, Pal.Outline, Mathf.Round(h * 0.5f), "Badge");
+            var rt = o.rectTransform;
+            rt.sizeDelta = new Vector2(w, h);
+            var f = UIK.Box(o.transform, face, Mathf.Round(h * 0.5f - 1.5f), "Face");
+            f.rectTransform.Fill(1.5f, 1.5f, 1.5f, 1.5f);
+            var t = Txt(o.transform, text, Mathf.Round(h * 0.6f), Color.white, TextAnchor.MiddleCenter, true);
+            t.rectTransform.Fill(2f, 0f, 2f, 1f);
+            t.OneLine();
+            return rt;
+        }
+
+        // ------------------------------------------------------------------ 아이콘 + 글자 줄
+
+        /// <summary>가로로 아이콘 · 글자를 이어 붙이는 줄 (폭은 내용에 맞춤).</summary>
+        public static RectTransform HRow(Transform parent, float spacing = 3f)
+        {
+            var rt = UIK.Node("Row", parent);
+            var h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            h.childAlignment = TextAnchor.MiddleCenter;
+            h.spacing = spacing;
+            h.childControlWidth = true;
+            h.childControlHeight = true;
+            h.childForceExpandWidth = false;
+            h.childForceExpandHeight = false;
+            var f = rt.gameObject.AddComponent<ContentSizeFitter>();
+            f.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return rt;
+        }
+
+        public static Image RowIcon(Transform row, Sprite s, float size)
+        {
+            var img = UIK.Pic(row, s, "Icon");
+            UIK.Layout(img, size, size);
+            return img;
+        }
+
+        public static Text RowText(Transform row, string s, float size, Color c, bool outline = false)
+        {
+            var t = Txt(row, s, size, c, TextAnchor.MiddleLeft, outline);
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return t;
+        }
+
+        public static void RowGap(Transform row, float w)
+        {
+            var g = UIK.Node("Gap", row);
+            UIK.Layout(g, 1f, w);
+        }
+
+        /// <summary>비용 줄 — 모자라는 항목은 lack 색. showOwned 면 재료는 "보유/필요".</summary>
+        public static RectTransform CostRow(Transform parent, IList<(string key, long n)> cost, float size, Color ok, Color lack, bool outline, bool showOwned = false)
+        {
+            var row = HRow(parent, 2f);
+            for (int i = 0; i < cost.Count; i++)
+            {
+                var c = cost[i];
+                if (i > 0) RowGap(row, 5f);
+                RowIcon(row, ItemSprite(c.key), Mathf.Round(size * 1.4f));
+                long have = Outgame.Count(c.key);
+                bool enough = have >= c.n;
+                bool fund = c.key == "Gold" || c.key == "Gem";
+                string s = showOwned && !fund ? Short(have) + "/" + Short(c.n) : Num(c.n);
+                RowText(row, s, size, enough ? ok : lack, outline);
+            }
+            return row;
+        }
+
+        /// <summary>2줄 버튼 — 위: 이름, 아래: 아이콘 + 비용 (UI 기획서 p.06 비용 표시).</summary>
+        public static UIButton CostButton(Transform parent, string title, IList<(string key, long n)> cost, Color face, Color band, Action onClick,
+                                          float titleSize = 13f, bool showOwned = false)
+        {
+            var b = UIK.Button(parent, "", face, band, titleSize, onClick, 11f);
+            if (cost == null || cost.Count == 0)
+            {
+                b.Label = Txt(b.Rt, title, titleSize + 2f, Color.white, TextAnchor.MiddleCenter, true);
+                b.Label.rectTransform.Fill(4f, 2f, 4f, 6f);
+                b.Label.OneLine();
+                return b;
+            }
+            var t = Txt(b.Rt, title, titleSize, Color.white, TextAnchor.MiddleCenter, true);
+            var trt = t.rectTransform;
+            trt.anchorMin = new Vector2(0f, 0.5f);
+            trt.anchorMax = new Vector2(1f, 1f);
+            trt.offsetMin = new Vector2(5f, -1f);
+            trt.offsetMax = new Vector2(-5f, -3f);
+            t.OneLine();
+            b.Label = t;
+            var row = CostRow(b.Rt, cost, Mathf.Round(titleSize * 0.85f), Color.white, RedLight, true, showOwned);
+            row.AtAnchor(0.5f, 0.3f, 0f, 1f, 0f, titleSize + 4f);
+            return b;
+        }
+
+        /// <summary>2줄 버튼 — 위: 이름, 아래: 아이콘(선택) + 글자.</summary>
+        public static UIButton TwoLineButton(Transform parent, string title, Sprite icon, string sub, Color face, Color band, Action onClick, float titleSize = 13f)
+        {
+            var b = UIK.Button(parent, "", face, band, titleSize, onClick, 11f);
+            var t = Txt(b.Rt, title, titleSize, Color.white, TextAnchor.MiddleCenter, true);
+            var trt = t.rectTransform;
+            trt.anchorMin = new Vector2(0f, 0.5f);
+            trt.anchorMax = new Vector2(1f, 1f);
+            trt.offsetMin = new Vector2(5f, -1f);
+            trt.offsetMax = new Vector2(-5f, -3f);
+            t.OneLine();
+            b.Label = t;
+            var row = HRow(b.Rt, 3f);
+            if (icon != null) RowIcon(row, icon, Mathf.Round(titleSize * 1.15f));
+            RowText(row, sub, Mathf.Round(titleSize * 0.85f), Color.white, true);
+            row.AtAnchor(0.5f, 0.3f, 0f, 1f, 0f, titleSize + 4f);
+            return b;
+        }
+
+        /// <summary>한 줄 아이콘 + 글자 버튼 (예: 💎 50).</summary>
+        public static UIButton IconButton(Transform parent, Sprite icon, string text, Color face, Color band, Action onClick, float size = 12f)
+        {
+            var b = UIK.Button(parent, "", face, band, size, onClick, 10f);
+            var row = HRow(b.Rt, 3f);
+            if (icon != null) RowIcon(row, icon, Mathf.Round(size * 1.3f));
+            b.Label = RowText(row, text, size, Color.white, true);
+            row.AtAnchor(0.5f, 0.5f, 0f, 2f, 0f, size + 6f);
+            return b;
+        }
+
+        /// <summary>보상 칸 (아이콘 틀 + 수량 + 이름).</summary>
+        public static RectTransform RewardTile(Transform parent, string key, long amount, bool darkText = true)
+        {
+            var root = UIK.Node("Reward", parent);
+            RectTransform fr;
+            if (DB.Equips != null && DB.Equips.TryGetValue(key, out var er))
+            {
+                fr = EquipTileRaw(root, er, 0, 60f, false, null);
+            }
+            else
+            {
+                fr = GradeFrame(root, Pal.Hex("e9d6b4"), 10f);
+                if (IsPortraitKey(key))
+                {
+                    var av = Avatar(fr, PortraitUnit(key), 46f, key.StartsWith("MinionCard_") ? Pal.Hex("8fd07a") : Pal.Hex("b9a6e6"), Pal.Outline);
+                    av.AtCenter(0f, 2f, 46f, 46f);
+                }
+                else
+                {
+                    var ic = UIK.Pic(fr, ItemSprite(key), "Icon");
+                    ic.rectTransform.AtCenter(0f, 3f, 38f, 38f);
+                }
+            }
+            fr.AtTop(0f, 0f, 60f, 60f);
+            var amt = Txt(fr, "x" + Short(amount), 11, Color.white, TextAnchor.LowerRight, true);
+            amt.rectTransform.Fill(3f, 3f, 5f, 6f);
+            var nm = Txt(root, ItemName(key), 9.5f, darkText ? Brown : Color.white, TextAnchor.UpperCenter, !darkText);
+            nm.rectTransform.TopBand(62f, 24f, -4f, -4f);
+            return root;
+        }
+
+        // ------------------------------------------------------------------ 공용 팝업
+
+        public static LobbyPopup Confirm(string title, string msg, string okText, Color face, Color band, Action onOk)
+        {
+            var p = LobbyPopup.Show(title, 292f, 200f, pp =>
+            {
+                var t = Txt(pp.Body, msg, 12, Brown);
+                t.rectTransform.Fill(16f, 32f, 16f, 66f);
+                var no = UIK.Button(pp.Body, "취소", Pal.Gray, Pal.GrayDark, 16, pp.Close);
+                no.Rt.AtBottom(-68f, 12f, 122f, 46f);
+                var ok = UIK.Button(pp.Body, okText, face, band, 16, () =>
+                {
+                    pp.Close();
+                    onOk?.Invoke();
+                });
+                ok.Rt.AtBottom(68f, 12f, 122f, 46f);
+            });
+            p.Live = false;
+            return p;
+        }
+
+        public static LobbyPopup Message(string title, string msg)
+        {
+            var p = LobbyPopup.Show(title, 280f, 180f, pp =>
+            {
+                var t = Txt(pp.Body, msg, 12, Brown);
+                t.rectTransform.Fill(16f, 32f, 16f, 66f);
+                var ok = UIK.Button(pp.Body, "확인", Pal.Green, Pal.GreenDark, 16, pp.Close);
+                ok.Rt.AtBottom(0f, 12f, 140f, 46f);
+            });
+            p.Live = false;
+            return p;
+        }
+
+        /// <summary>보상 목록 팝업 (생존 상자 등).</summary>
+        public static LobbyPopup ShowRewards(string title, IList<RewardLine> lines, string caption = null)
+        {
+            int n = Mathf.Max(1, lines.Count);
+            int cols = Mathf.Min(4, n);
+            int rows = (n + cols - 1) / cols;
+            float capH = string.IsNullOrEmpty(caption) ? 0f : 22f;
+            float h = 32f + capH + rows * 94f + 74f;
+            var p = LobbyPopup.Show(title, 300f, h, pp =>
+            {
+                float y = 34f;
+                if (capH > 0f)
+                {
+                    var c = Txt(pp.Body, caption, 11, BrownSoft);
+                    c.rectTransform.TopBand(y, 18f, 10f, 10f);
+                    y += capH;
+                }
+                var g = Grid(pp.Body, cols, new Vector2(64f, 88f), new Vector2(6f, 6f));
+                RT(g).TopBand(y, rows * 94f, 8f, 8f);
+                foreach (var l in lines) RewardTile(g.transform, l.Key, l.Amount);
+                var ok = UIK.Button(pp.Body, "확인", Pal.Green, Pal.GreenDark, 17, pp.Close);
+                ok.Rt.AtBottom(0f, 12f, 150f, 48f);
+            }, Pal.Gold, Pal.GoldDark);
+            p.Live = false;
+            return p;
+        }
+    }
+
+    /// <summary>
+    /// 로비 팝업 — 74% 어둡게 덮고 크림 패널 + 상단 리본 (UI 기획서 p.08).
+    /// Live 팝업은 Outgame.Changed 때 내용을 다시 만든다.
+    /// </summary>
+    public class LobbyPopup
+    {
+        public static readonly List<LobbyPopup> Opened = new List<LobbyPopup>();
+
+        public RectTransform Root, Panel, Body;
+        public bool Live = true;
+        public Action OnClosed;
+        public float W, H;
+        RectTransform _ribbon;
+        readonly Action<LobbyPopup> _build;
+        bool _closed;
+
+        LobbyPopup(Action<LobbyPopup> build) { _build = build; }
+
+        public static LobbyPopup Show(string title, float w, float h, Action<LobbyPopup> build, Color? ribbon = null, Color? ribbonDark = null, bool dimClose = true)
+        {
+            var p = new LobbyPopup(build);
+            p.Root = UIK.Node("LobbyPopup", GameRoot.I.PopupLayer);
+            p.Root.Fill();
+            UIK.Dim(p.Root, 0.74f, dimClose ? (Action)p.Close : null);
+            var fill = UIK.Panel(p.Root, Pal.Cream, Pal.CardCreamLine, 16f, 3f, "Panel");
+            fill.raycastTarget = true;
+            p.Panel = LobbyKit.Outer(fill);
+            p.Body = fill.rectTransform;
+            p.W = w;
+            p.Resize(h);
+            if (title != null) p.SetRibbon(title, ribbon ?? Pal.Orange, ribbonDark ?? Pal.OrangeDark);
+            Opened.Add(p);
+            p.Rebuild();
+            UIK.Pop(p.Panel, 0.85f, 0.2f);
+            return p;
+        }
+
+        public void Resize(float h)
+        {
+            float maxH = GameRoot.I != null ? GameRoot.I.CanvasHeight - 70f : 570f;
+            H = Mathf.Min(h, Mathf.Max(200f, maxH));
+            Panel.AtCenter(0f, -8f, W, H);
+        }
+
+        public void SetRibbon(string title, Color face, Color dark)
+        {
+            if (_ribbon != null) LobbyKit.Kill(_ribbon);
+            _ribbon = UIK.Ribbon(Panel, title, face, dark, Mathf.Min(W - 40f, 236f), 40f);
+            _ribbon.anchorMin = _ribbon.anchorMax = new Vector2(0.5f, 1f);
+            _ribbon.pivot = new Vector2(0.5f, 0.5f);
+            _ribbon.anchoredPosition = new Vector2(0f, -2f);
+        }
+
+        public void Rebuild()
+        {
+            if (_closed || Body == null) return;
+            LobbyKit.ClearChildren(Body);
+            _build?.Invoke(this);
+        }
+
+        public void Close()
+        {
+            if (_closed) return;
+            _closed = true;
+            Opened.Remove(this);
+            if (Root != null) LobbyKit.Kill(Root);
+            OnClosed?.Invoke();
+        }
+
+        public bool IsOpen => !_closed && Root != null;
+
+        public static void RefreshAll()
+        {
+            foreach (var p in Opened.ToArray())
+            {
+                if (!p.IsOpen) { Opened.Remove(p); continue; }
+                if (p.Live) p.Rebuild();
+            }
+        }
+
+        public static void CloseAll()
+        {
+            foreach (var p in Opened.ToArray()) p.Close();
+            Opened.Clear();
+        }
+    }
+}
