@@ -15,7 +15,9 @@ Unity **6000.6.10f1 (2D URP)**, 세로 360 × 640 dp 기준.
 ## Android (모바일)
 - 빌드 대상은 **Android** 입니다. 이 PC 에서 처음 스크립트를 읽을 때 `Editor/AndroidSetup.cs` 가 한 번 설정을 적용하고 Android 로 전환합니다 (다시 하려면 메뉴 **WoollyDefense › Android › 설정 적용 · Android 로 전환**).
 - 설정: 패키지 `com.kindhero.woollydefense` (이미 다른 이름을 정했으면 유지) · 세로 고정 · IL2CPP · ARM64 · 최소 API 26 · 노치(안전 영역) 밖에는 그리지 않음 · 화면 꺼짐 방지 · 백그라운드로 갈 때 저장.
-- APK: 메뉴 **WoollyDefense › Android › APK 빌드** → `Builds/Android/WoollyDefense.apk` (디버그 키 서명). 빌드하려면 Unity Hub › 설치 › 6000.6.10f1 › 모듈 추가 › Android Build Support 아래 **OpenJDK** 와 **Android SDK & NDK Tools** 가 있어야 합니다.
+- APK: 메뉴 **WoollyDefense › Android › APK 빌드** → `Builds/Android/WoollyDefense.apk` (디버그 키 서명, arm64, 목표 API 36). 배치: `-buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildApk` (첫 빌드 약 13분).
+  필요한 모듈 **OpenJDK 17 · Android SDK & NDK Tools (NDK r27c · Build Tools 36 · Platforms 34/36/37 · CMake 3.22.1)** 은 2026-11-27 이 PC 에 설치함.
+  Unity Hub 의 자동 설치가 Android SDK 약관 동의 단계에서 멈춰서, Hub 가 받아 둔 파일을 Hub 와 같은 위치(`Editor/Data/PlaybackEngines/AndroidPlayer`)에 풀어 넣었습니다. Hub 화면에는 이 모듈들이 '설치 안 됨'으로 보일 수 있으나 빌드에는 문제없습니다.
 - Android 뒤로 가기 버튼 = ESC 처리 (팝업 닫기 · 일시 정지).
 - 아래 QA 도구의 실행 파일은 PC(Windows) 빌드용입니다 (`WoollyEditorTools.BuildWindows`).
 
@@ -68,7 +70,8 @@ python Tools/xlsx2json.py "D:\기획서\WoollyDefense_DataTable"
   - ID는 표에서: 앱 ID `Common.xlsx GameRule AdMobAppIdAndroid · AdMobAppIdIos` (에디터를 열 때 · Android/iOS 빌드 직전에 `Editor/AdMobSetup.cs` 가 플러그인 설정 `Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset` 에 넣음, 메뉴 **WoollyDefense › 광고 › AdMob 앱 ID 적용**),
     광고 단위 `Shop.xlsx AdPlacement.AdUnitAndroid · AdUnitIos`. 지금은 전부 Google 공개 샘플 · 테스트 ID 이고 `GameRule AdMobTestMode = 1` 이라 표 값과 관계없이 테스트 광고만 나옵니다.
   - **출시 전**: AdMob 계정에서 앱 · 광고 단위를 만들어 표의 ID 를 바꾸고, 출시 빌드만 `AdMobTestMode = 0`. 개발 중 실제 광고를 누르면 계정이 정지될 수 있습니다.
-    Android 빌드에는 Unity Hub 의 Android SDK · NDK · OpenJDK 모듈이 필요하고 (빌드 때 Gradle 이 play-services-ads 25.5.0 · UMP 4.0.0 을 받음), AdMob 최소 API 24 · 목표 API 35 입니다.
+    Android 빌드 때 Gradle 이 play-services-ads 25.5.0 · UMP 4.0.0 을 받습니다 (AdMob 최소 API 24 · 목표 API 35 이상 — 지금 최소 26 · 목표 36).
+    2026-11-27 첫 APK 확인: 매니페스트에 AdMob 앱 ID(테스트) · AdActivity · 광고 ID 권한, 실행 코드에 AdMob · UMP SDK 와 `WoollyDefense.AdMob` 포함. 휴대폰에서는 아직 실행해 보지 않음.
 - **상단 배너**: 배너 높이 + `GameRule BannerGapDp`(6dp) 만큼 화면 위를 비우고, 로비 UI · 인게임 UI · 전투 카메라가 모두 그 아래로 내려옵니다 (`GameRoot.SafeViewport`).
   SDK 가 없으면 그 자리에 '광고 배너 자리 · 320×50' 을 그립니다. 빈 띠는 배너와 일시 정지 · 배속 버튼이 붙지 않게 하는 용도 (AdMob 실수 클릭 정책).
 - **미션 UI**: 모험 탭 왼쪽 위 '미션' 버튼 (받을 수 있으면 빨간 점, 모험 탭에도 점). 일일 · 주간 · 업적 탭, 모두 받기.
@@ -93,6 +96,25 @@ python Tools/xlsx2json.py "D:\기획서\WoollyDefense_DataTable"
 - 타일 아트(임시): `python Tools/make_tiles.py` → 메뉴 **WoollyDefense › 맵 › 타일 에셋 · 팔레트 갱신**.
 - 기본 맵 3종 뼈대: `python Tools/make_maps.py` (배치 글자판) → 메뉴 **WoollyDefense › 맵 › 기본 맵 프리팹 만들기 (덮어쓰기)** — 직접 칠한 내용이 사라지니 처음 한 번만.
 - 밸런스 주의: 길이 길수록 늑대가 사거리 밖에 머무는 시간이 늘어 **시간 초과가 늘어납니다** (스폰 → 바리케이드: 양떼 마을 · 서리 언덕 17.5m, 그림자 숲 13.8m — 예전 곧은 길 6m). 웨이브 시간(`WaveRule.Duration`)과 함께 맞춰 주세요.
+
+## 초반 전투 템포 · 연출 (데이터 테이블 v0.7, 2026-11-28)
+비교작(카피바라 Go!)처럼 "첫 늑대가 금방 사거리에 들어온다 → 어느 양이 때렸는지 보인다 → 강화한 양이 어떻게 달라졌는지 바로 알아본다"가 1배속에서 읽히도록 했습니다. 전체 배속 · 공격 속도 · 제한 시간은 그대로입니다.
+- **등장 돌진** — `WaveGroup.RushDist`(m): 굴에서 나와 길 위 그 거리까지는 `GameRule EnemyRushSpeed`(8m/s)로 달려 나옵니다 (흙먼지 · 빠른 걸음 연출, 순간 이동 없음). 울타리 2m 앞을 넘지는 않습니다.
+- **모든 스테이지 1~3일차**를 무리 출현으로 바꿈 (마릿수 그대로): 1일차 늑대 2 → 2 → 3 (0.5 · 4.0 · 7.5초), 2일차 2 → 3 → 3, 3일차 3 → 3 → 3 + 날쌘 늑대 1 + 갑옷 늑대 2 (처음으로 울타리에 한두 번 닿는 '위기 맛보기'). 4일차부터는 예전 출현 그대로.
+  돌진 끝은 맵 길에 맞춤 — 양떼 마을 · 서리 언덕 11 · 8 · 5m, 그림자 숲 7.5 · 5.5 · 3.5m (영웅 사거리가 시작되는 길 위 거리 11.6m · 7.9m 의 약 0.95 · 0.69 · 0.43배). 맵 길을 다시 칠하면 `TempoProbe` 로 재고 맞추세요.
+  예전 표는 `D:\기획서\WoollyDefense_DataTable\_이전버전\v0.6`, 생성은 `build_tables.py` 의 `RUSH_BY_STAGE` · `EARLY_PACKS`.
+- **누가 했는지** — 전투 이벤트에 `Source`(영웅 · 칸) · `SrcPos` 가 실립니다. 웨이브마다 첫 유효 타격은 '○○ 선제 타격!' (빛줄기 · 고리 · 큰 숫자), 승급한 양의 첫 유효 공격 · 수리 한 번은 탄을 키우고 꼬리 · 빛줄기로 그 양에서 늑대(울타리)까지 잇습니다.
+- **합성** — 재료가 결과 칸으로 모이는 0.32초 동안 결과 칸은 예전 성급 크기 · 뱃지 그대로, 도착한 프레임에 착지 · 성급 변화 · 효과음 · 진동 (연쇄 합성은 한 단계씩). 뷰 시간 기준이라 배속이 바뀌어도 순서가 같습니다.
+- **고른 기술이 실제로 발동하면** 주인 위에 기술 이름 (고른 뒤 첫 발동은 크게 + 고리). Lam 유닛 고유 기술(`UnitData.PassiveSkillList`)도 발동하면 그 양 위에 역할 색으로 이름 (웨이브마다 칸 · 기술별 첫 발동은 크게, 이후 같은 기술 3초 · 화면 전체 0.35초에 한 번). 역할 색은 `BattleView.RoleColor` (근접 따뜻한 색 · 원거리 초록 · 마법 보라 · 파랑 · 지원 민트 · 분홍 · 흰색).
+   한 번의 광역 · 관통이 여러 마리를 맞히면 '3마리 적중!' · '관통 2마리!' — 실제 맞은 수만, 추가 피해 · 강제 발동 없음. 웨이브 결과 기록에는 '한 공격으로 N마리 명중' 칩.
+- **울타리 위기 · 회복** — 33% 아래로 처음 들어가면 휘청하며 기울고 삐걱(`Creak`), 수리로 42% 이상이 되면 다시 서며 맞물림(`WoodLock`) + '○○가 울타리를 살렸다!'. 경계를 둘로 나눠 오가도 반복되지 않습니다.
+- **마지막 처치** — 금빛 고리 · 별 · '마지막 늑대!'(`FinalKill`), 금빛 조각이 아래 기록 줄로 날아가고 '다음날'이 켜질 때 한 번 튑니다. 다음 입력 시점(전투 종료 대기 0.9초)은 그대로.
+- **판정은 결과 도장** — `GameRule JudgeSkip = 1`: 룰렛을 돌리지 않고 결과 칸에 바로 '대성공!' · '보통' · '실패…' 도장 (보통 0.45초 · 대성공 / 실패 0.7초, 예전 2.6초 룰렛은 0).
+- **문구 가독성** — 숫자가 아닌 강조 문구(선제 타격 · 기술 이름 · N마리 적중 등)는 어두운 받침 + 굵은 외곽선, 1.25초 표시, 같은 자리에 몰리면 위로 쌓임. 같은 고유 기술을 여러 마리가 0.6초 안에 쓰면 이름은 한 번만. '양을 길게 누르면…' 안내는 첫 소환이 아니라 첫 웨이브가 끝난 뒤에 뜹니다.
+- **구도** — 전투 카메라 줌을 길 · 쓰는 칸 · 굴을 감싸는 영역에 맞춥니다 (예전: 25dp/m × 최대 1.15 · 폭 12.8m 고정 → 세로 긴 폰에서 굴 위 숲이 6m 넘게 남음).
+- 새 효과음 4종은 `python Tools/make_audio.py --tempo` (기존 효과음 파일은 그대로).
+- **측정**: 메뉴 **WoollyDefense › 초반 전투 템포 측정 (CSV)** (`TempoProbe`, 배치 `-executeMethod WoollyDefense.EditorTools.TempoProbe.RunBatch -tempoOut <csv> [-tempoStage S_02]`) — 스테이지(기본 양떼 마을) 1~3일차 × 편성(검사 · 궁수 · 마법사) × 시드 10개의 첫 유효 타격 · 마지막 처치 · 울타리 체력. 밸런스 리포트에도 일반 · 보스 웨이브 평균 시간 열이 생겼습니다.
+- **전후 캡처**: 실행 인자 `-tempocap <폴더> [-tcpick CH_S_Sword] [-tcseed 1001] [-tcspeed 1] [-tcdays 3] [-tcfps 10] [-tcmerge 1]` (`TempoCapture`) — 같은 시드로 1~3일차를 진행하며 전투 화면 PNG 와 `timeline.csv`(연출 순서 · 시각) 저장.
 
 ## 코드 구조 (`Assets/WoollyDefense/Scripts`)
 | 폴더 | 내용 |

@@ -1,22 +1,6 @@
 {
  "rows": [
   {
-   "Key": "MT_Sword",
-   "MinionKey": "20001_SwordSheep",
-   "SummonWeight": 3000,
-   "GreatSummonStar": 2,
-   "SplashRadius": 0,
-   "SkillTag": "Sword"
-  },
-  {
-   "Key": "MT_Bow",
-   "MinionKey": "20002_BowSheep",
-   "SummonWeight": 3000,
-   "GreatSummonStar": 2,
-   "SplashRadius": 0,
-   "SkillTag": "Bow"
-  },
-  {
    "Key": "MT_Gun",
    "MinionKey": "20003_GunSheep",
    "SummonWeight": 2000,
@@ -25,20 +9,164 @@
    "SkillTag": "Gun"
   },
   {
-   "Key": "MT_Medic",
-   "MinionKey": "20004_MedicSheep",
-   "SummonWeight": 1000,
+   "Key": "MT_MeeLam",
+   "MinionKey": "10101_MeeLam",
+   "SummonWeight": 360,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "Medic"
+   "SkillTag": "MeeLam"
   },
   {
-   "Key": "MT_Mage",
-   "MinionKey": "20005_MageSheep",
-   "SummonWeight": 1000,
+   "Key": "MT_BowLam",
+   "MinionKey": "10102_BowLam",
+   "SummonWeight": 360,
    "GreatSummonStar": 2,
-   "SplashRadius": 15000,
-   "SkillTag": "Mage"
+   "SplashRadius": 0,
+   "SkillTag": "BowLam"
+  },
+  {
+   "Key": "MT_WizLam",
+   "MinionKey": "10103_WizLam",
+   "SummonWeight": 360,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "WizLam"
+  },
+  {
+   "Key": "MT_MedicLam",
+   "MinionKey": "10104_MedicLam",
+   "SummonWeight": 360,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "MedicLam"
+  },
+  {
+   "Key": "MT_SwordLam",
+   "MinionKey": "10201_SwordLam",
+   "SummonWeight": 230,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "SwordLam"
+  },
+  {
+   "Key": "MT_DancerLam",
+   "MinionKey": "10202_DancerLam",
+   "SummonWeight": 230,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "DancerLam"
+  },
+  {
+   "Key": "MT_SlingLam",
+   "MinionKey": "10203_SlingLam",
+   "SummonWeight": 230,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "SlingLam"
+  },
+  {
+   "Key": "MT_RobeLam",
+   "MinionKey": "10204_RobeLam",
+   "SummonWeight": 230,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "RobeLam"
+  },
+  {
+   "Key": "MT_TankLam",
+   "MinionKey": "10301_TankLam",
+   "SummonWeight": 135,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "TankLam"
+  },
+  {
+   "Key": "MT_BoomLam",
+   "MinionKey": "10302_BoomLam",
+   "SummonWeight": 135,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "BoomLam"
+  },
+  {
+   "Key": "MT_DeliveryLam",
+   "MinionKey": "10303_DeliveryLam",
+   "SummonWeight": 135,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "DeliveryLam"
+  },
+  {
+   "Key": "MT_WitchLam",
+   "MinionKey": "10304_WitchLam",
+   "SummonWeight": 135,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "WitchLam"
+  },
+  {
+   "Key": "MT_DarkLam",
+   "MinionKey": "10401_DarkLam",
+   "SummonWeight": 80,
+   "GreatSummonStar": 2,
+   "SplashRadius": 12000,
+   "SkillTag": "DarkLam"
+  },
+  {
+   "Key": "MT_ShadowLam",
+   "MinionKey": "10402_ShadowLam",
+   "SummonWeight": 80,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "ShadowLam"
+  },
+  {
+   "Key": "MT_WindLam",
+   "MinionKey": "10403_WindLam",
+   "SummonWeight": 80,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "WindLam"
+  },
+  {
+   "Key": "MT_IdolLam",
+   "MinionKey": "10501_IdolLam",
+   "SummonWeight": 45,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "IdolLam"
+  },
+  {
+   "Key": "MT_AngelLam",
+   "MinionKey": "10502_AngelLam",
+   "SummonWeight": 45,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "AngelLam"
+  },
+  {
+   "Key": "MT_ArcLam",
+   "MinionKey": "10503_ArcLam",
+   "SummonWeight": 45,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "ArcLam"
+  },
+  {
+   "Key": "MT_GoddessLam",
+   "MinionKey": "10601_GoddessLam",
+   "SummonWeight": 25,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "GoddessLam"
+  },
+  {
+   "Key": "MT_PaladinLam",
+   "MinionKey": "10602_PaladinLam",
+   "SummonWeight": 25,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "PaladinLam"
   }
  ]
 }

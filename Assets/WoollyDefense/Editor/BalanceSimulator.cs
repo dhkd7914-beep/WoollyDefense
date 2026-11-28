@@ -56,7 +56,7 @@ namespace WoollyDefense.EditorTools
                 Outgame.P.Equipped[(int)Outgame.SlotOf(Outgame.Row(e))] = e.Uid;
             }
             var lo = Outgame.BuildLoadout();
-            // 마법사 양은 그림자 숲 클리어 전 잠김 — 시뮬레이션은 해금 안 된 상태 기준
+            // 위즈램은 그림자 숲 클리어 전 잠김 — 시뮬레이션은 해금 안 된 상태 기준
             return lo;
         }
 
@@ -73,7 +73,7 @@ namespace WoollyDefense.EditorTools
             bool save = Outgame.SaveEnabled;
             Outgame.SaveEnabled = false;
             var sb = new StringBuilder();
-            sb.AppendLine("스테이지,영웅,성장 단계,판수,승률,평균 생존 일수,평균 도달 일차,시간 초과(판당),부활 사용(판당),전투력");
+            sb.AppendLine("스테이지,영웅,성장 단계,판수,승률,평균 생존 일수,평균 도달 일차,시간 초과(판당),부활 사용(판당),전투력,일반 웨이브(초),보스 웨이브(초),판당 전투 합계(초)");
             int total = DB.StageList.Count * DB.Heroes.Count * Presets.Length, n = 0;
             try
             {
@@ -99,7 +99,11 @@ namespace WoollyDefense.EditorTools
                                 reps.Average(r => r.ReachedDay).ToString("0.0"),
                                 reps.Average(r => r.Timeouts).ToString("0.00"),
                                 reps.Average(r => r.Revives).ToString("0.00"),
-                                power));
+                                power,
+                                // 웨이브 전투 시간 (1배속 게임 시간) — 일반 · 정예 / 보스 · 최종 보스 한 번 평균, 한 판 합계
+                                (reps.Sum(r => r.NormalWaveSec) / System.Math.Max(1, reps.Sum(r => r.NormalWaves))).ToString("0.0"),
+                                (reps.Sum(r => r.BossWaveSec) / System.Math.Max(1, reps.Sum(r => r.BossWaves))).ToString("0.0"),
+                                reps.Average(r => r.BattleSec).ToString("0")));
                         }
             }
             finally

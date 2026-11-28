@@ -40,20 +40,28 @@ namespace WoollyDefense.View
             if (!UnitSheets.TryGetValue(unitKey, out var sprites))
             {
                 var sheet = Resources.Load<Texture2D>("Sprites/UnitMotion/" + unitKey);
-                if (sheet != null && sheet.width % FrameCount == 0 && sheet.height == sheet.width / FrameCount * 6)
+                int frameSize = sheet != null ? sheet.width / FrameCount : 0;
+                int rows = frameSize > 0 ? sheet.height / frameSize : 0;
+                if (sheet != null && sheet.width % FrameCount == 0 && (rows == 6 || rows == 3) &&
+                    sheet.height == frameSize * rows)
                 {
                     int size = sheet.width / FrameCount;
-                    sprites = new Sprite[FrameCount * 6];
+                    sprites = new Sprite[FrameCount * rows];
                     for (int index = 0; index < sprites.Length; index++)
                     {
-                        var rect = new Rect(index % FrameCount * size, (5 - index / FrameCount) * size, size, size);
+                        var rect = new Rect(index % FrameCount * size, (rows - 1 - index / FrameCount) * size, size, size);
                         sprites[index] = Sprite.Create(sheet, rect, new Vector2(0.5f, 0.01f),
                             size / UnitFrameMeters, 0, SpriteMeshType.FullRect);
                     }
                 }
                 UnitSheets[unitKey] = sprites;
             }
-            return sprites == null ? Unit(unitKey) : sprites[(int)pose * FrameCount + Mathf.Clamp(frame, 0, 3)];
+            if (sprites == null) return Unit(unitKey);
+            // Wolves use three rows: movement, attack and defeat.
+            int row = sprites.Length == FrameCount * 3
+                ? (pose == Pose.Defeat ? 2 : pose == Pose.Attack ? 1 : 0)
+                : (int)pose;
+            return sprites[row * FrameCount + Mathf.Clamp(frame, 0, FrameCount - 1)];
         }
 
         public static Sprite Unit(string unitKey)

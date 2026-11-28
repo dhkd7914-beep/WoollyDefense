@@ -40,9 +40,14 @@ namespace WoollyDefense.Run
             var l = new RunLoadout { HeroKey = HeroKey, HeroLevel = HeroLevel, AwakenStep = AwakenStep, AccountLevel = AccountLevel, SpeedUnlocked = SpeedUnlocked };
             if (MetaAdd != null) Array.Copy(MetaAdd, l.Meta.Add, Mathf.Min(MetaAdd.Length, l.Meta.Add.Length));
             if (MetaRate != null) Array.Copy(MetaRate, l.Meta.Rate, Mathf.Min(MetaRate.Length, l.Meta.Rate.Length));
-            for (int i = 0; i < BonusTags.Count && i < BonusValues.Count; i++) l.MinionLevelBonus[BonusTags[i]] = BonusValues[i];
+            for (int i = 0; i < BonusTags.Count && i < BonusValues.Count; i++)
+            {
+                string tag = DB.CurrentMinionTag(BonusTags[i]);
+                l.MinionLevelBonus.TryGetValue(tag, out var existing);
+                l.MinionLevelBonus[tag] = Mathf.Max(existing, BonusValues[i]);
+            }
             l.EquipSkills.AddRange(EquipSkills);
-            l.UnlockedMinions.AddRange(UnlockedMinions);
+            l.UnlockedMinions.AddRange(UnlockedMinions.Select(DB.CurrentMinionKey).Distinct());
             return l;
         }
     }
@@ -165,11 +170,12 @@ namespace WoollyDefense.Run
             foreach (var c in EventPicks) s.EventPicks[c.Key] = c.Value;
             foreach (var m in Mods)
                 if (StatKindUtil.TryParse(m.Stat, out var k))
-                    s.Mods.Add(new RunMod { Target = m.Target, Stat = k, IsRate = m.IsRate, Value = m.Value, DaysLeft = m.DaysLeft, SourceKey = m.Source });
+                    s.Mods.Add(new RunMod { Target = DB.CurrentMinionTag(m.Target), Stat = k, IsRate = m.IsRate, Value = m.Value, DaysLeft = m.DaysLeft, SourceKey = m.Source });
             foreach (var m in Minions)
             {
-                if (!DB.Units.ContainsKey(m.Unit ?? "") || m.Slot < 0 || m.Slot >= s.Board.Slots.Length) continue;
-                var rm = s.Board.Create(m.Unit, m.Star);
+                var key = DB.CurrentMinionKey(m.Unit);
+                if (!DB.Units.ContainsKey(key ?? "") || m.Slot < 0 || m.Slot >= s.Board.Slots.Length) continue;
+                var rm = s.Board.Create(key, m.Star);
                 rm.Uid = m.Uid;
                 foreach (var b in m.Buffs) rm.PendingBuffs.Add(new PendingBuff { BuffKey = b.Key, Time = b.Time });
                 s.Board.Restore(m.Slot, rm);

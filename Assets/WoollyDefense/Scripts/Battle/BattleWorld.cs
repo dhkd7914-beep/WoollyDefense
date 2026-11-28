@@ -42,14 +42,14 @@ namespace WoollyDefense.Battle
         public int RemainingEnemies => TotalEnemies - KilledEnemies;
         public bool IsBossWave => Rule.WaveType == "Boss" || Rule.WaveType == "FinalBoss";
 
-        struct SpawnEntry { public float T; public UnitDataRow Def; public float HpMul, AtkMul; }
+        struct SpawnEntry { public float T; public UnitDataRow Def; public float HpMul, AtkMul, Rush; }
         readonly List<SpawnEntry> _schedule = new List<SpawnEntry>();
         int _scheduleIdx;
         int _nextId;
         Rng Rng => Run.Rng;
 
         // 규칙 (Common.xlsx GameRule)
-        readonly float _minDamage, _queueSpacing, _ccImmuneTime, _ccResetTime;
+        readonly float _minDamage, _queueSpacing, _ccImmuneTime, _ccResetTime, _rushSpeed;
         readonly int _queueRows;
         readonly bool _knockBossImmune;
         readonly float[] _ccDiminish;
@@ -81,6 +81,7 @@ namespace WoollyDefense.Battle
             if (_ccDiminish.Length == 0) _ccDiminish = new[] { 1f, 0.5f, 0.25f };
             _ccImmuneTime = DB.RuleFloat("BossCCImmuneTime", 4f);
             _ccResetTime = DB.RuleFloat("BossCCResetTime", 8f);
+            _rushSpeed = DB.RuleInt("EnemyRushSpeed", 80000) / 10000f;
 
             // 영웅
             Hero.Def = run.HeroDef;
@@ -112,6 +113,9 @@ namespace WoollyDefense.Battle
                 foreach (var pb in m.PendingBuffs)
                     if (DB.Buffs.TryGetValue(pb.BuffKey, out var bd)) mu.Buffs.Add(MakeBuff(bd, pb.Time, 0f, "merge"));
                 m.PendingBuffs.Clear();
+                foreach (var key in m.Def.PassiveSkillList)
+                    if (DB.Skills.TryGetValue(key, out var skill) && skill.OwnerType == "Minion")
+                        mu.Skills.Add(NewInst(skill, minion: mu));
                 Minions.Add(mu);
             }
 
@@ -119,6 +123,8 @@ namespace WoollyDefense.Battle
             BuildSkills();
             RecalcStats();
             FireTrigger("WaveStart", null);
+            FireMinionEvent("WaveStart", null);
+            RecalcStats();
         }
 
         /// <summary>살아 있는 바리케이드 중 가장 바깥(스폰 쪽) 것의 길 위 거리.</summary>
@@ -141,7 +147,7 @@ namespace WoollyDefense.Battle
             {
                 if (!DB.Units.TryGetValue(r.UnitKey, out var def)) continue;
                 for (int i = 0; i < r.SpawnCount; i++)
-                    _schedule.Add(new SpawnEntry { T = r.SpawnTime + i * r.SpawnInterval, Def = def, HpMul = r.HpMag / 10000f, AtkMul = r.AtkMag / 10000f });
+                    _schedule.Add(new SpawnEntry { T = r.SpawnTime + i * r.SpawnInterval, Def = def, HpMul = r.HpMag / 10000f, AtkMul = r.AtkMag / 10000f, Rush = r.RushDist });
             }
             _schedule.Sort((a, b) => a.T.CompareTo(b.T));
             TotalEnemies = _schedule.Count;
@@ -171,6 +177,7 @@ namespace WoollyDefense.Battle
             UpdateHeroAbility(dt);
             UpdateHeroAttack(dt);
             UpdateMinions(dt);
+            UpdateSoulSummons(dt);
             UpdateEnemies(dt);
             UpdateProjectiles(dt);
             Enemies.RemoveAll(e => e.Dead);
@@ -182,7 +189,9 @@ namespace WoollyDefense.Battle
             while (_scheduleIdx < _schedule.Count && _schedule[_scheduleIdx].T <= Time)
             {
                 var s = _schedule[_scheduleIdx++];
-                SpawnEnemy(s.Def, s.HpMul, s.AtkMul, null);
+                var e = SpawnEnemy(s.Def, s.HpMul, s.AtkMul, null);
+                // 등장 돌진 — 울타리 앞까지는 달리지 않는다 (대열 자리와 겹치지 않게)
+                if (s.Rush > 0f) e.RushTo = Mathf.Min(s.Rush, Run.Map.BarricadeDist - 2f);
             }
         }
 
@@ -319,7 +328,7 @@ namespace WoollyDefense.Battle
             return new Attacker
             {
                 Minion = m,
-                Atk = Run.MinionAttack(m.Data, ex),
+                Atk = Run.MinionAttack(m.Data, ex) * (1f + m.KillAttackBonus),
                 CritChance = Run.MinionCrit(m.Data, ex),
                 CritDamage = Run.MinionCritDamage(m.Data, ex),
                 BossBonus = Run.Player.R(StatKind.MinionBossDamage) + ex.R(StatKind.MinionBossDamage),
@@ -343,7 +352,19 @@ namespace WoollyDefense.Battle
             var t = SelectTarget(Hero.Pos, HeroRange, Hero.Def.TargetPriority);
             if (t == null) { Hero.AtkTimer = 0f; return; }
             var a = HeroAttacker();
-            FireBasic(a, t, Hero.Def.ProjectileKey, HeroPen);
+            if (Hero.Ability?.AbilityType == "BloodDaggers")
+            {
+                FireBasic(a, t, Hero.Def.ProjectileKey, 0);
+                int count = 1;
+                foreach (var enemy in FrontEnemies(Enemies.Count, Hero.Pos, HeroRange))
+                {
+                    if (count >= Hero.Ability.MaxCount) break;
+                    if (enemy == t || (enemy.Pos - t.Pos).sqrMagnitude > 2.25f) continue;
+                    FireBasic(a, enemy, Hero.Def.ProjectileKey, 0);
+                    count++;
+                }
+            }
+            else FireBasic(a, t, Hero.Def.ProjectileKey, HeroPen);
             Hero.AtkTimer += 1f / Mathf.Max(0.05f, HeroAspd);
             Hero.AttackAnim = 0.2f;
             Hero.AttackCount++;
@@ -355,6 +376,7 @@ namespace WoollyDefense.Battle
         void UpdateHeroAbility(float dt)
         {
             if (Hero.Ability == null || Hero.AbilityLevel == null) return;
+            if (Hero.Ability.Cooltime <= 0f) return;
             Hero.AbilityTimer -= dt;
             if (Hero.AbilityTimer > 0f) return;
             var lv = Hero.AbilityLevel;
@@ -362,6 +384,16 @@ namespace WoollyDefense.Battle
             bool used = false;
             switch (Hero.Ability.AbilityType)
             {
+                case "FrostShatter":
+                {
+                    var target = SelectTarget(Hero.Pos, HeroRange, Hero.Def.TargetPriority);
+                    if (target == null) break;
+                    foreach (var enemy in EnemiesInRadius(target.Pos, 1.5f))
+                        AddEnemyBuff(enemy, DB.Buffs["BE_Freeze"], 2f, HeroAtk, Hero.Ability.Key);
+                    Emit(FxKind.Ice, target.Pos, 0f, target.Id, "PJ_Ice", 1.5f);
+                    used = true;
+                    break;
+                }
                 case "PowerAttack":
                 {
                     var targets = FrontEnemies(AbilityTargets, Hero.Pos, HeroRange);
@@ -414,13 +446,17 @@ namespace WoollyDefense.Battle
             else Hero.AbilityTimer = 0f;
         }
 
-        public void RepairMain(float amount, bool heroSource)
+        public void RepairMain(float amount, bool heroSource, Attacker? owner = null)
         {
             var main = Barricades[0];
             if (amount <= 0f) return;
             bool wasDead = !main.Alive;
+            float before = main.Hp;
             main.Hp = Mathf.Min(main.Max, main.Hp + amount);
-            Emit(FxKind.Repair, main.Pos, amount);
+            if (main.Hp > before)
+                Events.Add(new BattleEvent { Kind = FxKind.Repair, Pos = main.Pos, Value = main.Hp - before,
+                    Source = owner.HasValue ? BattleEvent.SourceOf(owner.Value) : heroSource ? 1 : 0,
+                    SrcPos = owner?.Pos ?? (Hero.Pos + Vector2.up * 0.8f) });
             if (wasDead) ReleaseLowerQueues();
             if (heroSource) FireTrigger("OnRepair", null);
         }
@@ -442,12 +478,14 @@ namespace WoollyDefense.Battle
                 m.AttackAnim = Mathf.Max(0f, m.AttackAnim - dt);
                 m.SkillAnim = Mathf.Max(0f, m.SkillAnim - dt);
                 foreach (var si in m.Skills)
-                    if (si.Trigger == "Periodic")
+                    if (si.Trigger == "OnHit" && si.S.Cooltime > 0f)
+                        si.Timer = Mathf.Max(0f, si.Timer - dt);
+                    else if (si.Trigger == "Periodic")
                     {
                         si.Timer -= dt;
                         if (si.Timer <= 0f && SlotBlock[m.Slot] <= 0f)
                         {
-                            if (AnyTargetable()) { Fire(si, null); si.Timer = si.S.Cooltime; }
+                            if (!EnemyTargets.Contains(si.TargetType) || AnyTargetable()) { Fire(si, null); si.Timer = si.S.Cooltime; }
                             else si.Timer = 0f;
                         }
                     }
@@ -460,7 +498,7 @@ namespace WoollyDefense.Battle
                 float aspd = MinionAttackSpeedNow(m);
                 if (def.TargetPriority == "Barricade")
                 {
-                    // 메딕 양 — 가장 많이 부서진 바리케이드를 회복 (무너진 바리케이드는 살리지 못함)
+                    // 메에딕램 — 가장 많이 부서진 바리케이드를 회복 (무너진 바리케이드는 살리지 못함)
                     BarricadeUnit tb = null;
                     foreach (var b in Barricades)
                         if (b.Alive && b.Hp < b.Max - 0.5f && (tb == null || b.Ratio < tb.Ratio)) tb = b;
@@ -468,8 +506,9 @@ namespace WoollyDefense.Battle
                     var ex = MinionExtra(m);
                     float lvBonus = Run.Loadout.MinionLevelBonus.TryGetValue(m.Tag, out var lvb) ? lvb : 0f;
                     float heal = def.Attack * RunState.StarMul(m.Data.Star) * (1f + lvBonus) * Run.RepairMul;
+                    heal = Mathf.Min(heal, tb.Max - tb.Hp);
                     tb.Hp = Mathf.Min(tb.Max, tb.Hp + heal);
-                    Emit(FxKind.Repair, tb.Pos, heal, 0, "medic");
+                    Events.Add(new BattleEvent { Kind = FxKind.Repair, Pos = tb.Pos, Value = heal, Key = "medic", Source = 2 + m.Slot, SrcPos = m.Pos });
                     Emit(FxKind.Heal, m.Pos, heal, 0, "PJ_Heal");
                     m.AtkTimer += 1f / Mathf.Max(0.05f, aspd);
                     m.AttackAnim = 0.2f;
@@ -689,7 +728,12 @@ namespace WoollyDefense.Battle
                         b.HitFlash = 0.12f;
                         // 가시 반사로 늑대가 죽으면 대열에서 빠져 BlockIndex 가 초기화되므로 미리 잡아 둔 인덱스를 쓴다
                         if (ThornsRate > 0f) DealDamage(e, atk * ThornsRate, default, false, true, "thorns");
-                        if (!b.Alive) BreakBarricade(bi);
+                        FireMinionEvent("WallHit", e);
+                        if (!b.Alive)
+                        {
+                            FireMinionEvent("WallBreak", e);
+                            BreakBarricade(bi);
+                        }
                     }
                     else
                     {
@@ -705,7 +749,15 @@ namespace WoollyDefense.Battle
                     int block = FindBlock(e);
                     var q = QueueOf(block);
                     float tail = FrontDist(block) - (q.Count / QueueColX.Length) * _queueSpacing;
-                    e.Dist += speed * dt;
+                    // 등장 돌진 중이면 돌진 속도 (둔화가 걸려도 같은 비율로 느려짐), 돌진 끝을 넘지 않게
+                    if (e.Rushing && _rushSpeed > speed)
+                    {
+                        float rush = _rushSpeed * Mathf.Max(0.1f, 1f + EnemyMoveRate(e));
+                        float to = Mathf.Min(e.RushTo, e.Dist + rush * dt);
+                        float used = (to - e.Dist) / Mathf.Max(0.01f, rush);
+                        e.Dist = to + speed * Mathf.Max(0f, dt - used);
+                    }
+                    else e.Dist += speed * dt;
                     e.Lateral = Mathf.MoveTowards(e.Lateral, e.LaneX, 0.6f * dt);
                     if (e.Dist >= tail)
                     {
@@ -753,27 +805,46 @@ namespace WoollyDefense.Battle
             if (e == null || e.Dead) return 0f;
             bool crit = canCrit && Rng.Value < a.CritChance;
             float dmg = raw;
+            if (a.IsHero && Hero.Ability?.AbilityType == "FrostShatter" &&
+                e.Buffs.Exists(buff => buff.Kind == BuffKind.Freeze))
+                dmg *= 1f + Hero.AbilityLevel.Value / 10000f;
             if (crit) dmg *= a.CritDamage;
             if (a.Minion != null && e.IsBoss) dmg *= 1f + a.BossBonus;
             dmg = ignoreDef ? Mathf.Max(_minDamage, dmg) : Mathf.Max(_minDamage, dmg - e.Defence);
             dmg = Mathf.Round(dmg);
             e.Hp -= dmg;
             e.HitFlash = 0.1f;
-            Events.Add(new BattleEvent { Kind = FxKind.Damage, Pos = e.Pos + new Vector2(0f, 1f), Value = dmg, Crit = crit, EntityId = e.Id, Key = tag });
+            Events.Add(new BattleEvent { Kind = FxKind.Damage, Pos = e.Pos + new Vector2(0f, 1f), Value = dmg, Crit = crit, EntityId = e.Id, Key = tag,
+                                         Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
             if (crit && !ignoreDef) OnCritHit(a, e);
-            if (e.Hp <= 0f) Kill(e);
+            if (e.Hp <= 0f) Kill(e, a);
             return dmg;
         }
 
-        void Kill(Enemy e)
+        void Kill(Enemy e, Attacker a = default)
         {
             if (e.Dead) return;
             e.Dead = true;
             e.Hp = 0f;
             LeaveQueue(e);
             if (!e.Counted) { e.Counted = true; KilledEnemies++; Run.Kills++; }
+            if (a.Minion != null)
+                foreach (var skill in a.Minion.Skills)
+                    if (skill.Trigger == "OwnerKill") Fire(skill, e);
+            if (a.IsHero && Hero.Ability?.AbilityType == "SoulCall") RaiseMeeLam(e.Pos);
             if (e == Boss) BossKilled = true;
             Emit(FxKind.Death, e.Pos, 0, e.Id, e.Def.Key);
+            // 이 처치로 웨이브가 끝나면 (CheckEnd 와 같은 조건) 마지막 처치 연출용 이벤트
+            if (!Ended && IsWaveEndingKill(e))
+                Events.Add(new BattleEvent { Kind = FxKind.FinalKill, Pos = e.Pos, EntityId = e.Id, Key = e.Def.Key, Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
+        }
+
+        bool IsWaveEndingKill(Enemy e)
+        {
+            if (Rule.VictoryCondition == "BossDead") return e == Boss;
+            if (_scheduleIdx < _schedule.Count) return false;
+            foreach (var o in Enemies) if (o != e && !o.Dead) return false;
+            return true;
         }
 
         // ------------------------------------------------------------------ buffs

@@ -25,36 +25,8 @@
    "Ko": "목수 양"
   },
   {
-   "Key": "20001_SwordSheep_Desc",
-   "Ko": "체력 없음 · 1성 기준"
-  },
-  {
-   "Key": "20001_SwordSheep_Name",
-   "Ko": "검사 양"
-  },
-  {
-   "Key": "20002_BowSheep_Name",
-   "Ko": "궁수 양"
-  },
-  {
    "Key": "20003_GunSheep_Name",
    "Ko": "뱅뱅 양"
-  },
-  {
-   "Key": "20004_MedicSheep_Desc",
-   "Ko": "Attack = 회복량 (바리케이드)"
-  },
-  {
-   "Key": "20004_MedicSheep_Name",
-   "Ko": "메딕 양"
-  },
-  {
-   "Key": "20005_MageSheep_Desc",
-   "Ko": "신규 · 범위 공격"
-  },
-  {
-   "Key": "20005_MageSheep_Name",
-   "Ko": "마법사 양"
   },
   {
    "Key": "70001_Wolf_Desc",
@@ -338,11 +310,11 @@
   },
   {
    "Key": "Chip_RE_Summon_Bow_1",
-   "Ko": "궁수 양 1성 소환"
+   "Ko": "보우램 1성 소환"
   },
   {
    "Key": "Chip_RE_Summon_Bow_2x",
-   "Ko": "궁수 양 1성 ×2"
+   "Ko": "보우램 1성 ×2"
   },
   {
    "Key": "Chip_RE_Summon_Gun_1",
@@ -354,11 +326,11 @@
   },
   {
    "Key": "Chip_RE_Summon_Mage_1",
-   "Ko": "마법사 양 1성 소환"
+   "Ko": "위즈램 1성 소환"
   },
   {
    "Key": "Chip_RE_Summon_Medic_1",
-   "Ko": "메딕 양 1성 소환"
+   "Ko": "메에딕램 1성 소환"
   },
   {
    "Key": "Chip_RE_Summon_Random_1",
@@ -370,15 +342,15 @@
   },
   {
    "Key": "Chip_RE_Summon_Sword_1",
-   "Ko": "검사 양 1성 소환"
+   "Ko": "소드램 1성 소환"
   },
   {
    "Key": "Chip_RE_Summon_Sword_2x",
-   "Ko": "검사 양 1성 ×2"
+   "Ko": "소드램 1성 ×2"
   },
   {
    "Key": "Chip_RE_TypeAtk_Bow_20",
-   "Ko": "궁수 양 공격력 +20%"
+   "Ko": "보우램 공격력 +20%"
   },
   {
    "Key": "Chip_RE_TypeAtk_Gun_20",
@@ -386,7 +358,7 @@
   },
   {
    "Key": "Chip_RE_TypeAtk_Sword_20",
-   "Ko": "검사 양 공격력 +20%"
+   "Ko": "소드램 공격력 +20%"
   },
   {
    "Key": "Desc_BE_Boss_Roar",
@@ -578,23 +550,23 @@
   },
   {
    "Key": "Desc_CH_K_Bow_1",
-   "Ko": "궁수 양 치명타 확률 +15%"
+   "Ko": "보우램 치명타 확률 +15%"
   },
   {
    "Key": "Desc_CH_K_Bow_2",
-   "Ko": "궁수 양 치명타 확률 +20% · 치명타 피해 +30%"
+   "Ko": "보우램 치명타 확률 +20% · 치명타 피해 +30%"
   },
   {
    "Key": "Desc_CH_K_Bow_2S",
-   "Ko": "궁수 양 공격 속도 +20%"
+   "Ko": "보우램 공격 속도 +20%"
   },
   {
    "Key": "Desc_CH_K_Bow_3",
-   "Ko": "궁수 양 치명타 +25%, 치명타 시 추가 피해 100%"
+   "Ko": "보우램 치명타 +25%, 치명타 시 추가 피해 100%"
   },
   {
    "Key": "Desc_CH_K_Bow_F",
-   "Ko": "궁수 양 치명타 시 30% 추가 피해 + 1.5초 둔화"
+   "Ko": "보우램 치명타 시 30% 추가 피해 + 1.5초 둔화"
   },
   {
    "Key": "Desc_CH_K_Combo_1",
@@ -666,7 +638,7 @@
   },
   {
    "Key": "Desc_CH_K_Mage_2S",
-   "Ko": "마법사 양 공격력 +25%"
+   "Ko": "위즈램 공격력 +25%"
   },
   {
    "Key": "Desc_CH_K_Mage_3",
@@ -674,7 +646,7 @@
   },
   {
    "Key": "Desc_CH_K_Mage_F",
-   "Ko": "마법사 양 4번째 공격마다 충격파 (반경 1.2m · 70%) + 0.8m 밀어냄 (보스 제외)"
+   "Ko": "위즈램 4번째 공격마다 충격파 (반경 1.2m · 70%) + 0.8m 밀어냄 (보스 제외)"
   },
   {
    "Key": "Desc_CH_K_Medic_1",
@@ -694,7 +666,7 @@
   },
   {
    "Key": "Desc_CH_K_Medic_F",
-   "Ko": "메딕 양마다 10초마다 영웅 체력 3% 회복"
+   "Ko": "메에딕램마다 10초마다 영웅 체력 3% 회복"
   },
   {
    "Key": "Desc_CH_K_Pierce_1",
@@ -738,23 +710,23 @@
   },
   {
    "Key": "Desc_CH_K_Sword_1",
-   "Ko": "검사 양이 5초마다 검기 (150%)"
+   "Ko": "소드램이 5초마다 검기 (150%)"
   },
   {
    "Key": "Desc_CH_K_Sword_2",
-   "Ko": "검사 양이 4초마다 큰 검기 (220%)"
+   "Ko": "소드램이 4초마다 큰 검기 (220%)"
   },
   {
    "Key": "Desc_CH_K_Sword_2S",
-   "Ko": "검사 양 공격력 +25%"
+   "Ko": "소드램 공격력 +25%"
   },
   {
    "Key": "Desc_CH_K_Sword_3",
-   "Ko": "검사 양이 3초마다 관통 검기 (200%)"
+   "Ko": "소드램이 3초마다 관통 검기 (200%)"
   },
   {
    "Key": "Desc_CH_K_Sword_F",
-   "Ko": "검사 양 공격 시 15% 확률로 번개 (120%) · 0.3초 마비"
+   "Ko": "소드램 공격 시 15% 확률로 번개 (120%) · 0.3초 마비"
   },
   {
    "Key": "Desc_CH_N_ST_Aspd_10",
@@ -798,7 +770,7 @@
   },
   {
    "Key": "Desc_CH_N_SU_Bow",
-   "Ko": "1성 궁수 양 1마리 — 궁수 양 기술이 열림"
+   "Ko": "1성 보우램 1마리 — 보우램 기술이 열림"
   },
   {
    "Key": "Desc_CH_N_SU_Gun",
@@ -806,11 +778,11 @@
   },
   {
    "Key": "Desc_CH_N_SU_Mage",
-   "Ko": "1성 마법사 양 1마리 — 마법사 양 기술이 열림"
+   "Ko": "1성 위즈램 1마리 — 위즈램 기술이 열림"
   },
   {
    "Key": "Desc_CH_N_SU_Medic",
-   "Ko": "1성 메딕 양 1마리 — 메딕 양 기술이 열림"
+   "Ko": "1성 메에딕램 1마리 — 메에딕램 기술이 열림"
   },
   {
    "Key": "Desc_CH_N_SU_Random",
@@ -818,11 +790,11 @@
   },
   {
    "Key": "Desc_CH_N_SU_Sword",
-   "Ko": "1성 검사 양 1마리 — 검사 양 기술이 열림"
+   "Ko": "1성 소드램 1마리 — 소드램 기술이 열림"
   },
   {
    "Key": "Desc_CH_S_Bow",
-   "Ko": "1성 궁수 양 2마리 + 궁수 양 공격력 +20%"
+   "Ko": "1성 보우램 2마리 + 보우램 공격력 +20%"
   },
   {
    "Key": "Desc_CH_S_Gun",
@@ -830,7 +802,7 @@
   },
   {
    "Key": "Desc_CH_S_Sword",
-   "Ko": "1성 검사 양 2마리 + 검사 양 공격력 +20%"
+   "Ko": "1성 소드램 2마리 + 소드램 공격력 +20%"
   },
   {
    "Key": "Desc_CH_U_SP_Clover",
@@ -1033,24 +1005,8 @@
    "Ko": "목수 양 조각 — 해금·각성"
   },
   {
-   "Key": "Desc_Item_MinionCard_20001_SwordSheep",
-   "Ko": "검사 양 카드 — 미니언 레벨업"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_20002_BowSheep",
-   "Ko": "궁수 양 카드"
-  },
-  {
    "Key": "Desc_Item_MinionCard_20003_GunSheep",
    "Ko": "뱅뱅 양 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_20004_MedicSheep",
-   "Ko": "메딕 양 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_20005_MageSheep",
-   "Ko": "마법사 양 카드"
   },
   {
    "Key": "Desc_Item_RunCoin",
@@ -1222,7 +1178,7 @@
   },
   {
    "Key": "Desc_PS_Run_BowRapid",
-   "Ko": "궁수 양 공격 속도 +20%"
+   "Ko": "보우램 공격 속도 +20%"
   },
   {
    "Key": "Desc_PS_Run_Combo_1",
@@ -1266,7 +1222,7 @@
   },
   {
    "Key": "Desc_PS_Run_Fusion_BowFrost",
-   "Ko": "궁수 양 치명타 시 30% 추가 피해 + 1.5초 둔화"
+   "Ko": "보우램 치명타 시 30% 추가 피해 + 1.5초 둔화"
   },
   {
    "Key": "Desc_PS_Run_Fusion_GunExplosion",
@@ -1274,15 +1230,15 @@
   },
   {
    "Key": "Desc_PS_Run_Fusion_MageShock",
-   "Ko": "마법사 양 4번째 공격마다 충격파 (반경 1.2m · 70%) + 0.8m 밀어냄 (보스 제외)"
+   "Ko": "위즈램 4번째 공격마다 충격파 (반경 1.2m · 70%) + 0.8m 밀어냄 (보스 제외)"
   },
   {
    "Key": "Desc_PS_Run_Fusion_MedicRegen",
-   "Ko": "메딕 양마다 10초마다 영웅 체력 3% 회복"
+   "Ko": "메에딕램마다 10초마다 영웅 체력 3% 회복"
   },
   {
    "Key": "Desc_PS_Run_Fusion_SwordLightning",
-   "Ko": "검사 양 공격 시 15% 확률로 번개 (120%) · 0.3초 마비"
+   "Ko": "소드램 공격 시 15% 확률로 번개 (120%) · 0.3초 마비"
   },
   {
    "Key": "Desc_PS_Run_GunRapid",
@@ -1306,7 +1262,7 @@
   },
   {
    "Key": "Desc_PS_Run_MageAmp",
-   "Ko": "마법사 양 공격력 +25%"
+   "Ko": "위즈램 공격력 +25%"
   },
   {
    "Key": "Desc_PS_Run_MedicBandage",
@@ -1358,19 +1314,19 @@
   },
   {
    "Key": "Desc_PS_Run_SwordTrain",
-   "Ko": "검사 양 공격력 +25%"
+   "Ko": "소드램 공격력 +25%"
   },
   {
    "Key": "Desc_PS_Run_SwordWave_1",
-   "Ko": "검사 양이 5초마다 검기 (150%)"
+   "Ko": "소드램이 5초마다 검기 (150%)"
   },
   {
    "Key": "Desc_PS_Run_SwordWave_2",
-   "Ko": "검사 양이 4초마다 큰 검기 (220%)"
+   "Ko": "소드램이 4초마다 큰 검기 (220%)"
   },
   {
    "Key": "Desc_PS_Run_SwordWave_3",
-   "Ko": "검사 양이 3초마다 관통 검기 (200%)"
+   "Ko": "소드램이 3초마다 관통 검기 (200%)"
   },
   {
    "Key": "Desc_PS_Run_Thunder_1",
@@ -1386,15 +1342,15 @@
   },
   {
    "Key": "Desc_PS_Run_WeakShot_1",
-   "Ko": "궁수 양 치명타 확률 +15%"
+   "Ko": "보우램 치명타 확률 +15%"
   },
   {
    "Key": "Desc_PS_Run_WeakShot_2",
-   "Ko": "궁수 양 치명타 확률 +20% · 치명타 피해 +30%"
+   "Ko": "보우램 치명타 확률 +20% · 치명타 피해 +30%"
   },
   {
    "Key": "Desc_PS_Run_WeakShot_3",
-   "Ko": "궁수 양 치명타 +25%, 치명타 시 추가 피해 100%"
+   "Ko": "보우램 치명타 +25%, 치명타 시 추가 피해 100%"
   },
   {
    "Key": "Desc_PS_Run_WeakShot_3b",
@@ -1673,44 +1629,12 @@
    "Ko": "10회 뽑기는 10번"
   },
   {
-   "Key": "MT_Bow_Desc",
-   "Ko": "원거리 단일 · 긴 사거리"
-  },
-  {
-   "Key": "MT_Bow_Name",
-   "Ko": "궁수 양"
-  },
-  {
    "Key": "MT_Gun_Desc",
    "Ko": "원거리 연사"
   },
   {
    "Key": "MT_Gun_Name",
    "Ko": "뱅뱅 양"
-  },
-  {
-   "Key": "MT_Mage_Desc",
-   "Ko": "범위 · 상태 이상 (신규)"
-  },
-  {
-   "Key": "MT_Mage_Name",
-   "Ko": "마법사 양"
-  },
-  {
-   "Key": "MT_Medic_Desc",
-   "Ko": "바리케이드 회복 — 내구도 이월 규칙과 연결"
-  },
-  {
-   "Key": "MT_Medic_Name",
-   "Ko": "메딕 양"
-  },
-  {
-   "Key": "MT_Sword_Desc",
-   "Ko": "근거리 단일 · 바리케이드 앞 늑대 우선"
-  },
-  {
-   "Key": "MT_Sword_Name",
-   "Ko": "검사 양"
   },
   {
    "Key": "Map_FrostHill_Name",
@@ -2134,7 +2058,7 @@
   },
   {
    "Key": "Name_CH_N_SU_Bow",
-   "Ko": "궁수 양 합류"
+   "Ko": "보우램 합류"
   },
   {
    "Key": "Name_CH_N_SU_Gun",
@@ -2142,11 +2066,11 @@
   },
   {
    "Key": "Name_CH_N_SU_Mage",
-   "Ko": "마법사 양 합류"
+   "Ko": "위즈램 합류"
   },
   {
    "Key": "Name_CH_N_SU_Medic",
-   "Ko": "메딕 양 합류"
+   "Ko": "메에딕램 합류"
   },
   {
    "Key": "Name_CH_N_SU_Random",
@@ -2154,11 +2078,11 @@
   },
   {
    "Key": "Name_CH_N_SU_Sword",
-   "Ko": "검사 양 합류"
+   "Ko": "소드램 합류"
   },
   {
    "Key": "Name_CH_S_Bow",
-   "Ko": "궁수 양 2마리"
+   "Ko": "보우램 2마리"
   },
   {
    "Key": "Name_CH_S_Gun",
@@ -2166,7 +2090,7 @@
   },
   {
    "Key": "Name_CH_S_Sword",
-   "Ko": "검사 양 2마리"
+   "Ko": "소드램 2마리"
   },
   {
    "Key": "Name_CH_U_SP_Clover",
@@ -2489,24 +2413,8 @@
    "Ko": "목수 양 조각"
   },
   {
-   "Key": "Name_Item_MinionCard_20001_SwordSheep",
-   "Ko": "검사 양 카드"
-  },
-  {
-   "Key": "Name_Item_MinionCard_20002_BowSheep",
-   "Ko": "궁수 양 카드"
-  },
-  {
    "Key": "Name_Item_MinionCard_20003_GunSheep",
    "Ko": "뱅뱅 양 카드"
-  },
-  {
-   "Key": "Name_Item_MinionCard_20004_MedicSheep",
-   "Ko": "메딕 양 카드"
-  },
-  {
-   "Key": "Name_Item_MinionCard_20005_MageSheep",
-   "Ko": "마법사 양 카드"
   },
   {
    "Key": "Name_Item_RunCoin",
@@ -3126,11 +3034,11 @@
   },
   {
    "Key": "RE_Summon_Bow_1_Name",
-   "Ko": "궁수 양 1성"
+   "Ko": "보우램 1성"
   },
   {
    "Key": "RE_Summon_Bow_2x_Name",
-   "Ko": "궁수 양 1성 2마리"
+   "Ko": "보우램 1성 2마리"
   },
   {
    "Key": "RE_Summon_Gun_1_Name",
@@ -3142,11 +3050,11 @@
   },
   {
    "Key": "RE_Summon_Mage_1_Name",
-   "Ko": "마법사 양 1성"
+   "Ko": "위즈램 1성"
   },
   {
    "Key": "RE_Summon_Medic_1_Name",
-   "Ko": "메딕 양 1성"
+   "Ko": "메에딕램 1성"
   },
   {
    "Key": "RE_Summon_Random_1_Name",
@@ -3158,15 +3066,15 @@
   },
   {
    "Key": "RE_Summon_Sword_1_Name",
-   "Ko": "검사 양 1성"
+   "Ko": "소드램 1성"
   },
   {
    "Key": "RE_Summon_Sword_2x_Name",
-   "Ko": "검사 양 1성 2마리"
+   "Ko": "소드램 1성 2마리"
   },
   {
    "Key": "RE_TypeAtk_Bow_20_Name",
-   "Ko": "궁수 양 공격력 +20%"
+   "Ko": "보우램 공격력 +20%"
   },
   {
    "Key": "RE_TypeAtk_Gun_20_Name",
@@ -3174,7 +3082,7 @@
   },
   {
    "Key": "RE_TypeAtk_Sword_20_Name",
-   "Ko": "검사 양 공격력 +20%"
+   "Ko": "소드램 공격력 +20%"
   },
   {
    "Key": "Ring_Name",
@@ -3351,6 +3259,526 @@
   {
    "Key": "Weapon_Name",
    "Ko": "무기"
+  },
+  {
+   "Key": "Name_BE_IdolAttack",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Desc_BE_IdolAttack",
+   "Ko": "5초간 아군을 응원합니다."
+  },
+  {
+   "Key": "Name_BE_IdolSpeed",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Desc_BE_IdolSpeed",
+   "Ko": "5초간 아군을 응원합니다."
+  },
+  {
+   "Key": "Name_PS_MeeLam1",
+   "Ko": "박치기"
+  },
+  {
+   "Key": "10101_MeeLam_Name",
+   "Ko": "메에램"
+  },
+  {
+   "Key": "10101_MeeLam_Desc",
+   "Ko": "적중 시 5% 확률로 적을 1초간 기절시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10101_MeeLam",
+   "Ko": "메에램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10101_MeeLam",
+   "Ko": "메에램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_BowLam1",
+   "Ko": "밀어내는 화살"
+  },
+  {
+   "Key": "10102_BowLam_Name",
+   "Ko": "보우램"
+  },
+  {
+   "Key": "10102_BowLam_Desc",
+   "Ko": "5초마다 화살에 맞은 적을 뒤로 밀어냅니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10102_BowLam",
+   "Ko": "보우램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10102_BowLam",
+   "Ko": "보우램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_WizLam1",
+   "Ko": "마력 파동"
+  },
+  {
+   "Key": "10103_WizLam_Name",
+   "Ko": "위즈램"
+  },
+  {
+   "Key": "10103_WizLam_Desc",
+   "Ko": "적중 시 5% 확률로 마력이 폭발해 주변 적을 둔화시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10103_WizLam",
+   "Ko": "위즈램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10103_WizLam",
+   "Ko": "위즈램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_MedicLam1",
+   "Ko": "응급 처치"
+  },
+  {
+   "Key": "10104_MedicLam_Name",
+   "Ko": "메에딕램"
+  },
+  {
+   "Key": "10104_MedicLam_Desc",
+   "Ko": "5초마다 영웅의 최대 체력 10%를 회복합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10104_MedicLam",
+   "Ko": "메에딕램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10104_MedicLam",
+   "Ko": "메에딕램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_SwordLam1",
+   "Ko": "관통 검기"
+  },
+  {
+   "Key": "10201_SwordLam_Name",
+   "Ko": "소드램"
+  },
+  {
+   "Key": "10201_SwordLam_Desc",
+   "Ko": "여섯 번째 공격마다 적을 관통하는 검기를 발사합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10201_SwordLam",
+   "Ko": "소드램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10201_SwordLam",
+   "Ko": "소드램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_DancerLam1",
+   "Ko": "치유의 춤"
+  },
+  {
+   "Key": "10202_DancerLam_Name",
+   "Ko": "무희램"
+  },
+  {
+   "Key": "10202_DancerLam_Desc",
+   "Ko": "기본 공격 적중 시 영웅의 최대 체력 3%를 회복합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10202_DancerLam",
+   "Ko": "무희램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10202_DancerLam",
+   "Ko": "무희램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_SlingLam1",
+   "Ko": "도탄"
+  },
+  {
+   "Key": "10203_SlingLam_Name",
+   "Ko": "새총램"
+  },
+  {
+   "Key": "10203_SlingLam_Desc",
+   "Ko": "돌멩이가 근처의 다른 적에게 한 번 튕깁니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10203_SlingLam",
+   "Ko": "새총램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10203_SlingLam",
+   "Ko": "새총램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_RobeLam1",
+   "Ko": "서리 안개"
+  },
+  {
+   "Key": "10204_RobeLam_Name",
+   "Ko": "로브램"
+  },
+  {
+   "Key": "10204_RobeLam_Desc",
+   "Ko": "적중 시 5% 확률로 주변 적에게 피해를 주고 3초간 둔화시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10204_RobeLam",
+   "Ko": "로브램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10204_RobeLam",
+   "Ko": "로브램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_TankLam1",
+   "Ko": "가시 방패"
+  },
+  {
+   "Key": "10301_TankLam_Name",
+   "Ko": "탱크램"
+  },
+  {
+   "Key": "10301_TankLam_Desc",
+   "Ko": "바리케이드를 공격한 적에게 고정 피해 20을 되돌려줍니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10301_TankLam",
+   "Ko": "탱크램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10301_TankLam",
+   "Ko": "탱크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_BoomLam1",
+   "Ko": "최후의 폭발"
+  },
+  {
+   "Key": "10302_BoomLam_Name",
+   "Ko": "폭탄램"
+  },
+  {
+   "Key": "10302_BoomLam_Desc",
+   "Ko": "바리케이드가 파괴되면 공격한 적 주변에 공격력 400%의 폭발 피해를 줍니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10302_BoomLam",
+   "Ko": "폭탄램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10302_BoomLam",
+   "Ko": "폭탄램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_DeliveryLam1",
+   "Ko": "공중 지원"
+  },
+  {
+   "Key": "10303_DeliveryLam_Name",
+   "Ko": "배달램"
+  },
+  {
+   "Key": "10303_DeliveryLam_Desc",
+   "Ko": "적중 시 5% 확률로 지원기를 보내 폭격합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10303_DeliveryLam",
+   "Ko": "배달램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10303_DeliveryLam",
+   "Ko": "배달램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_WitchLam1",
+   "Ko": "저주 폭발"
+  },
+  {
+   "Key": "10304_WitchLam_Name",
+   "Ko": "마녀램"
+  },
+  {
+   "Key": "10304_WitchLam_Desc",
+   "Ko": "6초마다 폭발을 일으켜 주변 적을 1초간 기절시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10304_WitchLam",
+   "Ko": "마녀램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10304_WitchLam",
+   "Ko": "마녀램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_DarkLam1",
+   "Ko": "어둠의 수확"
+  },
+  {
+   "Key": "10401_DarkLam_Name",
+   "Ko": "다크램"
+  },
+  {
+   "Key": "10401_DarkLam_Desc",
+   "Ko": "근접 범위 공격을 하며 직접 적을 처치할 때마다 이번 웨이브 공격력이 5%씩 증가합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10401_DarkLam",
+   "Ko": "다크램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10401_DarkLam",
+   "Ko": "다크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_ShadowLam1",
+   "Ko": "그림자 낙뢰"
+  },
+  {
+   "Key": "10402_ShadowLam_Name",
+   "Ko": "그림자램"
+  },
+  {
+   "Key": "10402_ShadowLam_Desc",
+   "Ko": "5초마다 적에게 번개를 떨어뜨립니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10402_ShadowLam",
+   "Ko": "그림자램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10402_ShadowLam",
+   "Ko": "그림자램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_WindLam1",
+   "Ko": "쌍풍 화살"
+  },
+  {
+   "Key": "10403_WindLam_Name",
+   "Ko": "바람램"
+  },
+  {
+   "Key": "10403_WindLam_Desc",
+   "Ko": "적중 시 20% 확률로 다른 적 한 명에게 화살을 발사합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10403_WindLam",
+   "Ko": "바람램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10403_WindLam",
+   "Ko": "바람램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_IdolLam1",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Name_PS_IdolLam2",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "10501_IdolLam_Name",
+   "Ko": "아이돌"
+  },
+  {
+   "Key": "10501_IdolLam_Desc",
+   "Ko": "웨이브 시작 후 5초간 아군의 공격력과 공격 속도를 15% 높이고, 5초마다 영웅의 최대 체력 10%를 회복합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10501_IdolLam",
+   "Ko": "아이돌 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10501_IdolLam",
+   "Ko": "아이돌 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_AngelLam1",
+   "Ko": "천상의 인도"
+  },
+  {
+   "Key": "Name_PS_AngelLam2",
+   "Ko": "천상의 인도"
+  },
+  {
+   "Key": "10502_AngelLam_Name",
+   "Ko": "천사램"
+  },
+  {
+   "Key": "10502_AngelLam_Desc",
+   "Ko": "기본 공격이 한 번 튕기며, 7초마다 적을 아군 쪽으로 끌어당기고 1초간 기절시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10502_AngelLam",
+   "Ko": "천사램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10502_AngelLam",
+   "Ko": "천사램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_ArcLam1",
+   "Ko": "메에테오"
+  },
+  {
+   "Key": "10503_ArcLam_Name",
+   "Ko": "아크램"
+  },
+  {
+   "Key": "10503_ArcLam_Desc",
+   "Ko": "6초마다 운석을 떨어뜨려 주변 적에게 공격력 300%의 피해를 줍니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10503_ArcLam",
+   "Ko": "아크램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10503_ArcLam",
+   "Ko": "아크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_GoddessLam1",
+   "Ko": "광휘의 레이저"
+  },
+  {
+   "Key": "10601_GoddessLam_Name",
+   "Ko": "여신램"
+  },
+  {
+   "Key": "10601_GoddessLam_Desc",
+   "Ko": "4초마다 직선으로 광선을 쏴 경로에 있는 적을 관통합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10601_GoddessLam",
+   "Ko": "여신램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10601_GoddessLam",
+   "Ko": "여신램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_PaladinLam1",
+   "Ko": "성스러운 돌진"
+  },
+  {
+   "Key": "10602_PaladinLam_Name",
+   "Ko": "팔라램"
+  },
+  {
+   "Key": "10602_PaladinLam_Desc",
+   "Ko": "5초마다 성창을 앞세워 적에게 돌진하고 영웅의 최대 체력 3%를 회복합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10602_PaladinLam",
+   "Ko": "팔라램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10602_PaladinLam",
+   "Ko": "팔라램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "10004_MeeNecro_Name",
+   "Ko": "메에크로맨서"
+  },
+  {
+   "Key": "10004_MeeNecro_Desc",
+   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+  },
+  {
+   "Key": "AB_SoulCall_Name",
+   "Ko": "망자의 부름"
+  },
+  {
+   "Key": "AB_SoulCall_Desc",
+   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+  },
+  {
+   "Key": "Name_Item_HeroShard_10004_MeeNecro",
+   "Ko": "메에크로맨서 조각"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10004_MeeNecro",
+   "Ko": "메에크로맨서 각성 재료"
+  },
+  {
+   "Key": "SP_D_Shard_SoulCall_Name",
+   "Ko": "메에크로맨서 조각"
+  },
+  {
+   "Key": "SP_D_Shard_SoulCall_Desc",
+   "Ko": "메에크로맨서 조각 5개"
+  },
+  {
+   "Key": "10005_BlackMeadow_Name",
+   "Ko": "블랙메에도우"
+  },
+  {
+   "Key": "10005_BlackMeadow_Desc",
+   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+  },
+  {
+   "Key": "AB_BloodDaggers_Name",
+   "Ko": "핏빛 쌍단검"
+  },
+  {
+   "Key": "AB_BloodDaggers_Desc",
+   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+  },
+  {
+   "Key": "Name_Item_HeroShard_10005_BlackMeadow",
+   "Ko": "블랙메에도우 조각"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10005_BlackMeadow",
+   "Ko": "블랙메에도우 각성 재료"
+  },
+  {
+   "Key": "SP_D_Shard_BloodDaggers_Name",
+   "Ko": "블랙메에도우 조각"
+  },
+  {
+   "Key": "SP_D_Shard_BloodDaggers_Desc",
+   "Ko": "블랙메에도우 조각 5개"
+  },
+  {
+   "Key": "10006_MeeSnow_Name",
+   "Ko": "메에스노우"
+  },
+  {
+   "Key": "10006_MeeSnow_Desc",
+   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
+  },
+  {
+   "Key": "AB_FrostShatter_Name",
+   "Ko": "서리 파쇄"
+  },
+  {
+   "Key": "AB_FrostShatter_Desc",
+   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
+  },
+  {
+   "Key": "Name_Item_HeroShard_10006_MeeSnow",
+   "Ko": "메에스노우 조각"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10006_MeeSnow",
+   "Ko": "메에스노우 각성 재료"
+  },
+  {
+   "Key": "SP_D_Shard_FrostShatter_Name",
+   "Ko": "메에스노우 조각"
+  },
+  {
+   "Key": "SP_D_Shard_FrostShatter_Desc",
+   "Ko": "메에스노우 조각 5개"
   }
  ]
 }

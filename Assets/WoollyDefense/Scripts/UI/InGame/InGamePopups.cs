@@ -15,6 +15,7 @@ namespace WoollyDefense.UI
         RectTransform _judge, _choice, _overflow, _result, _pause, _acquired, _minionInfo, _detail;
         UIButton _confirmChoice;
         Text _choiceHint, _replaceHint;
+        RectTransform _selectedChoiceIcon;
         UIButton _confirmReplace;
         int _replaceSlot = -1;
         bool _skipJudge;
@@ -100,15 +101,28 @@ namespace WoollyDefense.UI
             hint.rectTransform.AtCenter(0f, 26f, 320f, 20f);
             foreach (var t in tiles) UIK.Pop(t, 0.5f, 0.3f);
             _skipJudge = false;
-            var skip = UIK.Button(_judge, "결과 보기", Pal.Gray, Pal.GrayDark, 13, () => _skipJudge = true);
-            skip.Rt.AtCenter(0f, -50f, 124f, 44f);
+            if (!JudgeStamp)
+            {
+                var skip = UIK.Button(_judge, "결과 보기", Pal.Gray, Pal.GrayDark, 13, () => _skipJudge = true);
+                skip.Rt.AtCenter(0f, -50f, 124f, 44f);
+            }
             UIK.Run(JudgeAnim(jp, tiles, outlines));
         }
+
+        /// <summary>GameRule JudgeSkip = 1 — 룰렛을 돌리지 않고 결과 칸에 바로 도장 (비교작처럼 운은 결과로 보여 주고 기다리게 하지 않음).</summary>
+        static bool JudgeStamp => DB.RuleInt("JudgeSkip", 0) == 1;
 
         IEnumerator JudgeAnim(JudgePrompt jp, RectTransform[] tiles, Image[] outlines)
         {
             float sp = Speed;
             int target = (int)jp.Result;
+            bool stamp = JudgeStamp;
+            if (stamp)
+            {
+                // 칸 세 개가 튀어나오는 동안만 잠깐 보여 주고 바로 결과
+                _skipJudge = true;
+                yield return new WaitForSecondsRealtime(0.15f / sp);
+            }
             float t = 0f;
             float spinEnd = 2.6f / sp;
             int cur = 0;
@@ -145,10 +159,24 @@ namespace WoollyDefense.UI
             var arrow = UIK.Icon(tiles[target], "ArrowDown", 28f);
             arrow.rectTransform.AtCenter(0f, 72f, 28f, 28f);
             arrow.color = Pal.Gold;
+            if (stamp)
+            {
+                // 결과 도장 — 칸 위에 비스듬히 찍힘
+                string word = jp.Result == JudgeResult.Great ? "대성공!" : jp.Result == JudgeResult.Fail ? "실패…" : "보통";
+                var ink = jp.Result == JudgeResult.Great ? Pal.Gold : jp.Result == JudgeResult.Fail ? Pal.Red : Pal.Green;
+                // 칸 제목은 그대로 두고, 아래 확률 줄을 색 스티커로 덮어 찍는다 (글자가 겹쳐 보이지 않게)
+                var plate = UIK.Box(tiles[target], ink, 8f, "Stamp");
+                plate.rectTransform.AtCenter(0f, -24f, 104f, 34f);
+                plate.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 7f);
+                var mark = UIK.Label(plate.transform, word, jp.Result == JudgeResult.Normal ? 19 : 21, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 2f);
+                mark.rectTransform.Fill();
+                UIK.Pop(plate.rectTransform, 1.8f, 0.16f);
+            }
             if (jp.Result == JudgeResult.Great) UIK.Flash(_flash, new Color(1f, 0.85f, 0.3f, 0.6f), 0.6f);
             Sound.Play(jp.Result == JudgeResult.Great ? "Great" : jp.Result == JudgeResult.Fail ? "Fail" : "Normal");
             if (jp.Result == JudgeResult.Fail) Haptics.Medium();
-            yield return new WaitForSecondsRealtime(0.4f / sp);
+            // 도장은 보통이면 짧게, 대성공 · 실패는 읽을 만큼
+            yield return new WaitForSecondsRealtime((stamp ? (jp.Result == JudgeResult.Normal ? 0.45f : 0.7f) : 0.4f) / sp);
             Close(ref _judge);
             _judgeShown = false;
             RC.ConfirmJudge();
@@ -202,7 +230,11 @@ namespace WoollyDefense.UI
             {
                 if (RC.Choice != cp || _selectedCard < 0) return;
                 if (!Outgame.P.ChoiceCoachSeen) { Outgame.P.ChoiceCoachSeen = true; Outgame.Save(); }
+                var selected = cp.Cards[_selectedCard];
+                var screen = RectTransformUtility.WorldToScreenPoint(null, _selectedChoiceIcon.TransformPoint(_selectedChoiceIcon.rect.center));
+                var origin = GameRoot.I.Cam.ScreenToWorldPoint(screen);
                 RC.PickChoice(_selectedCard);
+                View.ChoiceApplied(selected, ChoiceIcon(selected), origin);
             });
             _confirmChoice.Rt.AtCenter(80f, -234f, 146f, 44f);
             _confirmChoice.SetEnabled(false);
@@ -226,6 +258,23 @@ namespace WoollyDefense.UI
                 rt.localScale = new Vector3(s, s, 1f);
                 yield return null;
             }
+        }
+
+        string AttackPreview(ChoiceRow card)
+        {
+            foreach (string key in card.EffectKeys)
+            {
+                if (!DB.RunEffects.TryGetValue(key, out var fx) || fx.StatType != "MinionAttack" || fx.ApplyType != "Rate") continue;
+                foreach (var unit in RC.S.Board.All())
+                {
+                    if ((fx.Target != "Minion" && unit.Type.SkillTag != fx.Target) || unit.Def.TargetPriority == "Barricade") continue;
+                    float current = RC.S.MinionAttack(unit);
+                    float future = unit.Def.Attack * RunState.StarMul(unit.Star)
+                        * Mathf.Max(0f, 1f + RC.S.MinionAtkBonus(unit) + fx.Value / 10000f);
+                    return $"{unit.Name} ★{unit.Star} 공격력  {current:0} → {future:0}";
+                }
+            }
+            return null;
         }
 
         void BuildChoiceCard(ChoiceRow c, int i, bool upper)
@@ -281,7 +330,10 @@ namespace WoollyDefense.UI
             {
                 _confirmChoice.SetEnabled(true);
                 _choiceHint.text = Outgame.P.ChoiceCoachSeen ? "" : "선택 확정을 눌러 데려가세요";
+                _selectedChoiceIcon = ic.rectTransform;
                 _selectedCard = idx;
+                var preview = AttackPreview(c);
+                if (preview != null) _choiceHint.text = preview;
                 foreach (Transform ch in _choice)
                     if (ch.name == "Card") ch.GetComponent<Image>().color = upper ? Pal.GoldDark : Pal.CardCreamLine;
                 outer.color = Pal.Green;
@@ -347,7 +399,7 @@ namespace WoollyDefense.UI
             if (k.Contains("Crit") || k.Contains("StarUp")) return SpriteLib.Icon("Star");
             if (k.Contains("Luck") || k.Contains("NoFail")) return SpriteLib.Icon("Clover");
             if (k.Contains("Coin")) return SpriteLib.Icon("Coin");
-            if (k.Contains("Summon")) return SpriteLib.Portrait("20002_BowSheep");
+            if (k.Contains("Summon")) return SpriteLib.Portrait("10102_BowLam");
             return SpriteLib.Icon("Sword");
         }
 

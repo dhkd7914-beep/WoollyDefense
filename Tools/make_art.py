@@ -306,7 +306,47 @@ def crescent(color, inner=(255, 255, 255)):
     return f
 
 
+def projectile_accents():
+    folder = os.path.join(RES, 'Sprites', 'FX')
+    wake = Image.new('RGBA', (24, 64))
+    d = ImageDraw.Draw(wake)
+    d.polygon([(10, 0), (19, 4), (16, 22), (11, 39), (8, 61), (7, 28)], fill=(255, 255, 255, 135))
+    d.polygon([(11, 1), (16, 2), (14, 16), (10, 31)], fill='white')
+    d.polygon([(21, 11), (23, 9), (21, 29), (17, 42)], fill=(255, 255, 255, 100))
+    wake.save(os.path.join(folder, 'ShotWake.png'))
+
+    # Four poses: contact, expansion, breakup and the last drifting glints.
+    for name, count, color, shade in [
+            ('Spark', 7, '#ffc554', '#b95537'), ('Crystal', 5, '#83eaff', '#4764c1'),
+            ('Arcane', 6, '#e3acff', '#8a4db8'), ('Steel', 4, '#caf9ef', '#548d9c')]:
+        sheet = Image.new('RGBA', (256, 64))
+        for frame in range(4):
+            tile = Image.new('RGBA', (64, 64))
+            pen = ImageDraw.Draw(tile)
+            for ray in range(count):
+                angle = ray * 2 * math.pi / count - 1.1
+                dx, dy = math.cos(angle), math.sin(angle)
+                reach = (0.8 if ray % 2 else 1) * (12, 24, 29, 30)[frame]
+                inner = reach * (0.1, 0.2, 0.62, 0.87)[frame]
+                width = (3, 4, 2.6, 1.5)[frame]
+                def point(length, side=0):
+                    return (round(32 + dx * length - dy * side), round(32 + dy * length + dx * side))
+                shoulder = inner + (reach - inner) * 0.35
+                pen.polygon([point(inner), point(shoulder, width), point(reach), point(shoulder, -width)], fill=shade)
+                pen.polygon([point(inner), point(shoulder, -width), point(reach)], fill=color)
+            if name == 'Arcane' and frame in (1, 2):
+                radius = 11 + frame * 4
+                for start in (20, 140, 260):
+                    pen.arc((32-radius, 32-radius, 32+radius, 32+radius), start, start+76, fill=color, width=2)
+            if frame < 2:
+                size = 7 - frame * 3
+                pen.polygon([(32,32-size), (32+size,32), (32,32+size), (32-size,32)], fill='#fff9e6')
+            sheet.paste(tile, (frame * 64, 0))
+        sheet.save(os.path.join(folder, 'Cast_Impact' + name + '.png'))
+
+
 def fx_all():
+    projectile_accents()
     fx('PJ_HeroSlash', 96, 48, crescent((255, 214, 80)))
     fx('PJ_SwordWave', 80, 40, crescent((170, 220, 255)))
     fx('PJ_SwordWaveSkill', 112, 52, crescent((120, 200, 255)))

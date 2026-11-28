@@ -30,12 +30,13 @@ namespace WoollyDefense.Tests
         [Test]
         public void Tables_RowCountsMatchGuide()
         {
-            Assert.AreEqual(16, DB.T.UnitData.Length);
+            Assert.AreEqual(35, DB.T.UnitData.Length);
             Assert.AreEqual(55, DB.T.StageDay.Length);
-            Assert.AreEqual(154, DB.T.WaveGroup.Length);
+            // v0.7 — 모든 스테이지 1~3일차를 무리 출현 (무리마다 한 행) + 3일차 갑옷 늑대로 바꿔 154 → 175
+            Assert.AreEqual(175, DB.T.WaveGroup.Length);
             // 선택지 트리 v0.5 — 미니언 계열 강화 · 보조 · 완성 · 조합 기술 15종, 기술 트리 카드 · 타입 소환 카드 추가
-            Assert.AreEqual(85, DB.T.PassiveSkill.Length);
-            Assert.AreEqual(101, DB.T.SkillEffect.Length);
+            Assert.AreEqual(107, DB.T.PassiveSkill.Length);
+            Assert.AreEqual(131, DB.T.SkillEffect.Length);
             Assert.AreEqual(72, DB.T.Choice.Length);
             Assert.AreEqual(60, DB.T.Equip.Length);
         }
@@ -90,6 +91,53 @@ namespace WoollyDefense.Tests
             var a = new Attacker { IsHero = true, Atk = 32f * 1.45f, CritChance = 1f, CritDamage = 1.5f };
             float dmg = w.DealDamage(armor, a.Atk * 3f, a, true, false);
             Assert.AreEqual(204f, dmg);
+        }
+
+        [Test]
+        public void NewChampionCombatRules()
+        {
+            var wolf = DB.Units["70001_Wolf"];
+            var necro = new BattleWorld(NewRun(hero: "10004_MeeNecro"));
+            for (int i = 0; i < 4; i++)
+            {
+                var enemy = necro.SpawnEnemy(wolf, 1f, 1f, 2f);
+                necro.DealDamage(enemy, enemy.Hp + 10f, necro.HeroAttacker(), false, true);
+            }
+            Assert.AreEqual(3, necro.SoulSummons.Count);
+            Assert.AreEqual("10101_MeeLam", necro.SoulSummons[0].Unit.Data.UnitKey);
+            Assert.AreEqual(0, necro.Run.Board.Count);
+            var nearby = necro.SpawnEnemy(wolf, 100f, 1f, 2f);
+            foreach (var summon in necro.SoulSummons) summon.Unit.Pos = nearby.Pos;
+            for (int i = 0; i < 30; i++) necro.Step(BattleWorld.FixedDt);
+            Assert.Less(nearby.Hp, nearby.MaxHp);
+            foreach (var summon in necro.SoulSummons) summon.Remaining = 0.001f;
+            necro.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(0, necro.SoulSummons.Count);
+
+            var shade = new BattleWorld(NewRun(hero: "10005_BlackMeadow"));
+            var pack = new List<Enemy>();
+            for (int i = 0; i < 4; i++)
+            {
+                var enemy = shade.SpawnEnemy(wolf, 100f, 1f, shade.Map.HeroDist - 1f);
+                enemy.Pos = shade.Hero.Pos + Vector2.up;
+                pack.Add(enemy);
+            }
+            shade.Run.HeroHp = 500f;
+            shade.Hero.AtkTimer = 0f;
+            shade.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(3, pack.Count(e => e.Hp < e.MaxHp));
+            float lost = pack.Sum(e => e.MaxHp - e.Hp);
+            Assert.AreEqual(500f + lost * 0.15f, shade.Run.HeroHp, 0.01f);
+
+            var snow = new BattleWorld(NewRun(hero: "10006_MeeSnow"));
+            var victim = snow.SpawnEnemy(wolf, 100f, 1f, snow.Map.HeroDist - 1f);
+            victim.Pos = snow.Hero.Pos + Vector2.up;
+            var source = snow.HeroAttacker();
+            Assert.AreEqual(20f, snow.DealDamage(victim, 20f, source, false, true));
+            snow.Hero.AbilityTimer = 0f;
+            snow.Step(BattleWorld.FixedDt);
+            Assert.IsTrue(victim.Buffs.Any(b => b.Kind == BuffKind.Freeze));
+            Assert.AreEqual(30f, snow.DealDamage(victim, 20f, source, false, true));
         }
 
         [Test]
@@ -167,10 +215,10 @@ namespace WoollyDefense.Tests
             var s = NewRun("S_02");
             var b = s.Board;
             var merges = new List<MergeInfo>();
-            for (int i = 0; i < 3; i++) b.Summon(b.Create("20001_SwordSheep", 1), merges, out _);
+            for (int i = 0; i < 3; i++) b.Summon(b.Create("10201_SwordLam", 1), merges, out _);
             Assert.AreEqual(1, b.Count);
             Assert.AreEqual(2, b.Slots[b.Order[0]].Star);
-            for (int i = 0; i < 6; i++) b.Summon(b.Create("20001_SwordSheep", 1), merges, out _);
+            for (int i = 0; i < 6; i++) b.Summon(b.Create("10201_SwordLam", 1), merges, out _);
             Assert.AreEqual(1, b.Count, "1성 9개 → 3성 1개 (연쇄 머지)");
             Assert.AreEqual(3, b.Slots[b.Order[0]].Star);
         }
@@ -181,15 +229,15 @@ namespace WoollyDefense.Tests
             var s = NewRun("S_01");   // 양떼 마을 6칸
             var b = s.Board;
             var merges = new List<MergeInfo>();
-            string[] keys = { "20001_SwordSheep", "20002_BowSheep", "20003_GunSheep", "20004_MedicSheep" };
+            string[] keys = { "10201_SwordLam", "10102_BowLam", "20003_GunSheep", "10104_MedicLam" };
             for (int i = 0; i < 6; i++) b.Summon(b.Create(keys[i % 4], 1), merges, out _);
             Assert.AreEqual(6, b.Count);
             // 검사 · 궁수는 2마리씩 → 3번째가 오면 칸이 없어도 바로 머지
-            var r1 = b.Summon(b.Create("20001_SwordSheep", 1), merges, out _);
+            var r1 = b.Summon(b.Create("10201_SwordLam", 1), merges, out _);
             Assert.AreEqual(SummonOutcome.Merged, r1);
-            var r2 = b.Summon(b.Create("20005_MageSheep", 1), merges, out _);
+            var r2 = b.Summon(b.Create("10103_WizLam", 1), merges, out _);
             Assert.AreEqual(SummonOutcome.Placed, r2);
-            var r3 = b.Summon(b.Create("20005_MageSheep", 2), merges, out _);
+            var r3 = b.Summon(b.Create("10103_WizLam", 2), merges, out _);
             Assert.AreEqual(SummonOutcome.Overflow, r3);
             Assert.AreEqual(20, DB.SellValue(1));
             Assert.AreEqual(70, DB.SellValue(2));

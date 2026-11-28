@@ -35,6 +35,42 @@
    "MaxCount": 0,
    "TargetUnitKey": "90001_Barricade",
    "DescKey": "AB_Carpenter_Repair_Desc"
+  },
+  {
+   "Key": "AB_SoulCall",
+   "HeroKey": "10004_MeeNecro",
+   "AbilityType": "SoulCall",
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "Value": 8,
+   "ValueApplyType": "Add",
+   "MaxCount": 3,
+   "TargetUnitKey": "10101_MeeLam",
+   "DescKey": "AB_SoulCall_Desc"
+  },
+  {
+   "Key": "AB_BloodDaggers",
+   "HeroKey": "10005_BlackMeadow",
+   "AbilityType": "BloodDaggers",
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "Value": 1500,
+   "ValueApplyType": "Rate",
+   "MaxCount": 3,
+   "TargetUnitKey": "",
+   "DescKey": "AB_BloodDaggers_Desc"
+  },
+  {
+   "Key": "AB_FrostShatter",
+   "HeroKey": "10006_MeeSnow",
+   "AbilityType": "FrostShatter",
+   "Cooltime": 5,
+   "StartCooltime": 2,
+   "Value": 5000,
+   "ValueApplyType": "Rate",
+   "MaxCount": 0,
+   "TargetUnitKey": "",
+   "DescKey": "AB_FrostShatter_Desc"
   }
  ]
 }

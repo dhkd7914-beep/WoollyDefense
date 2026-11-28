@@ -143,6 +143,54 @@
    "ResetInterval": "Daily",
    "Order": 22,
    "ProductNameKey": "SP_G_AdBig_Name"
+  },
+  {
+   "Key": "SP_D_Shard_SoulCall",
+   "Tab": "Daily",
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 50,
+   "CostStep": 0,
+   "AdPlacementKey": "",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10004_MeeNecro",
+   "RewardValue": 5,
+   "LimitCount": 1,
+   "ResetInterval": "Daily",
+   "Order": 50,
+   "ProductNameKey": "SP_D_Shard_SoulCall_Name"
+  },
+  {
+   "Key": "SP_D_Shard_BloodDaggers",
+   "Tab": "Daily",
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 50,
+   "CostStep": 0,
+   "AdPlacementKey": "",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10005_BlackMeadow",
+   "RewardValue": 5,
+   "LimitCount": 1,
+   "ResetInterval": "Daily",
+   "Order": 51,
+   "ProductNameKey": "SP_D_Shard_BloodDaggers_Name"
+  },
+  {
+   "Key": "SP_D_Shard_FrostShatter",
+   "Tab": "Daily",
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 50,
+   "CostStep": 0,
+   "AdPlacementKey": "",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10006_MeeSnow",
+   "RewardValue": 5,
+   "LimitCount": 1,
+   "ResetInterval": "Daily",
+   "Order": 52,
+   "ProductNameKey": "SP_D_Shard_FrostShatter_Name"
   }
  ]
 }

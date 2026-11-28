@@ -75,6 +75,18 @@ namespace WoollyDefense.Meta
 
         static void Normalize()
         {
+            foreach (var entry in DB.RetiredMinions)
+            {
+                var level = PlayerProfile.Get(P.MinionLevels, entry.oldUnit);
+                if (level > 0)
+                    PlayerProfile.Set(P.MinionLevels, entry.unit, Math.Max(level, PlayerProfile.Get(P.MinionLevels, entry.unit)));
+                P.MinionLevels.RemoveAll(kv => kv.K == entry.oldUnit);
+
+                string oldCard = MinionCardKey(entry.oldUnit);
+                long amount = PlayerProfile.Get(P.Items, oldCard);
+                if (amount > 0) PlayerProfile.Add(P.Items, MinionCardKey(entry.unit), amount);
+                P.Items.RemoveAll(kv => kv.K == oldCard);
+            }
             foreach (var h in DB.Heroes)
                 if (!P.Heroes.Any(x => x.Key == h.Key))
                     P.Heroes.Add(new HeroSave { Key = h.Key, Unlocked = DB.HeroUnlocks.TryGetValue(h.Key, out var u) && u.UnlockType == "Default" });
@@ -544,9 +556,7 @@ namespace WoollyDefense.Meta
 
         public static bool MinionUnlocked(string unitKey)
         {
-            var mt = DB.MinionTypeOf(unitKey);
-            if (mt != null && mt.SkillTag == "Mage") return StageSave("S_03").Cleared;   // 제안: 그림자 숲 첫 클리어
-            return true;
+            return DB.MinionTypeOf(unitKey) != null;
         }
 
         public static List<(string key, long n)> MinionLevelCost(string unitKey)

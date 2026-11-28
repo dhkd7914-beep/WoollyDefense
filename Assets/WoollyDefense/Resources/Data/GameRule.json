@@ -64,6 +64,13 @@
    "StrValue": ""
   },
   {
+   "Key": "EnemyRushSpeed",
+   "Category": "Battle",
+   "IntValue": 80000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
    "Key": "SpeedOptions",
    "Category": "Battle",
    "IntValue": 0,
@@ -150,7 +157,7 @@
   {
    "Key": "JudgeSkip",
    "Category": "UI",
-   "IntValue": 0,
+   "IntValue": 1,
    "FloatValue": 0.0,
    "StrValue": ""
   },

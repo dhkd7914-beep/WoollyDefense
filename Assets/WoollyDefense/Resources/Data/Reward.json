@@ -487,24 +487,6 @@
    "Amount": 20
   },
   {
-   "Key": "RW_Gacha_Card_Normal_1",
-   "GroupKey": "RW_Gacha_Card_Normal",
-   "GrantType": "Random",
-   "Weight": 2000,
-   "ContentType": "Item",
-   "ContentKey": "MinionCard_20001_SwordSheep",
-   "Amount": 2
-  },
-  {
-   "Key": "RW_Gacha_Card_Normal_2",
-   "GroupKey": "RW_Gacha_Card_Normal",
-   "GrantType": "Random",
-   "Weight": 2000,
-   "ContentType": "Item",
-   "ContentKey": "MinionCard_20002_BowSheep",
-   "Amount": 2
-  },
-  {
    "Key": "RW_Gacha_Card_Normal_3",
    "GroupKey": "RW_Gacha_Card_Normal",
    "GrantType": "Random",
@@ -512,42 +494,6 @@
    "ContentType": "Item",
    "ContentKey": "MinionCard_20003_GunSheep",
    "Amount": 2
-  },
-  {
-   "Key": "RW_Gacha_Card_Normal_4",
-   "GroupKey": "RW_Gacha_Card_Normal",
-   "GrantType": "Random",
-   "Weight": 2000,
-   "ContentType": "Item",
-   "ContentKey": "MinionCard_20004_MedicSheep",
-   "Amount": 2
-  },
-  {
-   "Key": "RW_Gacha_Card_Normal_5",
-   "GroupKey": "RW_Gacha_Card_Normal",
-   "GrantType": "Random",
-   "Weight": 2000,
-   "ContentType": "Item",
-   "ContentKey": "MinionCard_20005_MageSheep",
-   "Amount": 2
-  },
-  {
-   "Key": "RW_Gacha_Card_Premium_1",
-   "GroupKey": "RW_Gacha_Card_Premium",
-   "GrantType": "Random",
-   "Weight": 2000,
-   "ContentType": "Item",
-   "ContentKey": "MinionCard_20001_SwordSheep",
-   "Amount": 5
-  },
-  {
-   "Key": "RW_Gacha_Card_Premium_2",
-   "GroupKey": "RW_Gacha_Card_Premium",
-   "GrantType": "Random",
-   "Weight": 2000,
-   "ContentType": "Item",
-   "ContentKey": "MinionCard_20002_BowSheep",
-   "Amount": 5
   },
   {
    "Key": "RW_Gacha_Card_Premium_3",
@@ -559,21 +505,363 @@
    "Amount": 5
   },
   {
-   "Key": "RW_Gacha_Card_Premium_4",
+   "Key": "RW_Gacha_Card_Normal_MeeLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10101_MeeLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_MeeLam",
    "GroupKey": "RW_Gacha_Card_Premium",
    "GrantType": "Random",
-   "Weight": 2000,
+   "Weight": 360,
    "ContentType": "Item",
-   "ContentKey": "MinionCard_20004_MedicSheep",
+   "ContentKey": "MinionCard_10101_MeeLam",
    "Amount": 5
   },
   {
-   "Key": "RW_Gacha_Card_Premium_5",
+   "Key": "RW_Gacha_Card_Normal_BowLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10102_BowLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_BowLam",
    "GroupKey": "RW_Gacha_Card_Premium",
    "GrantType": "Random",
-   "Weight": 2000,
+   "Weight": 360,
    "ContentType": "Item",
-   "ContentKey": "MinionCard_20005_MageSheep",
+   "ContentKey": "MinionCard_10102_BowLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_WizLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10103_WizLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_WizLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10103_WizLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_MedicLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10104_MedicLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_MedicLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10104_MedicLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_SwordLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10201_SwordLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_SwordLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10201_SwordLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_DancerLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10202_DancerLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_DancerLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10202_DancerLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_SlingLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10203_SlingLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_SlingLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10203_SlingLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_RobeLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10204_RobeLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_RobeLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10204_RobeLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_TankLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10301_TankLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_TankLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10301_TankLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_BoomLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10302_BoomLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_BoomLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10302_BoomLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_DeliveryLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10303_DeliveryLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_DeliveryLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10303_DeliveryLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_WitchLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10304_WitchLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_WitchLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10304_WitchLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_DarkLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10401_DarkLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_DarkLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10401_DarkLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_ShadowLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10402_ShadowLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_ShadowLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10402_ShadowLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_WindLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10403_WindLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_WindLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10403_WindLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_IdolLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10501_IdolLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_IdolLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10501_IdolLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_AngelLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10502_AngelLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_AngelLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10502_AngelLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_ArcLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10503_ArcLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_ArcLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10503_ArcLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_GoddessLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 25,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10601_GoddessLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_GoddessLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 25,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10601_GoddessLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_PaladinLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 25,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10602_PaladinLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_PaladinLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 25,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10602_PaladinLam",
    "Amount": 5
   }
  ]

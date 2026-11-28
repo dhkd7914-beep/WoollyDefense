@@ -1,0 +1,3229 @@
+{
+ "UnitData": [
+  {
+   "Key": "10101_MeeLam",
+   "UnitType": "Minion",
+   "UnitClass": "MeeLam",
+   "AttackType": "Melee",
+   "Attack": 21,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 10000,
+   "AttackRange": 37000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "NearBarricade",
+   "ProjectileKey": "PJ_ShieldBash",
+   "PassiveSkillList": [
+    "PS_MeeLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "MeeLam",
+    "Common"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10101_MeeLam_Name",
+   "DescKey": "10101_MeeLam_Desc",
+   "PrefabPath": "Sprites/Units/10101_MeeLam",
+   "IconPath": "Sprites/Units/10101_MeeLam"
+  },
+  {
+   "Key": "10102_BowLam",
+   "UnitType": "Minion",
+   "UnitClass": "BowLam",
+   "AttackType": "Ranged",
+   "Attack": 14,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Arrow",
+   "PassiveSkillList": [
+    "PS_BowLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "BowLam",
+    "Common"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10102_BowLam_Name",
+   "DescKey": "10102_BowLam_Desc",
+   "PrefabPath": "Sprites/Units/10102_BowLam",
+   "IconPath": "Sprites/Units/10102_BowLam"
+  },
+  {
+   "Key": "10103_WizLam",
+   "UnitType": "Minion",
+   "UnitClass": "WizLam",
+   "AttackType": "Ranged",
+   "Attack": 14,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Illusion",
+   "PassiveSkillList": [
+    "PS_WizLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "WizLam",
+    "Common"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10103_WizLam_Name",
+   "DescKey": "10103_WizLam_Desc",
+   "PrefabPath": "Sprites/Units/10103_WizLam",
+   "IconPath": "Sprites/Units/10103_WizLam"
+  },
+  {
+   "Key": "10104_MedicLam",
+   "UnitType": "Minion",
+   "UnitClass": "MedicLam",
+   "AttackType": "Ranged",
+   "Attack": 14,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Illusion",
+   "PassiveSkillList": [
+    "PS_MedicLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "MedicLam",
+    "Common"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10104_MedicLam_Name",
+   "DescKey": "10104_MedicLam_Desc",
+   "PrefabPath": "Sprites/Units/10104_MedicLam",
+   "IconPath": "Sprites/Units/10104_MedicLam"
+  },
+  {
+   "Key": "10201_SwordLam",
+   "UnitType": "Minion",
+   "UnitClass": "SwordLam",
+   "AttackType": "Melee",
+   "Attack": 23,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 10000,
+   "AttackRange": 37000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "NearBarricade",
+   "ProjectileKey": "PJ_ShieldBash",
+   "PassiveSkillList": [
+    "PS_SwordLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "SwordLam",
+    "Uncommon"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10201_SwordLam_Name",
+   "DescKey": "10201_SwordLam_Desc",
+   "PrefabPath": "Sprites/Units/10201_SwordLam",
+   "IconPath": "Sprites/Units/10201_SwordLam"
+  },
+  {
+   "Key": "10202_DancerLam",
+   "UnitType": "Minion",
+   "UnitClass": "DancerLam",
+   "AttackType": "Melee",
+   "Attack": 23,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 10000,
+   "AttackRange": 37000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "NearBarricade",
+   "ProjectileKey": "PJ_ShieldBash",
+   "PassiveSkillList": [
+    "PS_DancerLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "DancerLam",
+    "Uncommon"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10202_DancerLam_Name",
+   "DescKey": "10202_DancerLam_Desc",
+   "PrefabPath": "Sprites/Units/10202_DancerLam",
+   "IconPath": "Sprites/Units/10202_DancerLam"
+  },
+  {
+   "Key": "10203_SlingLam",
+   "UnitType": "Minion",
+   "UnitClass": "SlingLam",
+   "AttackType": "Ranged",
+   "Attack": 16,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Hammer",
+   "PassiveSkillList": [
+    "PS_SlingLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "SlingLam",
+    "Uncommon"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10203_SlingLam_Name",
+   "DescKey": "10203_SlingLam_Desc",
+   "PrefabPath": "Sprites/Units/10203_SlingLam",
+   "IconPath": "Sprites/Units/10203_SlingLam"
+  },
+  {
+   "Key": "10204_RobeLam",
+   "UnitType": "Minion",
+   "UnitClass": "RobeLam",
+   "AttackType": "Ranged",
+   "Attack": 16,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Illusion",
+   "PassiveSkillList": [
+    "PS_RobeLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "RobeLam",
+    "Uncommon"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10204_RobeLam_Name",
+   "DescKey": "10204_RobeLam_Desc",
+   "PrefabPath": "Sprites/Units/10204_RobeLam",
+   "IconPath": "Sprites/Units/10204_RobeLam"
+  },
+  {
+   "Key": "10301_TankLam",
+   "UnitType": "Minion",
+   "UnitClass": "TankLam",
+   "AttackType": "Melee",
+   "Attack": 25,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 10000,
+   "AttackRange": 37000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "NearBarricade",
+   "ProjectileKey": "PJ_ShieldBash",
+   "PassiveSkillList": [
+    "PS_TankLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "TankLam",
+    "Rare"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10301_TankLam_Name",
+   "DescKey": "10301_TankLam_Desc",
+   "PrefabPath": "Sprites/Units/10301_TankLam",
+   "IconPath": "Sprites/Units/10301_TankLam"
+  },
+  {
+   "Key": "10302_BoomLam",
+   "UnitType": "Minion",
+   "UnitClass": "BoomLam",
+   "AttackType": "Melee",
+   "Attack": 25,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 10000,
+   "AttackRange": 37000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "NearBarricade",
+   "ProjectileKey": "PJ_ShieldBash",
+   "PassiveSkillList": [
+    "PS_BoomLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "BoomLam",
+    "Rare"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10302_BoomLam_Name",
+   "DescKey": "10302_BoomLam_Desc",
+   "PrefabPath": "Sprites/Units/10302_BoomLam",
+   "IconPath": "Sprites/Units/10302_BoomLam"
+  },
+  {
+   "Key": "10303_DeliveryLam",
+   "UnitType": "Minion",
+   "UnitClass": "DeliveryLam",
+   "AttackType": "Ranged",
+   "Attack": 18,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Bullet",
+   "PassiveSkillList": [
+    "PS_DeliveryLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "DeliveryLam",
+    "Rare"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10303_DeliveryLam_Name",
+   "DescKey": "10303_DeliveryLam_Desc",
+   "PrefabPath": "Sprites/Units/10303_DeliveryLam",
+   "IconPath": "Sprites/Units/10303_DeliveryLam"
+  },
+  {
+   "Key": "10304_WitchLam",
+   "UnitType": "Minion",
+   "UnitClass": "WitchLam",
+   "AttackType": "Ranged",
+   "Attack": 18,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Illusion",
+   "PassiveSkillList": [
+    "PS_WitchLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "WitchLam",
+    "Rare"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10304_WitchLam_Name",
+   "DescKey": "10304_WitchLam_Desc",
+   "PrefabPath": "Sprites/Units/10304_WitchLam",
+   "IconPath": "Sprites/Units/10304_WitchLam"
+  },
+  {
+   "Key": "10401_DarkLam",
+   "UnitType": "Minion",
+   "UnitClass": "DarkLam",
+   "AttackType": "Melee",
+   "Attack": 27,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 10000,
+   "AttackRange": 37000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "NearBarricade",
+   "ProjectileKey": "PJ_ShieldBash",
+   "PassiveSkillList": [
+    "PS_DarkLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "DarkLam",
+    "Unique"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10401_DarkLam_Name",
+   "DescKey": "10401_DarkLam_Desc",
+   "PrefabPath": "Sprites/Units/10401_DarkLam",
+   "IconPath": "Sprites/Units/10401_DarkLam"
+  },
+  {
+   "Key": "10402_ShadowLam",
+   "UnitType": "Minion",
+   "UnitClass": "ShadowLam",
+   "AttackType": "Melee",
+   "Attack": 27,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 10000,
+   "AttackRange": 37000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "NearBarricade",
+   "ProjectileKey": "PJ_ShieldBash",
+   "PassiveSkillList": [
+    "PS_ShadowLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "ShadowLam",
+    "Unique"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10402_ShadowLam_Name",
+   "DescKey": "10402_ShadowLam_Desc",
+   "PrefabPath": "Sprites/Units/10402_ShadowLam",
+   "IconPath": "Sprites/Units/10402_ShadowLam"
+  },
+  {
+   "Key": "10403_WindLam",
+   "UnitType": "Minion",
+   "UnitClass": "WindLam",
+   "AttackType": "Ranged",
+   "Attack": 20,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Arrow",
+   "PassiveSkillList": [
+    "PS_WindLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "WindLam",
+    "Unique"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10403_WindLam_Name",
+   "DescKey": "10403_WindLam_Desc",
+   "PrefabPath": "Sprites/Units/10403_WindLam",
+   "IconPath": "Sprites/Units/10403_WindLam"
+  },
+  {
+   "Key": "10501_IdolLam",
+   "UnitType": "Minion",
+   "UnitClass": "IdolLam",
+   "AttackType": "Ranged",
+   "Attack": 22,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Illusion",
+   "PassiveSkillList": [
+    "PS_IdolLam1",
+    "PS_IdolLam2"
+   ],
+   "Tag": [
+    "Minion",
+    "IdolLam",
+    "Legendary"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10501_IdolLam_Name",
+   "DescKey": "10501_IdolLam_Desc",
+   "PrefabPath": "Sprites/Units/10501_IdolLam",
+   "IconPath": "Sprites/Units/10501_IdolLam"
+  },
+  {
+   "Key": "10502_AngelLam",
+   "UnitType": "Minion",
+   "UnitClass": "AngelLam",
+   "AttackType": "Ranged",
+   "Attack": 22,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Illusion",
+   "PassiveSkillList": [
+    "PS_AngelLam1",
+    "PS_AngelLam2"
+   ],
+   "Tag": [
+    "Minion",
+    "AngelLam",
+    "Legendary"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10502_AngelLam_Name",
+   "DescKey": "10502_AngelLam_Desc",
+   "PrefabPath": "Sprites/Units/10502_AngelLam",
+   "IconPath": "Sprites/Units/10502_AngelLam"
+  },
+  {
+   "Key": "10503_ArcLam",
+   "UnitType": "Minion",
+   "UnitClass": "ArcLam",
+   "AttackType": "Ranged",
+   "Attack": 22,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Illusion",
+   "PassiveSkillList": [
+    "PS_ArcLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "ArcLam",
+    "Legendary"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10503_ArcLam_Name",
+   "DescKey": "10503_ArcLam_Desc",
+   "PrefabPath": "Sprites/Units/10503_ArcLam",
+   "IconPath": "Sprites/Units/10503_ArcLam"
+  },
+  {
+   "Key": "10601_GoddessLam",
+   "UnitType": "Minion",
+   "UnitClass": "GoddessLam",
+   "AttackType": "Ranged",
+   "Attack": 24,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 13333,
+   "AttackRange": 76000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_Illusion",
+   "PassiveSkillList": [
+    "PS_GoddessLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "GoddessLam",
+    "Mythic"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10601_GoddessLam_Name",
+   "DescKey": "10601_GoddessLam_Desc",
+   "PrefabPath": "Sprites/Units/10601_GoddessLam",
+   "IconPath": "Sprites/Units/10601_GoddessLam"
+  },
+  {
+   "Key": "10602_PaladinLam",
+   "UnitType": "Minion",
+   "UnitClass": "PaladinLam",
+   "AttackType": "Melee",
+   "Attack": 31,
+   "Defence": 0,
+   "MaxHP": 0,
+   "AttackSpeed": 10000,
+   "AttackRange": 37000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "NearBarricade",
+   "ProjectileKey": "PJ_ShieldBash",
+   "PassiveSkillList": [
+    "PS_PaladinLam1"
+   ],
+   "Tag": [
+    "Minion",
+    "PaladinLam",
+    "Mythic"
+   ],
+   "Scale": 1.0,
+   "NameKey": "10602_PaladinLam_Name",
+   "DescKey": "10602_PaladinLam_Desc",
+   "PrefabPath": "Sprites/Units/10602_PaladinLam",
+   "IconPath": "Sprites/Units/10602_PaladinLam"
+  },
+  {
+   "Key": "10004_MeeNecro",
+   "UnitType": "Hero",
+   "UnitClass": "SoulCall",
+   "AttackType": "Ranged",
+   "Attack": 27,
+   "Defence": 0,
+   "MaxHP": 950,
+   "AttackSpeed": 12800,
+   "AttackRange": 75000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_SoulOrb",
+   "PassiveSkillList": [],
+   "Tag": [
+    "Hero",
+    "SoulCall"
+   ],
+   "Scale": 1.4,
+   "NameKey": "10004_MeeNecro_Name",
+   "DescKey": "10004_MeeNecro_Desc",
+   "PrefabPath": "Sprites/Units/10004_MeeNecro",
+   "IconPath": "Sprites/Units/10004_MeeNecro"
+  },
+  {
+   "Key": "10005_BlackMeadow",
+   "UnitType": "Hero",
+   "UnitClass": "BloodDaggers",
+   "AttackType": "Melee",
+   "Attack": 32,
+   "Defence": 0,
+   "MaxHP": 1080,
+   "AttackSpeed": 15500,
+   "AttackRange": 39000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_BloodDagger",
+   "PassiveSkillList": [],
+   "Tag": [
+    "Hero",
+    "BloodDaggers"
+   ],
+   "Scale": 1.4,
+   "NameKey": "10005_BlackMeadow_Name",
+   "DescKey": "10005_BlackMeadow_Desc",
+   "PrefabPath": "Sprites/Units/10005_BlackMeadow",
+   "IconPath": "Sprites/Units/10005_BlackMeadow"
+  },
+  {
+   "Key": "10006_MeeSnow",
+   "UnitType": "Hero",
+   "UnitClass": "FrostShatter",
+   "AttackType": "Ranged",
+   "Attack": 26,
+   "Defence": 0,
+   "MaxHP": 920,
+   "AttackSpeed": 14500,
+   "AttackRange": 75000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_FrostShard",
+   "PassiveSkillList": [],
+   "Tag": [
+    "Hero",
+    "FrostShatter"
+   ],
+   "Scale": 1.4,
+   "NameKey": "10006_MeeSnow_Name",
+   "DescKey": "10006_MeeSnow_Desc",
+   "PrefabPath": "Sprites/Units/10006_MeeSnow",
+   "IconPath": "Sprites/Units/10006_MeeSnow"
+  }
+ ],
+ "MinionType": [
+  {
+   "Key": "MT_MeeLam",
+   "MinionKey": "10101_MeeLam",
+   "SummonWeight": 360,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "MeeLam"
+  },
+  {
+   "Key": "MT_BowLam",
+   "MinionKey": "10102_BowLam",
+   "SummonWeight": 360,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "BowLam"
+  },
+  {
+   "Key": "MT_WizLam",
+   "MinionKey": "10103_WizLam",
+   "SummonWeight": 360,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "WizLam"
+  },
+  {
+   "Key": "MT_MedicLam",
+   "MinionKey": "10104_MedicLam",
+   "SummonWeight": 360,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "MedicLam"
+  },
+  {
+   "Key": "MT_SwordLam",
+   "MinionKey": "10201_SwordLam",
+   "SummonWeight": 230,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "SwordLam"
+  },
+  {
+   "Key": "MT_DancerLam",
+   "MinionKey": "10202_DancerLam",
+   "SummonWeight": 230,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "DancerLam"
+  },
+  {
+   "Key": "MT_SlingLam",
+   "MinionKey": "10203_SlingLam",
+   "SummonWeight": 230,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "SlingLam"
+  },
+  {
+   "Key": "MT_RobeLam",
+   "MinionKey": "10204_RobeLam",
+   "SummonWeight": 230,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "RobeLam"
+  },
+  {
+   "Key": "MT_TankLam",
+   "MinionKey": "10301_TankLam",
+   "SummonWeight": 135,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "TankLam"
+  },
+  {
+   "Key": "MT_BoomLam",
+   "MinionKey": "10302_BoomLam",
+   "SummonWeight": 135,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "BoomLam"
+  },
+  {
+   "Key": "MT_DeliveryLam",
+   "MinionKey": "10303_DeliveryLam",
+   "SummonWeight": 135,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "DeliveryLam"
+  },
+  {
+   "Key": "MT_WitchLam",
+   "MinionKey": "10304_WitchLam",
+   "SummonWeight": 135,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "WitchLam"
+  },
+  {
+   "Key": "MT_DarkLam",
+   "MinionKey": "10401_DarkLam",
+   "SummonWeight": 80,
+   "GreatSummonStar": 2,
+   "SplashRadius": 12000,
+   "SkillTag": "DarkLam"
+  },
+  {
+   "Key": "MT_ShadowLam",
+   "MinionKey": "10402_ShadowLam",
+   "SummonWeight": 80,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "ShadowLam"
+  },
+  {
+   "Key": "MT_WindLam",
+   "MinionKey": "10403_WindLam",
+   "SummonWeight": 80,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "WindLam"
+  },
+  {
+   "Key": "MT_IdolLam",
+   "MinionKey": "10501_IdolLam",
+   "SummonWeight": 45,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "IdolLam"
+  },
+  {
+   "Key": "MT_AngelLam",
+   "MinionKey": "10502_AngelLam",
+   "SummonWeight": 45,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "AngelLam"
+  },
+  {
+   "Key": "MT_ArcLam",
+   "MinionKey": "10503_ArcLam",
+   "SummonWeight": 45,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "ArcLam"
+  },
+  {
+   "Key": "MT_GoddessLam",
+   "MinionKey": "10601_GoddessLam",
+   "SummonWeight": 25,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "GoddessLam"
+  },
+  {
+   "Key": "MT_PaladinLam",
+   "MinionKey": "10602_PaladinLam",
+   "SummonWeight": 25,
+   "GreatSummonStar": 2,
+   "SplashRadius": 0,
+   "SkillTag": "PaladinLam"
+  }
+ ],
+ "Projectile": [
+  {
+   "Key": "PJ_SupportPlane",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 120000,
+   "Radius": 0,
+   "MaxDistance": 130000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_SupportPlane",
+   "HitParticleKey": "PJ_SupportPlane"
+  },
+  {
+   "Key": "PJ_Meteor",
+   "ProjectileMoveType": "Arc",
+   "ProjectileHitType": "Single",
+   "Speed": 120000,
+   "Radius": 0,
+   "MaxDistance": 130000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_Meteor",
+   "HitParticleKey": "PJ_Meteor"
+  },
+  {
+   "Key": "PJ_PrismBeam",
+   "ProjectileMoveType": "Instant",
+   "ProjectileHitType": "Single",
+   "Speed": 120000,
+   "Radius": 0,
+   "MaxDistance": 130000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_PrismBeam",
+   "HitParticleKey": "PJ_PrismBeam"
+  },
+  {
+   "Key": "PJ_PaladinDash",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 180000,
+   "Radius": 0,
+   "MaxDistance": 130000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_PaladinDash",
+   "HitParticleKey": "PJ_PaladinDash"
+  },
+  {
+   "Key": "PJ_SoulOrb",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 152000,
+   "Radius": 0,
+   "MaxDistance": 80000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_SoulOrb",
+   "HitParticleKey": "PJ_SoulOrb"
+  },
+  {
+   "Key": "PJ_BloodDagger",
+   "ProjectileMoveType": "Instant",
+   "ProjectileHitType": "Single",
+   "Speed": 0,
+   "Radius": 0,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_BloodDagger",
+   "HitParticleKey": "PJ_BloodDagger"
+  },
+  {
+   "Key": "PJ_FrostShard",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 152000,
+   "Radius": 0,
+   "MaxDistance": 80000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_FrostShard",
+   "HitParticleKey": "PJ_FrostShard"
+  }
+ ],
+ "PassiveSkill": [
+  {
+   "Key": "PS_MeeLam1",
+   "OwnerType": "Minion",
+   "Owner": "10101_MeeLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 500,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "HitTarget",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_MeeLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_MeeLam1",
+   "DescKey": "10101_MeeLam_Desc",
+   "IconPath": "Sprites/Units/10101_MeeLam"
+  },
+  {
+   "Key": "PS_BowLam1",
+   "OwnerType": "Minion",
+   "Owner": "10102_BowLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 5,
+   "StartCooltime": 5,
+   "MaxActivateCount": 0,
+   "TargetType": "HitTarget",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_BowLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_BowLam1",
+   "DescKey": "10102_BowLam_Desc",
+   "IconPath": "Sprites/Units/10102_BowLam"
+  },
+  {
+   "Key": "PS_WizLam1",
+   "OwnerType": "Minion",
+   "Owner": "10103_WizLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 500,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "HitTarget",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_SmallBlast",
+   "EffectKeys": [
+    "SE_WizLam_0_0",
+    "SE_WizLam_0_1"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_WizLam1",
+   "DescKey": "10103_WizLam_Desc",
+   "IconPath": "Sprites/Units/10103_WizLam"
+  },
+  {
+   "Key": "PS_MedicLam1",
+   "OwnerType": "Minion",
+   "Owner": "10104_MedicLam",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 5,
+   "StartCooltime": 5,
+   "MaxActivateCount": 0,
+   "TargetType": "Hero",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_MedicLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_MedicLam1",
+   "DescKey": "10104_MedicLam_Desc",
+   "IconPath": "Sprites/Units/10104_MedicLam"
+  },
+  {
+   "Key": "PS_SwordLam1",
+   "OwnerType": "Minion",
+   "Owner": "10201_SwordLam",
+   "Level": 1,
+   "TriggerType": "AttackCount",
+   "TriggerValue": 6,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "FrontEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_SwordWavePierce",
+   "EffectKeys": [
+    "SE_SwordLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_SwordLam1",
+   "DescKey": "10201_SwordLam_Desc",
+   "IconPath": "Sprites/Units/10201_SwordLam"
+  },
+  {
+   "Key": "PS_DancerLam1",
+   "OwnerType": "Minion",
+   "Owner": "10202_DancerLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "Hero",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_DancerLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_DancerLam1",
+   "DescKey": "10202_DancerLam_Desc",
+   "IconPath": "Sprites/Units/10202_DancerLam"
+  },
+  {
+   "Key": "PS_SlingLam1",
+   "OwnerType": "Minion",
+   "Owner": "10203_SlingLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "BounceEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_Hammer",
+   "EffectKeys": [
+    "SE_SlingLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_SlingLam1",
+   "DescKey": "10203_SlingLam_Desc",
+   "IconPath": "Sprites/Units/10203_SlingLam"
+  },
+  {
+   "Key": "PS_RobeLam1",
+   "OwnerType": "Minion",
+   "Owner": "10204_RobeLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 500,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "HitTarget",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_Ice",
+   "EffectKeys": [
+    "SE_RobeLam_0_0",
+    "SE_RobeLam_0_1"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_RobeLam1",
+   "DescKey": "10204_RobeLam_Desc",
+   "IconPath": "Sprites/Units/10204_RobeLam"
+  },
+  {
+   "Key": "PS_TankLam1",
+   "OwnerType": "Minion",
+   "Owner": "10301_TankLam",
+   "Level": 1,
+   "TriggerType": "WallHit",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "HitTarget",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_TankLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_TankLam1",
+   "DescKey": "10301_TankLam_Desc",
+   "IconPath": "Sprites/Units/10301_TankLam"
+  },
+  {
+   "Key": "PS_BoomLam1",
+   "OwnerType": "Minion",
+   "Owner": "10302_BoomLam",
+   "Level": 1,
+   "TriggerType": "WallBreak",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "HitTarget",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_Explosion",
+   "EffectKeys": [
+    "SE_BoomLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_BoomLam1",
+   "DescKey": "10302_BoomLam_Desc",
+   "IconPath": "Sprites/Units/10302_BoomLam"
+  },
+  {
+   "Key": "PS_DeliveryLam1",
+   "OwnerType": "Minion",
+   "Owner": "10303_DeliveryLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 500,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "HitTarget",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_SupportPlane",
+   "EffectKeys": [
+    "SE_DeliveryLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_DeliveryLam1",
+   "DescKey": "10303_DeliveryLam_Desc",
+   "IconPath": "Sprites/Units/10303_DeliveryLam"
+  },
+  {
+   "Key": "PS_WitchLam1",
+   "OwnerType": "Minion",
+   "Owner": "10304_WitchLam",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 6,
+   "StartCooltime": 6,
+   "MaxActivateCount": 0,
+   "TargetType": "FrontEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_Explosion",
+   "EffectKeys": [
+    "SE_WitchLam_0_0",
+    "SE_WitchLam_0_1"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_WitchLam1",
+   "DescKey": "10304_WitchLam_Desc",
+   "IconPath": "Sprites/Units/10304_WitchLam"
+  },
+  {
+   "Key": "PS_DarkLam1",
+   "OwnerType": "Minion",
+   "Owner": "10401_DarkLam",
+   "Level": 1,
+   "TriggerType": "OwnerKill",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_DarkLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_DarkLam1",
+   "DescKey": "10401_DarkLam_Desc",
+   "IconPath": "Sprites/Units/10401_DarkLam"
+  },
+  {
+   "Key": "PS_ShadowLam1",
+   "OwnerType": "Minion",
+   "Owner": "10402_ShadowLam",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 5,
+   "StartCooltime": 5,
+   "MaxActivateCount": 0,
+   "TargetType": "RandomEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_Lightning",
+   "EffectKeys": [
+    "SE_ShadowLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_ShadowLam1",
+   "DescKey": "10402_ShadowLam_Desc",
+   "IconPath": "Sprites/Units/10402_ShadowLam"
+  },
+  {
+   "Key": "PS_WindLam1",
+   "OwnerType": "Minion",
+   "Owner": "10403_WindLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 2000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "SecondEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_Arrow",
+   "EffectKeys": [
+    "SE_WindLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_WindLam1",
+   "DescKey": "10403_WindLam_Desc",
+   "IconPath": "Sprites/Units/10403_WindLam"
+  },
+  {
+   "Key": "PS_IdolLam1",
+   "OwnerType": "Minion",
+   "Owner": "10501_IdolLam",
+   "Level": 1,
+   "TriggerType": "WaveStart",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "AllMinion",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_IdolLam_0_0",
+    "SE_IdolLam_0_1",
+    "SE_IdolLam_0_0Minion",
+    "SE_IdolLam_0_1Minion"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_IdolLam1",
+   "DescKey": "10501_IdolLam_Desc",
+   "IconPath": "Sprites/Units/10501_IdolLam"
+  },
+  {
+   "Key": "PS_IdolLam2",
+   "OwnerType": "Minion",
+   "Owner": "10501_IdolLam",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 5,
+   "StartCooltime": 5,
+   "MaxActivateCount": 0,
+   "TargetType": "Hero",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_IdolLam_1_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_IdolLam2",
+   "DescKey": "10501_IdolLam_Desc",
+   "IconPath": "Sprites/Units/10501_IdolLam"
+  },
+  {
+   "Key": "PS_AngelLam1",
+   "OwnerType": "Minion",
+   "Owner": "10502_AngelLam",
+   "Level": 1,
+   "TriggerType": "OnHit",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 0,
+   "TargetType": "BounceEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_Illusion",
+   "EffectKeys": [
+    "SE_AngelLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_AngelLam1",
+   "DescKey": "10502_AngelLam_Desc",
+   "IconPath": "Sprites/Units/10502_AngelLam"
+  },
+  {
+   "Key": "PS_AngelLam2",
+   "OwnerType": "Minion",
+   "Owner": "10502_AngelLam",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 7,
+   "StartCooltime": 7,
+   "MaxActivateCount": 0,
+   "TargetType": "FrontEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_AngelLam_1_0",
+    "SE_AngelLam_1_1"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_AngelLam2",
+   "DescKey": "10502_AngelLam_Desc",
+   "IconPath": "Sprites/Units/10502_AngelLam"
+  },
+  {
+   "Key": "PS_ArcLam1",
+   "OwnerType": "Minion",
+   "Owner": "10503_ArcLam",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 6,
+   "StartCooltime": 6,
+   "MaxActivateCount": 0,
+   "TargetType": "FrontEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_Meteor",
+   "EffectKeys": [
+    "SE_ArcLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_ArcLam1",
+   "DescKey": "10503_ArcLam_Desc",
+   "IconPath": "Sprites/Units/10503_ArcLam"
+  },
+  {
+   "Key": "PS_GoddessLam1",
+   "OwnerType": "Minion",
+   "Owner": "10601_GoddessLam",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 4,
+   "StartCooltime": 4,
+   "MaxActivateCount": 0,
+   "TargetType": "FrontEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_PrismBeam",
+   "EffectKeys": [
+    "SE_GoddessLam_0_0"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_GoddessLam1",
+   "DescKey": "10601_GoddessLam_Desc",
+   "IconPath": "Sprites/Units/10601_GoddessLam"
+  },
+  {
+   "Key": "PS_PaladinLam1",
+   "OwnerType": "Minion",
+   "Owner": "10602_PaladinLam",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 5,
+   "StartCooltime": 5,
+   "MaxActivateCount": 0,
+   "TargetType": "FrontEnemy",
+   "TargetCount": 1,
+   "ProjectileKey": "PJ_PaladinDash",
+   "EffectKeys": [
+    "SE_PaladinLam_0_0",
+    "SE_PaladinLam_0_1"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "Name_PS_PaladinLam1",
+   "DescKey": "10602_PaladinLam_Desc",
+   "IconPath": "Sprites/Units/10602_PaladinLam"
+  }
+ ],
+ "SkillEffect": [
+  {
+   "Key": "SE_MeeLam_0_0",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Stun",
+   "BuffTime": 1,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_BowLam_0_0",
+   "SkillEffectType": "Knockback",
+   "Value": 10000,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_WizLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 15000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 15000,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_WizLam_0_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 15000,
+   "BuffKey": "BE_Slow_20",
+   "BuffTime": 2,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_MedicLam_0_0",
+   "SkillEffectType": "Heal",
+   "Value": 1000,
+   "ValueRefType": "HeroMaxHp",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_SwordLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 18000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_DancerLam_0_0",
+   "SkillEffectType": "Heal",
+   "Value": 300,
+   "ValueRefType": "HeroMaxHp",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_SlingLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 8000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_RobeLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 15000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 18000,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_RobeLam_0_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 18000,
+   "BuffKey": "BE_Slow_20",
+   "BuffTime": 3,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_TankLam_0_0",
+   "SkillEffectType": "TrueDamage",
+   "Value": 20,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_BoomLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 40000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 25000,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_DeliveryLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 28000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 17000,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_WitchLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 17000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 17000,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_WitchLam_0_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 17000,
+   "BuffKey": "BE_Stun",
+   "BuffTime": 1,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_DarkLam_0_0",
+   "SkillEffectType": "GainAttack",
+   "Value": 500,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_ShadowLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 24000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_WindLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 10000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_IdolLam_0_0",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_IdolAttack",
+   "BuffTime": 5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_IdolLam_0_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_IdolSpeed",
+   "BuffTime": 5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_IdolLam_1_0",
+   "SkillEffectType": "Heal",
+   "Value": 1000,
+   "ValueRefType": "HeroMaxHp",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_AngelLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 8000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_AngelLam_1_0",
+   "SkillEffectType": "Pull",
+   "Value": 10000,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_AngelLam_1_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Stun",
+   "BuffTime": 1,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_ArcLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 30000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 21000,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_GoddessLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 23000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_PaladinLam_0_0",
+   "SkillEffectType": "Damage",
+   "Value": 23000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 11000,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_PaladinLam_0_1",
+   "SkillEffectType": "Heal",
+   "Value": 300,
+   "ValueRefType": "HeroMaxHp",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_IdolLam_0_0Minion",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_IdolAttackMinion",
+   "BuffTime": 5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_IdolLam_0_1Minion",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_IdolSpeedMinion",
+   "BuffTime": 5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  }
+ ],
+ "BuffEffect": [
+  {
+   "Key": "BE_IdolAttack",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "Attack",
+   "StatModifierType": "Rate",
+   "Value": 1500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@Paralyze",
+   "BuffEffectName": "Name_BE_IdolAttack",
+   "BuffEffectDesc": "Desc_BE_IdolAttack"
+  },
+  {
+   "Key": "BE_IdolSpeed",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "AttackSpeed",
+   "StatModifierType": "Rate",
+   "Value": 1500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@Paralyze",
+   "BuffEffectName": "Name_BE_IdolSpeed",
+   "BuffEffectDesc": "Desc_BE_IdolSpeed"
+  },
+  {
+   "Key": "BE_IdolAttackMinion",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "MinionAttack",
+   "StatModifierType": "Rate",
+   "Value": 1500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@Paralyze",
+   "BuffEffectName": "Name_BE_IdolAttack",
+   "BuffEffectDesc": "Desc_BE_IdolAttack"
+  },
+  {
+   "Key": "BE_IdolSpeedMinion",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "MinionAttackSpeed",
+   "StatModifierType": "Rate",
+   "Value": 1500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@Paralyze",
+   "BuffEffectName": "Name_BE_IdolSpeed",
+   "BuffEffectDesc": "Desc_BE_IdolSpeed"
+  }
+ ],
+ "Item": [
+  {
+   "Key": "MinionCard_10101_MeeLam",
+   "GradeType": "Common",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10101_MeeLam",
+   "DescKey": "Desc_Item_MinionCard_10101_MeeLam",
+   "Icon": "Sprites/Units/10101_MeeLam"
+  },
+  {
+   "Key": "MinionCard_10102_BowLam",
+   "GradeType": "Common",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10102_BowLam",
+   "DescKey": "Desc_Item_MinionCard_10102_BowLam",
+   "Icon": "Sprites/Units/10102_BowLam"
+  },
+  {
+   "Key": "MinionCard_10103_WizLam",
+   "GradeType": "Common",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10103_WizLam",
+   "DescKey": "Desc_Item_MinionCard_10103_WizLam",
+   "Icon": "Sprites/Units/10103_WizLam"
+  },
+  {
+   "Key": "MinionCard_10104_MedicLam",
+   "GradeType": "Common",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10104_MedicLam",
+   "DescKey": "Desc_Item_MinionCard_10104_MedicLam",
+   "Icon": "Sprites/Units/10104_MedicLam"
+  },
+  {
+   "Key": "MinionCard_10201_SwordLam",
+   "GradeType": "Uncommon",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10201_SwordLam",
+   "DescKey": "Desc_Item_MinionCard_10201_SwordLam",
+   "Icon": "Sprites/Units/10201_SwordLam"
+  },
+  {
+   "Key": "MinionCard_10202_DancerLam",
+   "GradeType": "Uncommon",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10202_DancerLam",
+   "DescKey": "Desc_Item_MinionCard_10202_DancerLam",
+   "Icon": "Sprites/Units/10202_DancerLam"
+  },
+  {
+   "Key": "MinionCard_10203_SlingLam",
+   "GradeType": "Uncommon",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10203_SlingLam",
+   "DescKey": "Desc_Item_MinionCard_10203_SlingLam",
+   "Icon": "Sprites/Units/10203_SlingLam"
+  },
+  {
+   "Key": "MinionCard_10204_RobeLam",
+   "GradeType": "Uncommon",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10204_RobeLam",
+   "DescKey": "Desc_Item_MinionCard_10204_RobeLam",
+   "Icon": "Sprites/Units/10204_RobeLam"
+  },
+  {
+   "Key": "MinionCard_10301_TankLam",
+   "GradeType": "Rare",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10301_TankLam",
+   "DescKey": "Desc_Item_MinionCard_10301_TankLam",
+   "Icon": "Sprites/Units/10301_TankLam"
+  },
+  {
+   "Key": "MinionCard_10302_BoomLam",
+   "GradeType": "Rare",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10302_BoomLam",
+   "DescKey": "Desc_Item_MinionCard_10302_BoomLam",
+   "Icon": "Sprites/Units/10302_BoomLam"
+  },
+  {
+   "Key": "MinionCard_10303_DeliveryLam",
+   "GradeType": "Rare",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10303_DeliveryLam",
+   "DescKey": "Desc_Item_MinionCard_10303_DeliveryLam",
+   "Icon": "Sprites/Units/10303_DeliveryLam"
+  },
+  {
+   "Key": "MinionCard_10304_WitchLam",
+   "GradeType": "Rare",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10304_WitchLam",
+   "DescKey": "Desc_Item_MinionCard_10304_WitchLam",
+   "Icon": "Sprites/Units/10304_WitchLam"
+  },
+  {
+   "Key": "MinionCard_10401_DarkLam",
+   "GradeType": "Unique",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10401_DarkLam",
+   "DescKey": "Desc_Item_MinionCard_10401_DarkLam",
+   "Icon": "Sprites/Units/10401_DarkLam"
+  },
+  {
+   "Key": "MinionCard_10402_ShadowLam",
+   "GradeType": "Unique",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10402_ShadowLam",
+   "DescKey": "Desc_Item_MinionCard_10402_ShadowLam",
+   "Icon": "Sprites/Units/10402_ShadowLam"
+  },
+  {
+   "Key": "MinionCard_10403_WindLam",
+   "GradeType": "Unique",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10403_WindLam",
+   "DescKey": "Desc_Item_MinionCard_10403_WindLam",
+   "Icon": "Sprites/Units/10403_WindLam"
+  },
+  {
+   "Key": "MinionCard_10501_IdolLam",
+   "GradeType": "Legendary",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10501_IdolLam",
+   "DescKey": "Desc_Item_MinionCard_10501_IdolLam",
+   "Icon": "Sprites/Units/10501_IdolLam"
+  },
+  {
+   "Key": "MinionCard_10502_AngelLam",
+   "GradeType": "Legendary",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10502_AngelLam",
+   "DescKey": "Desc_Item_MinionCard_10502_AngelLam",
+   "Icon": "Sprites/Units/10502_AngelLam"
+  },
+  {
+   "Key": "MinionCard_10503_ArcLam",
+   "GradeType": "Legendary",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10503_ArcLam",
+   "DescKey": "Desc_Item_MinionCard_10503_ArcLam",
+   "Icon": "Sprites/Units/10503_ArcLam"
+  },
+  {
+   "Key": "MinionCard_10601_GoddessLam",
+   "GradeType": "Mythic",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10601_GoddessLam",
+   "DescKey": "Desc_Item_MinionCard_10601_GoddessLam",
+   "Icon": "Sprites/Units/10601_GoddessLam"
+  },
+  {
+   "Key": "MinionCard_10602_PaladinLam",
+   "GradeType": "Mythic",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_MinionCard_10602_PaladinLam",
+   "DescKey": "Desc_Item_MinionCard_10602_PaladinLam",
+   "Icon": "Sprites/Units/10602_PaladinLam"
+  },
+  {
+   "Key": "HeroShard_10004_MeeNecro",
+   "GradeType": "Rare",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_HeroShard_10004_MeeNecro",
+   "DescKey": "Desc_Item_HeroShard_10004_MeeNecro",
+   "Icon": "Sprites/Units/10004_MeeNecro"
+  },
+  {
+   "Key": "HeroShard_10005_BlackMeadow",
+   "GradeType": "Rare",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_HeroShard_10005_BlackMeadow",
+   "DescKey": "Desc_Item_HeroShard_10005_BlackMeadow",
+   "Icon": "Sprites/Units/10005_BlackMeadow"
+  },
+  {
+   "Key": "HeroShard_10006_MeeSnow",
+   "GradeType": "Rare",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_HeroShard_10006_MeeSnow",
+   "DescKey": "Desc_Item_HeroShard_10006_MeeSnow",
+   "Icon": "Sprites/Units/10006_MeeSnow"
+  }
+ ],
+ "Reward": [
+  {
+   "Key": "RW_Gacha_Card_Normal_MeeLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10101_MeeLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_MeeLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10101_MeeLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_BowLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10102_BowLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_BowLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10102_BowLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_WizLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10103_WizLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_WizLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10103_WizLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_MedicLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10104_MedicLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_MedicLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 360,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10104_MedicLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_SwordLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10201_SwordLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_SwordLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10201_SwordLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_DancerLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10202_DancerLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_DancerLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10202_DancerLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_SlingLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10203_SlingLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_SlingLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10203_SlingLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_RobeLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10204_RobeLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_RobeLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 230,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10204_RobeLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_TankLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10301_TankLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_TankLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10301_TankLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_BoomLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10302_BoomLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_BoomLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10302_BoomLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_DeliveryLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10303_DeliveryLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_DeliveryLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10303_DeliveryLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_WitchLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10304_WitchLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_WitchLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 135,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10304_WitchLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_DarkLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10401_DarkLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_DarkLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10401_DarkLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_ShadowLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10402_ShadowLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_ShadowLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10402_ShadowLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_WindLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10403_WindLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_WindLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 80,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10403_WindLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_IdolLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10501_IdolLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_IdolLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10501_IdolLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_AngelLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10502_AngelLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_AngelLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10502_AngelLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_ArcLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10503_ArcLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_ArcLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 45,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10503_ArcLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_GoddessLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 25,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10601_GoddessLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_GoddessLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 25,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10601_GoddessLam",
+   "Amount": 5
+  },
+  {
+   "Key": "RW_Gacha_Card_Normal_PaladinLam",
+   "GroupKey": "RW_Gacha_Card_Normal",
+   "GrantType": "Random",
+   "Weight": 25,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10602_PaladinLam",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_Gacha_Card_Premium_PaladinLam",
+   "GroupKey": "RW_Gacha_Card_Premium",
+   "GrantType": "Random",
+   "Weight": 25,
+   "ContentType": "Item",
+   "ContentKey": "MinionCard_10602_PaladinLam",
+   "Amount": 5
+  }
+ ],
+ "Localization": [
+  {
+   "Key": "Name_BE_IdolAttack",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Desc_BE_IdolAttack",
+   "Ko": "5초간 아군을 응원합니다."
+  },
+  {
+   "Key": "Name_BE_IdolSpeed",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Desc_BE_IdolSpeed",
+   "Ko": "5초간 아군을 응원합니다."
+  },
+  {
+   "Key": "Name_PS_MeeLam1",
+   "Ko": "박치기"
+  },
+  {
+   "Key": "10101_MeeLam_Name",
+   "Ko": "메에램"
+  },
+  {
+   "Key": "10101_MeeLam_Desc",
+   "Ko": "적중 시 5% 확률로 적을 1초간 기절시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10101_MeeLam",
+   "Ko": "메에램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10101_MeeLam",
+   "Ko": "메에램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_BowLam1",
+   "Ko": "밀어내는 화살"
+  },
+  {
+   "Key": "10102_BowLam_Name",
+   "Ko": "보우램"
+  },
+  {
+   "Key": "10102_BowLam_Desc",
+   "Ko": "5초마다 화살에 맞은 적을 뒤로 밀어냅니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10102_BowLam",
+   "Ko": "보우램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10102_BowLam",
+   "Ko": "보우램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_WizLam1",
+   "Ko": "마력 파동"
+  },
+  {
+   "Key": "10103_WizLam_Name",
+   "Ko": "위즈램"
+  },
+  {
+   "Key": "10103_WizLam_Desc",
+   "Ko": "적중 시 5% 확률로 마력이 폭발해 주변 적을 둔화시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10103_WizLam",
+   "Ko": "위즈램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10103_WizLam",
+   "Ko": "위즈램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_MedicLam1",
+   "Ko": "응급 처치"
+  },
+  {
+   "Key": "10104_MedicLam_Name",
+   "Ko": "메에딕램"
+  },
+  {
+   "Key": "10104_MedicLam_Desc",
+   "Ko": "5초마다 영웅의 최대 체력 10%를 회복합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10104_MedicLam",
+   "Ko": "메에딕램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10104_MedicLam",
+   "Ko": "메에딕램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_SwordLam1",
+   "Ko": "관통 검기"
+  },
+  {
+   "Key": "10201_SwordLam_Name",
+   "Ko": "소드램"
+  },
+  {
+   "Key": "10201_SwordLam_Desc",
+   "Ko": "여섯 번째 공격마다 적을 관통하는 검기를 발사합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10201_SwordLam",
+   "Ko": "소드램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10201_SwordLam",
+   "Ko": "소드램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_DancerLam1",
+   "Ko": "치유의 춤"
+  },
+  {
+   "Key": "10202_DancerLam_Name",
+   "Ko": "무희램"
+  },
+  {
+   "Key": "10202_DancerLam_Desc",
+   "Ko": "기본 공격 적중 시 영웅의 최대 체력 3%를 회복합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10202_DancerLam",
+   "Ko": "무희램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10202_DancerLam",
+   "Ko": "무희램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_SlingLam1",
+   "Ko": "도탄"
+  },
+  {
+   "Key": "10203_SlingLam_Name",
+   "Ko": "새총램"
+  },
+  {
+   "Key": "10203_SlingLam_Desc",
+   "Ko": "돌멩이가 근처의 다른 적에게 한 번 튕깁니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10203_SlingLam",
+   "Ko": "새총램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10203_SlingLam",
+   "Ko": "새총램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_RobeLam1",
+   "Ko": "서리 안개"
+  },
+  {
+   "Key": "10204_RobeLam_Name",
+   "Ko": "로브램"
+  },
+  {
+   "Key": "10204_RobeLam_Desc",
+   "Ko": "적중 시 5% 확률로 주변 적에게 피해를 주고 3초간 둔화시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10204_RobeLam",
+   "Ko": "로브램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10204_RobeLam",
+   "Ko": "로브램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_TankLam1",
+   "Ko": "가시 방패"
+  },
+  {
+   "Key": "10301_TankLam_Name",
+   "Ko": "탱크램"
+  },
+  {
+   "Key": "10301_TankLam_Desc",
+   "Ko": "바리케이드를 공격한 적에게 고정 피해 20을 되돌려줍니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10301_TankLam",
+   "Ko": "탱크램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10301_TankLam",
+   "Ko": "탱크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_BoomLam1",
+   "Ko": "최후의 폭발"
+  },
+  {
+   "Key": "10302_BoomLam_Name",
+   "Ko": "폭탄램"
+  },
+  {
+   "Key": "10302_BoomLam_Desc",
+   "Ko": "바리케이드가 파괴되면 공격한 적 주변에 공격력 400%의 폭발 피해를 줍니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10302_BoomLam",
+   "Ko": "폭탄램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10302_BoomLam",
+   "Ko": "폭탄램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_DeliveryLam1",
+   "Ko": "공중 지원"
+  },
+  {
+   "Key": "10303_DeliveryLam_Name",
+   "Ko": "배달램"
+  },
+  {
+   "Key": "10303_DeliveryLam_Desc",
+   "Ko": "적중 시 5% 확률로 지원기를 보내 폭격합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10303_DeliveryLam",
+   "Ko": "배달램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10303_DeliveryLam",
+   "Ko": "배달램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_WitchLam1",
+   "Ko": "저주 폭발"
+  },
+  {
+   "Key": "10304_WitchLam_Name",
+   "Ko": "마녀램"
+  },
+  {
+   "Key": "10304_WitchLam_Desc",
+   "Ko": "6초마다 폭발을 일으켜 주변 적을 1초간 기절시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10304_WitchLam",
+   "Ko": "마녀램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10304_WitchLam",
+   "Ko": "마녀램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_DarkLam1",
+   "Ko": "어둠의 수확"
+  },
+  {
+   "Key": "10401_DarkLam_Name",
+   "Ko": "다크램"
+  },
+  {
+   "Key": "10401_DarkLam_Desc",
+   "Ko": "근접 범위 공격을 하며 직접 적을 처치할 때마다 이번 웨이브 공격력이 5%씩 증가합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10401_DarkLam",
+   "Ko": "다크램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10401_DarkLam",
+   "Ko": "다크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_ShadowLam1",
+   "Ko": "그림자 낙뢰"
+  },
+  {
+   "Key": "10402_ShadowLam_Name",
+   "Ko": "그림자램"
+  },
+  {
+   "Key": "10402_ShadowLam_Desc",
+   "Ko": "5초마다 적에게 번개를 떨어뜨립니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10402_ShadowLam",
+   "Ko": "그림자램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10402_ShadowLam",
+   "Ko": "그림자램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_WindLam1",
+   "Ko": "쌍풍 화살"
+  },
+  {
+   "Key": "10403_WindLam_Name",
+   "Ko": "바람램"
+  },
+  {
+   "Key": "10403_WindLam_Desc",
+   "Ko": "적중 시 20% 확률로 다른 적 한 명에게 화살을 발사합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10403_WindLam",
+   "Ko": "바람램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10403_WindLam",
+   "Ko": "바람램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_IdolLam1",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Name_PS_IdolLam2",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "10501_IdolLam_Name",
+   "Ko": "아이돌"
+  },
+  {
+   "Key": "10501_IdolLam_Desc",
+   "Ko": "웨이브 시작 후 5초간 아군의 공격력과 공격 속도를 15% 높이고, 5초마다 영웅의 최대 체력 10%를 회복합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10501_IdolLam",
+   "Ko": "아이돌 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10501_IdolLam",
+   "Ko": "아이돌 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_AngelLam1",
+   "Ko": "천상의 인도"
+  },
+  {
+   "Key": "Name_PS_AngelLam2",
+   "Ko": "천상의 인도"
+  },
+  {
+   "Key": "10502_AngelLam_Name",
+   "Ko": "천사램"
+  },
+  {
+   "Key": "10502_AngelLam_Desc",
+   "Ko": "기본 공격이 한 번 튕기며, 7초마다 적을 아군 쪽으로 끌어당기고 1초간 기절시킵니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10502_AngelLam",
+   "Ko": "천사램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10502_AngelLam",
+   "Ko": "천사램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_ArcLam1",
+   "Ko": "메에테오"
+  },
+  {
+   "Key": "10503_ArcLam_Name",
+   "Ko": "아크램"
+  },
+  {
+   "Key": "10503_ArcLam_Desc",
+   "Ko": "6초마다 운석을 떨어뜨려 주변 적에게 공격력 300%의 피해를 줍니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10503_ArcLam",
+   "Ko": "아크램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10503_ArcLam",
+   "Ko": "아크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_GoddessLam1",
+   "Ko": "광휘의 레이저"
+  },
+  {
+   "Key": "10601_GoddessLam_Name",
+   "Ko": "여신램"
+  },
+  {
+   "Key": "10601_GoddessLam_Desc",
+   "Ko": "4초마다 직선으로 광선을 쏴 경로에 있는 적을 관통합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10601_GoddessLam",
+   "Ko": "여신램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10601_GoddessLam",
+   "Ko": "여신램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_PS_PaladinLam1",
+   "Ko": "성스러운 돌진"
+  },
+  {
+   "Key": "10602_PaladinLam_Name",
+   "Ko": "팔라램"
+  },
+  {
+   "Key": "10602_PaladinLam_Desc",
+   "Ko": "5초마다 성창을 앞세워 적에게 돌진하고 영웅의 최대 체력 3%를 회복합니다."
+  },
+  {
+   "Key": "Name_Item_MinionCard_10602_PaladinLam",
+   "Ko": "팔라램 카드"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10602_PaladinLam",
+   "Ko": "팔라램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "10004_MeeNecro_Name",
+   "Ko": "메에크로맨서"
+  },
+  {
+   "Key": "10004_MeeNecro_Desc",
+   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+  },
+  {
+   "Key": "AB_SoulCall_Name",
+   "Ko": "망자의 부름"
+  },
+  {
+   "Key": "AB_SoulCall_Desc",
+   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+  },
+  {
+   "Key": "Name_Item_HeroShard_10004_MeeNecro",
+   "Ko": "메에크로맨서 조각"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10004_MeeNecro",
+   "Ko": "메에크로맨서 각성 재료"
+  },
+  {
+   "Key": "SP_D_Shard_SoulCall_Name",
+   "Ko": "메에크로맨서 조각"
+  },
+  {
+   "Key": "SP_D_Shard_SoulCall_Desc",
+   "Ko": "메에크로맨서 조각 5개"
+  },
+  {
+   "Key": "10005_BlackMeadow_Name",
+   "Ko": "블랙메에도우"
+  },
+  {
+   "Key": "10005_BlackMeadow_Desc",
+   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+  },
+  {
+   "Key": "AB_BloodDaggers_Name",
+   "Ko": "핏빛 쌍단검"
+  },
+  {
+   "Key": "AB_BloodDaggers_Desc",
+   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+  },
+  {
+   "Key": "Name_Item_HeroShard_10005_BlackMeadow",
+   "Ko": "블랙메에도우 조각"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10005_BlackMeadow",
+   "Ko": "블랙메에도우 각성 재료"
+  },
+  {
+   "Key": "SP_D_Shard_BloodDaggers_Name",
+   "Ko": "블랙메에도우 조각"
+  },
+  {
+   "Key": "SP_D_Shard_BloodDaggers_Desc",
+   "Ko": "블랙메에도우 조각 5개"
+  },
+  {
+   "Key": "10006_MeeSnow_Name",
+   "Ko": "메에스노우"
+  },
+  {
+   "Key": "10006_MeeSnow_Desc",
+   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
+  },
+  {
+   "Key": "AB_FrostShatter_Name",
+   "Ko": "서리 파쇄"
+  },
+  {
+   "Key": "AB_FrostShatter_Desc",
+   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
+  },
+  {
+   "Key": "Name_Item_HeroShard_10006_MeeSnow",
+   "Ko": "메에스노우 조각"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10006_MeeSnow",
+   "Ko": "메에스노우 각성 재료"
+  },
+  {
+   "Key": "SP_D_Shard_FrostShatter_Name",
+   "Ko": "메에스노우 조각"
+  },
+  {
+   "Key": "SP_D_Shard_FrostShatter_Desc",
+   "Ko": "메에스노우 조각 5개"
+  }
+ ],
+ "HeroUnlock": [
+  {
+   "Key": "Unlock_10004_MeeNecro",
+   "HeroKey": "10004_MeeNecro",
+   "UnlockType": "Default",
+   "ConditionKey": "",
+   "MaterialKey": "",
+   "MaterialValue": 0
+  },
+  {
+   "Key": "Unlock_10005_BlackMeadow",
+   "HeroKey": "10005_BlackMeadow",
+   "UnlockType": "Default",
+   "ConditionKey": "",
+   "MaterialKey": "",
+   "MaterialValue": 0
+  },
+  {
+   "Key": "Unlock_10006_MeeSnow",
+   "HeroKey": "10006_MeeSnow",
+   "UnlockType": "Default",
+   "ConditionKey": "",
+   "MaterialKey": "",
+   "MaterialValue": 0
+  }
+ ],
+ "HeroAbility": [
+  {
+   "Key": "AB_SoulCall",
+   "HeroKey": "10004_MeeNecro",
+   "AbilityType": "SoulCall",
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "Value": 8,
+   "ValueApplyType": "Add",
+   "MaxCount": 3,
+   "TargetUnitKey": "10101_MeeLam",
+   "DescKey": "AB_SoulCall_Desc"
+  },
+  {
+   "Key": "AB_BloodDaggers",
+   "HeroKey": "10005_BlackMeadow",
+   "AbilityType": "BloodDaggers",
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "Value": 1500,
+   "ValueApplyType": "Rate",
+   "MaxCount": 3,
+   "TargetUnitKey": "",
+   "DescKey": "AB_BloodDaggers_Desc"
+  },
+  {
+   "Key": "AB_FrostShatter",
+   "HeroKey": "10006_MeeSnow",
+   "AbilityType": "FrostShatter",
+   "Cooltime": 5,
+   "StartCooltime": 2,
+   "Value": 5000,
+   "ValueApplyType": "Rate",
+   "MaxCount": 0,
+   "TargetUnitKey": "",
+   "DescKey": "AB_FrostShatter_Desc"
+  }
+ ],
+ "HeroAbilityLevel": [
+  {
+   "Key": "AB_SoulCall_Lv1",
+   "AbilityKey": "AB_SoulCall",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 0.0,
+   "Value": 8
+  },
+  {
+   "Key": "AB_SoulCall_Lv2",
+   "AbilityKey": "AB_SoulCall",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12500,
+   "Cooltime": 0.0,
+   "Value": 10
+  },
+  {
+   "Key": "AB_SoulCall_Lv3",
+   "AbilityKey": "AB_SoulCall",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 15000,
+   "Cooltime": 0.0,
+   "Value": 12
+  },
+  {
+   "Key": "AB_SoulCall_Lv4",
+   "AbilityKey": "AB_SoulCall",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 17500,
+   "Cooltime": 0.0,
+   "Value": 14
+  },
+  {
+   "Key": "AB_BloodDaggers_Lv1",
+   "AbilityKey": "AB_BloodDaggers",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 0.0,
+   "Value": 1500
+  },
+  {
+   "Key": "AB_BloodDaggers_Lv2",
+   "AbilityKey": "AB_BloodDaggers",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12000,
+   "Cooltime": 0.0,
+   "Value": 1800
+  },
+  {
+   "Key": "AB_BloodDaggers_Lv3",
+   "AbilityKey": "AB_BloodDaggers",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 14000,
+   "Cooltime": 0.0,
+   "Value": 2100
+  },
+  {
+   "Key": "AB_BloodDaggers_Lv4",
+   "AbilityKey": "AB_BloodDaggers",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 16000,
+   "Cooltime": 0.0,
+   "Value": 2400
+  },
+  {
+   "Key": "AB_FrostShatter_Lv1",
+   "AbilityKey": "AB_FrostShatter",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 5.0,
+   "Value": 5000
+  },
+  {
+   "Key": "AB_FrostShatter_Lv2",
+   "AbilityKey": "AB_FrostShatter",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12000,
+   "Cooltime": 4.5,
+   "Value": 6000
+  },
+  {
+   "Key": "AB_FrostShatter_Lv3",
+   "AbilityKey": "AB_FrostShatter",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 14000,
+   "Cooltime": 4.0,
+   "Value": 7000
+  },
+  {
+   "Key": "AB_FrostShatter_Lv4",
+   "AbilityKey": "AB_FrostShatter",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 16000,
+   "Cooltime": 3.5,
+   "Value": 8000
+  }
+ ],
+ "ShopProduct": [
+  {
+   "Key": "SP_D_Shard_SoulCall",
+   "Tab": "Daily",
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 50,
+   "CostStep": 0,
+   "AdPlacementKey": "",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10004_MeeNecro",
+   "RewardValue": 5,
+   "LimitCount": 1,
+   "ResetInterval": "Daily",
+   "Order": 50,
+   "ProductNameKey": "SP_D_Shard_SoulCall_Name"
+  },
+  {
+   "Key": "SP_D_Shard_BloodDaggers",
+   "Tab": "Daily",
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 50,
+   "CostStep": 0,
+   "AdPlacementKey": "",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10005_BlackMeadow",
+   "RewardValue": 5,
+   "LimitCount": 1,
+   "ResetInterval": "Daily",
+   "Order": 51,
+   "ProductNameKey": "SP_D_Shard_BloodDaggers_Name"
+  },
+  {
+   "Key": "SP_D_Shard_FrostShatter",
+   "Tab": "Daily",
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 50,
+   "CostStep": 0,
+   "AdPlacementKey": "",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10006_MeeSnow",
+   "RewardValue": 5,
+   "LimitCount": 1,
+   "ResetInterval": "Daily",
+   "Order": 52,
+   "ProductNameKey": "SP_D_Shard_FrostShatter_Name"
+  }
+ ]
+}

@@ -33,7 +33,7 @@ namespace WoollyDefense.UI
                 case "Luck": return "Clover";
                 case "BarricadeMaxHP": return "Fence";
                 case "MaxHP": return "Heart";
-                case "MinionAttack": return "Sheep:20001_SwordSheep";
+                case "MinionAttack": return "Sheep:10201_SwordLam";
                 case "RunCoinGain": return "Coin";
                 case "TimeoutDamageReduce": return "Hourglass";
                 case "ReviveBarricadeRate": return "Refresh";

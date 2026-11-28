@@ -161,7 +161,17 @@ namespace WoollyDefense.UI
                 var cur = DB.AbilityLevel(ab.Key, abLv);
                 var nxt = abLv < 4 ? DB.AbilityLevel(ab.Key, abLv + 1) : null;
                 string Val(HeroAbilityLevelRow r) => r == null ? "" : ab.ValueApplyType == "Rate" ? $"{r.Value / 100f:0.#}%" : $"{r.Value:N0}";
-                string Line(HeroAbilityLevelRow r) => r == null ? "" : $"쿨타임 {r.Cooltime:0.#}초 · 효과 {Val(r)}";
+                string Line(HeroAbilityLevelRow r)
+                {
+                    if (r == null) return "";
+                    switch (ab.AbilityType)
+                    {
+                        case "SoulCall": return $"소환 지속 {r.Value}초 · 최대 {ab.MaxCount}마리";
+                        case "BloodDaggers": return $"흡혈 {Val(r)} · 최대 {ab.MaxCount}타깃";
+                        case "FrostShatter": return $"빙결 주기 {r.Cooltime:0.#}초 · 추가 피해 {Val(r)}";
+                        default: return $"쿨타임 {r.Cooltime:0.#}초 · 효과 {Val(r)}";
+                    }
+                }
                 var at = LK.Txt(abp.transform, $"고유 능력 · {DB.Text(ab.Key + "_Name", "능력")}  <color=#7a4fb8>Lv.{abLv}</color>", 11, LK.GradePurple, TextAnchor.MiddleLeft);
                 at.rectTransform.TopBand(6f, 16f, 12f, 12f);
                 var ad = LK.Txt(abp.transform, LK.CleanDesc(DB.Text(ab.DescKey)), 10.5f, LK.Brown, TextAnchor.UpperLeft);
@@ -181,8 +191,9 @@ namespace WoollyDefense.UI
 
         void HeroSwitcher(RectTransform content)
         {
-            var row = LK.Row(content, 74f);
             int n = DB.Heroes.Count;
+            const int columns = 3;
+            var row = LK.Row(content, 74f * Mathf.CeilToInt(n / (float)columns));
             for (int i = 0; i < n; i++)
             {
                 var hr = DB.Heroes[i];
@@ -192,7 +203,7 @@ namespace WoollyDefense.UI
                 bool view = _view == hr.Key;
                 var fill = UIK.Panel(row, view ? Pal.Hex("565566") : PanelDark, sel ? Pal.Gold : PanelDarkLine, 12f, sel ? 3f : 2.5f, "Hero");
                 var rt = LK.Outer(fill);
-                rt.AtTop((i - (n - 1) * 0.5f) * 94f, 2f, 86f, 70f);
+                rt.AtTop((i % columns - (Mathf.Min(columns, n - i / columns * columns) - 1) * 0.5f) * 94f, 2f + 74f * (i / columns), 86f, 70f);
                 var av = LK.Avatar(fill.transform, hr.Key, 42f, Pal.Hex("6a5944"), hs.Unlocked ? Color.white : Pal.Gray, out var face);
                 av.AtTop(0f, 4f, 42f, 42f);
                 if (!hs.Unlocked)

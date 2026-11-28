@@ -336,7 +336,44 @@ def flowers_overlay(theme, t, seed):
     save(im, theme, 'Flowers', T, T)
 
 
+def path_edges(theme, t):
+    # Bits represent open path connections facing N, E, S and W.
+    size = 40
+    sheet = Image.new('RGBA', (size * 4, size * 8))
+    for variant in range(2):
+        for mask in range(16):
+            rnd = random.Random(73 + variant * 19 + mask)
+            base = t['p'][variant]
+            tile = Image.new('RGBA', (size, size))
+            pixels = tile.load()
+            for y in range(size):
+                for x in range(size):
+                    margins = ((y, x), (39 - x, y), (39 - y, x), (x, y))
+                    edge = min((distance - (2, 3, 2, 4, 3, 2, 3, 2)[along // 5]
+                                for bit, (distance, along) in enumerate(margins)
+                                if not mask & (1 << bit)), default=40)
+                    if edge < 0:
+                        continue
+                    tone = 0.86 if edge == 0 else 0.94 if edge == 1 else 1.0
+                    pixels[x, y] = shade(base, tone) + (255,)
+            draw = ImageDraw.Draw(tile)
+            for _ in range(7):
+                x, y = rnd.randrange(6, 33), rnd.randrange(6, 33)
+                draw.line((x, y, x + rnd.randrange(1, 4), y), fill=shade(base, 0.96))
+            if mask in (3, 6, 12, 9):
+                # Paired hoofprints cross only the inside of each turn.
+                marks = Image.new('RGBA', (size, size))
+                pen = ImageDraw.Draw(marks)
+                for x, y in [(18, 11), (22, 18), (28, 20)]:
+                    pen.line((x, y, x + 1, y + 2), fill=shade(base, 0.80))
+                    pen.line((x + 3, y, x + 3, y + 1), fill=shade(base, 0.84))
+                tile.alpha_composite(marks.rotate(-90 * (3, 6, 12, 9).index(mask)))
+            sheet.paste(tile, ((mask % 4) * size, (variant * 4 + mask // 4) * size))
+    sheet.save(os.path.join(DST, theme, 'PathEdges.png'))
+
+
 def theme_tiles(theme, t):
+    path_edges(theme, t)
     seed = sum(map(ord, theme))
     for i, (nm, base) in enumerate((('Ground_A', t['g'][0]), ('Ground_B', t['g'][1]))):
         ground_tile(theme, t, nm, base, shade(base, 0.9) if t['snow'] else t['gd'], 0, seed + i)

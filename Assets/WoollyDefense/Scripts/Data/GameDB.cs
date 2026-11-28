@@ -279,6 +279,27 @@ namespace WoollyDefense.Data
             return best;
         }
 
+        // Only used at save boundaries. The retired IDs are absent from all live tables.
+        public static readonly (string oldUnit, string unit, string oldTag, string tag)[] RetiredMinions =
+        {
+            ("20001_SwordSheep", "10201_SwordLam", "Sword", "SwordLam"),
+            ("20002_BowSheep", "10102_BowLam", "Bow", "BowLam"),
+            ("20004_MedicSheep", "10104_MedicLam", "Medic", "MedicLam"),
+            ("20005_MageSheep", "10103_WizLam", "Mage", "WizLam"),
+        };
+
+        public static string CurrentMinionKey(string key)
+        {
+            foreach (var entry in RetiredMinions) if (entry.oldUnit == key) return entry.unit;
+            return key;
+        }
+
+        public static string CurrentMinionTag(string tag)
+        {
+            foreach (var entry in RetiredMinions) if (entry.oldTag == tag) return entry.tag;
+            return tag;
+        }
+
         public static MinionTypeRow MinionTypeOf(string unitKey) =>
             MinionTypeByUnit.TryGetValue(unitKey, out var m) ? m : null;
 

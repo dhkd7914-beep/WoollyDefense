@@ -301,7 +301,7 @@ namespace WoollyDefense.UI
             inner.gameObject.AddComponent<RectMask2D>();
             pic = UIK.Pic(inner.transform, SpriteLib.Portrait(unitKey), "Face");
             float s = size * 1.55f;
-            float headY = unitKey.StartsWith("1") ? 0.40f : 0.52f;
+            float headY = DB.Units.TryGetValue(unitKey, out var unit) && unit.UnitType == "Hero" ? 0.40f : 0.52f;
             pic.rectTransform.AtCenter(0f, -(0.5f - headY) * s, s, s);
             return rt;
         }
@@ -320,7 +320,7 @@ namespace WoollyDefense.UI
             inner.gameObject.AddComponent<Mask>();
             pic = UIK.Pic(inner.transform, SpriteLib.Portrait(unitKey), "Face");
             float s = size * 1.25f;
-            float headY = unitKey.StartsWith("1") ? 0.45f : 0.55f;
+            float headY = DB.Units.TryGetValue(unitKey, out var unit) && unit.UnitType == "Hero" ? 0.45f : 0.55f;
             pic.rectTransform.AtCenter(0f, -(0.5f - headY) * s, s, s);
             return rt;
         }

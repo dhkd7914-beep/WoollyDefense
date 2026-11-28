@@ -93,7 +93,7 @@ namespace WoollyDefense.Tests
             RunWave(StunRun(), fired, events, buffs);
 
             var expected = DB.T.PassiveSkill
-                .Where(x => !OutOfBattle.Contains(x.TriggerType))
+                .Where(x => x.OwnerType != "Minion" && !OutOfBattle.Contains(x.TriggerType))
                 .Select(x => x.Key)
                 // 장비 스킬은 3단계만 넣었으므로 1 · 2단계는 제외
                 .Where(k => !(DB.Skills[k].OwnerType == "Equip" && DB.Skills[k].Level != 3))
@@ -106,6 +106,44 @@ namespace WoollyDefense.Tests
                 Assert.IsTrue(events.Contains(k), "이벤트 없음: " + k);
             foreach (var b in new[] { "BE_Paralyze", "BE_Freeze", "BE_Stun", "BE_Slow_20", "BE_Burn_10", "BE_EliteRage_Atk" })
                 Assert.IsTrue(buffs.Contains(b), "적에게 걸린 적 없는 버프: " + b);
+        }
+
+        [Test]
+        public void InnateMinionSkills_ActivateFromCombatEvents()
+        {
+            foreach (var unit in DB.MinionTypes.Select(m => DB.Units[m.MinionKey])
+                         .Where(u => u.PassiveSkillList.Length > 0))
+            {
+                var run = new RunState(DB.Stages["S_03"], RunLoadout.CreateDefault(), 41);
+                run.Board.Summon(run.Board.Create(unit.Key, 1), new List<MergeInfo>(), out _);
+                var world = new BattleWorld(run);
+                var minion = world.Minions.Single();
+                Assert.AreEqual(unit.PassiveSkillList.Length, minion.Skills.Count);
+                minion.Pos = world.Barricades[0].Pos;
+                world.Barricades[0].Hp = 1f;
+                run.HeroHp = run.HeroMaxHp * 0.5f;
+                var wolf = DB.Units["70001_Wolf"];
+                // Keep targets in range long enough to exercise low-chance on-hit skills.
+                for (int i = 0; i < 3; i++)
+                {
+                    var enemy = world.SpawnEnemy(wolf, 1000f, 0.01f, world.Map.BarricadeDist - 0.5f);
+                    enemy.Atk = 2f;
+                }
+                if (minion.Skills.Any(skill => skill.Trigger == "OwnerKill"))
+                {
+                    var enemy = world.SpawnEnemy(wolf, 1f, 1f, world.Map.BarricadeDist);
+                    world.DealDamage(enemy, enemy.MaxHp + 20f, world.MinionAttacker(minion), false, true);
+                }
+                for (int frame = 0; frame < 3600 && !world.Ended; frame++)
+                {
+                    minion.AtkTimer = 0f;
+                    world.Step(BattleWorld.FixedDt);
+                    world.Events.Clear();
+                    if (minion.Skills.All(skill => skill.Activations > 0)) break;
+                }
+                foreach (var skill in minion.Skills)
+                    Assert.Greater(skill.Activations, 0, skill.S.Key);
+            }
         }
 
         [Test]
@@ -124,7 +162,7 @@ namespace WoollyDefense.Tests
                 lo.Meta.Apply(StatKind.MaxHP, true, 100000);
                 var s = new RunState(DB.Stages[stage], lo, 5) { Day = day };
                 var merges = new List<MergeInfo>();
-                s.Board.Summon(s.Board.Create("20004_MedicSheep", 1), merges, out _);
+                s.Board.Summon(s.Board.Create("10104_MedicLam", 1), merges, out _);
                 var w = new BattleWorld(s);
                 var seen = new HashSet<FxKind>();
                 for (int i = 0; i < 60 * 30 && !w.Ended; i++)
@@ -157,7 +195,7 @@ namespace WoollyDefense.Tests
         {
             Assert.AreEqual("늑대 두목을", Josa.EulReul("늑대 두목"));
             Assert.AreEqual("그림자 늑대 군주가", Josa.IGa("그림자 늑대 군주"));
-            Assert.AreEqual("<color=#f00>검사 양</color>이", Josa.IGa("<color=#f00>검사 양</color>"));
+            Assert.AreEqual("<color=#f00>소드램</color>이", Josa.IGa("<color=#f00>소드램</color>"));
             Assert.AreEqual("양떼 마을로", Josa.EuRo("양떼 마을"));
             Assert.AreEqual("서리 언덕으로", Josa.EuRo("서리 언덕"));
             Assert.AreEqual("휴대용 번개를", Josa.EulReul("휴대용 번개"));

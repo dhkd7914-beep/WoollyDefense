@@ -769,6 +769,7 @@ namespace WoollyDefense.Data
         public int SpawnCount;
         public int HpMag;
         public int AtkMag;
+        public float RushDist;
     }
 
     [Serializable] public class WaveGroupTable { public WaveGroupRow[] rows; }

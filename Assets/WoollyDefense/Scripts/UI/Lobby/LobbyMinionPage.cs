@@ -41,7 +41,9 @@ namespace WoollyDefense.UI
             int lv = Outgame.MinionLevel(key);
             bool max = lv >= Outgame.MaxMinionLevel;
 
-            var row = LK.Row(content, 88f, "Minion_" + key);
+            var def = DB.Units[key];
+            bool hasTrait = def.PassiveSkillList.Length > 0 && def.Tag.Length >= 3;
+            var row = LK.Row(content, hasTrait ? 125f : 88f, "Minion_" + key);
             var fill = UIK.Panel(row, CardFill, CardLine, 14f, 3f, "Card");
             LK.Outer(fill).Fill();
 
@@ -72,6 +74,16 @@ namespace WoollyDefense.UI
             bt.rectTransform.At(90f, 30f, 150f, 16f);
             bt.OneLine();
 
+            if (hasTrait)
+            {
+                string grade = GradeUtil.Ko(def.Tag[2]);
+                var trait = LK.Txt(fill.transform, grade + " · " + DB.Text(def.DescKey),
+                    10.5f, LK.Brown, TextAnchor.MiddleLeft);
+                trait.rectTransform.anchorMin = new Vector2(0f, 0f);
+                trait.rectTransform.anchorMax = new Vector2(1f, 0f);
+                trait.rectTransform.offsetMin = new Vector2(12f, 4f);
+                trait.rectTransform.offsetMax = new Vector2(-12f, 40f);
+            }
             var cost = Outgame.MinionLevelCost(key);
             string cardKey = Outgame.MinionCardKey(key);
             long owned = Outgame.Count(cardKey);

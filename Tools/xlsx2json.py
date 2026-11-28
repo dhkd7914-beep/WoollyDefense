@@ -128,11 +128,51 @@ def read_sheet(ws):
     return cols, data, raw
 
 
+# Legacy workbook IDs remain readable until the source workbooks are retired.
+MINION_REPLACEMENTS = {
+    '20001_SwordSheep': ('10201_SwordLam', 'Sword', 'SwordLam', '검사 양', '소드램'),
+    '20002_BowSheep': ('10102_BowLam', 'Bow', 'BowLam', '궁수 양', '보우램'),
+    '20004_MedicSheep': ('10104_MedicLam', 'Medic', 'MedicLam', '메딕 양', '메에딕램'),
+    '20005_MageSheep': ('10103_WizLam', 'Mage', 'WizLam', '마법사 양', '위즈램'),
+}
+
+def current_minion_text(text):
+    for _, _, _, old_name, new_name in MINION_REPLACEMENTS.values():
+        text = text.replace(old_name, new_name)
+    return text
+
+def current_minion_row(table, row):
+    for old, (new, tag, new_tag, _, _) in MINION_REPLACEMENTS.items():
+        if ((table == 'UnitData' and row['Key'] == old)
+            or (table == 'MinionType' and row['MinionKey'] == old)
+            or (table == 'Item' and row['Key'] == 'MinionCard_' + old)
+            or (table == 'Reward' and row['ContentKey'] == 'MinionCard_' + old
+                and row['GroupKey'] in ('RW_Gacha_Card_Normal', 'RW_Gacha_Card_Premium'))
+            or (table == 'Localization' and old in row['Key'])):
+            return False
+        if table == 'RunEffect' and row['RefKey'] == old:
+            row['RefKey'] = new
+        if table == 'Reward' and row['ContentKey'] == 'MinionCard_' + old:
+            row['ContentKey'] = 'MinionCard_' + new
+        for field in {'Choice': ('TagTarget', 'Family', 'RequireOnField'),
+                      'PassiveSkill': ('Owner',), 'RunEffect': ('Target',)}.get(table, ()):
+            if row[field] == tag:
+                row[field] = new_tag
+    if table == 'Choice':
+        row['CardTagText'] = current_minion_text(row['CardTagText'])
+    if table == 'Localization':
+        row['Ko'] = current_minion_text(row['Ko'])
+    return True
+
+
 def main():
     os.makedirs(OUT_JSON, exist_ok=True)
     os.makedirs(os.path.dirname(OUT_CS), exist_ok=True)
     tables = []   # (sheet, cols)
     loc = {}
+    with open(os.path.join(PROJ, 'Tools', 'LamRoster.json'), encoding='utf-8') as roster:
+        extra = json.load(roster)
+    loc.update({row['Key']: row['Ko'] for row in extra.pop('Localization')})
     seen = set()
     for fn in sorted(os.listdir(SRC)):
         if not fn.endswith('.xlsx') or fn.startswith('~$') or fn.startswith('00_'):
@@ -149,6 +189,14 @@ def main():
             if name in seen:
                 raise SystemExit(f'시트 이름 중복: {name}')
             seen.add(name)
+            pairs = [(obj, note) for obj, note in zip(data, raw) if current_minion_row(name, obj)]
+            data = [obj for obj, _ in pairs]
+            raw = [note for _, note in pairs]
+            additions = extra.pop(name, [])
+            existing = {row['Key'] for row in data} if additions else set()
+            if any(row['Key'] in existing for row in additions):
+                raise ValueError(f'{name}: duplicate roster key')
+            data.extend(additions)
             tables.append((name, cols))
             with open(os.path.join(OUT_JSON, name + '.json'), 'w', encoding='utf-8') as f:
                 json.dump({'rows': data}, f, ensure_ascii=False, indent=1)
@@ -164,9 +212,11 @@ def main():
                     else:
                         key = obj.get(target, '')
                     if key and key not in loc:
-                        loc[key] = text
+                        loc[key] = current_minion_text(text)
             print(f'{fn:<14} {name:<18} {len(data):>4} rows')
 
+    if extra:
+        raise ValueError(f'Missing base tables: {list(extra)}')
     with open(os.path.join(OUT_JSON, 'Localization.json'), 'w', encoding='utf-8') as f:
         json.dump({'rows': [{'Key': k, 'Ko': v} for k, v in sorted(loc.items())]}, f, ensure_ascii=False, indent=1)
     print(f'Localization      {len(loc)} keys')

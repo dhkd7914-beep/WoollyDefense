@@ -82,10 +82,23 @@ namespace WoollyDefense.Tests
                 foreach (var pk in g.PoolKeys) if (!DB.ChoicesByPool.ContainsKey(pk)) errors.Add($"{g.Key}: 없는 풀 {pk}");
             foreach (var d in DB.T.StageDay)
                 if (!string.IsNullOrEmpty(d.ClearChoiceGroup) && !DB.ChoiceGroups.ContainsKey(d.ClearChoiceGroup)) errors.Add($"{d.Key}: 없는 선택지 {d.ClearChoiceGroup}");
-            // 모든 미니언 계열이 4단계(조합)까지 이어짐
+            // 선택지 기술 트리가 있는 미니언 계열은 4단계(조합)까지 이어짐.
+            // Lam 로스터(2026-11-28)부터 트리가 없는 계열(MeeLam 등)은 유닛 고유 기술(UnitData.PassiveSkillList)이 그 역할을 하므로,
+            // 트리도 고유 기술도 없는 미니언만 오류로 본다.
             foreach (var mt in DB.MinionTypes)
-                for (int t = 1; t <= 4; t++)
-                    if (!DB.ChoicesByFamily[mt.SkillTag].Any(c => c.Tier == t)) errors.Add($"{mt.SkillTag}: {t}단계 카드 없음");
+            {
+                if (DB.ChoicesByFamily.TryGetValue(mt.SkillTag, out var family))
+                {
+                    for (int t = 1; t <= 4; t++)
+                        if (!family.Any(c => c.Tier == t)) errors.Add($"{mt.SkillTag}: {t}단계 카드 없음");
+                }
+                else if (!DB.Units.TryGetValue(mt.MinionKey, out var unit) || unit.PassiveSkillList.Length == 0)
+                    errors.Add($"{mt.SkillTag}: 기술 트리도 고유 기술도 없음");
+                else
+                    foreach (var key in unit.PassiveSkillList)
+                        if (!DB.Skills.ContainsKey(key)) errors.Add($"{mt.SkillTag}: 고유 기술 {key} 가 PassiveSkill 표에 없음");
+            }
+            if (!DB.MinionTypes.Any(mt => DB.ChoicesByFamily.ContainsKey(mt.SkillTag))) errors.Add("기술 트리가 있는 미니언 계열이 하나도 없음");
             Assert.IsEmpty(errors, string.Join("\n", errors));
         }
 
@@ -93,10 +106,10 @@ namespace WoollyDefense.Tests
         public void FollowUp_NeverAppearsWithoutPrerequisite()
         {
             var s = NewRun();
-            Summon(s, "20001_SwordSheep");
+            Summon(s, "10201_SwordLam");
             var normal = Seen(s, "RE_Choice_Normal", 300);
             var upper = Seen(NewRunWithSword(), "RE_Choice_Upper", 300);
-            Assert.IsTrue(normal.Contains("CH_K_Sword_1"), "검사 양이 있으면 1단계 '검기 발사'는 나와야 함");
+            Assert.IsTrue(normal.Contains("CH_K_Sword_1"), "소드램이 있으면 1단계 '검기 발사'는 나와야 함");
             foreach (var k in new[] { "CH_K_Sword_2", "CH_K_Sword_2S", "CH_K_Sword_3", "CH_K_Sword_F" })
             {
                 Assert.IsFalse(normal.Contains(k), $"선행 없이 일반 선택지에 {k}");
@@ -117,7 +130,7 @@ namespace WoollyDefense.Tests
         static RunState NewRunWithSword(int star = 1)
         {
             var s = NewRun();
-            Summon(s, "20001_SwordSheep", star);
+            Summon(s, "10201_SwordLam", star);
             return s;
         }
 
@@ -128,7 +141,7 @@ namespace WoollyDefense.Tests
             Pick(s, "CH_K_Sword_1"); Pick(s, "CH_K_Sword_2"); Pick(s, "CH_K_Lightning_1");
             s.RunSkills.Remove("PS_Run_SwordWave_1");
             var normal = Seen(s, "RE_Choice_Normal", 300);
-            Assert.IsTrue(normal.Contains("CH_K_Sword_3"), "2성 검사 양 + 검기 강화면 일반 선택지에 '검기 난무'");
+            Assert.IsTrue(normal.Contains("CH_K_Sword_3"), "2성 소드램 + 검기 강화면 일반 선택지에 '검기 난무'");
             Assert.IsFalse(normal.Any(k => DB.Choices[k].Tier >= 4), "일반 선택지에 조합 기술");
             var upper = Seen(s, "RE_Choice_Upper", 300);
             Assert.IsTrue(upper.Contains("CH_K_Sword_F"), "검기 강화 + 휴대용 번개면 상위 선택지에 조합 '뇌전 검사'");
@@ -142,8 +155,8 @@ namespace WoollyDefense.Tests
             Pick(s, "CH_K_Sword_1"); Pick(s, "CH_K_Sword_2");
             Assert.IsFalse(ChoiceTree.Eligible(s, DB.Choices["CH_K_Sword_3"], out var why), "1성뿐인데 3단계");
             StringAssert.Contains("2성", why);
-            Summon(s, "20001_SwordSheep", 2);
-            Assert.IsTrue(ChoiceTree.Eligible(s, DB.Choices["CH_K_Sword_3"], out _), "2성 검사 양이 있으면 3단계");
+            Summon(s, "10201_SwordLam", 2);
+            Assert.IsTrue(ChoiceTree.Eligible(s, DB.Choices["CH_K_Sword_3"], out _), "2성 소드램이 있으면 3단계");
         }
 
         [Test]
@@ -206,14 +219,14 @@ namespace WoollyDefense.Tests
             Pick(s, "CH_K_Sword_1");
             var sword = s.Board.All().First();
             CollectionAssert.Contains(ChoiceTree.SkillsLostIfRemoved(s, sword), "검기 발사");
-            Summon(s, "20002_BowSheep");
+            Summon(s, "10102_BowLam");
             Assert.IsFalse(ChoiceTree.Dormant(s, "PS_Run_SwordWave_1"));
-            Summon(s, "20001_SwordSheep");
-            Assert.IsEmpty(ChoiceTree.SkillsLostIfRemoved(s, sword), "검사 양이 2마리면 경고 없음");
+            Summon(s, "10201_SwordLam");
+            Assert.IsEmpty(ChoiceTree.SkillsLostIfRemoved(s, sword), "소드램이 2마리면 경고 없음");
             var s2 = NewRun();
-            Summon(s2, "20002_BowSheep");
+            Summon(s2, "10102_BowLam");
             s2.RunSkills.Add("PS_Run_SwordWave_1");
-            Assert.IsTrue(ChoiceTree.Dormant(s2, "PS_Run_SwordWave_1"), "검사 양이 없으면 검기 기술은 멈춤");
+            Assert.IsTrue(ChoiceTree.Dormant(s2, "PS_Run_SwordWave_1"), "소드램이 없으면 검기 기술은 멈춤");
         }
 
         [Test]

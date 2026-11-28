@@ -16,6 +16,10 @@ namespace WoollyDefense.Run
             public int Timeouts;
             public int Revives;
             public float HeroHpEnd;
+            /// <summary>웨이브 전투 시간 (1배속 게임 시간, 초) — 일반 · 정예 / 보스 · 최종 보스로 나눠 합산.</summary>
+            public float NormalWaveSec, BossWaveSec;
+            public int NormalWaves, BossWaves;
+            public float BattleSec => NormalWaveSec + BossWaveSec;
         }
 
         /// <summary>
@@ -66,7 +70,13 @@ namespace WoollyDefense.Run
             }
             if (rc.Phase == RunPhase.Battle)
             {
+                var w = rc.Battle;
                 rc.RunBattleToEnd();
+                if (rep != null && w != null)
+                {
+                    if (w.IsBossWave) { rep.BossWaveSec += w.Time; rep.BossWaves++; }
+                    else { rep.NormalWaveSec += w.Time; rep.NormalWaves++; }
+                }
                 if (rep != null && rc.Log.Cards.Any(c => c.Badge == LogBadge.TimeOver)) rep.Timeouts++;
                 return true;
             }

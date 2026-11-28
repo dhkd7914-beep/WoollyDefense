@@ -4,41 +4,122 @@
    "Key": "WG_01_01_1",
    "GroupKey": "WG_01_01",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.16,
-   "SpawnCount": 7,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 11.0
+  },
+  {
+   "Key": "WG_01_01_2",
+   "GroupKey": "WG_01_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 4.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 8.0
+  },
+  {
+   "Key": "WG_01_01_3",
+   "GroupKey": "WG_01_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.0
   },
   {
    "Key": "WG_01_02_1",
    "GroupKey": "WG_01_02",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.12,
-   "SpawnCount": 8,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 11.0
+  },
+  {
+   "Key": "WG_01_02_2",
+   "GroupKey": "WG_01_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 3.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 8.0
+  },
+  {
+   "Key": "WG_01_02_3",
+   "GroupKey": "WG_01_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.0
   },
   {
    "Key": "WG_01_03_1",
    "GroupKey": "WG_01_03",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.08,
-   "SpawnCount": 9,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 11.0
   },
   {
    "Key": "WG_01_03_2",
    "GroupKey": "WG_01_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 3.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 8.0
+  },
+  {
+   "Key": "WG_01_03_3",
+   "GroupKey": "WG_01_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.0
+  },
+  {
+   "Key": "WG_01_03_4",
+   "GroupKey": "WG_01_03",
    "UnitKey": "70002_SwiftWolf",
-   "SpawnTime": 8.0,
-   "SpawnInterval": 1.6,
+   "SpawnTime": 7.9,
+   "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
+  },
+  {
+   "Key": "WG_01_03_5",
+   "GroupKey": "WG_01_03",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 6.6,
+   "SpawnInterval": 0.5,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 8.0
   },
   {
    "Key": "WG_01_04_1",
@@ -48,7 +129,8 @@
    "SpawnInterval": 2.04,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_04_2",
@@ -58,7 +140,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_05_1",
@@ -68,7 +151,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 11,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_05_2",
@@ -78,7 +162,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_05_3",
@@ -88,7 +173,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 0,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_05_4",
@@ -98,7 +184,8 @@
    "SpawnInterval": 6.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_06_1",
@@ -108,7 +195,8 @@
    "SpawnInterval": 1.96,
    "SpawnCount": 12,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_06_2",
@@ -118,7 +206,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_06_3",
@@ -128,7 +217,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_07_1",
@@ -138,7 +228,8 @@
    "SpawnInterval": 1.92,
    "SpawnCount": 13,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_07_2",
@@ -148,7 +239,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_07_3",
@@ -158,7 +250,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_08_1",
@@ -168,7 +261,8 @@
    "SpawnInterval": 1.88,
    "SpawnCount": 14,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_08_2",
@@ -178,7 +272,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_08_3",
@@ -188,7 +283,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_09_1",
@@ -198,7 +294,8 @@
    "SpawnInterval": 1.84,
    "SpawnCount": 15,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_09_2",
@@ -208,7 +305,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 4,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_09_3",
@@ -218,7 +316,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_10_1",
@@ -228,7 +327,8 @@
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_10_2",
@@ -238,7 +338,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 9,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_01_10_3",
@@ -248,47 +349,129 @@
    "SpawnInterval": 2.5,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_01_1",
    "GroupKey": "WG_02_01",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.16,
-   "SpawnCount": 7,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 11.0
+  },
+  {
+   "Key": "WG_02_01_2",
+   "GroupKey": "WG_02_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 4.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 8.0
+  },
+  {
+   "Key": "WG_02_01_3",
+   "GroupKey": "WG_02_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.0
   },
   {
    "Key": "WG_02_02_1",
    "GroupKey": "WG_02_02",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.12,
-   "SpawnCount": 8,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 11.0
+  },
+  {
+   "Key": "WG_02_02_2",
+   "GroupKey": "WG_02_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 3.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 8.0
+  },
+  {
+   "Key": "WG_02_02_3",
+   "GroupKey": "WG_02_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.0
   },
   {
    "Key": "WG_02_03_1",
    "GroupKey": "WG_02_03",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.08,
-   "SpawnCount": 9,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 11.0
   },
   {
    "Key": "WG_02_03_2",
    "GroupKey": "WG_02_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 3.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 8.0
+  },
+  {
+   "Key": "WG_02_03_3",
+   "GroupKey": "WG_02_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.0
+  },
+  {
+   "Key": "WG_02_03_4",
+   "GroupKey": "WG_02_03",
    "UnitKey": "70002_SwiftWolf",
-   "SpawnTime": 8.0,
-   "SpawnInterval": 1.6,
+   "SpawnTime": 7.9,
+   "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
+  },
+  {
+   "Key": "WG_02_03_5",
+   "GroupKey": "WG_02_03",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 6.6,
+   "SpawnInterval": 0.5,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 8.0
   },
   {
    "Key": "WG_02_04_1",
@@ -298,7 +481,8 @@
    "SpawnInterval": 2.04,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_04_2",
@@ -308,7 +492,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_05_1",
@@ -318,7 +503,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 11,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_05_2",
@@ -328,7 +514,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_05_3",
@@ -338,7 +525,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 0,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_05_4",
@@ -348,7 +536,8 @@
    "SpawnInterval": 6.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_06_1",
@@ -358,7 +547,8 @@
    "SpawnInterval": 1.96,
    "SpawnCount": 12,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_06_2",
@@ -368,7 +558,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_06_3",
@@ -378,7 +569,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_07_1",
@@ -388,7 +580,8 @@
    "SpawnInterval": 1.92,
    "SpawnCount": 13,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_07_2",
@@ -398,7 +591,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_07_3",
@@ -408,7 +602,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_08_1",
@@ -418,7 +613,8 @@
    "SpawnInterval": 1.88,
    "SpawnCount": 14,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_08_2",
@@ -428,7 +624,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_08_3",
@@ -438,7 +635,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_09_1",
@@ -448,7 +646,8 @@
    "SpawnInterval": 1.84,
    "SpawnCount": 15,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_09_2",
@@ -458,7 +657,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 4,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_09_3",
@@ -468,7 +668,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_10_1",
@@ -478,7 +679,8 @@
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_10_2",
@@ -488,7 +690,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 9,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_10_3",
@@ -498,7 +701,8 @@
    "SpawnInterval": 2.5,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_11_1",
@@ -508,7 +712,8 @@
    "SpawnInterval": 1.76,
    "SpawnCount": 17,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_11_2",
@@ -518,7 +723,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 5,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_11_3",
@@ -528,7 +734,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_12_1",
@@ -538,7 +745,8 @@
    "SpawnInterval": 1.72,
    "SpawnCount": 18,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_12_2",
@@ -548,7 +756,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 5,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_12_3",
@@ -558,7 +767,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_13_1",
@@ -568,7 +778,8 @@
    "SpawnInterval": 1.68,
    "SpawnCount": 19,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_13_2",
@@ -578,7 +789,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 6,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_13_3",
@@ -588,7 +800,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_14_1",
@@ -598,7 +811,8 @@
    "SpawnInterval": 1.64,
    "SpawnCount": 20,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_14_2",
@@ -608,7 +822,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 6,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_14_3",
@@ -618,7 +833,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_15_1",
@@ -628,7 +844,8 @@
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_15_2",
@@ -638,7 +855,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 11,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_02_15_3",
@@ -648,47 +866,129 @@
    "SpawnInterval": 2.5,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_01_1",
    "GroupKey": "WG_03_01",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.16,
-   "SpawnCount": 7,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 7.5
+  },
+  {
+   "Key": "WG_03_01_2",
+   "GroupKey": "WG_03_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 4.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.5
+  },
+  {
+   "Key": "WG_03_01_3",
+   "GroupKey": "WG_03_01",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 3.5
   },
   {
    "Key": "WG_03_02_1",
    "GroupKey": "WG_03_02",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.12,
-   "SpawnCount": 8,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 7.5
+  },
+  {
+   "Key": "WG_03_02_2",
+   "GroupKey": "WG_03_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 3.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.5
+  },
+  {
+   "Key": "WG_03_02_3",
+   "GroupKey": "WG_03_02",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 3.5
   },
   {
    "Key": "WG_03_03_1",
    "GroupKey": "WG_03_03",
    "UnitKey": "70001_Wolf",
-   "SpawnTime": 1.0,
-   "SpawnInterval": 2.08,
-   "SpawnCount": 9,
+   "SpawnTime": 0.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 7.5
   },
   {
    "Key": "WG_03_03_2",
    "GroupKey": "WG_03_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 3.5,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.5
+  },
+  {
+   "Key": "WG_03_03_3",
+   "GroupKey": "WG_03_03",
+   "UnitKey": "70001_Wolf",
+   "SpawnTime": 7.0,
+   "SpawnInterval": 0.45,
+   "SpawnCount": 3,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 3.5
+  },
+  {
+   "Key": "WG_03_03_4",
+   "GroupKey": "WG_03_03",
    "UnitKey": "70002_SwiftWolf",
-   "SpawnTime": 8.0,
-   "SpawnInterval": 1.6,
+   "SpawnTime": 7.9,
+   "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
+  },
+  {
+   "Key": "WG_03_03_5",
+   "GroupKey": "WG_03_03",
+   "UnitKey": "70003_ArmorWolf",
+   "SpawnTime": 6.6,
+   "SpawnInterval": 0.5,
+   "SpawnCount": 2,
+   "HpMag": 10000,
+   "AtkMag": 10000,
+   "RushDist": 5.5
   },
   {
    "Key": "WG_03_04_1",
@@ -698,7 +998,8 @@
    "SpawnInterval": 2.04,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_04_2",
@@ -708,7 +1009,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_05_1",
@@ -718,7 +1020,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 11,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_05_2",
@@ -728,7 +1031,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_05_3",
@@ -738,7 +1042,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 0,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_05_4",
@@ -748,7 +1053,8 @@
    "SpawnInterval": 6.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_06_1",
@@ -758,7 +1064,8 @@
    "SpawnInterval": 1.96,
    "SpawnCount": 12,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_06_2",
@@ -768,7 +1075,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_06_3",
@@ -778,7 +1086,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_07_1",
@@ -788,7 +1097,8 @@
    "SpawnInterval": 1.92,
    "SpawnCount": 13,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_07_2",
@@ -798,7 +1108,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_07_3",
@@ -808,7 +1119,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_08_1",
@@ -818,7 +1130,8 @@
    "SpawnInterval": 1.88,
    "SpawnCount": 14,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_08_2",
@@ -828,7 +1141,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_08_3",
@@ -838,7 +1152,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_09_1",
@@ -848,7 +1163,8 @@
    "SpawnInterval": 1.84,
    "SpawnCount": 15,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_09_2",
@@ -858,7 +1174,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 4,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_09_3",
@@ -868,7 +1185,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_10_1",
@@ -878,7 +1196,8 @@
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_10_2",
@@ -888,7 +1207,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 9,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_10_3",
@@ -898,7 +1218,8 @@
    "SpawnInterval": 2.5,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_11_1",
@@ -908,7 +1229,8 @@
    "SpawnInterval": 1.76,
    "SpawnCount": 17,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_11_2",
@@ -918,7 +1240,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 5,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_11_3",
@@ -928,7 +1251,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_12_1",
@@ -938,7 +1262,8 @@
    "SpawnInterval": 1.72,
    "SpawnCount": 18,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_12_2",
@@ -948,7 +1273,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 5,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_12_3",
@@ -958,7 +1284,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_13_1",
@@ -968,7 +1295,8 @@
    "SpawnInterval": 1.68,
    "SpawnCount": 19,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_13_2",
@@ -978,7 +1306,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 6,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_13_3",
@@ -988,7 +1317,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_14_1",
@@ -998,7 +1328,8 @@
    "SpawnInterval": 1.64,
    "SpawnCount": 20,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_14_2",
@@ -1008,7 +1339,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 6,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_14_3",
@@ -1018,7 +1350,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_15_1",
@@ -1028,7 +1361,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 21,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_15_2",
@@ -1038,7 +1372,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 7,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_15_3",
@@ -1048,7 +1383,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 4,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_15_4",
@@ -1058,7 +1394,8 @@
    "SpawnInterval": 6.0,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_16_1",
@@ -1068,7 +1405,8 @@
    "SpawnInterval": 1.56,
    "SpawnCount": 22,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_16_2",
@@ -1078,7 +1416,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 7,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_16_3",
@@ -1088,7 +1427,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 4,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_17_1",
@@ -1098,7 +1438,8 @@
    "SpawnInterval": 1.52,
    "SpawnCount": 23,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_17_2",
@@ -1108,7 +1449,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 8,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_17_3",
@@ -1118,7 +1460,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 4,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_18_1",
@@ -1128,7 +1471,8 @@
    "SpawnInterval": 1.48,
    "SpawnCount": 24,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_18_2",
@@ -1138,7 +1482,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 8,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_18_3",
@@ -1148,7 +1493,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 5,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_19_1",
@@ -1158,7 +1504,8 @@
    "SpawnInterval": 1.44,
    "SpawnCount": 25,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_19_2",
@@ -1168,7 +1515,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 9,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_19_3",
@@ -1178,7 +1526,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 5,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_20_1",
@@ -1188,7 +1537,8 @@
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_20_2",
@@ -1198,7 +1548,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 12,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_20_3",
@@ -1208,7 +1559,8 @@
    "SpawnInterval": 2.5,
    "SpawnCount": 4,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_20_4",
@@ -1218,7 +1570,8 @@
    "SpawnInterval": 8.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_21_1",
@@ -1228,7 +1581,8 @@
    "SpawnInterval": 1.36,
    "SpawnCount": 27,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_21_2",
@@ -1238,7 +1592,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_21_3",
@@ -1248,7 +1603,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 6,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_22_1",
@@ -1258,7 +1614,8 @@
    "SpawnInterval": 1.32,
    "SpawnCount": 28,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_22_2",
@@ -1268,7 +1625,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_22_3",
@@ -1278,7 +1636,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 6,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_23_1",
@@ -1288,7 +1647,8 @@
    "SpawnInterval": 1.28,
    "SpawnCount": 28,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_23_2",
@@ -1298,7 +1658,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_23_3",
@@ -1308,7 +1669,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 6,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_24_1",
@@ -1318,7 +1680,8 @@
    "SpawnInterval": 1.24,
    "SpawnCount": 28,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_24_2",
@@ -1328,7 +1691,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_24_3",
@@ -1338,7 +1702,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 7,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_25_1",
@@ -1348,7 +1713,8 @@
    "SpawnInterval": 1.2,
    "SpawnCount": 28,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_25_2",
@@ -1358,7 +1724,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_25_3",
@@ -1368,7 +1735,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 7,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_25_4",
@@ -1378,7 +1746,8 @@
    "SpawnInterval": 6.0,
    "SpawnCount": 3,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_26_1",
@@ -1388,7 +1757,8 @@
    "SpawnInterval": 1.16,
    "SpawnCount": 28,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_26_2",
@@ -1398,7 +1768,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_26_3",
@@ -1408,7 +1779,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 7,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_27_1",
@@ -1418,7 +1790,8 @@
    "SpawnInterval": 1.12,
    "SpawnCount": 28,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_27_2",
@@ -1428,7 +1801,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_27_3",
@@ -1438,7 +1812,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 8,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_28_1",
@@ -1448,7 +1823,8 @@
    "SpawnInterval": 1.08,
    "SpawnCount": 28,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_28_2",
@@ -1458,7 +1834,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_28_3",
@@ -1468,7 +1845,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 8,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_29_1",
@@ -1478,7 +1856,8 @@
    "SpawnInterval": 1.04,
    "SpawnCount": 28,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_29_2",
@@ -1488,7 +1867,8 @@
    "SpawnInterval": 1.6,
    "SpawnCount": 10,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_29_3",
@@ -1498,7 +1878,8 @@
    "SpawnInterval": 3.0,
    "SpawnCount": 8,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_30_1",
@@ -1508,7 +1889,8 @@
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_30_2",
@@ -1518,7 +1900,8 @@
    "SpawnInterval": 2.0,
    "SpawnCount": 16,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_30_3",
@@ -1528,7 +1911,8 @@
    "SpawnInterval": 2.5,
    "SpawnCount": 5,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   },
   {
    "Key": "WG_03_30_4",
@@ -1538,7 +1922,8 @@
    "SpawnInterval": 8.0,
    "SpawnCount": 2,
    "HpMag": 10000,
-   "AtkMag": 10000
+   "AtkMag": 10000,
+   "RushDist": 0.0
   }
  ]
 }

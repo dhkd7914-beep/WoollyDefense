@@ -116,6 +116,14 @@ namespace WoollyDefense.Battle
             SyncToRun();
         }
 
+        void FireMinionEvent(string trigger, Enemy hit)
+        {
+            foreach (var minion in Minions)
+                if (SlotBlock[minion.Slot] <= 0f)
+                    foreach (var skill in minion.Skills)
+                        if (skill.Trigger == trigger) Fire(skill, hit);
+        }
+
         void OnBasicImpact(Projectile p, Enemy target)
         {
             if (p.NoTriggers || target == null) return;
@@ -127,7 +135,11 @@ namespace WoollyDefense.Battle
             else if (p.Src.Minion != null)
             {
                 foreach (var si in p.Src.Minion.Skills.ToList())
-                    if (si.Trigger == "OnAttack" || si.Trigger == "OnHit") Fire(si, target);
+                    if ((si.Trigger == "OnAttack" || si.Trigger == "OnHit") && si.Timer <= 0f)
+                    {
+                        Fire(si, target);
+                        si.Timer = si.S.Cooltime;
+                    }
             }
         }
 
@@ -178,12 +190,14 @@ namespace WoollyDefense.Battle
             si.Activations++;
             var a = AttackerFor(si);
             int n = Mathf.Max(1, si.S.TargetCount);
+            Vector2 aim = a.Pos;
             switch (si.TargetType)
             {
                 case "FrontEnemy":
                 {
                     var list = FrontEnemies(n, a.Pos, 0f);
                     if (list.Count == 0) return;
+                    aim = list[0].Pos;
                     for (int i = 0; i < n; i++) LaunchSkill(si, a, list[i % list.Count], i);
                     break;
                 }
@@ -192,12 +206,38 @@ namespace WoollyDefense.Battle
                     var cand = Enemies.Where(Targetable).ToList();
                     Rng.Shuffle(cand);
                     if (cand.Count == 0) return;
+                    aim = cand[0].Pos;
                     for (int i = 0; i < Mathf.Min(n, cand.Count); i++) LaunchSkill(si, a, cand[i], i);
+                    break;
+                }
+                case "SecondEnemy":
+                case "BounceEnemy":
+                {
+                    if (hit == null) return;
+                    bool bounce = si.TargetType == "BounceEnemy";
+                    var origin = bounce ? hit.Pos : a.Pos;
+                    float range = bounce ? 3f : MinionRange(si.Minion);
+                    Enemy other = null;
+                    float nearest = range * range;
+                    foreach (var candidate in Enemies)
+                    {
+                        float distance = (candidate.Pos - origin).sqrMagnitude;
+                        if (candidate != hit && Targetable(candidate) && distance <= nearest)
+                        {
+                            other = candidate;
+                            nearest = distance;
+                        }
+                    }
+                    if (other == null) return;
+                    aim = other.Pos;
+                    a.Pos = origin;
+                    LaunchSkill(si, a, other, 0);
                     break;
                 }
                 case "HitTarget":
                 {
                     if (hit == null) return;
+                    aim = hit.Pos;
                     LaunchSkill(si, a, hit, 0);
                     if (si.Pj != null && si.Pj.ProjectileMoveType == "Fixed" && n > 1)
                     {
@@ -211,6 +251,7 @@ namespace WoollyDefense.Battle
                 case "NearEnemy":
                 {
                     var c = hit != null ? hit.Pos : FrontBarricadeCenter();
+                    aim = c;
                     Emit(FxKind.Shockwave, c, 0f, 0, si.Pj != null ? si.Pj.Key : "PJ_Shockwave", MaxRadius(si));
                     ApplyEffects(si, a, c, null);
                     break;
@@ -225,15 +266,34 @@ namespace WoollyDefense.Battle
             if (si.Minion != null)
             {
                 if (si.Minion.SkillAnim <= 0f)
-                    Emit(FxKind.MinionSkill, si.Minion.Pos, 0f, si.Minion.Slot, si.Minion.Tag);
+                    Events.Add(new BattleEvent { Kind = FxKind.MinionSkill, Pos = si.Minion.Pos, SrcPos = aim, EntityId = si.Minion.Slot, Key = si.Minion.Tag });
                 si.Minion.SkillAnim = 0.45f;
             }
             else if (si.HeroOwned) Hero.AbilityAnim = 0.45f;
+            // 플레이어 기술이 실제로 발동 — 뷰가 이름 · 주인을 띄운다 (효과 · 피해는 위에서 이미 처리됨)
+            if (si.Enemy == null && (si.Minion != null || si.HeroOwned))
+                Events.Add(new BattleEvent { Kind = FxKind.SkillProc, Pos = a.Pos, Key = si.S.Key, Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
         }
 
         void LaunchSkill(SkillInst si, Attacker a, Enemy target, int index)
         {
             if (si.Pj == null) { ApplyEffects(si, a, target.Pos, target); return; }
+            if (si.Pj.Key == "PJ_PrismBeam")
+            {
+                Vector2 dir = (target.Pos - a.Pos).normalized;
+                float length = si.Pj.MaxDistance / 10000f;
+                foreach (var enemy in Enemies)
+                {
+                    Vector2 offset = enemy.Pos - a.Pos;
+                    float along = Vector2.Dot(offset, dir);
+                    if (Targetable(enemy) && along >= 0f && along <= length &&
+                        (offset - along * dir).sqrMagnitude <= 0.25f)
+                        ApplyEffects(si, a, enemy.Pos, enemy);
+                }
+                Events.Add(new BattleEvent { Kind = FxKind.Hit, Key = si.Pj.Key, SrcPos = a.Pos,
+                    Pos = a.Pos + dir * length, Source = BattleEvent.SourceOf(a) });
+                return;
+            }
             var p = NewProjectile(si.Pj, a, target, si);
             if (p.Move == "Fixed")
             {
@@ -275,23 +335,42 @@ namespace WoollyDefense.Battle
                         bool canCrit = fx.SkillEffectType == "Damage";
                         if (r > 0f)
                         {
-                            foreach (var e in EnemiesInRadius(center, r)) DealDamage(e, raw, a, canCrit, false, si.S.Key);
+                            int hits = 0;
+                            foreach (var e in EnemiesInRadius(center, r)) if (DealDamage(e, raw, a, canCrit, false, si.S.Key) > 0f) hits++;
                             Emit(FxKind.Explosion, center, 0f, 0, si.Pj != null ? si.Pj.Key : "PJ_Explosion", r);
+                            EmitMultiHit(center, hits, r, si.S.Key, a);
                         }
                         else if (target != null && !target.Dead) DealDamage(target, raw, a, canCrit, false, si.S.Key);
                         break;
                     }
+                    case "GainAttack":
+                        if (a.Minion != null) a.Minion.KillAttackBonus += fx.Value / 10000f;
+                        break;
+                    case "TrueDamage":
+                        DealDamage(target, fx.Value, a, false, true, si.S.Key);
+                        break;
+                    case "Pull":
+                        if (target == null || target.Dead || target.IsBoss || target.InQueue) break;
+                        target.KnockFromDist = target.Dist;
+                        target.KnockToDist = Mathf.Max(target.Dist, Mathf.Min(FrontDist(FindBlock(target)), target.Dist + fx.Value / 10000f));
+                        target.KnockTime = 0f;
+                        target.KnockDur = 0.25f;
+                        break;
                     case "Heal":
                     {
                         float amt = fx.ValueRefType == "Flat" ? fx.Value : Run.HeroMaxHp * fx.Value / 10000f;
+                        float before = Run.HeroHp;
                         Run.HealHero(amt);
-                        Emit(FxKind.Heal, Hero.Pos + new Vector2(0f, 1.4f), amt, 0, "hero");
+                        float restored = Run.HeroHp - before;
+                        if (restored > 0f)
+                            Events.Add(new BattleEvent { Kind = FxKind.Heal, Pos = Hero.Pos + Vector2.up * 1.4f,
+                                Value = restored, Key = "hero", Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
                         break;
                     }
                     case "Repair":
                     {
                         float amt = fx.ValueRefType == "Flat" ? fx.Value : Barricades[0].Max * fx.Value / 10000f;
-                        RepairMain(amt * Run.RepairMul, si.HeroOwned && si.Trigger != "OnRepair");
+                        RepairMain(amt * Run.RepairMul, si.HeroOwned && si.Trigger != "OnRepair", a);
                         break;
                     }
                     case "ApplyBuff":
@@ -501,7 +580,11 @@ namespace WoollyDefense.Battle
                                 if (!p.Pierce || --p.PierceLeft <= 0) p.Done = true;
                             }
                             if (!p.Done && (p.Traveled >= p.MaxDist || !Map.Bounds.Contains(p.Pos))) p.Done = true;
-                            if (p.Done) Release(p);
+                            if (p.Done)
+                            {
+                                Release(p);
+                                if (p.Pierce) EmitMultiHit(p.Pos, p.HitIds.Count, 0f, p.Skill?.S.Key, p.Src);
+                            }
                             break;
                         }
                     }
@@ -510,10 +593,27 @@ namespace WoollyDefense.Battle
             }
         }
 
+        /// <summary>이번 웨이브에서 미니언 한 번의 공격이 가장 많이 맞힌 수와 그 미니언 이름 (웨이브 결과 기록 칩).</summary>
+        public int BestMinionHitCount { get; private set; }
+        public string BestMinionName { get; private set; }
+
+        /// <summary>한 번의 공격이 2마리 이상에 피해를 줬으면 알린다 (플레이어 쪽만, 실제 맞은 수 그대로).</summary>
+        void EmitMultiHit(Vector2 pos, int hits, float radius, string skillKey, Attacker a)
+        {
+            if (hits < 2 || a.EnemyOwner != null) return;
+            if (a.Minion != null && hits > BestMinionHitCount)
+            {
+                BestMinionHitCount = hits;
+                BestMinionName = a.Minion.Data.Name;
+            }
+            Events.Add(new BattleEvent { Kind = FxKind.MultiHit, Pos = pos, Value = hits, Radius = radius, Key = skillKey, Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
+        }
+
         void Impact(Projectile p, Enemy enemy, Vector2 pos)
         {
             Release(p);
-            Events.Add(new BattleEvent { Kind = FxKind.Hit, Pos = pos, Key = p.Def.Key, Radius = p.Area, Value = p.Scale });
+            Events.Add(new BattleEvent { Kind = FxKind.Hit, Pos = pos, Key = p.Def.Key, Radius = p.Area, Value = p.Scale, EntityId = enemy != null ? enemy.Id : 0,
+                                         Source = BattleEvent.SourceOf(p.Src), SrcPos = p.Origin });
             if (p.Skill != null)
             {
                 ApplyEffects(p.Skill, p.Src, pos, enemy);
@@ -522,9 +622,24 @@ namespace WoollyDefense.Battle
             float raw = p.Src.Atk * p.Mul;
             if (p.Area > 0f)
             {
-                foreach (var e in EnemiesInRadius(pos, p.Area)) DealDamage(e, raw, p.Src, true, false);
+                int hits = 0;
+                foreach (var e in EnemiesInRadius(pos, p.Area)) if (DealDamage(e, raw, p.Src, true, false) > 0f) hits++;
+                EmitMultiHit(pos, hits, p.Area, null, p.Src);
             }
-            else if (enemy != null && !enemy.Dead) DealDamage(enemy, raw, p.Src, true, false);
+            else if (enemy != null && !enemy.Dead)
+            {
+                float before = enemy.Hp;
+                DealDamage(enemy, raw, p.Src, true, false);
+                if (p.Src.IsHero && p.Def.Key == "PJ_BloodDagger")
+                {
+                    float hp = Run.HeroHp;
+                    Run.HealHero((before - enemy.Hp) * Hero.AbilityLevel.Value / 10000f);
+                    if (Run.HeroHp > hp && Hero.AbilityAnim <= 0f) Hero.AbilityAnim = 0.45f;
+                    if (Run.HeroHp > hp)
+                        Events.Add(new BattleEvent { Kind = FxKind.Heal, Pos = Hero.Pos, SrcPos = enemy.Pos,
+                            Source = 1, Key = "hero", Value = Run.HeroHp - hp });
+                }
+            }
             OnBasicImpact(p, enemy);
         }
     }

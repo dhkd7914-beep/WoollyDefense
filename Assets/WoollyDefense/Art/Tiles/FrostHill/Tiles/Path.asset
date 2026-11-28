@@ -19,3 +19,4 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 455ff243f4bc13b45bc57cfbfddf43fc, type: 3}
   - {fileID: 21300000, guid: 12d7ee80954c0b8438ddbc6eb5af0f4a, type: 3}
   VariantEvery: 3
+  PathEdges: {fileID: 2800000, guid: 8b39fb733f004b8aad2b4c3d3cbe93c1, type: 3}

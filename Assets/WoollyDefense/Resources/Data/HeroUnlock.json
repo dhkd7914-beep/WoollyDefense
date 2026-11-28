@@ -23,6 +23,30 @@
    "ConditionKey": "S_02",
    "MaterialKey": "HeroShard_10003_Carpenter",
    "MaterialValue": 30
+  },
+  {
+   "Key": "Unlock_10004_MeeNecro",
+   "HeroKey": "10004_MeeNecro",
+   "UnlockType": "Default",
+   "ConditionKey": "",
+   "MaterialKey": "",
+   "MaterialValue": 0
+  },
+  {
+   "Key": "Unlock_10005_BlackMeadow",
+   "HeroKey": "10005_BlackMeadow",
+   "UnlockType": "Default",
+   "ConditionKey": "",
+   "MaterialKey": "",
+   "MaterialValue": 0
+  },
+  {
+   "Key": "Unlock_10006_MeeSnow",
+   "HeroKey": "10006_MeeSnow",
+   "UnlockType": "Default",
+   "ConditionKey": "",
+   "MaterialKey": "",
+   "MaterialValue": 0
   }
  ]
 }

@@ -454,9 +454,9 @@ namespace WoollyDefense.View
             yield return Tap("미니언", bottomFirst: true);
             Shot("minion_tab");
             yield return Settle();
-            int ml = Outgame.MinionLevel("20001_SwordSheep");
+            int ml = Outgame.MinionLevel("10201_SwordLam");
             yield return Tap("레벨업", required: false);
-            Expect(Outgame.MinionLevel("20001_SwordSheep") > ml, "미니언 레벨업");
+            Expect(Outgame.MinionLevel("10201_SwordLam") > ml, "미니언 레벨업");
 
             // 특성
             yield return Tap("특성", bottomFirst: true);
@@ -658,7 +658,7 @@ namespace WoollyDefense.View
                 {
                     // 칸 초과 강제: 서로 머지되지 않게 타입 · 성급을 섞어 8칸을 채운 뒤 하나 더
                     injected = true;
-                    string[] keys = { "20001_SwordSheep", "20002_BowSheep", "20003_GunSheep", "20004_MedicSheep" };
+                    string[] keys = { "10201_SwordLam", "10102_BowLam", "20003_GunSheep", "10104_MedicLam" };
                     var order = new List<(string, int)>();
                     for (int st = 3; st >= 1; st--) foreach (var k in keys) order.Add((k, st));
                     foreach (var (k, st) in order)
@@ -673,7 +673,7 @@ namespace WoollyDefense.View
                 }
                 if (rc.CanNextDay && injected && tag == "stage2" && rc.S.Day == 2 && overflows == 1)
                 {
-                    rc.DebugSummon("20002_BowSheep", 4);
+                    rc.DebugSummon("10102_BowLam", 4);
                     yield return Wait(0.3f);
                     Expect(rc.Overflow != null, "두 번째 칸 초과 (판매 경로)");
                     continue;

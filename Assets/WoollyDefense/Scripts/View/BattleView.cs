@@ -40,6 +40,10 @@ namespace WoollyDefense.View
         public Action ReleasePress;
         public Action<int> SlotTapped;
         public Action<string, string> BossAppear;                    // unitKey, 이름
+        /// <summary>웨이브를 끝낸 마지막 처치 (월드 위치, 보스 여부) — InGameScreen 이 결과 로그 · 다음날 버튼 쪽으로 시선을 잇는다.</summary>
+        public Action<Vector2, bool> FinalKill;
+        /// <summary>검증용 — 화면에서 일어난 일을 순서대로 남긴다 (TempoCapture). 평소에는 null.</summary>
+        public static Action<string> Trace;
 
         /// <summary>QA 봇이 길게 누르기를 흉내 낼 때 (실제 포인터가 눌려 있지 않아도 놓지 않음).</summary>
         public static bool SimulatedHold;
@@ -55,6 +59,11 @@ namespace WoollyDefense.View
             public SpriteRenderer Plate, Minion, Shadow, Block, Ring, Glow, Plus;
             public RunMinion Shown;
             public float Pop, MergeFlash;
+            public RunMinion FirstAction;
+            public bool HasAim, AimLeft;
+            public float Landing;
+            /// <summary>합성 재료가 날아오는 동안 보여 줄 예전 성급 (0 = 없음) — 도착 프레임에 풀린다.</summary>
+            public int HoldStar;
             public Vector2 Pos;
         }
 
@@ -65,6 +74,7 @@ namespace WoollyDefense.View
             public float Dying = -1f;
             public Enemy E;
             public float Bob;
+            public float DustT;
         }
 
         class BarV
@@ -72,7 +82,21 @@ namespace WoollyDefense.View
             public GameObject Go;
             public SpriteRenderer Body, HpBg, HpFill, Crack;
             public float Shake;
+            // 위기 (저체력 진입 → 기울며 삐걱) · 회복 (수리로 벗어남 → 다시 서며 맞물림)
+            public bool Init, Crisis;
+            public float Tilt, TiltVel, CrisisAt = -99f;
         }
+
+        // 위기 구간: 33% 아래로 들어가면 시작, 42% 이상으로 수리돼야 끝 (경계에서 오가며 반복되지 않게).
+        // 42% = 늑대 한 번 물기(2~3%) · 목수 양 수리 한 번(4%)보다 넓고, 목수 양 수리 2~3번이면 벗어나는 폭.
+        const float CrisisIn = 0.34f, CrisisOut = 0.42f, CrisisTilt = 7f;
+        float _viewTime;
+        BattleWorld _lastWorld;
+        bool _firstHitShown;
+        float _lastRepairAt = -99f;
+        int _lastRepairSrc;
+        readonly Dictionary<string, float> _procShown = new Dictionary<string, float>();
+        readonly Dictionary<int, float> _multiShown = new Dictionary<int, float>();
 
         class FxV
         {
@@ -88,6 +112,7 @@ namespace WoollyDefense.View
         readonly SlotV[] _slots;
         readonly Dictionary<int, UnitV> _enemies = new Dictionary<int, UnitV>();
         readonly List<UnitV> _dying = new List<UnitV>();
+        readonly List<SpriteRenderer> _soulBodies = new List<SpriteRenderer>();
         readonly List<BarV> _bars = new List<BarV>();
         readonly Dictionary<int, SpriteRenderer> _proj = new Dictionary<int, SpriteRenderer>();
         readonly List<FxV> _fx = new List<FxV>();
@@ -96,6 +121,8 @@ namespace WoollyDefense.View
         /// <summary>전투 맵 타일맵 (Resources/Map/&lt;Key&gt;.prefab). 없으면 예전 한 장짜리 배경을 쓴다.</summary>
         GameObject _mapGo;
         bool TileMap => _mapGo != null;
+        readonly Dictionary<int, SpriteRenderer> _shotWakes = new Dictionary<int, SpriteRenderer>();
+        readonly List<int> _expiredProjectiles = new List<int>();
         readonly HashSet<int> _seenProj = new HashSet<int>();
         float _spawnWarn;
         public bool ReplaceMode;
@@ -219,6 +246,22 @@ namespace WoollyDefense.View
             if (prefab == null) return;
             _mapGo = UnityEngine.Object.Instantiate(prefab, Root.transform);
             _mapGo.name = "Map";
+            var decor = MapBaker.Layer(_mapGo, MapBaker.Deco);
+            if (decor != null)
+            {
+                foreach (var cell in decor.cellBounds.allPositionsWithin)
+                {
+                    var prop = decor.GetTile(cell);
+                    if (prop == null || prop.name.Contains("Den") || prop.name.Contains("Fence") ||
+                        prop.name.Contains("Plaza")) continue;
+                    var offset = (Vector2)decor.GetCellCenterWorld(cell) - map.Barricade;
+                    if (offset.sqrMagnitude > 16f * map.CellSize * map.CellSize) continue;
+                    decor.RemoveTileFlags(cell, TileFlags.LockColor);
+                    var tint = decor.GetColor(cell);
+                    tint.a *= 0.68f;
+                    decor.SetColor(cell, tint);
+                }
+            }
             var marks = MapBaker.Layer(_mapGo, MapBaker.Markers);
             if (marks != null)
             {
@@ -245,6 +288,9 @@ namespace WoollyDefense.View
 
         public void Update(float dt)
         {
+            _viewTime += dt;
+            BeginWaveIfNew();
+            AdvanceMerges(dt);
             HandleEvents();
             // 늑대가 나오기 1초 전부터 길 입구에 빨간 화살표
             if (W != null && !W.IsBossWave && !W.Ended && W.NextSpawnIn <= 1f && Time.unscaledTime - _spawnWarn > 1.6f)
@@ -259,6 +305,7 @@ namespace WoollyDefense.View
             _visibleOutcome = outcome;
             SyncHero(dt);
             SyncSlots(dt);
+            SyncSoulSummons();
             SyncBarricades(dt);
             SyncEnemies(dt);
             SyncProjectiles();
@@ -284,6 +331,31 @@ namespace WoollyDefense.View
             if (skill > 0f) return SpriteLib.UnitPose(key, SpriteLib.Pose.Skill, (int)((1f - skill / 0.45f) * 4));
             if (attack > 0f) return SpriteLib.UnitPose(key, SpriteLib.Pose.Attack, (int)((1f - attack / 0.2f) * 4));
             return SpriteLib.UnitPose(key, SpriteLib.Pose.Idle, (int)((_motionTime + idleOffset) * 5f) % 4);
+        }
+
+        void SyncSoulSummons()
+        {
+            int count = W?.SoulSummons.Count ?? 0;
+            while (_soulBodies.Count > count)
+            {
+                int last = _soulBodies.Count - 1;
+                Return(_soulBodies[last]);
+                _soulBodies.RemoveAt(last);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                if (i == _soulBodies.Count) _soulBodies.Add(Rent(null, SortFx));
+                var spirit = W.SoulSummons[i];
+                var unit = spirit.Unit;
+                var body = _soulBodies[i];
+                body.sprite = CurrentPose(unit.Data.UnitKey, unit.AttackAnim, unit.SkillAnim,
+                    Mathf.Max(0f, 0.35f - (W.Time - spirit.Born)), i * 0.13f);
+                body.transform.position = unit.Pos;
+                body.transform.localScale = Vector3.one * MinionVisual;
+                body.sortingOrder = Order(unit.Pos.y);
+                body.flipX = !spirit.FacingLeft;
+                body.color = new Color(0.84f, 0.7f, 1f, Mathf.Min(0.9f, spirit.Remaining * 2f));
+            }
         }
 
         void SyncHero(float dt)
@@ -320,6 +392,7 @@ namespace WoollyDefense.View
                 if (m != sv.Shown)
                 {
                     sv.Shown = m;
+                    sv.HasAim = false;
                     if (m != null) sv.Pop = 0.35f;
                 }
                 sv.Pop = Mathf.Max(0f, sv.Pop - dt);
@@ -331,14 +404,19 @@ namespace WoollyDefense.View
                 sv.Shadow.enabled = has;
                 if (has)
                 {
-                    float sc = RunState.StarScale(m.Star) * m.Def.Scale * MinionVisual;
+                    // 합성 재료가 날아오는 동안은 예전 성급 크기 그대로 — 도착 프레임(ShowPromotion)에 착지 · 성급 변화
+                    if (sv.HoldStar > 0) sv.Pop = 0f;
+                    float sc = RunState.StarScale(sv.HoldStar > 0 ? sv.HoldStar : m.Star) * m.Def.Scale * MinionVisual;
                     float attack = 0f, skill = 0f;
                     if (W != null)
                         foreach (var mu in W.Minions)
                             if (mu.Slot == i) { attack = mu.AttackAnim; skill = mu.SkillAnim; break; }
                     sv.Minion.sprite = CurrentPose(m.UnitKey, attack, skill, sv.Pop, i * 0.13f);
                     sv.Minion.transform.localScale = Vector3.one * sc;
-                    sv.Minion.flipX = sv.Pos.x < 0f;
+                    sv.Landing = Mathf.Max(0f, sv.Landing - dt);
+                    float lift = Mathf.Sin(Mathf.PI * sv.Landing / 0.28f) * 0.46f;
+                    sv.Minion.transform.position = sv.Pos + Vector2.up * lift;
+                    sv.Minion.flipX = sv.HasAim ? sv.AimLeft : sv.Pos.x < 0f;
                     sv.Minion.sortingOrder = Order(sv.Pos.y);
                 }
                 bool blocked = W != null && W.IsSlotBlocked(i) && has;
@@ -354,6 +432,9 @@ namespace WoollyDefense.View
                 else sv.Ring.color = new Color(1f, 0.9f, 0.3f);
                 var gc = sv.Glow.color;
                 gc.a = Mathf.Max(sv.MergeFlash / 0.6f, 0f) * 0.9f;
+                // 승급하고 아직 첫 행동 전인 양 — 전투 중에는 발밑이 은은하게 깜빡여 눈으로 따라갈 수 있게
+                if (has && sv.FirstAction == m && sv.HoldStar == 0 && W != null && !W.Ended)
+                    gc.a = Mathf.Max(gc.a, 0.22f + 0.14f * Mathf.Sin(_viewTime * 6f));
                 sv.Glow.color = gc;
             }
         }
@@ -402,9 +483,12 @@ namespace WoollyDefense.View
                 float shake = 0f;
                 if (W != null && i < W.Barricades.Count && W.Barricades[i].HitFlash > 0f) shake = 0.04f;
                 bv.Shake = Mathf.Max(0f, bv.Shake - dt);
+                UpdateCrisis(bv, pos, r, alive, dt);
                 float pop = bv.Shake > 0f ? 1f + bv.Shake : 1f;
                 bv.Go.transform.position = new Vector3(pos.x + Mathf.Sin(Time.time * 60f) * shake, y, 0f);
-                bv.Body.transform.localRotation = Quaternion.Euler(0f, 0f, across ? 90f : 0f);
+                // 위기 중에는 기운 채로 바람에 조금씩 흔들린다 (소리는 진입할 때 한 번만)
+                float sway = bv.Crisis ? Mathf.Sin(_viewTime * 2.3f) * 1.2f : 0f;
+                bv.Body.transform.localRotation = Quaternion.Euler(0f, 0f, (across ? 90f : 0f) + bv.Tilt + sway);
                 // 타일 한 칸 폭에 맞춘다 (원본 울타리 시안 2.7m)
                 float wScale = TileMap ? S.Map.CellSize * 1.12f / 2.7f : 1f;
                 bv.Body.transform.localScale = new Vector3((i == 0 ? 1f : 0.85f) * wScale, TileMap ? 0.75f : 1f, 1f) * pop;
@@ -436,7 +520,7 @@ namespace WoollyDefense.View
                         var body = new GameObject("Body");
                         body.transform.SetParent(uv.Go.transform, false);
                         uv.Body = body.AddComponent<SpriteRenderer>();
-                        uv.Body.sprite = SpriteLib.Unit(e.Def.Key);
+                        uv.Body.sprite = SpriteLib.UnitPose(e.Def.Key, SpriteLib.Pose.Idle, 0);
                         uv.HpBg = MakeSr("HpBg", SpriteLib.White, SortFx - 40);
                         uv.HpFill = MakeSr("HpFill", SpriteLib.White, SortFx - 39);
                         uv.HpBg.transform.SetParent(uv.Go.transform, true);
@@ -463,18 +547,32 @@ namespace WoollyDefense.View
                     continue;
                 }
                 bool walking = !e.InQueue && !e.Stopped && e.KnockDur <= 0f;
-                uv.Bob += dt * (walking ? 12f : 3f);
+                bool rushing = walking && e.Rushing;
+                uv.Bob += dt * (walking ? (rushing ? 22f : 12f) : 3f);
+                bool attacking = e.AttackAnim > 0f && !e.Stopped;
+                int frame = attacking ? (int)((1f - e.AttackAnim / 0.25f) * 4f)
+                    : walking ? ((int)(uv.Bob * 0.5f) & 3) : 0;
+                uv.Body.sprite = SpriteLib.UnitPose(e.Def.Key,
+                    attacking ? SpriteLib.Pose.Attack : SpriteLib.Pose.Idle, frame);
                 float baseScale = e.Def.Scale * (e.IsBoss ? 1.6f : 1f);
                 float atk = e.AttackAnim > 0f ? Mathf.Sin(e.AttackAnim / 0.25f * Mathf.PI) : 0f;
                 float hop = walking ? Mathf.Abs(Mathf.Sin(uv.Bob)) * 0.08f : 0f;
                 uv.Go.transform.position = new Vector3(e.Pos.x, e.Pos.y - atk * 0.12f, 0f);
                 uv.Body.transform.localPosition = new Vector3(0f, hop, 0f);
-                float lean = walking ? Mathf.Sin(uv.Bob) * (e.IsBoss ? 2f : 4f) : 0f;
+                float lean = walking ? Mathf.Sin(uv.Bob) * (e.IsBoss ? 2f : rushing ? 8f : 4f) : 0f;
                 uv.Body.transform.localRotation = Quaternion.Euler(0f, 0f, lean);
                 uv.Body.transform.localScale = new Vector3(baseScale * (1f + atk * 0.08f), baseScale * (1f - atk * 0.05f), 1f);
                 // 가로로 걷는 구간에서는 걷는 쪽을 보게 뒤집는다 (후퇴 중엔 반대)
                 var heading = W.Map.Tangent(e.Dist) * (e.Retreating ? -1f : 1f);
                 if (Mathf.Abs(heading.x) > 0.5f) uv.Body.flipX = heading.x > 0f;
+                // 등장 돌진 — 굴에서 달려 나오는 동안 발밑 흙먼지 (튀어나오는 게 아니라 달려오는 게 보이게)
+                if (rushing && (uv.DustT -= dt) <= 0f)
+                {
+                    uv.DustT = 0.06f;
+                    var dust = SpawnSprite(SpriteLib.Fx("Glow"), e.Pos + new Vector2(UnityEngine.Random.Range(-0.18f, 0.18f), 0.05f), 0.32f, 0.3f, 0.8f,
+                        -heading * 0.8f + Vector2.up * 0.3f, new Color(0.78f, 0.66f, 0.5f, 0.6f), false);
+                    dust.sortingOrder = Order(e.Pos.y) - 2;
+                }
                 uv.Body.sortingOrder = Order(e.Pos.y);
                 Color tint = Color.white;
                 bool controlled = false;
@@ -515,6 +613,7 @@ namespace WoollyDefense.View
                 var uv = _dying[i];
                 uv.Dying -= dt;
                 float k = Mathf.Clamp01(uv.Dying / 0.35f);
+                uv.Body.sprite = SpriteLib.UnitPose(uv.E.Def.Key, SpriteLib.Pose.Defeat, (int)((1f - k) * 4f));
                 uv.Body.color = new Color(1f, 1f, 1f, k);
                 uv.Body.transform.localScale *= 1f - dt * 1.5f;
                 uv.HpBg.enabled = uv.HpFill.enabled = false;
@@ -526,6 +625,32 @@ namespace WoollyDefense.View
                     UnityEngine.Object.Destroy(uv.Go);
                     _dying.RemoveAt(i);
                 }
+            }
+        }
+
+        static string ShotAccent(string key)
+        {
+            switch (key)
+            {
+                case "PJ_Bullet":
+                case "PJ_Meteor": return "ImpactSpark";
+                case "PJ_FrostShard":
+                case "PJ_Ice": return "ImpactCrystal";
+                case "PJ_MagicOrb":
+                case "PJ_SoulOrb":
+                case "PJ_Illusion": return "ImpactArcane";
+                default: return "ImpactSteel";
+            }
+        }
+
+        static Color ShotTint(string accent)
+        {
+            switch (accent)
+            {
+                case "ImpactSpark": return new Color(1f, 0.70f, 0.28f);
+                case "ImpactCrystal": return new Color(0.45f, 0.88f, 1f);
+                case "ImpactArcane": return new Color(0.84f, 0.52f, 1f);
+                default: return new Color(0.78f, 0.94f, 0.85f);
             }
         }
 
@@ -542,6 +667,23 @@ namespace WoollyDefense.View
                     {
                         sr = Rent(SpriteLib.Fx(p.Def.Key) ?? SpriteLib.Fx("Glow"), SortFx);
                         _proj[p.Id] = sr;
+                        if (p.Src.Minion != null && p.Src.Minion.Slot >= 0 && p.Src.Minion.Slot < _slots.Length)
+                        {
+                            var sourceSlot = _slots[p.Src.Minion.Slot];
+                            if (sourceSlot.FirstAction == p.Src.Minion.Data && !HighlightsSupport(p.Src.Minion.Tag))
+                            {
+                                var tip = p.Origin + p.Dir * 0.25f;
+                                SpawnSprite(SpriteLib.Fx("Glow"), tip, 0.13f, 0.6f, 0.18f,
+                                    Vector2.zero, RoleColor(p.Src.Minion.Tag), false);
+                            }
+                            sourceSlot.HasAim = true;
+                            sourceSlot.AimLeft = p.Dir.x > 0f;
+                        }
+                        var accent = ShotAccent(p.Def.Key);
+                        var wake = Rent(SpriteLib.Fx("ShotWake"), SortFx - 1);
+                        wake.color = ShotTint(accent);
+                        _shotWakes.Add(p.Id, wake);
+                        PlayCast(accent, p.Origin, 0.14f, 0.68f * p.Scale);
                     }
                     var pos = p.Pos;
                     var dir = p.Dir;
@@ -550,6 +692,7 @@ namespace WoollyDefense.View
                         float total = Mathf.Max(0.5f, (p.TargetPos - p.Origin).magnitude);
                         float k = Mathf.Clamp01(p.Traveled / total);
                         pos += new Vector2(0f, Mathf.Sin(k * Mathf.PI) * total * 0.25f);
+                        dir = (dir + Vector2.up * (0.25f * Mathf.PI * Mathf.Cos(k * Mathf.PI))).normalized;
                         sr.transform.rotation = Quaternion.Euler(0f, 0f, -p.Life * 900f);
                     }
                     else
@@ -558,13 +701,45 @@ namespace WoollyDefense.View
                         sr.transform.rotation = Quaternion.Euler(0f, 0f, ang);
                     }
                     sr.transform.position = pos;
-                    float s = p.Def.Key == "PJ_MagicOrb" ? 0.75f : p.Def.Key.StartsWith("PJ_SwordWave") ? 1.2f : 1f;
+                    float s = p.Def.Key == "PJ_MagicOrb" ? 0.95f : p.Def.Key.StartsWith("PJ_SwordWave") ? 1.2f : 1f;
+                    if (p.Src.Minion != null)
+                        s *= 1.12f + 0.09f * (p.Src.Minion.Data.Star - 1);
+                    // 승급한 양의 첫 공격 — 탄을 키우고 꼬리를 남겨 그 양에서 늑대까지 눈으로 이어지게
+                    bool promotedShot = p.Src.Minion != null && !HighlightsSupport(p.Src.Minion.Tag) &&
+                        p.Src.Minion.Slot >= 0 && p.Src.Minion.Slot < _slots.Length &&
+                        _slots[p.Src.Minion.Slot].FirstAction == p.Src.Minion.Data;
+                    if (promotedShot)
+                    {
+                        s *= 1.45f;
+                        sr.color = RoleColor(p.Src.Minion.Tag);
+                    }
+                    else sr.color = Color.white;
                     sr.transform.localScale = Vector3.one * s * p.Scale;
+                    var wakeRenderer = _shotWakes[p.Id];
+                    float length = Mathf.Min(p.Traveled, Mathf.Clamp(p.Speed * 0.065f, 0.32f, 1.05f) * s * p.Scale);
+                    if (promotedShot)
+                    {
+                        wakeRenderer.color = RoleColor(p.Src.Minion.Tag);
+                        length = Mathf.Min(p.Traveled, length * 1.65f);
+                    }
+                    float heading = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+                    wakeRenderer.transform.SetPositionAndRotation(pos - dir * (length * 0.5f),
+                        Quaternion.Euler(0f, 0f, heading));
+                    wakeRenderer.transform.localScale = new Vector3(s * p.Scale, length / 0.64f, 1f);
                 }
             }
-            var dead = new List<int>();
-            foreach (var kv in _proj) if (!_seenProj.Contains(kv.Key)) dead.Add(kv.Key);
-            foreach (var id in dead) { Return(_proj[id]); _proj.Remove(id); }
+            _expiredProjectiles.Clear();
+            foreach (var kv in _proj) if (!_seenProj.Contains(kv.Key)) _expiredProjectiles.Add(kv.Key);
+            foreach (int id in _expiredProjectiles)
+            {
+                Return(_proj[id]);
+                _proj.Remove(id);
+                if (_shotWakes.TryGetValue(id, out var edge))
+                {
+                    Return(edge);
+                    _shotWakes.Remove(id);
+                }
+            }
         }
 
         // ------------------------------------------------------------------ events → fx
@@ -574,9 +749,11 @@ namespace WoollyDefense.View
             if (W == null) return;
             foreach (var ev in W.Events)
             {
+                bool featured = ShowFirstAction(ev);
                 switch (ev.Kind)
                 {
                     case FxKind.Damage:
+                        if (featured) break;   // 큰 숫자 · 선 · 고리는 ShowFirstAction 이 그렸다
                         if (ev.Key == "hero") { Sound.Play("Hurt", 0.6f, 0.25f); Haptics.Light(); }
                         else if (ev.Key != "burn") Sound.Play(ev.Crit ? "Crit" : "Hit", ev.Crit ? 0.6f : 0.35f, ev.Crit ? 0.08f : 0.06f);
                         if (ev.Key == "hero") FloatText?.Invoke(ev.Pos, "-" + ev.Value, new Color(1f, 0.35f, 0.3f), 15f);
@@ -586,11 +763,17 @@ namespace WoollyDefense.View
                             ev.Crit ? new Color(1f, 0.85f, 0.2f) : Color.white, ev.Crit ? 16f : 12f);
                         break;
                     case FxKind.Heal:
+                        if (featured) break;
                         if (ev.Key == "hero") FloatText?.Invoke(ev.Pos, "+" + Mathf.RoundToInt(ev.Value), new Color(0.45f, 1f, 0.5f), 14f);
                         Spawn("PJ_Heal", ev.Pos + new Vector2(0f, 0.6f), 0.5f, 0.6f, 1f, new Vector2(0f, 1f));
                         break;
                     case FxKind.Repair:
+                        if (ev.Source != 0) { _lastRepairAt = _viewTime; _lastRepairSrc = ev.Source; }
+                        if (featured) break;
                         FloatText?.Invoke(ev.Pos + new Vector2(0.6f, 0.9f), "+" + Mathf.RoundToInt(ev.Value), new Color(0.45f, 1f, 0.5f), 11f);
+                        if (ev.Key == "medic")
+                            SpawnSprite(SpriteLib.Fx("PJ_Heal"), ev.SrcPos + Vector2.up * 0.4f, 0.22f, 0.38f, 0.65f,
+                                (ev.Pos - ev.SrcPos) / 0.22f, RoleColor("Medic"), false);
                         if (ev.Key != "medic") Spawn("PJ_Heal", ev.Pos + new Vector2(0f, 0.5f), 0.6f, 0.7f, 1.2f, new Vector2(0f, 0.8f));
                         else Spawn("Glow", ev.Pos + new Vector2(0f, 0.3f), 0.35f, 0.5f, 0.9f, Vector2.zero, new Color(0.5f, 1f, 0.6f, 0.8f));
                         break;
@@ -648,11 +831,25 @@ namespace WoollyDefense.View
                         Sound.Play("Coin", 0.7f, 0.15f);
                         FloatText?.Invoke(ev.Pos, "양털 +" + ev.Value, new Color(1f, 0.85f, 0.3f), 13f);
                         break;
+                    case FxKind.SkillProc:
+                        ShowSkillProc(ev);
+                        break;
+                    case FxKind.MultiHit:
+                        ShowMultiHit(ev);
+                        break;
+                    case FxKind.FinalKill:
+                        ShowFinalKill(ev);
+                        break;
                     case FxKind.MinionSkill:
                         PlayMinionSkill(ev);
                         break;
+                    case FxKind.Ice:
+                        Spawn("PJ_Ice", ev.Pos + Vector2.up * 0.4f, 0.38f, 0.45f, ev.Radius * 1.5f, Vector2.zero);
+                        break;
                     case FxKind.Ability:
                         Sound.Play("HeroAbility", 0.88f, 0.18f, 0.015f);
+                        if (ev.Key == "SoulCall")
+                            Spawn("PJ_SoulOrb", ev.Pos + Vector2.up * 0.35f, 0.3f, 0.85f, 0.2f, Vector2.up * 0.4f);
                         if (ev.Key == "BarricadeRepair" && W.Barricades.Count > 0)
                             PlayCast("CarpenterRepair", W.Barricades[0].Pos + Vector2.up * 0.7f, 0.55f, 1.6f);
                         break;
@@ -671,7 +868,7 @@ namespace WoollyDefense.View
         void PlayMinionSkill(BattleEvent ev)
         {
             var pos = ev.Pos + Vector2.up * 0.65f;
-            var direction = (S.Map.Eval(0f) - ev.Pos).normalized;
+            var direction = (ev.SrcPos - ev.Pos).normalized;
             string sprite;
             switch (ev.Key)
             {
@@ -680,7 +877,9 @@ namespace WoollyDefense.View
                 case "Gun": sprite = "PJ_SmallBlast"; break;
                 case "Medic": sprite = "PJ_Heal"; break;
                 case "Mage": sprite = "PJ_MagicOrb"; break;
-                default: return;
+                default:
+                    PlayCast(ev.Key, pos, 0.32f, 1.15f);
+                    return;
             }
             var mark = SpawnSprite(SpriteLib.Fx(sprite), pos, 0.26f, 0.4f, 0.75f,
                 direction * 0.8f, Color.white, false);
@@ -692,6 +891,13 @@ namespace WoollyDefense.View
         {
             switch (ev.Key)
             {
+                case "PJ_BloodDagger":
+                    Spawn("PJ_BloodDagger", ev.Pos + Vector2.up * 0.45f, 0.16f, 0.8f, 1.3f, Vector2.zero);
+                    break;
+                case "PJ_PrismBeam":
+                    SpawnLine(ev.SrcPos, ev.Pos, new Color(0.58f, 0.84f, 1f), 0.24f, 0.16f);
+                    SpawnLine(ev.SrcPos, ev.Pos, Color.white, 0.14f, 0.06f);
+                    break;
                 case "PJ_Lightning":
                 {
                     var s = Spawn("PJ_Lightning", ev.Pos + new Vector2(0f, 0.8f), 0.25f, 1f, 1f, Vector2.zero);
@@ -718,9 +924,24 @@ namespace WoollyDefense.View
                     }
                     else Spawn("Hit", ev.Pos + new Vector2(0f, 0.4f), 0.15f, 0.3f, 0.6f, Vector2.zero);
                     break;
+                case "PJ_Arrow":
+                case "PJ_Bullet":
+                case "PJ_Hammer":
+                case "PJ_FrostShard":
+                case "PJ_SoulOrb":
+                case "PJ_SwordWave":
+                case "PJ_SwordWavePierce":
+                case "PJ_SwordWaveSkill":
                 case "PJ_MagicOrb":
-                    Spawn("Glow", ev.Pos + new Vector2(0f, 0.35f), 0.3f, 0.5f, Mathf.Max(1f, ev.Radius * 2f), Vector2.zero, new Color(0.8f, 0.5f, 1f, 0.8f));
+                {
+                    var frames = SpriteLib.CastFrames(ShotAccent(ev.Key));
+                    var direction = (ev.Pos - ev.SrcPos).normalized;
+                    float size = Mathf.Clamp(Mathf.Max(ev.Value, ev.Radius * 1.5f), 0.95f, 2.4f);
+                    var impact = SpawnSprite(frames[0], ev.Pos + Vector2.up * 0.35f, 0.24f,
+                        size, size, direction * 0.55f, Color.white, false, frames);
+                    impact.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f);
                     break;
+                }
                 case "PJ_ShieldBash":
                     Spawn("PJ_ShieldBash", ev.Pos + new Vector2(0f, 0.4f), 0.2f, 0.4f, 0.9f, Vector2.zero);
                     break;
@@ -736,13 +957,13 @@ namespace WoollyDefense.View
             return SpawnSprite(sprite, pos, dur, s0, s1, vel, color);
         }
 
-        SpriteRenderer SpawnSprite(Sprite sprite, Vector2 pos, float dur, float s0, float s1, Vector2 vel, Color? color = null, bool gravity = true, Sprite[] frames = null)
+        SpriteRenderer SpawnSprite(Sprite sprite, Vector2 pos, float dur, float s0, float s1, Vector2 vel, Color? color = null, bool gravity = true, Sprite[] frames = null, float delay = 0f)
         {
             var sr = Rent(sprite, SortFx + 1);
             sr.transform.position = pos;
             var c = color ?? Color.white;
-            sr.color = c;
-            _fx.Add(new FxV { Sr = sr, Life = 0f, Dur = dur, Scale0 = Vector3.one * s0, Scale1 = Vector3.one * s1, C0 = c, Vel = vel, Gravity = gravity, Frames = frames });
+            sr.color = delay > 0f ? Color.clear : c;
+            _fx.Add(new FxV { Sr = sr, Life = -delay, Dur = dur, Scale0 = Vector3.one * s0, Scale1 = Vector3.one * s1, C0 = c, Vel = vel, Gravity = gravity, Frames = frames });
             sr.transform.localScale = Vector3.one * s0;
             return sr;
         }
@@ -767,6 +988,7 @@ namespace WoollyDefense.View
             {
                 var f = _fx[i];
                 f.Life += dt;
+                if (f.Life < 0f) continue;
                 float k = Mathf.Clamp01(f.Life / f.Dur);
                 if (f.Frames != null) f.Sr.sprite = f.Frames[Mathf.Min((int)(k * f.Frames.Length), f.Frames.Length - 1)];
                 f.Sr.transform.localScale = Vector3.Lerp(f.Scale0, f.Scale1, 1f - (1f - k) * (1f - k));
@@ -784,8 +1006,54 @@ namespace WoollyDefense.View
         // ------------------------------------------------------------------ 연출 호출 (InGameScreen)
 
         /// <summary>머지 연출 — 재료 양들이 빛나며 결과 칸으로 모인 뒤 하얀 빛 + MERGE! (컨셉 기획서 p.25).</summary>
+        readonly HashSet<string> _firstSkills = new HashSet<string>();
+        readonly Queue<MergeInfo> _merges = new Queue<MergeInfo>();
+        float _mergeTime;
+
         public void PlayMerge(MergeInfo mi)
         {
+            if (mi.Result == null || mi.ResultSlot < 0 || mi.ResultSlot >= _slots.Length) return;
+            // 재료가 도착할 때까지 결과 칸은 예전 성급으로 보인다 (연쇄 머지면 한 단계씩)
+            var sv = _slots[mi.ResultSlot];
+            sv.HoldStar = sv.HoldStar > 0 ? Mathf.Max(1, sv.HoldStar - 1) : Mathf.Max(1, mi.Result.Star - 1);
+            _merges.Enqueue(mi);
+            Trace?.Invoke($"합성 시작 (칸 {mi.ResultSlot} · ★{sv.HoldStar} 보임)");
+            if (_merges.Count == 1) StartMerge(mi);
+        }
+
+        /// <summary>합성 재료가 결과 칸에 도착한 프레임 — 착지 · 성급 변화 · 효과음 · 진동을 한꺼번에.</summary>
+        void LandMerge(MergeInfo mi)
+        {
+            var sv = _slots[mi.ResultSlot];
+            int from = sv.HoldStar > 0 ? sv.HoldStar : Mathf.Max(1, mi.Result.Star - 1);
+            int to = Mathf.Min(from + 1, mi.Result.Star);
+            bool more = false;
+            foreach (var q in _merges) if (q.ResultSlot == mi.ResultSlot) more = true;
+            sv.HoldStar = more ? to : 0;
+            ShowPromotion(mi.ResultSlot, mi.Result, from, to);
+        }
+
+        /// <summary>지금 화면에 보이는 성급 (합성 재료가 날아오는 중이면 예전 성급) — 성급 뱃지용.</summary>
+        public int ShownStar(int slot)
+        {
+            var m = slot >= 0 && slot < _slots.Length ? S.Board.Slots[slot] : null;
+            if (m == null) return 0;
+            return _slots[slot].HoldStar > 0 ? _slots[slot].HoldStar : m.Star;
+        }
+
+        void AdvanceMerges(float dt)
+        {
+            if (_merges.Count == 0 || dt <= 0f) return;
+            _mergeTime -= dt;
+            if (_mergeTime > 0f) return;
+            var mi = _merges.Dequeue();
+            LandMerge(mi);
+            if (_merges.Count > 0) StartMerge(_merges.Peek());
+        }
+
+        void StartMerge(MergeInfo mi)
+        {
+            _mergeTime = 0.32f;
             if (mi.FromSlots != null && mi.Result != null && mi.ResultSlot >= 0 && mi.ResultSlot < _slots.Length)
             {
                 var target = _slots[mi.ResultSlot].Pos;
@@ -802,17 +1070,24 @@ namespace WoollyDefense.View
                     SpawnSprite(SpriteLib.Fx("Glow"), start + new Vector2(0f, 0.5f), 0.3f, 1.4f, 0.4f, Vector2.zero, new Color(1f, 1f, 0.6f, 0.8f), false);
                 }
             }
-            PlayMerge(mi.ResultSlot);
+
         }
 
-        public void PlayMerge(int slot)
+        public void ShowPromotion(int slot, RunMinion result) => ShowPromotion(slot, result, Mathf.Max(1, result.Star - 1), result.Star);
+
+        void ShowPromotion(int slot, RunMinion result, int fromStar, int toStar)
         {
             if (slot < 0 || slot >= _slots.Length) return;
             var sv = _slots[slot];
+            Trace?.Invoke($"합성 도착 · 착지 · ★{fromStar}→★{toStar} · 효과음");
+            if (S.Board.Slots[slot] == result) sv.FirstAction = result;
+            Sound.Play("Merge");
+            Haptics.Medium();
+            sv.Landing = 0.28f;
             sv.MergeFlash = 0.6f;
             sv.Pop = 0.35f;
             Spawn("PJ_ShieldBash", sv.Pos + new Vector2(0f, 0.6f), 0.45f, 0.4f, 2.6f, Vector2.zero, new Color(1f, 1f, 0.8f));
-            FloatText?.Invoke(sv.Pos + new Vector2(0f, 1.9f), $"★{Mathf.Max(1, (S.Board.Slots[slot]?.Star ?? 2) - 1)} → ★{S.Board.Slots[slot]?.Star ?? 2}", new Color(1f, 0.9f, 0.35f), 16f);
+            FloatText?.Invoke(sv.Pos + new Vector2(0f, 1.9f), $"★{fromStar} → ★{toStar}", new Color(1f, 0.9f, 0.35f), 16f);
         }
 
         public void PlaySummon(int slot)
@@ -820,8 +1095,350 @@ namespace WoollyDefense.View
             if (slot < 0 || slot >= _slots.Length) return;
             var sv = _slots[slot];
             sv.Pop = 0.35f;
+            var unit = S.Board.Slots[slot];
+            if (unit == null) return;
+            sv.Landing = 0.28f;
+            var count = S.Board.SameCount(unit);
+            var needed = MinionBoard.MergeNeeded(unit.Star);
+            string label = count > 1 && needed > 0 ? $"{unit.Name}  {count}/{needed}" : unit.Name;
+            FloatText?.Invoke(sv.Pos + Vector2.up * 1.7f, label, RoleColor(unit.Type.SkillTag), 13f);
             sv.MergeFlash = 0.4f;
             Spawn("Glow", sv.Pos + new Vector2(0f, 0.6f), 0.5f, 0.5f, 2.2f, Vector2.zero, new Color(1f, 1f, 0.7f, 0.9f));
+        }
+
+        /// <summary>
+        /// 미니언 역할 색 — 이름표 · 발사 섬광 · 첫 행동 강조 · 기술 이름이 이 색을 써서 '누가 했는지'를 잇는다.
+        /// 근접(울타리 앞)은 따뜻한 색, 원거리 물리는 초록 계열, 마법은 보라 · 파랑 계열, 회복 · 지원은 민트 · 분홍 · 흰색 계열.
+        /// </summary>
+        static Color RoleColor(string tag)
+        {
+            switch (tag)
+            {
+                // 근접
+                case "SwordLam": return new Color(1f, 0.89f, 0.55f);
+                case "MeeLam": return new Color(0.95f, 0.76f, 0.56f);
+                case "DancerLam": return new Color(1f, 0.64f, 0.8f);
+                case "TankLam": return new Color(0.62f, 0.8f, 1f);
+                case "BoomLam": return new Color(1f, 0.52f, 0.32f);
+                case "DarkLam": return new Color(0.76f, 0.56f, 0.96f);
+                case "ShadowLam": return new Color(0.66f, 0.68f, 0.86f);
+                case "PaladinLam": return new Color(1f, 0.96f, 0.68f);
+                // 원거리 물리
+                case "BowLam": return new Color(0.72f, 1f, 0.38f);
+                case "WindLam": return new Color(0.52f, 1f, 0.74f);
+                case "SlingLam": return new Color(0.86f, 0.96f, 0.44f);
+                case "DeliveryLam": return new Color(1f, 0.74f, 0.36f);
+                case "Gun": return new Color(1f, 0.65f, 0.28f);
+                // 마법
+                case "WizLam": return new Color(0.82f, 0.65f, 1f);
+                case "RobeLam": return new Color(0.66f, 0.74f, 1f);
+                case "WitchLam": return new Color(0.86f, 0.5f, 0.96f);
+                case "ArcLam": return new Color(0.55f, 0.86f, 1f);
+                case "GoddessLam": return new Color(1f, 0.9f, 0.96f);
+                // 회복 · 지원
+                case "MedicLam": return new Color(0.4f, 1f, 0.8f);
+                case "AngelLam": return new Color(0.94f, 0.98f, 1f);
+                case "IdolLam": return new Color(1f, 0.7f, 0.9f);
+                default: return new Color(1f, 0.89f, 0.55f);
+            }
+        }
+
+        /// <summary>
+        /// 첫 행동 강조 — (1) 승급한 양의 첫 유효 공격 · 수리 한 번, (2) 웨이브마다 첫 유효 타격 한 번 (선제 타격).
+        /// 그 양(영웅)에서 맞은 늑대(울타리)까지 빛줄기를 잇고, 대상에 고리, 큰 숫자, 주인 위에 이름을 띄운다.
+        /// 피해 · 발동은 시뮬레이션 그대로이고 여기서는 보여 주기만 한다. 숫자를 직접 그렸으면 true.
+        /// </summary>
+        static bool HighlightsSupport(string tag) =>
+            tag == "MedicLam" || tag == "DancerLam" || tag == "IdolLam";
+
+        bool ShowFirstAction(BattleEvent ev)
+        {
+            bool rally = ev.Kind == FxKind.SkillProc && ev.Key == "PS_IdolLam1";
+            if ((!rally && ev.Value <= 0f) || ev.Source == 0) return false;
+            bool damage = ev.Kind == FxKind.Damage && ev.EntityId > 0;
+            bool repair = ev.Kind == FxKind.Repair;
+            bool heal = ev.Kind == FxKind.Heal && ev.Key == "hero";
+            if (!damage && !repair && !heal && !rally) return false;
+            int slot = ev.SourceSlot;
+            var sv = slot >= 0 && slot < _slots.Length ? _slots[slot] : null;
+            var unit = sv != null ? S.Board.Slots[slot] : null;
+            bool promoted = unit != null && sv.FirstAction == unit && sv.HoldStar == 0;
+            if (unit != null && HighlightsSupport(unit.Type.SkillTag) && !heal && !rally) promoted = false;
+            bool opener = damage && !_firstHitShown && W != null;
+            if (!promoted && !opener) return false;
+            if (opener) _firstHitShown = true;
+            if (promoted) sv.FirstAction = null;
+
+            var color = unit != null ? RoleColor(unit.Type.SkillTag) : new Color(1f, 0.92f, 0.6f);
+            var from = sv != null ? sv.Pos + Vector2.up * 0.7f : ev.SrcPos;
+            // Damage 위치는 늑대 머리 위 1m — 고리는 몸통에
+            var to = damage ? ev.Pos - new Vector2(0f, 0.55f) : ev.Pos + new Vector2(0f, 0.45f);
+            if (heal || rally) to = W.Hero.Pos + Vector2.up * 0.65f;
+            if (promoted && rally)
+            {
+                foreach (var ally in W.Minions)
+                    SpawnSprite(SpriteLib.Fx("SelectRing"), ally.Pos, 0.32f, 0.4f, 1.05f,
+                        Vector2.zero, color, false, delay: 0.16f);
+            }
+            bool roleEffect = promoted && PlayPromotedImpact(unit.Type.SkillTag, from, to, color);
+            if (!roleEffect)
+            {
+                SpawnLine(from, to, color, promoted ? 0.5f : 0.38f, promoted ? 0.13f : 0.09f);
+                SpawnSprite(SpriteLib.Fx("Glow"), from, 0.16f, 0.5f, 0.25f, (to - from) / 0.16f, color, false);
+                SpawnSprite(SpriteLib.Fx("SelectRing"), to + new Vector2(0f, -0.1f), 0.42f, 0.55f, promoted ? 1.7f : 1.35f, Vector2.zero, color, false);
+                Spawn("Hit", to + new Vector2(0f, 0.2f), 0.22f, 0.5f, promoted ? 1.5f : 1.15f, Vector2.zero, color);
+            }
+            if (sv != null) sv.MergeFlash = Mathf.Max(sv.MergeFlash, 0.45f);
+            else Spawn("Glow", S.Map.Hero + new Vector2(0f, 0.9f), 0.3f, 0.6f, 1.8f, Vector2.zero, new Color(1f, 0.95f, 0.6f, 0.8f));
+
+            string who = unit != null ? (promoted ? $"★{unit.Star} {unit.Name}" : unit.Name) : SourceName(ev.Source) ?? "영웅";
+            string label = promoted ? (rally ? $"{who} 응원!" : heal ? $"{who} 치유!" : repair ? $"{who} 수리!" : $"{who}!") : $"{who} 선제 타격!";
+            FloatText?.Invoke(from + Vector2.up * 1.2f, label, color, promoted ? 16f : 14.5f);
+            if (damage) FloatText?.Invoke(ev.Pos, Mathf.RoundToInt(ev.Value) + (ev.Crit ? "!" : ""), promoted ? new Color(1f, 0.85f, 0.3f) : Color.white, promoted ? 19f : 15f);
+            else if (!rally) FloatText?.Invoke(ev.Pos + new Vector2(0.6f, 0.9f), "+" + Mathf.RoundToInt(ev.Value), new Color(0.45f, 1f, 0.5f), promoted ? 16f : 12f);
+            Sound.Play(promoted ? (repair || heal ? "Heal" : "Spotlight") : "Crit", promoted ? 0.75f : 0.5f, 0.1f);
+            if (promoted) Haptics.Light();
+            Trace?.Invoke(promoted ? $"승급 첫 행동 강조 ({who} → {(damage ? "늑대" : "울타리")})" : $"선제 타격 강조 ({who})");
+            return true;
+        }
+
+        bool PlayPromotedImpact(string tag, Vector2 from, Vector2 to, Color tint)
+        {
+            float angle = Mathf.Atan2(to.y - from.y, to.x - from.x) * Mathf.Rad2Deg;
+            string impact;
+            switch (tag)
+            {
+                case "BowLam": case "WindLam": case "SlingLam": impact = "ImpactSteel"; break;
+                case "Gun": case "DeliveryLam": case "BoomLam": impact = "ImpactSpark"; break;
+                case "RobeLam": case "GoddessLam": impact = "ImpactCrystal"; break;
+                case "WizLam": case "WitchLam": case "AngelLam": case "ArcLam": impact = "ImpactArcane"; break;
+                case "ShadowLam": case "TankLam": case "MeeLam": case "DarkLam": case "PaladinLam":
+                    impact = tag; break;
+                case "SwordLam": case "MedicLam": case "DancerLam": case "IdolLam": impact = null; break;
+                default: return false;
+            }
+            if (impact != null)
+            {
+                var direction = (to - from).normalized;
+                float length = tag == "WindLam" ? 1.25f : 0.8f;
+                SpawnLine(to - direction * length, to, tint, 0.18f, tag == "BowLam" ? 0.055f : 0.085f);
+                if (tag != "Gun") PlayCast(tag, from, 0.21f, 0.85f);
+                else SpawnSprite(SpriteLib.Fx("Glow"), from, 0.12f, 0.60f, 0.2f, Vector2.zero, tint, false);
+                PlayCast(impact, to, 0.27f, 1.35f);
+                return true;
+            }
+            bool healing = HighlightsSupport(tag);
+            PlayCast(tag, from, 0.21f, 1.05f);
+            float travel = healing ? 0.24f : 0.12f;
+            SpawnSprite(SpriteLib.Fx("Glow"), from, 0.14f, 0.55f, 0.16f, Vector2.zero, tint, false);
+            var flight = SpawnSprite(SpriteLib.Fx(healing ? "PJ_Heal" : "PJ_SwordWave"),
+                from, travel, healing ? 0.6f : 0.95f, healing ? 0.75f : 1.55f,
+                (to - from) / travel, tint, false);
+            if (!healing) flight.transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
+            SpawnSprite(SpriteLib.Fx(healing ? "SelectRing" : "PJ_SwordWaveSkill"),
+                to, healing ? 0.45f : 0.2f, 0.4f, healing ? 1.7f : 1.35f,
+                Vector2.zero, tint, false, delay: travel);
+            return true;
+        }
+
+        /// <summary>a → b 를 잇는 얇은 빛줄기 (월드 단위 폭) — 누가 누구를 쳤는지 잇는 선.</summary>
+        void SpawnLine(Vector2 a, Vector2 b, Color c, float dur, float width)
+        {
+            var d = b - a;
+            float len = d.magnitude;
+            if (len < 0.05f) return;
+            var sr = Rent(SpriteLib.White, SortFx + 3);
+            sr.transform.position = (a + b) * 0.5f;
+            sr.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            var c0 = new Color(c.r, c.g, c.b, 0.9f);
+            sr.color = c0;
+            var s0 = new Vector3(len, width, 1f);
+            sr.transform.localScale = s0;
+            _fx.Add(new FxV { Sr = sr, Life = 0f, Dur = dur, Scale0 = s0, Scale1 = new Vector3(len, width * 0.15f, 1f), C0 = c0, Vel = Vector2.zero, Gravity = false });
+        }
+
+        /// <summary>내가 고른 기술이 실제로 발동했을 때 — 주인 위에 기술 이름. 고른 뒤 첫 발동은 크게 + 고리 · 효과음, 그 뒤로는 작게 (기술마다 2.5초에 한 번).</summary>
+        void ShowSkillProc(BattleEvent ev)
+        {
+            if (string.IsNullOrEmpty(ev.Key) || !DB.Skills.TryGetValue(ev.Key, out var skill)) return;
+            if (!S.RunSkills.Contains(ev.Key)) { ShowInnateProc(ev, skill); return; }
+            bool first = _firstSkills.Remove(ev.Key);
+            if (!first && _procShown.TryGetValue(ev.Key, out var last) && _viewTime - last < 2.5f) return;
+            _procShown[ev.Key] = _viewTime;
+            string name = DB.Text(skill.NameKey, ev.Key);
+            int slot = ev.SourceSlot;
+            bool minion = slot >= 0 && slot < _slots.Length && S.Board.Slots[slot] != null;
+            var color = minion ? RoleColor(S.Board.Slots[slot].Type.SkillTag) : new Color(1f, 0.88f, 0.44f);
+            var at = minion ? _slots[slot].Pos + Vector2.up * 0.7f : ev.SrcPos;
+            FloatText?.Invoke(at + Vector2.up * (first ? 1.5f : 1.2f), first ? name + "!" : name, first ? new Color(1f, 0.88f, 0.44f) : color, first ? 15f : 12.5f);
+            if (first)
+            {
+                SpawnSprite(SpriteLib.Fx("SelectRing"), at - Vector2.up * 0.5f, 0.4f, 0.6f, 1.6f, Vector2.zero, new Color(1f, 0.88f, 0.44f), false);
+                Sound.Play("Spotlight", 0.6f, 0.15f);
+            }
+            Trace?.Invoke($"기술 발동 {name}{(first ? " (첫 발동)" : "")}");
+        }
+
+        readonly HashSet<string> _innateShown = new HashSet<string>();
+        float _innateLabelAt = -99f;
+
+        /// <summary>
+        /// 유닛 고유 기술 (UnitData.PassiveSkillList — Lam 로스터) 이 실제로 발동했을 때 — 그 양 위에 역할 색으로 기술 이름.
+        /// 웨이브마다 칸 · 기술별 첫 발동은 조금 크게 + 작은 고리, 그 뒤로는 같은 기술 3초에 한 번 · 화면 전체 0.35초에 한 번까지 (여러 마리가 겹쳐도 읽히게).
+        /// </summary>
+        void ShowInnateProc(BattleEvent ev, PassiveSkillRow skill)
+        {
+            int slot = ev.SourceSlot;
+            var unit = slot >= 0 && slot < _slots.Length ? S.Board.Slots[slot] : null;
+            if (unit == null || System.Array.IndexOf(unit.Def.PassiveSkillList, ev.Key) < 0) return;
+            bool first = _innateShown.Add(slot + "|" + ev.Key);
+            bool recent = _procShown.TryGetValue(ev.Key, out var last);
+            // 같은 기술을 같은 종류 양 여러 마리가 거의 동시에 쓰면 이름은 한 번만 (첫 발동이어도 0.6초 안이면 고리만)
+            if (first && recent && _viewTime - last < 0.6f)
+            {
+                SpawnSprite(SpriteLib.Fx("SelectRing"), _slots[slot].Pos + Vector2.up * 0.2f, 0.32f, 0.5f, 1.3f, Vector2.zero, RoleColor(unit.Type.SkillTag), false);
+                return;
+            }
+            if (!first && ((recent && _viewTime - last < 3f) || _viewTime - _innateLabelAt < 0.35f)) return;
+            _procShown[ev.Key] = _viewTime;
+            _innateLabelAt = _viewTime;
+            var color = RoleColor(unit.Type.SkillTag);
+            var at = _slots[slot].Pos + Vector2.up * 0.7f;
+            string name = DB.Text(skill.NameKey, ev.Key);
+            FloatText?.Invoke(at + Vector2.up * (first ? 1.4f : 1.15f), first ? name + "!" : name, color, first ? 13.5f : 12f);
+            if (first) SpawnSprite(SpriteLib.Fx("SelectRing"), at - Vector2.up * 0.5f, 0.32f, 0.5f, 1.3f, Vector2.zero, color, false);
+            Trace?.Invoke($"고유 기술 발동 {unit.Name} · {name}{(first ? " (웨이브 첫 발동)" : "")}");
+        }
+
+        /// <summary>한 번의 광역 · 관통이 여러 마리를 맞힘 — 실제로 맞은 수만 띄운다. 고르지 않은 기본 광역은 3마리부터, 같은 주인은 0.8초에 한 번.</summary>
+        void ShowMultiHit(BattleEvent ev)
+        {
+            int n = Mathf.RoundToInt(ev.Value);
+            bool chosen = !string.IsNullOrEmpty(ev.Key) && S.RunSkills.Contains(ev.Key);
+            bool pierce = ev.Radius <= 0f;
+            if (!chosen && !pierce && n < 3) return;
+            if (_multiShown.TryGetValue(ev.Source, out var last) && _viewTime - last < 0.8f && n < 4) return;
+            _multiShown[ev.Source] = _viewTime;
+            var color = n >= 3 ? new Color(1f, 0.85f, 0.3f) : new Color(0.85f, 0.95f, 1f);
+            FloatText?.Invoke(ev.Pos + new Vector2(0f, 1.3f), pierce ? $"관통 {n}마리!" : $"{n}마리 적중!", color, 13.5f + Mathf.Min(n, 6) * 0.6f);
+            if (!pierce && n >= 3)
+                Spawn("PJ_Shockwave", ev.Pos + new Vector2(0f, 0.3f), 0.35f, 0.4f, Mathf.Max(1.6f, ev.Radius * 2f + 0.4f), Vector2.zero, new Color(color.r, color.g, color.b, 0.6f));
+            Trace?.Invoke($"다중 적중 {n} ({(pierce ? "관통" : "광역")}{(chosen ? " · 고른 기술" : "")})");
+        }
+
+        /// <summary>웨이브를 끝낸 마지막 처치 — 일반 처치와 다른 금빛 고리 · 별 · 문구 · 효과음. 다음 입력은 늦추지 않는다 (종료 대기 0.9초 안에서 끝남).</summary>
+        void ShowFinalKill(BattleEvent ev)
+        {
+            bool boss = W != null && W.IsBossWave;
+            var p = ev.Pos + new Vector2(0f, 0.45f);
+            Spawn("PJ_Shockwave", p, 0.5f, 0.6f, 4.4f, Vector2.zero, new Color(1f, 0.88f, 0.4f, 0.85f));
+            Spawn("Glow", p, 0.45f, 0.9f, 3.2f, Vector2.zero, new Color(1f, 1f, 0.9f, 0.9f));
+            for (int k = 0; k < 8; k++)
+            {
+                float a = k / 8f * Mathf.PI * 2f;
+                SpawnSprite(SpriteLib.Icon("Star"), p, 0.55f, 0.32f, 0.12f, new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.8f + 0.6f) * 3.2f, new Color(1f, 0.9f, 0.4f), true);
+            }
+            FloatText?.Invoke(p + new Vector2(0f, 1.3f), boss ? "보스 처치!" : "마지막 늑대!", new Color(1f, 0.88f, 0.4f), 16f);
+            Sound.Play("FinalKill", 0.9f, 0.3f);
+            Haptics.Medium();
+            Trace?.Invoke("마지막 처치");
+            FinalKill?.Invoke(ev.Pos, boss);
+        }
+
+        /// <summary>
+        /// 울타리 위기 · 회복 — 33% 아래로 처음 들어가면 한 번 휘청하며 기울고 삐걱, 수리로 42% 이상이 되면 반대로 살짝 넘어갔다 다시 서며 맞물림.
+        /// 두 경계를 나눠 두어 체력이 경계를 오가도 반복되지 않는다 (진입은 1.5초에 한 번까지).
+        /// </summary>
+        void UpdateCrisis(BarV bv, Vector2 pos, float r, bool alive, float dt)
+        {
+            if (!bv.Init)
+            {
+                bv.Init = true;
+                bv.Crisis = alive && r < CrisisIn;
+                bv.Tilt = bv.Crisis ? CrisisTilt : 0f;
+            }
+            else if (!bv.Crisis && alive && r < CrisisIn && _viewTime - bv.CrisisAt > 1.5f)
+            {
+                bv.Crisis = true;
+                bv.CrisisAt = _viewTime;
+                bv.TiltVel += 160f;
+                Sound.Play("Creak", 0.85f, 0.4f);
+                Haptics.Light();
+                FloatText?.Invoke(pos + new Vector2(0f, 1.6f), "울타리가 기울었다!", new Color(1f, 0.62f, 0.3f), 13f);
+                Trace?.Invoke($"울타리 위기 진입 {r * 100f:0}%");
+            }
+            else if (bv.Crisis && (!alive || r >= CrisisOut))
+            {
+                bv.Crisis = false;
+                if (alive)
+                {
+                    bv.TiltVel -= 220f;
+                    bv.Shake = Mathf.Max(bv.Shake, 0.22f);
+                    Sound.Play("WoodLock", 0.9f, 0.3f);
+                    string who = _viewTime - _lastRepairAt < 1.2f ? SourceName(_lastRepairSrc) : null;
+                    FloatText?.Invoke(pos + new Vector2(0f, 1.6f), who != null ? $"{Josa.IGa(who)} 울타리를 살렸다!" : "울타리 복구!", new Color(0.55f, 1f, 0.6f), 13f);
+                    Spawn("Glow", pos + new Vector2(0f, 0.5f), 0.45f, 0.8f, 2.4f, Vector2.zero, new Color(0.6f, 1f, 0.6f, 0.8f));
+                    Trace?.Invoke($"울타리 회복 {r * 100f:0}% ({who ?? "이벤트 · 수리"})");
+                }
+                else { bv.Tilt = 0f; bv.TiltVel = 0f; }   // 무너짐은 기존 파괴 연출(파편 · 효과음 · 진동)이 맡는다
+            }
+            // 기울기 스프링 (뷰 시간 — 배속 · 일시 정지를 따른다)
+            float target = bv.Crisis ? CrisisTilt : 0f;
+            bv.TiltVel += (target - bv.Tilt) * 120f * dt;
+            bv.TiltVel *= Mathf.Exp(-9f * dt);
+            bv.Tilt += bv.TiltVel * dt;
+        }
+
+        string SourceName(int source)
+        {
+            if (source == 1) return DB.UnitName(S.HeroDef.Key);
+            int slot = source - 2;
+            if (source >= 2 && slot < _slots.Length && S.Board.Slots[slot] != null) return S.Board.Slots[slot].Name;
+            return null;
+        }
+
+        readonly HashSet<string> _skillsSeen = new HashSet<string>();
+        bool _skillsInit;
+
+        /// <summary>새 웨이브 — 선제 타격 · 발동 표시 간격을 다시 세고, 지난 웨이브 뒤에 고른 기술은 첫 발동을 크게 보여 줄 목록에 넣는다.</summary>
+        void BeginWaveIfNew()
+        {
+            if (W == null || W == _lastWorld) return;
+            _lastWorld = W;
+            _firstHitShown = false;
+            _procShown.Clear();
+            _multiShown.Clear();
+            _innateShown.Clear();
+            foreach (var k in S.RunSkills) if (_skillsSeen.Add(k) && _skillsInit) _firstSkills.Add(k);
+            _skillsInit = true;
+            Trace?.Invoke($"웨이브 시작 (늑대 {W.TotalEnemies}마리)");
+        }
+
+        public void ChoiceApplied(ChoiceRow card, Sprite icon, Vector2 origin)
+        {
+            if (!string.IsNullOrEmpty(card.SkillKey)) _firstSkills.Add(card.SkillKey);
+            if (card.TagTarget == "Hero")
+            {
+                var destination = S.Map.Hero + Vector2.up;
+                SpawnSprite(icon, origin, 0.28f, 0.8f, 0.45f, (destination - origin) / 0.28f, null, false);
+            }
+            foreach (int slot in S.Board.Order)
+            {
+                var unit = S.Board.Slots[slot];
+                if (unit == null || (unit.Type.SkillTag != card.TagTarget && card.TagTarget != "Minion")) continue;
+                var sv = _slots[slot];
+                var target = sv.Pos + Vector2.up * 0.7f;
+                const float travel = 0.28f;
+                SpawnSprite(icon, origin, travel, 0.8f, 0.45f, (target - origin) / travel, null, false);
+                sv.MergeFlash = 0.55f;
+            }
+        }
+
+        public bool MergeArriving(int slot)
+        {
+            foreach (var merge in _merges)
+                if (merge.ResultSlot == slot) return true;
+            return false;
         }
 
         public Vector2 SlotWorld(int slot) => _slots[slot].Pos;

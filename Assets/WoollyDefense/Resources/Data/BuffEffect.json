@@ -610,6 +610,58 @@
    "BuffEffectIcon": "_Atlas_Buff@StatUp",
    "BuffEffectName": "Name_BE_Run_MageAmp",
    "BuffEffectDesc": "Desc_BE_Run_MageAmp"
+  },
+  {
+   "Key": "BE_IdolAttack",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "Attack",
+   "StatModifierType": "Rate",
+   "Value": 1500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@Paralyze",
+   "BuffEffectName": "Name_BE_IdolAttack",
+   "BuffEffectDesc": "Desc_BE_IdolAttack"
+  },
+  {
+   "Key": "BE_IdolSpeed",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "AttackSpeed",
+   "StatModifierType": "Rate",
+   "Value": 1500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@Paralyze",
+   "BuffEffectName": "Name_BE_IdolSpeed",
+   "BuffEffectDesc": "Desc_BE_IdolSpeed"
+  },
+  {
+   "Key": "BE_IdolAttackMinion",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "MinionAttack",
+   "StatModifierType": "Rate",
+   "Value": 1500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@Paralyze",
+   "BuffEffectName": "Name_BE_IdolAttack",
+   "BuffEffectDesc": "Desc_BE_IdolAttack"
+  },
+  {
+   "Key": "BE_IdolSpeedMinion",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "MinionAttackSpeed",
+   "StatModifierType": "Rate",
+   "Value": 1500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@Paralyze",
+   "BuffEffectName": "Name_BE_IdolSpeed",
+   "BuffEffectDesc": "Desc_BE_IdolSpeed"
   }
  ]
 }

@@ -85,6 +85,7 @@ namespace WoollyDefense.Run
         /// <summary>상태가 바뀔 때마다 (UI 갱신용).</summary>
         public event Action Changed;
         public event Action<MergeInfo> Merged;
+        public event Action<int, RunMinion> Promoted;
         public event Action<RunMinion, int> Summoned;
         public event Action<string> Flash;        // "fail" / "great" / "boss" / "hurt"
         public event Action<string> StatPing;     // "hp-" "hp+" "atk+" "coin-" "coin+" "minion"
@@ -355,7 +356,7 @@ namespace WoollyDefense.Run
                             card.Text = card.Text.Replace("{Minion}", Rt.Ally(up.Name));
                             card.Chip("blue", "Star", $"{up.Name} {up.Star}성 승급");
                         }
-                        Summoned?.Invoke(up, S.Board.SlotOf(up));
+                        if (merges.Count == 0) Promoted?.Invoke(S.Board.SlotOf(up), up);
                         HandleMerges(merges);
                     }
                     break;
@@ -413,7 +414,7 @@ namespace WoollyDefense.Run
                 Raise();
                 return;
             }
-            if (slot >= 0) Summoned?.Invoke(S.Board.Slots[slot] ?? m, slot);
+            if (res == SummonOutcome.Placed) Summoned?.Invoke(m, slot);
             HandleMerges(merges);
             StatPing?.Invoke("minion");
         }
@@ -482,7 +483,7 @@ namespace WoollyDefense.Run
             var merges = new List<MergeInfo>();
             S.Board.Replace(slot, Overflow.NewMinion, merges);
             Log.Add(LogStyle.Normal, LogBadge.None, $"{Rt.Ally(old.Name)} {old.Star}성 대신 {Josa.IGa(Rt.Ally(Overflow.NewMinion.Name))} 자리를 지킵니다.").Chip("", "Coin", $"양털 +{v}");
-            Summoned?.Invoke(S.Board.Slots[slot] ?? Overflow.NewMinion, slot);
+            if (merges.Count == 0) Summoned?.Invoke(Overflow.NewMinion, slot);
             Overflow = null;
             HandleMerges(merges);
             Proceed();
@@ -711,7 +712,9 @@ namespace WoollyDefense.Run
             switch (w.Outcome)
             {
                 case BattleOutcome.Cleared:
-                    Log.Add(LogStyle.Normal, LogBadge.Clear, w.IsBossWave ? $"{Josa.EulReul(Rt.Threat(TodayBoss()?.Name ?? "보스"))} 쓰러뜨렸습니다!" : "늑대 무리를 막아냈습니다!");
+                    var clearCard = Log.Add(LogStyle.Normal, LogBadge.Clear, w.IsBossWave ? $"{Josa.EulReul(Rt.Threat(TodayBoss()?.Name ?? "보스"))} 쓰러뜨렸습니다!" : "늑대 무리를 막아냈습니다!");
+                    if (w.BestMinionHitCount >= 2)
+                        clearCard.Chip("blue", "Sword", $"{w.BestMinionName} · 한 공격으로 {w.BestMinionHitCount}마리 명중");
                     break;
                 case BattleOutcome.Timeout:
                 {

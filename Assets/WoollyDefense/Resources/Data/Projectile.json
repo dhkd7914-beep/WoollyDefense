@@ -175,6 +175,83 @@
    "PenetrationCount": 0,
    "PrefabPath": "Projectile/PJ_Shockwave",
    "HitParticleKey": "FX_Hit_Shockwave"
+  },
+  {
+   "Key": "PJ_SupportPlane",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 120000,
+   "Radius": 0,
+   "MaxDistance": 130000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_SupportPlane",
+   "HitParticleKey": "PJ_SupportPlane"
+  },
+  {
+   "Key": "PJ_Meteor",
+   "ProjectileMoveType": "Arc",
+   "ProjectileHitType": "Single",
+   "Speed": 120000,
+   "Radius": 0,
+   "MaxDistance": 130000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_Meteor",
+   "HitParticleKey": "PJ_Meteor"
+  },
+  {
+   "Key": "PJ_PrismBeam",
+   "ProjectileMoveType": "Instant",
+   "ProjectileHitType": "Single",
+   "Speed": 120000,
+   "Radius": 0,
+   "MaxDistance": 130000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_PrismBeam",
+   "HitParticleKey": "PJ_PrismBeam"
+  },
+  {
+   "Key": "PJ_PaladinDash",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 180000,
+   "Radius": 0,
+   "MaxDistance": 130000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_PaladinDash",
+   "HitParticleKey": "PJ_PaladinDash"
+  },
+  {
+   "Key": "PJ_SoulOrb",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 152000,
+   "Radius": 0,
+   "MaxDistance": 80000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_SoulOrb",
+   "HitParticleKey": "PJ_SoulOrb"
+  },
+  {
+   "Key": "PJ_BloodDagger",
+   "ProjectileMoveType": "Instant",
+   "ProjectileHitType": "Single",
+   "Speed": 0,
+   "Radius": 0,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_BloodDagger",
+   "HitParticleKey": "PJ_BloodDagger"
+  },
+  {
+   "Key": "PJ_FrostShard",
+   "ProjectileMoveType": "Homing",
+   "ProjectileHitType": "Single",
+   "Speed": 152000,
+   "Radius": 0,
+   "MaxDistance": 80000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Sprites/FX/PJ_FrostShard",
+   "HitParticleKey": "PJ_FrostShard"
   }
  ]
 }

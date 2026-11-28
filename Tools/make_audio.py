@@ -234,10 +234,43 @@ def bgm_boss():
     save('Bgm_Boss', b[:n] + l[:n] + d[:n] * 0.68, 0.52)
 
 
+def sfx_tempo():
+    """초반 전투 연출 (2026-11-28) — 기존 효과음 난수를 건드리지 않도록 따로 만든다."""
+    r2 = np.random.default_rng(28)
+    def nz(dur, color=0.0):
+        n = r2.uniform(-1, 1, int(SR * dur))
+        if color > 0:
+            y = np.zeros_like(n)
+            for i in range(1, len(n)):
+                y[i] = color * y[i - 1] + (1 - color) * n[i]
+            n = y / (np.max(np.abs(y)) + 1e-9)
+        return n
+    # 울타리가 기울 때 — 낮게 끌리는 나무 삐걱임 (음높이가 흔들리는 톱니파 + 마찰 잡음)
+    dur = 0.5
+    t = t_(dur)
+    wob = 150 + 35 * np.sin(2 * np.pi * 7 * t) + np.linspace(0, -40, len(t))
+    creak = np.sin(2 * np.pi * np.cumsum(wob) / SR)
+    creak = np.sign(creak) * np.abs(creak) ** 0.4 * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 23 * t)))
+    save('Creak', mix((env(creak, a=0.03, d=0.45), 0), (env(nz(dur, 0.85), a=0.05, d=0.4) * 0.35, 0)), 0.55)
+    # 울타리가 다시 설 때 — 나무가 맞물리는 '딱 · 딱' + 짧게 오르는 음
+    knock = lambda f: mix((env(osc((f, f * 0.7), 0.06, 'tri'), a=0.001, d=0.055), 0), (env(nz(0.03, 0.4), d=0.025) * 0.5, 0))
+    save('WoodLock', mix((knock(420), 0), (knock(520), 0.09), (env(osc((note('E5'), note('A5')), 0.16, 'tri'), d=0.15) * 0.5, 0.14)), 0.6)
+    # 웨이브를 끝내는 마지막 처치 — 묵직한 타격 + 밝게 올라가는 종소리
+    save('FinalKill', mix((env(nz(0.12, 0.3), d=0.11), 0), (env(osc((260, 70), 0.16, 'sine'), d=0.15), 0),
+                          (arp(['G5', 'C6', 'E6'], 0.05, 'square', 0.16), 0.05), (env(osc(note('G6'), 0.5, 'sine'), d=0.48) * 0.45, 0.17)), 0.7)
+    # 승급한 양 · 새 기술의 첫 발동 — 맑은 '팅'
+    save('Spotlight', mix((env(osc(note('B6'), 0.22, 'sine'), a=0.002, d=0.2), 0), (env(osc(note('E7'), 0.3, 'sine'), d=0.28) * 0.6, 0.05)), 0.45)
+
+
 if __name__ == '__main__':
+    import sys
+    if '--tempo' in sys.argv:   # 새 연출 효과음만 (기존 파일은 그대로)
+        sfx_tempo()
+        raise SystemExit
     sfx()
     bgm_lobby()
     bgm_battle()
     bgm_boss()
+    sfx_tempo()
     files = sorted(os.listdir(DST))
     print('audio ok', len([f for f in files if f.endswith('.wav')]), 'files')

@@ -66,6 +66,44 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
+        public void RetiredMinionsRestoreProgressAndBoard()
+        {
+            var original = Outgame.P;
+            var profile = new PlayerProfile();
+            var save = new RunSave { StageKey = "S_01", Day = 1, Loadout = SavedLoadout.From(RunLoadout.CreateDefault()) };
+            for (int i = 0; i < DB.RetiredMinions.Length; i++)
+            {
+                var entry = DB.RetiredMinions[i];
+                PlayerProfile.Set(profile.MinionLevels, entry.oldUnit, 8);
+                PlayerProfile.Set(profile.MinionLevels, entry.unit, 3);
+                PlayerProfile.Set(profile.Items, Outgame.MinionCardKey(entry.oldUnit), 13);
+                PlayerProfile.Set(profile.Items, Outgame.MinionCardKey(entry.unit), 7);
+                save.Minions.Add(new SavedMinion { Slot = i, Uid = 42 + i, Star = 3, Unit = entry.oldUnit });
+                save.Loadout.UnlockedMinions.Add(entry.oldUnit);
+                save.Loadout.BonusTags.Add(entry.oldTag);
+                save.Loadout.BonusValues.Add(0.18f);
+            }
+            try
+            {
+                Outgame.UseProfile(profile);
+                Outgame.UseProfile(profile);
+                var state = save.CreateState();
+                for (int i = 0; i < DB.RetiredMinions.Length; i++)
+                {
+                    var entry = DB.RetiredMinions[i];
+                    Assert.AreEqual(8, Outgame.MinionLevel(entry.unit));
+                    Assert.AreEqual(20L, PlayerProfile.Get(profile.Items, Outgame.MinionCardKey(entry.unit)));
+                    Assert.AreEqual(entry.unit, state.Board.Slots[i].UnitKey);
+                    Assert.AreEqual(3, state.Board.Slots[i].Star);
+                    Assert.AreEqual(42 + i, state.Board.Slots[i].Uid);
+                    Assert.AreEqual(1, state.Loadout.UnlockedMinions.Count(k => k == entry.unit));
+                    Assert.AreEqual(0.18f, state.Loadout.MinionLevelBonus[entry.tag]);
+                }
+            }
+            finally { Outgame.UseProfile(original ?? new PlayerProfile()); }
+        }
+
+        [Test]
         public void Load_RejectsUnknownStage()
         {
             var sv = new RunSave { StageKey = "S_NOPE", Loadout = SavedLoadout.From(RunLoadout.CreateDefault()) };

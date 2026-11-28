@@ -58,7 +58,9 @@ namespace WoollyDefense.UI
         RectTransform _shopRow;
         RectTransform _choiceListBtn;
         // 오버레이 (숫자 · 성급 뱃지)
-        readonly List<(RectTransform rt, Text t, Vector2 world, float life, float dur, int target, int damage)> _floats = new List<(RectTransform, Text, Vector2, float, float, int, int)>();
+        // lift · width: 강조 문구끼리 겹치면 위로 쌓는 높이와 받침 폭 (숫자는 0)
+        readonly List<(RectTransform rt, Text t, Vector2 world, float life, float dur, int target, int damage, float lift, float width)> _floats
+            = new List<(RectTransform, Text, Vector2, float, float, int, int, float, float)>();
         sealed class MergeBadge
         {
             public RectTransform Root, Track, Fill;
@@ -73,10 +75,13 @@ namespace WoollyDefense.UI
         string _lastShopKey, _lastChoiceKey;
         bool _judgeShown, _overflowShown;
 
+        /// <summary>검증용 (TempoCapture) — 다음 런의 시드를 고정한다. 평소에는 null.</summary>
+        public static int? ForcedSeed;
+
         public InGameScreen(RectTransform parent, StageRow stage, RunLoadout loadout, RunSave resume = null) : base(parent, "InGame")
         {
             Stage = stage;
-            var s = resume != null ? resume.CreateState() : new RunState(stage, loadout, System.Environment.TickCount);
+            var s = resume != null ? resume.CreateState() : new RunState(stage, loadout, ForcedSeed ?? System.Environment.TickCount);
             RC = new RunController(s);
             Speed = loadout.SpeedUnlocked && Outgame.P.SpeedX2 ? SpeedOptions().Max() : SpeedOptions().Min();
 
@@ -101,20 +106,19 @@ namespace WoollyDefense.UI
                 _confirmReplace.SetEnabled(true);
             };
             View.BossAppear = (k, n) => ShowBossBanner(k, n);
+            View.FinalKill = OnFinalKill;
             _starBadges = new MergeBadge[RC.S.Map.Slots.Length];
             for (int i = 0; i < _starBadges.Length; i++) _starBadges[i] = MakeStarBadge();
 
             RC.Log.Added += _ => _logDirty = true;
             RC.Log.Cleared += () => { SetJournalOpen(false); _logDirty = true; };
             RC.Changed += OnChanged;
-            RC.Merged += mi => { View.PlayMerge(mi); Sound.Play("Merge"); Haptics.Medium(); };
-            RC.Summoned += (m, slot) => { View.PlaySummon(slot); Sound.Play("Summon");
-                if (!Outgame.P.HoldHintSeen)
-                {
-                    GameRoot.I.Toast("양을 길게 누르면 능력치를 볼 수 있어요");
-                    Outgame.P.HoldHintSeen = true;
-                    Outgame.Save();
-                } };
+            // 칸이 바뀌는 순간 (소환 · 합성 · 승급) 열린 기록이 영웅 옆 칸을 가리면 접는다 — 착지 · 성급 변화가 보이게 ('기록 +' 로 다시 열림)
+            RC.Merged += mi => { SetJournalOpen(false); View.PlayMerge(mi); };
+            RC.Promoted += (slot, m) => { SetJournalOpen(false); View.ShowPromotion(slot, m); };
+            // 길게 누르기 안내는 첫 소환 때가 아니라 첫 웨이브가 끝난 뒤 (출정 소환 직후 바로 웨이브가 시작돼 첫 접촉 장면을 가렸음)
+            RC.Summoned += (m, slot) => { SetJournalOpen(false); View.PlaySummon(slot); Sound.Play("Summon");
+                if (!Outgame.P.HoldHintSeen) _holdHintPending = true; };
             RC.Flash += OnFlash;
             RC.StatPing += OnStatPing;
             if (resume != null) RC.Resume(resume);
@@ -168,10 +172,14 @@ namespace WoollyDefense.UI
             float areaH = Mathf.Max(100f, H - BottomH);
             var cam = GameRoot.I.Cam;
             float full = Mathf.Max(W, GameRoot.I.FullWidth);
-            float zoom = Mathf.Clamp(areaH / 320f, 1f, DB.RuleFloat("TallScreenMode", 1.15f));
-            float dpPerM = 25f * zoom;
-            // 폭이 좁으면 (14.4m 미만) 맞춰서 줄임
-            dpPerM = Mathf.Min(dpPerM, W / 12.8f);
+            const float bottomWorld = -1.25f;
+            // 구도 (2026-11-28) — 길 · 쓰는 칸 · 굴 입구를 감싸는 영역이 화면을 채우게 줌을 잡는다 (입구 · 첫 타격 지점 · 울타리가 한눈에).
+            // 예전 값 (25dp/m × 최대 1.15, 폭 12.8m 고정)은 세로가 긴 폰에서 굴 위로 숲이 6m 넘게 남고 유닛이 작았다.
+            var (contentHalfW, contentTop) = BattleContent();
+            const float hudDp = 56f;   // 위쪽 WAVE 표시 · 설정 · 배속 버튼 자리 (폴드 내부처럼 세로가 짧으면 이 값이 줌을 정함)
+            float fitW = W / (2f * contentHalfW);
+            float fitH = (areaH - hudDp) / Mathf.Max(4f, contentTop - bottomWorld);
+            float dpPerM = Mathf.Clamp(Mathf.Min(fitW, fitH), 22f, 40f);
             // 넓은 화면(태블릿)은 UI 컬럼 밖까지 맵을 보여 준다 — 맵 가장자리까지만 (UI 기획서 p.04)
             var map = RC.S.Map;
             float mapHalf = map.FromTilemap ? Mathf.Max(6.4f, map.Bounds.width / 2f - 1f) : 7.6f;
@@ -182,9 +190,20 @@ namespace WoollyDefense.UI
             GameRoot.I.SetSideBars(BottomH);
             float ortho = areaH / dpPerM / 2f;
             cam.orthographicSize = ortho;
-            const float bottomWorld = -1.25f;
             cam.transform.position = new Vector3(0f, bottomWorld + ortho, -10f);
             View?.FitBackdrop(bottomWorld, bottomWorld + 2f * ortho);
+        }
+
+        /// <summary>전투에서 보여야 하는 영역 — 길 전체 · 이번 스테이지에서 쓰는 칸 (+ 유닛 · 굴 그림 여유). (가로 반폭, 위쪽 끝) m.</summary>
+        (float halfW, float top) BattleContent()
+        {
+            var map = RC.S.Map;
+            float half = 0f, top = map.Hero.y;
+            foreach (var p in map.Path) { half = Mathf.Max(half, Mathf.Abs(p.x)); top = Mathf.Max(top, p.y); }
+            for (int i = 0; i < map.Slots.Length; i++)
+                if (RC.S.Board.IsUsable(i)) { half = Mathf.Max(half, Mathf.Abs(map.Slots[i].x)); top = Mathf.Max(top, map.Slots[i].y + 1.2f); }
+            // 가로 여백 1.7m — 오른쪽 가장자리의 일차 트랙(해골 · n/10)이 길 끝을 덮지 않게
+            return (half + 1.7f, top + 2.4f);
         }
 
         // ------------------------------------------------------------------ HUD
@@ -365,7 +384,7 @@ namespace WoollyDefense.UI
             _coinText.OneLine();
 
             _minionCell = StatCell("미니언", 302f, 52f);
-            var sheep = UIK.Pic(_minionCell, SpriteLib.Portrait("20001_SwordSheep"));
+            var sheep = UIK.Pic(_minionCell, SpriteLib.Portrait("10201_SwordLam"));
             sheep.rectTransform.At(0f, 1f, 24f, 24f);
             _minionText = UIK.Label(_minionCell, "", 11, Color.white, TextAnchor.MiddleRight);
             _minionText.rectTransform.Fill(20, 0, 5, 0);
@@ -683,6 +702,13 @@ namespace WoollyDefense.UI
                 _mainBtn.SetText("다음날");
                 _mainBtn.SetColors(Pal.Green, Pal.GreenDark);
                 _mainBtn.SetEnabled(true);
+                if (_pulseNextDay)
+                {
+                    // 마지막 처치에서 날아온 금빛 조각이 기록에 닿은 뒤 — 다음 행동은 여기
+                    _pulseNextDay = false;
+                    UIK.Pop(_mainBtn.Rt, 0.86f, 0.28f);
+                    BattleView.Trace?.Invoke("다음날 버튼 강조");
+                }
             }
             else
             {
@@ -752,8 +778,17 @@ namespace WoollyDefense.UI
 
         // ------------------------------------------------------------------ 프레임
 
+        bool _holdHintPending;
+
         void OnChanged()
         {
+            if (_holdHintPending && RC.CanNextDay && RC.Battle == null && RC.S.Board.Count > 0)
+            {
+                _holdHintPending = false;
+                GameRoot.I.Toast("양을 길게 누르면 능력치를 볼 수 있어요");
+                Outgame.P.HoldHintSeen = true;
+                Outgame.Save();
+            }
             if (_wasInBattle && RC.Battle == null) SetJournalOpen(true);
             _wasInBattle = RC.Battle != null;
             RefreshAll();
@@ -795,6 +830,7 @@ namespace WoollyDefense.UI
                 RefreshStats();
             }
             UpdateFloats(dt);
+            UpdateKillTrail(dt);
             if (_journalLift > 0f)
             {
                 _journalLift = Mathf.MoveTowards(_journalLift, 0f, dt * 160f);
@@ -866,10 +902,40 @@ namespace WoollyDefense.UI
             var rt = UIK.Node("Float", _floatLayer);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(120f, 24f);
-            var t = UIK.Label(rt, text, size, color, TextAnchor.MiddleCenter, true, Pal.Outline, 1.4f);
+            // 숫자가 아닌 문구(누가 · 무엇을 했는지)는 어두운 받침을 깔고 조금 더 오래 — 작은 화면 · 밝은 풀밭 위에서도 읽히게
+            bool label = size >= 11.5f && text.Any(ch => !char.IsDigit(ch) && ch != '+' && ch != '-' && ch != '!' && ch != ' ');
+            if (label)
+            {
+                var back = UIK.Box(rt, new Color(0.12f, 0.1f, 0.16f, 0.62f), 8f, "Back");
+                back.raycastTarget = false;
+                rt.gameObject.AddComponent<CanvasGroup>();
+            }
+            var t = UIK.Label(rt, text, size, color, TextAnchor.MiddleCenter, true, Pal.Outline, label ? 1.8f : 1.4f);
             t.rectTransform.Fill();
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            _floats.Add((rt, t, world, 0f, size >= 14f ? 0.95f : 0.7f, -1, 0));
+            float lift = 0f, width = 0f;
+            if (label)
+            {
+                var back = (RectTransform)rt.Find("Back");
+                back.anchorMin = back.anchorMax = new Vector2(0.5f, 0.5f);
+                width = t.preferredWidth + 14f;
+                back.sizeDelta = new Vector2(width, size + 9f);
+                // 아직 떠 있는 다른 문구와 겹치면 받침 높이만큼 위로 (같은 순간 '선제 타격' · 기술 이름이 한자리에 몰려도 읽히게)
+                var p = WorldToLocal(world);
+                float h = size + 11f;
+                for (int pass = 0; pass < 4; pass++)
+                {
+                    bool hit = false;
+                    foreach (var o in _floats)
+                    {
+                        if (o.width <= 0f || o.rt == null || o.life > o.dur * 0.75f) continue;
+                        var q = WorldToLocal(o.world) + new Vector2(0f, o.lift);
+                        if (Mathf.Abs(q.x - p.x) < (o.width + width) * 0.5f && Mathf.Abs(q.y - (p.y + lift)) < h) { lift = q.y - p.y + h; hit = true; }
+                    }
+                    if (!hit) break;
+                }
+            }
+            _floats.Add((rt, t, world, 0f, label ? 1.25f : size >= 14f ? 0.95f : 0.7f, -1, 0, lift, width));
         }
 
         void UpdateFloats(float dt)
@@ -886,13 +952,75 @@ namespace WoollyDefense.UI
                 }
                 float k = f.life / f.dur;
                 var p = WorldToLocal(f.world);
-                f.rt.anchoredPosition = p + new Vector2(0f, 18f * k + (k < 0.15f ? (0.15f - k) * -40f : 0f));
+                f.rt.anchoredPosition = p + new Vector2(0f, f.lift + 18f * k + (k < 0.15f ? (0.15f - k) * -40f : 0f));
                 float s = k < 0.12f ? 0.7f + k / 0.12f * 0.5f : k < 0.25f ? 1.2f - (k - 0.12f) / 0.13f * 0.2f : 1f;
                 f.rt.localScale = Vector3.one * s;
                 var c = f.t.color;
                 c.a = k < 0.7f ? 1f : 1f - (k - 0.7f) / 0.3f;
                 f.t.color = c;
+                var group = f.rt.GetComponent<CanvasGroup>();
+                if (group != null) group.alpha = c.a;
                 _floats[i] = f;
+            }
+        }
+
+        // ------------------------------------------------------------------ 마지막 처치 → 결과 기록 · 다음날
+
+        bool _pulseNextDay;
+        readonly List<(RectTransform rt, Vector2 from, Vector2 ctrl, float t, float dur)> _killTrail = new List<(RectTransform, Vector2, Vector2, float, float)>();
+
+        /// <summary>
+        /// 마지막 처치 — 금빛 조각이 전장에서 아래 기록 줄(결과 카드가 뜨는 곳)로 날아가고, '다음날'이 켜질 때 버튼이 한 번 튄다.
+        /// 다음 입력 시점은 그대로 (전투 종료 대기 0.9초 안에서 끝나는 연출만).
+        /// </summary>
+        void OnFinalKill(Vector2 world, bool boss)
+        {
+            _pulseNextDay = true;
+            var from = ScreenLocal(GameRoot.I.Cam.WorldToScreenPoint(new Vector3(world.x, world.y + 0.6f, 0f)));
+            for (int k = 0; k < 7; k++)
+            {
+                var ic = UIK.Icon(Root, "Star", 15f);
+                ic.raycastTarget = false;
+                ic.color = new Color(1f, 0.88f, 0.4f);
+                var rt = ic.rectTransform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = from;
+                // 퍼졌다가 모이는 곡선 (조각마다 조금씩 다른 조절점)
+                var ctrl = from + new Vector2((k - 3) * 26f, 70f + (k % 3) * 18f);
+                _killTrail.Add((rt, from, ctrl, -k * 0.035f, 0.62f));
+            }
+        }
+
+        Vector2 ScreenLocal(Vector3 screen)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, screen, null, out var local);
+            return local;
+        }
+
+        void UpdateKillTrail(float dt)
+        {
+            if (_killTrail.Count == 0) return;
+            // 목적지 = 아래 기록 줄 (전투가 끝나면 그 위로 결과 카드가 펼쳐진다)
+            var cap = _journalCaption.rectTransform;
+            var to = ScreenLocal(RectTransformUtility.WorldToScreenPoint(null, cap.TransformPoint(cap.rect.center)));
+            for (int i = _killTrail.Count - 1; i >= 0; i--)
+            {
+                var f = _killTrail[i];
+                f.t += dt;
+                if (f.rt == null || f.t >= f.dur)
+                {
+                    if (f.rt != null) Object.Destroy(f.rt.gameObject);
+                    _killTrail.RemoveAt(i);
+                    continue;
+                }
+                _killTrail[i] = f;
+                float k = Mathf.Clamp01(f.t / f.dur);
+                if (f.t < 0f) { f.rt.localScale = Vector3.zero; continue; }
+                float e = k * k;   // 처음엔 천천히, 끝에서 빨려 들어감
+                var a = Vector2.Lerp(f.from, f.ctrl, e);
+                var b = Vector2.Lerp(f.ctrl, to, e);
+                f.rt.anchoredPosition = Vector2.Lerp(a, b, e);
+                f.rt.localScale = Vector3.one * Mathf.Lerp(1.15f, 0.55f, k);
             }
         }
 
@@ -920,18 +1048,27 @@ namespace WoollyDefense.UI
                 var m = board.Slots[i];
                 var badge = _starBadges[i];
                 badge.Root.gameObject.SetActive(m != null);
-                if (m == null) continue;
+                if (m == null) { badge.LastStar = -1; continue; }
                 badge.Root.anchoredPosition = WorldToLocal(View.SlotWorld(i) + new Vector2(0f, -0.32f));
-                int need = MinionBoard.MergeNeeded(m.Star);
-                if (badge.LastStar != m.Star)
+                // 합성 재료가 날아오는 동안은 예전 성급 (막대는 가득) — 도착 프레임에 새 성급으로 바뀌며 튄다
+                int star = View.ShownStar(i);
+                bool arriving = View.MergeArriving(i);
+                int need = MinionBoard.MergeNeeded(star);
+                if (badge.LastStar != star)
                 {
-                    badge.LastStar = m.Star;
-                    badge.Rank.text = need == 0 ? "★5 MAX" : "★" + m.Star;
+                    bool up = badge.LastStar > 0 && star > badge.LastStar;
+                    badge.LastStar = star;
+                    badge.Rank.text = need == 0 ? "★5 MAX" : "★" + star;
                     badge.Rank.rectTransform.At(1f, 0f, need == 0 ? 33f : 13f, 11f);
                     badge.Track.gameObject.SetActive(need > 0);
+                    if (up)
+                    {
+                        UIK.Pop(badge.Root, 0.55f, 0.26f);
+                        BattleView.Trace?.Invoke($"성급 뱃지 ★{star}");
+                    }
                 }
                 if (need > 0)
-                    badge.Fill.anchorMax = new Vector2(Mathf.Clamp01((float)board.SameCount(m) / need), 1f);
+                    badge.Fill.anchorMax = new Vector2(arriving ? 1f : Mathf.Clamp01((float)board.SameCount(m) / need), 1f);
             }
         }
 

@@ -10,7 +10,13 @@ namespace WoollyDefense.Battle
     public enum FxKind
     {
         Damage, Heal, Repair, Hit, Death, Spawn, Ability, BarricadeBuilt, BarricadeBroken,
-        SlotBlocked, Roar, Summon, Knockback, Cc, BossAppear, Shockwave, Explosion, Lightning, Ice, Coin, Text, MinionSkill
+        SlotBlocked, Roar, Summon, Knockback, Cc, BossAppear, Shockwave, Explosion, Lightning, Ice, Coin, Text, MinionSkill,
+        /// <summary>플레이어 기술이 실제로 발동함 (Key = PassiveSkill.Key, Source = 주인).</summary>
+        SkillProc,
+        /// <summary>한 번의 광역 · 관통 공격이 여러 마리에 피해를 줌 (Value = 맞은 수, Radius &gt; 0 = 광역 · 0 = 관통).</summary>
+        MultiHit,
+        /// <summary>웨이브를 끝내는 마지막 처치 (모든 늑대 · 보스). Death 다음에 온다.</summary>
+        FinalKill,
     }
 
     /// <summary>시뮬레이션이 뷰에 알리는 연출 이벤트 (숫자 · 이펙트 · 상태 변화).</summary>
@@ -23,6 +29,14 @@ namespace WoollyDefense.Battle
         public int EntityId;
         public string Key;
         public float Radius;
+        /// <summary>누가 했는지 — 0 없음 · 1 영웅 · 2 + 칸 = 그 칸의 미니언 (SourceOf).</summary>
+        public int Source;
+        /// <summary>주인 위치 (궤적 · 연결선 시작점).</summary>
+        public Vector2 SrcPos;
+
+        public bool FromHero => Source == 1;
+        public int SourceSlot => Source >= 2 ? Source - 2 : -1;
+        public static int SourceOf(Attacker a) => a.Minion != null ? 2 + a.Minion.Slot : a.IsHero ? 1 : 0;
     }
 
     public enum BuffKind { StatUp, StatDown, Slow, Paralyze, Freeze, Stun, Burn, Thorns, SlotBlock }
@@ -94,8 +108,11 @@ namespace WoollyDefense.Battle
         public bool Retreating;         // 시간 초과 · 보스 처치로 후퇴
         public float RetreatT;          // 후퇴한 시간 (뷰 페이드용)
         public bool Counted;            // 처치 수 집계 여부
+        /// <summary>등장 돌진 — 굴에서 나와 길 위 이 거리까지는 EnemyRushSpeed 로 달린다 (WaveGroup.RushDist, 0 = 없음).</summary>
+        public float RushTo;
 
         public bool InQueue => BlockIndex != -99 && QueueIndex >= 0;
+        public bool Rushing => RushTo > 0f && Dist < RushTo && !InQueue;
         public bool Stopped
         {
             get
@@ -118,6 +135,7 @@ namespace WoollyDefense.Battle
         public readonly List<SkillInst> Skills = new List<SkillInst>();
         public float AttackAnim;        // 뷰용
         public float SkillAnim;
+        public float KillAttackBonus;
         public string Tag => Data.Type.SkillTag;
     }
 

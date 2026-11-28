@@ -56,7 +56,7 @@ namespace WoollyDefense
 
     public static class GradeUtil
     {
-        public static EquipGrade Parse(string s) => Enum.TryParse(s, out EquipGrade g) ? g : EquipGrade.Common;
+        public static EquipGrade Parse(string s) => s == "Unique" ? EquipGrade.Epic : Enum.TryParse(s, out EquipGrade g) ? g : EquipGrade.Common;
         public static string Ko(EquipGrade g)
         {
             switch (g)
@@ -69,6 +69,6 @@ namespace WoollyDefense
                 default: return "신화";
             }
         }
-        public static string Ko(string s) => Ko(Parse(s));
+        public static string Ko(string s) => s == "Unique" ? "유니크" : Ko(Parse(s));
     }
 }

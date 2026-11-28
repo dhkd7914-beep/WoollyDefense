@@ -123,6 +123,7 @@ namespace WoollyDefense.EditorTools
                     {
                         c.Even = new[] { LoadSprite(theme, "Path_A"), LoadSprite(theme, "Path_A2") };
                         c.Odd = new[] { LoadSprite(theme, "Path_B"), LoadSprite(theme, "Path_B2") };
+                        c.PathEdges = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TileRoot}/{theme}/PathEdges.png");
                         c.VariantEvery = 3;
                     });
                 }

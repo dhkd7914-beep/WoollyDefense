@@ -119,6 +119,126 @@
    "ValueRate": 16000,
    "Cooltime": 5.6,
    "Value": 640
+  },
+  {
+   "Key": "AB_SoulCall_Lv1",
+   "AbilityKey": "AB_SoulCall",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 0.0,
+   "Value": 8
+  },
+  {
+   "Key": "AB_SoulCall_Lv2",
+   "AbilityKey": "AB_SoulCall",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12500,
+   "Cooltime": 0.0,
+   "Value": 10
+  },
+  {
+   "Key": "AB_SoulCall_Lv3",
+   "AbilityKey": "AB_SoulCall",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 15000,
+   "Cooltime": 0.0,
+   "Value": 12
+  },
+  {
+   "Key": "AB_SoulCall_Lv4",
+   "AbilityKey": "AB_SoulCall",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 17500,
+   "Cooltime": 0.0,
+   "Value": 14
+  },
+  {
+   "Key": "AB_BloodDaggers_Lv1",
+   "AbilityKey": "AB_BloodDaggers",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 0.0,
+   "Value": 1500
+  },
+  {
+   "Key": "AB_BloodDaggers_Lv2",
+   "AbilityKey": "AB_BloodDaggers",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12000,
+   "Cooltime": 0.0,
+   "Value": 1800
+  },
+  {
+   "Key": "AB_BloodDaggers_Lv3",
+   "AbilityKey": "AB_BloodDaggers",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 14000,
+   "Cooltime": 0.0,
+   "Value": 2100
+  },
+  {
+   "Key": "AB_BloodDaggers_Lv4",
+   "AbilityKey": "AB_BloodDaggers",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 16000,
+   "Cooltime": 0.0,
+   "Value": 2400
+  },
+  {
+   "Key": "AB_FrostShatter_Lv1",
+   "AbilityKey": "AB_FrostShatter",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 5.0,
+   "Value": 5000
+  },
+  {
+   "Key": "AB_FrostShatter_Lv2",
+   "AbilityKey": "AB_FrostShatter",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12000,
+   "Cooltime": 4.5,
+   "Value": 6000
+  },
+  {
+   "Key": "AB_FrostShatter_Lv3",
+   "AbilityKey": "AB_FrostShatter",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 14000,
+   "Cooltime": 4.0,
+   "Value": 7000
+  },
+  {
+   "Key": "AB_FrostShatter_Lv4",
+   "AbilityKey": "AB_FrostShatter",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 16000,
+   "Cooltime": 3.5,
+   "Value": 8000
   }
  ]
 }

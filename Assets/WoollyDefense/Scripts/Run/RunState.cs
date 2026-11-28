@@ -58,12 +58,12 @@ namespace WoollyDefense.Run
         public UnitDataRow HeroDef => DB.Units[HeroKey];
         public int AbilityLevel => Mathf.Clamp(1 + AwakenStep, 1, 4);
 
-        /// <summary>성장 없는 기본 로드아웃 (테스트 · 첫 플레이). 마법사 양은 그림자 숲 클리어 전까지 잠김.</summary>
+        /// <summary>성장 없는 기본 로드아웃 (테스트 · 첫 플레이).</summary>
         public static RunLoadout CreateDefault(string heroKey = "10001_Captain", bool includeMage = false)
         {
             var l = new RunLoadout { HeroKey = heroKey };
             foreach (var mt in DB.MinionTypes)
-                if (includeMage || mt.SkillTag != "Mage") l.UnlockedMinions.Add(mt.MinionKey);
+                l.UnlockedMinions.Add(mt.MinionKey);
             return l;
         }
     }

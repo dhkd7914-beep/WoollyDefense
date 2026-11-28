@@ -21,13 +21,13 @@ namespace WoollyDefense.EditorTools
         {
             // Authored allied portraits and animation sheets already have their final pixels.
             if (path.Contains("/UnitMotion/") || path.Contains("/Units/1") ||
-                path.Contains("/Units/2") || path.EndsWith("/White.png", StringComparison.Ordinal)) return;
+                path.Contains("/Units/2") || path.Contains("/Units/7") || path.Contains("/Units/8") || path.EndsWith("/White.png", StringComparison.Ordinal)) return;
 
             int width = texture.width, height = texture.height;
             bool terrain = path.Contains("/Art/Tiles/") || path.Contains("/Bg_");
             bool effect = path.Contains("/FX/") || path.Contains("/Battle/Slot") ||
                           path.EndsWith("/Shadow.png", StringComparison.Ordinal);
-            int block = path.Contains("/Units/") ? 8 : 4;
+            int block = path.EndsWith("/PathEdges.png", StringComparison.Ordinal) ? 1 : path.Contains("/Units/") ? 8 : 4;
             block = Math.Min(block, Math.Max(1, Math.Min(width, height) / 12));
             var pixels = texture.GetPixels32();
             for (int y = 0; y < height; y += block)
