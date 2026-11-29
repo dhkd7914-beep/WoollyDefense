@@ -3,10 +3,16 @@
 #
 # - 먼저 Tools\업로드키_만들기.ps1 로 업로드 키를 만들어 둘 것.
 # - Unity 에디터가 이 프로젝트를 열고 있어도 되도록, 확인용 복사본(_BatchVerify)에 최신 파일을 맞춘 뒤 거기서 빌드한다.
-# - 비밀번호는 이 창에서 묻고, 빌드하는 Unity 프로세스에만 환경 변수로 넘긴다 (파일 · 로그에 남기지 않음).
+# - 비밀번호는 Windows 비밀번호 창으로 묻고, 빌드하는 Unity 프로세스에만 환경 변수로 넘긴다 (파일 · 로그에 남기지 않음).
 # - 결과: Builds\Android\WoollyDefense_store_<versionCode>.aab  (빌드에 10~20분)
 
 $ErrorActionPreference = 'Stop'
+# 비밀번호는 Windows 비밀번호 창으로 받는다 (터미널에 따라 콘솔 입력이 안 되는 경우가 있어서)
+function Read-KeyPassword([string]$message) {
+    $c = Get-Credential -UserName 'upload' -Message $message
+    if (-not $c) { throw "비밀번호 입력을 취소했습니다." }
+    return $c.GetNetworkCredential().Password
+}
 $project = Split-Path -Parent $PSScriptRoot
 $parent = Split-Path -Parent $project
 $mirror = Join-Path $parent '_BatchVerify'
@@ -17,10 +23,15 @@ $keytool = 'C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\PlaybackEn
 if (-not (Test-Path $keystore)) { throw "업로드 키가 없습니다: $keystore — 먼저 Tools\업로드키_만들기.ps1 을 실행하세요." }
 if (-not (Test-Path $unity)) { throw "Unity 6000.6.10f1 을 찾지 못했습니다: $unity" }
 
-$sec = Read-Host -AsSecureString "업로드 키 비밀번호"
-$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
-try { $pass = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+Write-Host "비밀번호 창이 뜹니다 (사용자 이름 칸은 그대로 두고 암호 칸만 입력)."
+$pass = Read-KeyPassword "업로드 키 비밀번호를 입력하세요"
 if ([string]::IsNullOrEmpty($pass)) { throw "비밀번호가 비어 있습니다." }
+# 빌드 전에 비밀번호가 맞는지 확인 (틀리면 15분 빌드 뒤에야 알게 되므로)
+$env:WOOLLY_KS_PW = $pass
+& $keytool -list -keystore $keystore -storepass:env WOOLLY_KS_PW *> $null
+$okPass = $LASTEXITCODE -eq 0
+Remove-Item Env:WOOLLY_KS_PW -ErrorAction SilentlyContinue
+if (-not $okPass) { throw "비밀번호가 맞지 않습니다." }
 
 # 1) 확인용 복사본을 최신으로 (Assets · Tools 는 똑같이, ProjectSettings · Packages 는 바뀐 파일만 덮어씀)
 Write-Host "확인용 복사본을 최신으로 맞춥니다: $mirror" -ForegroundColor Cyan
