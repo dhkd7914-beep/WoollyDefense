@@ -3,14 +3,25 @@ using WoollyDefense.Data;
 
 namespace WoollyDefense.Meta
 {
+    /// <summary>보상형 광고 결과 — 실패 이유에 따라 안내 문구가 다르다.</summary>
+    public enum AdResult
+    {
+        /// <summary>끝까지 봄 → 보상.</summary>
+        Rewarded,
+        /// <summary>중간에 닫음 → 보상 없음.</summary>
+        Closed,
+        /// <summary>광고를 불러오거나 띄우지 못함 (오프라인 · 광고 없음 · 시간 초과 · SDK 준비 전).</summary>
+        Unavailable,
+    }
+
     /// <summary>
-    /// 광고 SDK 연결부. 실제 SDK(AdMob 등)는 이 인터페이스를 구현해 <see cref="Ads.Provider"/> 에 넣는다.
-    /// 지금은 SDK 없이 <c>View/SimulatedAds</c> (가짜 광고 화면) 와 <see cref="InstantAdProvider"/> (테스트 · QA) 만 있다.
+    /// 광고 SDK 연결부. 기기(Android · iOS)는 <c>Scripts/AdMob/AdMobProvider</c>, 에디터 · PC 는 <c>View/SimulatedAds</c> (가짜 광고 화면),
+    /// 테스트 · QA 는 <see cref="InstantAdProvider"/>.
     /// </summary>
     public interface IAdProvider
     {
-        /// <summary>보상형 광고를 띄운다. 끝까지 보면 done(true), 닫거나 못 불러오면 done(false).</summary>
-        void ShowRewarded(string placementKey, Action<bool> done);
+        /// <summary>보상형 광고를 띄운다. 끝나면 done(결과) 를 한 번 부른다.</summary>
+        void ShowRewarded(string placementKey, Action<AdResult> done);
         /// <summary>상단 배너를 보이거나 숨긴다.</summary>
         void SetBanner(bool visible);
         /// <summary>SDK가 그리는 배너 높이 (화면 픽셀). 0 이면 GameRule BannerSimHeightDp 로 자리만 잡는다.</summary>
@@ -29,9 +40,11 @@ namespace WoollyDefense.Meta
     /// <summary>바로 보상을 주는 광고 (EditMode 테스트 · QA 봇 · 자동 진행).</summary>
     public sealed class InstantAdProvider : IAdProvider
     {
-        public bool Succeed = true;
+        public AdResult Result = AdResult.Rewarded;
+        /// <summary>false = 중간에 닫음 (예전 테스트 호환).</summary>
+        public bool Succeed { get => Result == AdResult.Rewarded; set => Result = value ? AdResult.Rewarded : AdResult.Closed; }
         public int Shown;
-        public void ShowRewarded(string placementKey, Action<bool> done) { Shown++; done?.Invoke(Succeed); }
+        public void ShowRewarded(string placementKey, Action<AdResult> done) { Shown++; done?.Invoke(Result); }
         public void SetBanner(bool visible) { }
         public float BannerHeightPx => 0f;
         public bool DrawsBanner => false;
@@ -88,18 +101,25 @@ namespace WoollyDefense.Meta
 
         public static string FormatWait(int sec) => sec >= 3600 ? $"{sec / 3600}시간 {sec % 3600 / 60}분" : sec >= 60 ? $"{sec / 60}분" : $"{sec}초";
 
+        public const string ClosedText = "광고를 끝까지 보면 보상을 받을 수 있습니다";
+        public const string UnavailableText = "광고를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요";
+
         /// <summary>
         /// 보상형 광고 — 끝까지 보면 횟수 · 쿨타임을 기록하고 미션 WatchAd 를 올린 뒤 onReward.
-        /// 볼 수 없거나 중간에 닫으면 onFail(이유).
+        /// 볼 수 없거나 중간에 닫거나 못 불러오면 onFail(이유).
         /// </summary>
         public static void ShowRewarded(string key, Action onReward, Action<string> onFail = null)
         {
             if (!CanShow(key, out var why)) { onFail?.Invoke(why); return; }
             Busy = true;
-            Provider.ShowRewarded(key, ok =>
+            Provider.ShowRewarded(key, result =>
             {
                 Busy = false;
-                if (!ok) { onFail?.Invoke("광고를 끝까지 보면 보상을 받을 수 있습니다"); return; }
+                if (result != AdResult.Rewarded)
+                {
+                    onFail?.Invoke(result == AdResult.Unavailable ? UnavailableText : ClosedText);
+                    return;
+                }
                 Record(key);
                 onReward?.Invoke();
                 Outgame.Commit();

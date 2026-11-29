@@ -32,7 +32,9 @@ namespace WoollyDefense.AdMob
     /// <summary>
     /// AdMob (Google Mobile Ads Unity 플러그인 11.7.0) 광고 연결부 — 2026-11-27 결정.
     /// 시작: 광고 동의(UMP) 갱신 → 필요하면 동의 창 → 광고 요청 가능해지면 초기화 (아동 대상 표시 · 광고 등급은 GameRule).
+    ///   첫 실행이 오프라인 등으로 실패하면, 광고를 누를 때 · 화면을 옮길 때(1분에 한 번까지) 다시 시도한다.
     /// 보상형: 광고 위치(AdPlacement)마다 광고 단위를 미리 불러 두고, 없으면 GameRule AdLoadTimeoutSec 까지 기다림.
+    ///   불러 둔 지 50분이 넘은 광고는 만료됐을 수 있어 버리고 새로 불러온다.
     /// 배너: 화면 위 고정 적응형 배너. 높이가 정해지면 Ads.NotifyBannerResized → GameRoot 가 그만큼 화면을 내림.
     /// GameRule AdMobTestMode = 1 이면 표의 광고 단위 대신 Google 공개 테스트 광고 단위를 쓴다.
     /// </summary>
@@ -43,8 +45,13 @@ namespace WoollyDefense.AdMob
 #else
         const string TestRewarded = "ca-app-pub-3940256099942544/5224354917", TestBanner = "ca-app-pub-3940256099942544/9214589741";
 #endif
-        bool _initStarted, _ready;
+        bool _initStarted, _ready, _consentBusy;
+        float _lastConsentTry = -999f;
+        readonly List<Action> _onReady = new List<Action>();
         readonly Dictionary<string, RewardedAd> _loaded = new Dictionary<string, RewardedAd>();
+        readonly Dictionary<string, DateTime> _loadedAt = new Dictionary<string, DateTime>();
+        /// <summary>보상형 광고는 불러온 뒤 약 1시간이면 만료된다 — 그 전에 새로 불러온다.</summary>
+        static readonly TimeSpan MaxAdAge = TimeSpan.FromMinutes(50);
         readonly Dictionary<string, List<Action<bool>>> _loading = new Dictionary<string, List<Action<bool>>>();
         BannerView _banner;
         bool _bannerWanted, _bannerLoaded;
@@ -78,6 +85,9 @@ namespace WoollyDefense.AdMob
 
         void RequestConsentThenInit()
         {
+            if (_initStarted || _consentBusy) return;
+            _consentBusy = true;
+            _lastConsentTry = Time.realtimeSinceStartup;
             var req = new ConsentRequestParameters { TagForUnderAgeOfConsent = DB.RuleInt("AdMobChildDirected", 0) != 0 };
             ConsentInformation.Update(req, err => Main(() =>
             {
@@ -85,10 +95,31 @@ namespace WoollyDefense.AdMob
                 if (ConsentInformation.CanRequestAds()) InitSdk();   // 지난 실행에서 받은 동의
                 ConsentForm.LoadAndShowConsentFormIfRequired(formErr => Main(() =>
                 {
+                    _consentBusy = false;
                     if (formErr != null) Debug.LogWarning("[AdMob] 광고 동의 창 실패: " + formErr.Message);
                     if (ConsentInformation.CanRequestAds()) InitSdk();
+                    else if (!_initStarted) Debug.LogWarning("[AdMob] 광고 동의를 확인하지 못해 아직 광고를 준비하지 않았습니다 — 광고를 누르거나 화면을 옮길 때 다시 시도");
                 }));
             }));
+        }
+
+        /// <summary>
+        /// 아직 초기화 전이면 동의 확인 · 초기화를 다시 시도한다 (첫 실행이 오프라인이었던 경우).
+        /// force = 사용자가 광고를 누름 → 바로, 아니면 1분에 한 번까지.
+        /// </summary>
+        void RetryInit(bool force)
+        {
+            if (_initStarted || _consentBusy) return;
+            if (!force && Time.realtimeSinceStartup - _lastConsentTry < 60f) return;
+            RequestConsentThenInit();
+        }
+
+        /// <summary>SDK 가 준비되면 a 를 부른다 (준비 전이면 초기화를 다시 시도하고 기다림).</summary>
+        void WhenReady(Action a)
+        {
+            if (_ready) { a(); return; }
+            _onReady.Add(a);
+            RetryInit(true);
         }
 
         void InitSdk()
@@ -110,6 +141,10 @@ namespace WoollyDefense.AdMob
                 var units = new HashSet<string>();
                 foreach (var r in DB.AdPlacements.Values)
                     if (r.AdType == "Rewarded") { var u = Unit(r.Key, false); if (!string.IsNullOrEmpty(u) && units.Add(u)) Load(u, null); }
+                // 준비되기를 기다리던 광고 요청 (첫 실행이 오프라인이었다가 다시 시도한 경우)
+                var pending = _onReady.ToArray();
+                _onReady.Clear();
+                foreach (var a in pending) a();
             }));
         }
 
@@ -126,17 +161,16 @@ namespace WoollyDefense.AdMob
 
         // ------------------------------------------------------------------ 보상형
 
-        public void ShowRewarded(string placementKey, Action<bool> done)
+        public void ShowRewarded(string placementKey, Action<AdResult> done)
         {
             string unit = Unit(placementKey, false);
-            if (!_ready || string.IsNullOrEmpty(unit)) { done?.Invoke(false); return; }
-            if (_loaded.TryGetValue(unit, out var ready) && ready != null && ready.CanShowAd())
+            if (string.IsNullOrEmpty(unit)) { done?.Invoke(AdResult.Unavailable); return; }
+            if (_ready && TakeLoaded(unit, out var ready))
             {
-                _loaded.Remove(unit);
                 Show(unit, ready, done);
                 return;
             }
-            // 아직 못 불러왔으면 잠깐 기다린다
+            // 아직 준비 전(첫 실행이 오프라인 등)이거나 불러 둔 광고가 없으면 잠깐 기다린다
             bool waiting = true;
             Loading(true);
             UIK.After(Mathf.Max(1f, DB.RuleFloat("AdLoadTimeoutSec", 8f)), () =>
@@ -144,20 +178,34 @@ namespace WoollyDefense.AdMob
                 if (!waiting) return;
                 waiting = false;
                 Loading(false);
-                done?.Invoke(false);
+                done?.Invoke(AdResult.Unavailable);
             });
-            Load(unit, ok =>
+            WhenReady(() => Load(unit, ok =>
             {
                 if (!waiting) return;
                 waiting = false;
                 Loading(false);
-                if (ok && _loaded.TryGetValue(unit, out var ad) && ad != null && ad.CanShowAd())
-                {
-                    _loaded.Remove(unit);
-                    Show(unit, ad, done);
-                }
-                else done?.Invoke(false);
-            });
+                if (ok && TakeLoaded(unit, out var ad)) Show(unit, ad, done);
+                else done?.Invoke(AdResult.Unavailable);
+            }));
+        }
+
+        /// <summary>불러 둔 광고를 꺼낸다 — 띄울 수 없거나 너무 오래된(만료됐을 수 있는) 광고는 버리고 false.</summary>
+        bool TakeLoaded(string unit, out RewardedAd ad)
+        {
+            ad = null;
+            if (!_loaded.TryGetValue(unit, out var a)) return false;
+            bool stale = _loadedAt.TryGetValue(unit, out var at) && DateTime.UtcNow - at > MaxAdAge;
+            _loaded.Remove(unit);
+            _loadedAt.Remove(unit);
+            if (a == null || stale || !a.CanShowAd())
+            {
+                if (stale) Debug.Log("[AdMob] 오래된 보상형 광고를 버리고 새로 불러옵니다");
+                a?.Destroy();
+                return false;
+            }
+            ad = a;
+            return true;
         }
 
         void Load(string unit, Action<bool> cb)
@@ -171,22 +219,26 @@ namespace WoollyDefense.AdMob
             {
                 _loading.Remove(unit);
                 bool ok = err == null && ad != null;
-                if (ok) _loaded[unit] = ad;
+                if (ok)
+                {
+                    _loaded[unit] = ad;
+                    _loadedAt[unit] = DateTime.UtcNow;
+                }
                 else Debug.LogWarning("[AdMob] 보상형 광고 불러오기 실패: " + err?.GetMessage());
                 foreach (var w in waiters) w(ok);
             }));
         }
 
-        void Show(string unit, RewardedAd ad, Action<bool> done)
+        void Show(string unit, RewardedAd ad, Action<AdResult> done)
         {
-            bool earned = false, finished = false;
+            bool earned = false, failed = false, finished = false;
             void Finish()
             {
                 if (finished) return;
                 finished = true;
                 AudioListener.pause = false;
                 ad.Destroy();
-                done?.Invoke(earned);
+                done?.Invoke(earned ? AdResult.Rewarded : failed ? AdResult.Unavailable : AdResult.Closed);
                 Load(unit, null);   // 다음 광고 미리
             }
             // 보상 콜백이 닫힘보다 늦게 오는 기기가 있어 한 프레임 더 기다린 뒤 끝낸다
@@ -194,6 +246,7 @@ namespace WoollyDefense.AdMob
             ad.OnAdFullScreenContentFailed += e => Main(() =>
             {
                 Debug.LogWarning("[AdMob] 보상형 광고 표시 실패: " + e?.GetMessage());
+                failed = true;
                 Finish();
             });
             AudioListener.pause = true;   // 광고 소리와 겹치지 않게
@@ -222,7 +275,11 @@ namespace WoollyDefense.AdMob
         public void SetBanner(bool visible)
         {
             _bannerWanted = visible;
-            if (!_ready) return;
+            if (!_ready)
+            {
+                if (visible) RetryInit(false);   // 첫 실행이 오프라인이었으면 화면을 옮길 때 다시 시도 (1분에 한 번까지)
+                return;
+            }
             if (visible)
             {
                 EnsureBanner();

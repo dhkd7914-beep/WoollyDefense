@@ -98,10 +98,24 @@ namespace WoollyDefense.Tests
             string why = null;
             Ads.ShowRewarded("AD_GemSmall", () => rewarded = true, m => why = m);
             Assert.IsFalse(rewarded);
-            Assert.IsNotNull(why);
+            Assert.AreEqual(Ads.ClosedText, why);
             Assert.AreEqual(0, Ads.ShownToday("AD_GemSmall"));
             Assert.AreEqual(0, Outgame.MissionProgress(M("MS_D_Ad")));
             Assert.IsFalse(Ads.Busy, "실패 뒤에도 Busy 가 풀려야 함");
+        }
+
+        [Test]
+        public void RewardedAd_Unavailable_SaysLoadFailed()
+        {
+            Ads.ResetForTests(new InstantAdProvider { Result = AdResult.Unavailable });
+            bool rewarded = false;
+            string why = null;
+            Ads.ShowRewarded("AD_GemSmall", () => rewarded = true, m => why = m);
+            Assert.IsFalse(rewarded);
+            Assert.AreEqual(Ads.UnavailableText, why, "못 불러온 광고는 '끝까지 보면' 이 아니라 '불러오지 못했습니다' 로 안내");
+            Assert.AreEqual(0, Ads.ShownToday("AD_GemSmall"), "못 본 광고는 횟수에 안 셈");
+            Assert.AreEqual(0, Ads.CooldownLeft("AD_GemSmall"));
+            Assert.IsFalse(Ads.Busy);
         }
 
         [Test]

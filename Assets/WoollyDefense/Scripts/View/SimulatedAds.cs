@@ -21,9 +21,9 @@ namespace WoollyDefense.View
         public float BannerHeightPx => 0f;
         public void SetBanner(bool visible) { }
 
-        public void ShowRewarded(string placementKey, Action<bool> done)
+        public void ShowRewarded(string placementKey, Action<AdResult> done)
         {
-            if (Seconds <= 0f || GameRoot.I == null) { done?.Invoke(true); return; }
+            if (Seconds <= 0f || GameRoot.I == null) { done?.Invoke(AdResult.Rewarded); return; }
             var root = UIK.Node("SimulatedAd", GameRoot.I.AdLayer);
             root.Fill();
             var bg = UIK.Box(root, new Color(0.04f, 0.04f, 0.07f, 1f), 0f, "Bg");
@@ -48,7 +48,7 @@ namespace WoollyDefense.View
                 if (finished) return;
                 finished = true;
                 if (root != null) UnityEngine.Object.Destroy(root.gameObject);
-                done?.Invoke(ok);
+                done?.Invoke(ok ? AdResult.Rewarded : AdResult.Closed);
             }
             var close = UIK.Button(root, "닫기", Pal.Gray, Pal.GrayDark, 12, () => End(false), 8f);
             close.Rt.name = "AdClose";
