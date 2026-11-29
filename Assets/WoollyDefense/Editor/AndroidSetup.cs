@@ -10,7 +10,7 @@ namespace WoollyDefense.EditorTools
     /// <summary>
     /// 모바일(Android) 프로젝트 설정.
     ///  · 이 PC 에서 처음 스크립트를 읽을 때 한 번: Android 플레이어 설정 적용 + 빌드 대상 Android 로 전환 (Library 마커로 다시 하지 않음)
-    ///  · 메뉴 WoollyDefense › Android › 설정 적용 · Android 로 전환 / APK 빌드
+    ///  · 메뉴 WoollyDefense › Android › 설정 적용 · Android 로 전환 / APK 빌드 / AAB 빌드
     /// 세로 고정 · IL2CPP · ARM64 · 패키지 이름 · 노치(안전 영역) 밖에 그리지 않음.
     /// </summary>
     [InitializeOnLoad]
@@ -100,24 +100,39 @@ namespace WoollyDefense.EditorTools
         [MenuItem("WoollyDefense/Android/APK 빌드")]
         public static void BuildApkMenu() => BuildApk();
 
+        [MenuItem("WoollyDefense/Android/AAB 빌드 (Google Play 업로드용)")]
+        public static void BuildAabMenu() => BuildAab();
+
         /// <summary>Builds/Android/WoollyDefense.apk (디버그 키 서명). 배치: -buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildApk</summary>
-        public static void BuildApk()
+        public static void BuildApk() => Build(false);
+
+        /// <summary>Builds/Android/WoollyDefense.aab (Google Play 업로드용 묶음).
+        /// Player Settings › Publishing Settings 에 업로드 키스토어를 지정하지 않았으면 디버그 키로 서명되어 Play Console 에는 올릴 수 없다.
+        /// 배치: -buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildAab</summary>
+        public static void BuildAab() => Build(true);
+
+        static void Build(bool appBundle)
         {
             ApplySettings();
             if (!File.Exists(WoollyEditorTools.ScenePath)) WoollyEditorTools.CreateMainScene();
-            EditorUserBuildSettings.buildAppBundle = false;
+            if (appBundle && !PlayerSettings.Android.useCustomKeystore)
+                Debug.LogWarning("[Android] 업로드 키스토어가 지정되지 않아 디버그 키로 서명합니다 — 이 AAB 는 테스트용이며 Play Console 에는 올릴 수 없습니다.");
             var outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android"));
             Directory.CreateDirectory(outDir);
             var opts = new BuildPlayerOptions
             {
                 scenes = new[] { WoollyEditorTools.ScenePath },
-                locationPathName = Path.Combine(outDir, "WoollyDefense.apk"),
+                locationPathName = Path.Combine(outDir, appBundle ? "WoollyDefense.aab" : "WoollyDefense.apk"),
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
                 options = BuildOptions.None,
             };
-            var report = BuildPipeline.BuildPlayer(opts);
-            Debug.Log("[Android] Build result: " + report.summary.result + " → " + opts.locationPathName);
+            UnityEditor.Build.Reporting.BuildReport report;
+            EditorUserBuildSettings.buildAppBundle = appBundle;
+            try { report = BuildPipeline.BuildPlayer(opts); }
+            finally { EditorUserBuildSettings.buildAppBundle = false; }   // 빌드 설정 창의 기본값(APK)은 그대로 둔다
+            Debug.Log("[Android] Build result: " + report.summary.result + " → " + opts.locationPathName +
+                      $" (versionName {PlayerSettings.bundleVersion} · versionCode {PlayerSettings.Android.bundleVersionCode})");
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
         }
 
