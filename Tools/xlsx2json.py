@@ -15,6 +15,7 @@ Woolly Defense 데이터 테이블 추출 툴
 """
 import sys, os, json, re
 import openpyxl
+from chapter_maps import extend_table
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else r'D:\기획서\WoollyDefense_DataTable'
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -172,6 +173,12 @@ def main():
     loc = {}
     with open(os.path.join(PROJ, 'Tools', 'LamRoster.json'), encoding='utf-8') as roster:
         extra = json.load(roster)
+    with open(os.path.join(PROJ, 'Tools', 'WolfRoster.json'), encoding='utf-8') as roster:
+        wolves = json.load(roster)
+    wave_variants = wolves.pop('WaveVariants')
+    encounter_changes = wolves.pop('EncounterChanges', {})
+    for name, additions in wolves.items():
+        extra.setdefault(name, []).extend(additions)
     loc.update({row['Key']: row['Ko'] for row in extra.pop('Localization')})
     seen = set()
     for fn in sorted(os.listdir(SRC)):
@@ -186,6 +193,18 @@ def main():
             if res is None:
                 continue
             cols, data, raw = res
+            changes = encounter_changes.pop(name, {})
+            if changes:
+                for row in data:
+                    row.update(changes.pop(row['Key'], {}))
+            if changes:
+                raise ValueError(f'{name}: missing encounter rows {list(changes)}')
+            if name == 'WaveGroup':
+                if not any(k == 'UnitVariants' for _, k, _ in cols):
+                    cols.append((-1, 'UnitVariants', 'string[]'))
+                for row in data:
+                    if row['Key'] in wave_variants:
+                        row['UnitVariants'] = wave_variants.pop(row['Key'])
             if name in seen:
                 raise SystemExit(f'시트 이름 중복: {name}')
             seen.add(name)
@@ -197,6 +216,7 @@ def main():
             if any(row['Key'] in existing for row in additions):
                 raise ValueError(f'{name}: duplicate roster key')
             data.extend(additions)
+            data = extend_table(name, data)
             tables.append((name, cols))
             with open(os.path.join(OUT_JSON, name + '.json'), 'w', encoding='utf-8') as f:
                 json.dump({'rows': data}, f, ensure_ascii=False, indent=1)
@@ -215,8 +235,13 @@ def main():
                         loc[key] = current_minion_text(text)
             print(f'{fn:<14} {name:<18} {len(data):>4} rows')
 
+    loc.update({r['Key']: r['Ko'] for r in extend_table('Localization', [])})
     if extra:
         raise ValueError(f'Missing base tables: {list(extra)}')
+    if wave_variants:
+        raise ValueError(f'Missing wolf encounter rows: {list(wave_variants)}')
+    if encounter_changes:
+        raise ValueError(f'Missing encounter tables: {list(encounter_changes)}')
     with open(os.path.join(OUT_JSON, 'Localization.json'), 'w', encoding='utf-8') as f:
         json.dump({'rows': [{'Key': k, 'Ko': v} for k, v in sorted(loc.items())]}, f, ensure_ascii=False, indent=1)
     print(f'Localization      {len(loc)} keys')

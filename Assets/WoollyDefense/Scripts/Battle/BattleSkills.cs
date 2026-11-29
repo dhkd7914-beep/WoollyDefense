@@ -55,6 +55,7 @@ namespace WoollyDefense.Battle
             {
                 S = s, Trigger = s.TriggerType, TargetType = s.TargetType, Minion = minion, Enemy = enemy,
                 OwnerTag = minion?.Tag,
+                Power = minion != null ? Run.Loadout.SkillPower(minion.Tag) : 1f,
             };
             si.Fx = s.EffectKeys.Where(DB.SkillEffects.ContainsKey).Select(k => DB.SkillEffects[k]).ToArray();
             if (!string.IsNullOrEmpty(s.ProjectileKey)) DB.Projectiles.TryGetValue(s.ProjectileKey, out si.Pj);
@@ -331,7 +332,7 @@ namespace WoollyDefense.Battle
                     case "AdditionalDamage":
                     {
                         if (r <= 0f && si.Pj != null && si.Pj.ProjectileHitType == "Area") r = si.Pj.Radius / 10000f;
-                        float raw = RefValue(fx, a);
+                        float raw = RefValue(fx, a) * si.Power;
                         bool canCrit = fx.SkillEffectType == "Damage";
                         if (r > 0f)
                         {
@@ -347,7 +348,7 @@ namespace WoollyDefense.Battle
                         if (a.Minion != null) a.Minion.KillAttackBonus += fx.Value / 10000f;
                         break;
                     case "TrueDamage":
-                        DealDamage(target, fx.Value, a, false, true, si.S.Key);
+                        DealDamage(target, fx.Value * si.Power, a, false, true, si.S.Key);
                         break;
                     case "Pull":
                         if (target == null || target.Dead || target.IsBoss || target.InQueue) break;
@@ -358,7 +359,7 @@ namespace WoollyDefense.Battle
                         break;
                     case "Heal":
                     {
-                        float amt = fx.ValueRefType == "Flat" ? fx.Value : Run.HeroMaxHp * fx.Value / 10000f;
+                        float amt = (fx.ValueRefType == "Flat" ? fx.Value : Run.HeroMaxHp * fx.Value / 10000f) * si.Power;
                         float before = Run.HeroHp;
                         Run.HealHero(amt);
                         float restored = Run.HeroHp - before;
@@ -369,7 +370,7 @@ namespace WoollyDefense.Battle
                     }
                     case "Repair":
                     {
-                        float amt = fx.ValueRefType == "Flat" ? fx.Value : Barricades[0].Max * fx.Value / 10000f;
+                        float amt = (fx.ValueRefType == "Flat" ? fx.Value : Barricades[0].Max * fx.Value / 10000f) * si.Power;
                         RepairMain(amt * Run.RepairMul, si.HeroOwned && si.Trigger != "OnRepair", a);
                         break;
                     }

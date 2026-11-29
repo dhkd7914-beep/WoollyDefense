@@ -1,358 +1,679 @@
 {
  "rows": [
   {
+   "Key": "LV_Common_1",
+   "Grade": "Common",
    "Level": 1,
+   "NeedCount": 0,
+   "NeedGold": 0,
    "AttackBonus": 0,
-   "MaterialsKey": [],
-   "MaterialsValue": []
+   "SkillTier": 0
   },
   {
+   "Key": "LV_Common_2",
+   "Grade": "Common",
    "Level": 2,
-   "AttackBonus": 300,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    2,
-    150
-   ]
-  },
-  {
-   "Level": 3,
+   "NeedCount": 1,
+   "NeedGold": 100,
    "AttackBonus": 600,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    3,
-    160
-   ]
+   "SkillTier": 0
   },
   {
-   "Level": 4,
-   "AttackBonus": 900,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    4,
-    170
-   ]
-  },
-  {
-   "Level": 5,
+   "Key": "LV_Common_3",
+   "Grade": "Common",
+   "Level": 3,
+   "NeedCount": 1,
+   "NeedGold": 200,
    "AttackBonus": 1200,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    5,
-    190
-   ]
+   "SkillTier": 1
   },
   {
-   "Level": 6,
-   "AttackBonus": 1500,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    6,
-    200
-   ]
-  },
-  {
-   "Level": 7,
+   "Key": "LV_Common_4",
+   "Grade": "Common",
+   "Level": 4,
+   "NeedCount": 2,
+   "NeedGold": 300,
    "AttackBonus": 1800,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    7,
-    220
-   ]
+   "SkillTier": 1
   },
   {
-   "Level": 8,
-   "AttackBonus": 2100,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    8,
-    240
-   ]
-  },
-  {
-   "Level": 9,
+   "Key": "LV_Common_5",
+   "Grade": "Common",
+   "Level": 5,
+   "NeedCount": 2,
+   "NeedGold": 400,
    "AttackBonus": 2400,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    9,
-    260
-   ]
+   "SkillTier": 1
   },
   {
-   "Level": 10,
-   "AttackBonus": 2700,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    10,
-    280
-   ]
-  },
-  {
-   "Level": 11,
+   "Key": "LV_Common_6",
+   "Grade": "Common",
+   "Level": 6,
+   "NeedCount": 3,
+   "NeedGold": 500,
    "AttackBonus": 3000,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    11,
-    300
-   ]
+   "SkillTier": 2
   },
   {
-   "Level": 12,
-   "AttackBonus": 3300,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    12,
-    320
-   ]
-  },
-  {
-   "Level": 13,
+   "Key": "LV_Common_7",
+   "Grade": "Common",
+   "Level": 7,
+   "NeedCount": 3,
+   "NeedGold": 600,
    "AttackBonus": 3600,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    13,
-    350
-   ]
+   "SkillTier": 2
   },
   {
-   "Level": 14,
-   "AttackBonus": 3900,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    14,
-    380
-   ]
-  },
-  {
-   "Level": 15,
+   "Key": "LV_Common_8",
+   "Grade": "Common",
+   "Level": 8,
+   "NeedCount": 4,
+   "NeedGold": 700,
    "AttackBonus": 4200,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    15,
-    410
-   ]
+   "SkillTier": 2
   },
   {
-   "Level": 16,
-   "AttackBonus": 4500,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    16,
-    440
-   ]
-  },
-  {
-   "Level": 17,
+   "Key": "LV_Common_9",
+   "Grade": "Common",
+   "Level": 9,
+   "NeedCount": 4,
+   "NeedGold": 800,
    "AttackBonus": 4800,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    17,
-    480
-   ]
+   "SkillTier": 3
   },
   {
-   "Level": 18,
-   "AttackBonus": 5100,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    18,
-    510
-   ]
-  },
-  {
-   "Level": 19,
+   "Key": "LV_Common_10",
+   "Grade": "Common",
+   "Level": 10,
+   "NeedCount": 5,
+   "NeedGold": 900,
    "AttackBonus": 5400,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    19,
-    560
-   ]
+   "SkillTier": 3
   },
   {
-   "Level": 20,
-   "AttackBonus": 5700,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    20,
-    600
-   ]
-  },
-  {
-   "Level": 21,
+   "Key": "LV_Common_11",
+   "Grade": "Common",
+   "Level": 11,
+   "NeedCount": 6,
+   "NeedGold": 1000,
    "AttackBonus": 6000,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    21,
-    650
-   ]
+   "SkillTier": 3
   },
   {
-   "Level": 22,
-   "AttackBonus": 6300,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    22,
-    700
-   ]
-  },
-  {
-   "Level": 23,
+   "Key": "LV_Common_12",
+   "Grade": "Common",
+   "Level": 12,
+   "NeedCount": 7,
+   "NeedGold": 1100,
    "AttackBonus": 6600,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    23,
-    760
-   ]
+   "SkillTier": 4
   },
   {
-   "Level": 24,
-   "AttackBonus": 6900,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    24,
-    820
-   ]
-  },
-  {
-   "Level": 25,
+   "Key": "LV_Common_13",
+   "Grade": "Common",
+   "Level": 13,
+   "NeedCount": 8,
+   "NeedGold": 1200,
    "AttackBonus": 7200,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    25,
-    880
-   ]
+   "SkillTier": 4
   },
   {
-   "Level": 26,
-   "AttackBonus": 7500,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    26,
-    950
-   ]
-  },
-  {
-   "Level": 27,
+   "Key": "LV_Common_14",
+   "Grade": "Common",
+   "Level": 14,
+   "NeedCount": 9,
+   "NeedGold": 1300,
    "AttackBonus": 7800,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    27,
-    1030
-   ]
+   "SkillTier": 4
   },
   {
-   "Level": 28,
-   "AttackBonus": 8100,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    28,
-    1110
-   ]
-  },
-  {
-   "Level": 29,
+   "Key": "LV_Common_15",
+   "Grade": "Common",
+   "Level": 15,
+   "NeedCount": 10,
+   "NeedGold": 1400,
    "AttackBonus": 8400,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    29,
-    1200
-   ]
+   "SkillTier": 5
   },
   {
-   "Level": 30,
-   "AttackBonus": 8700,
-   "MaterialsKey": [
-    "MinionCard",
-    "Gold"
-   ],
-   "MaterialsValue": [
-    30,
-    1290
-   ]
+   "Key": "LV_Rare_1",
+   "Grade": "Rare",
+   "Level": 1,
+   "NeedCount": 0,
+   "NeedGold": 0,
+   "AttackBonus": 0,
+   "SkillTier": 0
+  },
+  {
+   "Key": "LV_Rare_2",
+   "Grade": "Rare",
+   "Level": 2,
+   "NeedCount": 1,
+   "NeedGold": 150,
+   "AttackBonus": 600,
+   "SkillTier": 0
+  },
+  {
+   "Key": "LV_Rare_3",
+   "Grade": "Rare",
+   "Level": 3,
+   "NeedCount": 1,
+   "NeedGold": 300,
+   "AttackBonus": 1200,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Rare_4",
+   "Grade": "Rare",
+   "Level": 4,
+   "NeedCount": 1,
+   "NeedGold": 450,
+   "AttackBonus": 1800,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Rare_5",
+   "Grade": "Rare",
+   "Level": 5,
+   "NeedCount": 2,
+   "NeedGold": 600,
+   "AttackBonus": 2400,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Rare_6",
+   "Grade": "Rare",
+   "Level": 6,
+   "NeedCount": 2,
+   "NeedGold": 750,
+   "AttackBonus": 3000,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Rare_7",
+   "Grade": "Rare",
+   "Level": 7,
+   "NeedCount": 2,
+   "NeedGold": 900,
+   "AttackBonus": 3600,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Rare_8",
+   "Grade": "Rare",
+   "Level": 8,
+   "NeedCount": 3,
+   "NeedGold": 1050,
+   "AttackBonus": 4200,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Rare_9",
+   "Grade": "Rare",
+   "Level": 9,
+   "NeedCount": 3,
+   "NeedGold": 1200,
+   "AttackBonus": 4800,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Rare_10",
+   "Grade": "Rare",
+   "Level": 10,
+   "NeedCount": 4,
+   "NeedGold": 1350,
+   "AttackBonus": 5400,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Rare_11",
+   "Grade": "Rare",
+   "Level": 11,
+   "NeedCount": 4,
+   "NeedGold": 1500,
+   "AttackBonus": 6000,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Rare_12",
+   "Grade": "Rare",
+   "Level": 12,
+   "NeedCount": 5,
+   "NeedGold": 1650,
+   "AttackBonus": 6600,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Rare_13",
+   "Grade": "Rare",
+   "Level": 13,
+   "NeedCount": 5,
+   "NeedGold": 1800,
+   "AttackBonus": 7200,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Rare_14",
+   "Grade": "Rare",
+   "Level": 14,
+   "NeedCount": 6,
+   "NeedGold": 1950,
+   "AttackBonus": 7800,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Rare_15",
+   "Grade": "Rare",
+   "Level": 15,
+   "NeedCount": 7,
+   "NeedGold": 2100,
+   "AttackBonus": 8400,
+   "SkillTier": 5
+  },
+  {
+   "Key": "LV_Epic_1",
+   "Grade": "Epic",
+   "Level": 1,
+   "NeedCount": 0,
+   "NeedGold": 0,
+   "AttackBonus": 0,
+   "SkillTier": 0
+  },
+  {
+   "Key": "LV_Epic_2",
+   "Grade": "Epic",
+   "Level": 2,
+   "NeedCount": 1,
+   "NeedGold": 200,
+   "AttackBonus": 600,
+   "SkillTier": 0
+  },
+  {
+   "Key": "LV_Epic_3",
+   "Grade": "Epic",
+   "Level": 3,
+   "NeedCount": 1,
+   "NeedGold": 400,
+   "AttackBonus": 1200,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Epic_4",
+   "Grade": "Epic",
+   "Level": 4,
+   "NeedCount": 1,
+   "NeedGold": 600,
+   "AttackBonus": 1800,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Epic_5",
+   "Grade": "Epic",
+   "Level": 5,
+   "NeedCount": 1,
+   "NeedGold": 800,
+   "AttackBonus": 2400,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Epic_6",
+   "Grade": "Epic",
+   "Level": 6,
+   "NeedCount": 2,
+   "NeedGold": 1000,
+   "AttackBonus": 3000,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Epic_7",
+   "Grade": "Epic",
+   "Level": 7,
+   "NeedCount": 2,
+   "NeedGold": 1200,
+   "AttackBonus": 3600,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Epic_8",
+   "Grade": "Epic",
+   "Level": 8,
+   "NeedCount": 2,
+   "NeedGold": 1400,
+   "AttackBonus": 4200,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Epic_9",
+   "Grade": "Epic",
+   "Level": 9,
+   "NeedCount": 2,
+   "NeedGold": 1600,
+   "AttackBonus": 4800,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Epic_10",
+   "Grade": "Epic",
+   "Level": 10,
+   "NeedCount": 3,
+   "NeedGold": 1800,
+   "AttackBonus": 5400,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Epic_11",
+   "Grade": "Epic",
+   "Level": 11,
+   "NeedCount": 3,
+   "NeedGold": 2000,
+   "AttackBonus": 6000,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Epic_12",
+   "Grade": "Epic",
+   "Level": 12,
+   "NeedCount": 3,
+   "NeedGold": 2200,
+   "AttackBonus": 6600,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Epic_13",
+   "Grade": "Epic",
+   "Level": 13,
+   "NeedCount": 4,
+   "NeedGold": 2400,
+   "AttackBonus": 7200,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Epic_14",
+   "Grade": "Epic",
+   "Level": 14,
+   "NeedCount": 4,
+   "NeedGold": 2600,
+   "AttackBonus": 7800,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Epic_15",
+   "Grade": "Epic",
+   "Level": 15,
+   "NeedCount": 5,
+   "NeedGold": 2800,
+   "AttackBonus": 8400,
+   "SkillTier": 5
+  },
+  {
+   "Key": "LV_Legendary_1",
+   "Grade": "Legendary",
+   "Level": 1,
+   "NeedCount": 0,
+   "NeedGold": 0,
+   "AttackBonus": 0,
+   "SkillTier": 0
+  },
+  {
+   "Key": "LV_Legendary_2",
+   "Grade": "Legendary",
+   "Level": 2,
+   "NeedCount": 1,
+   "NeedGold": 300,
+   "AttackBonus": 600,
+   "SkillTier": 0
+  },
+  {
+   "Key": "LV_Legendary_3",
+   "Grade": "Legendary",
+   "Level": 3,
+   "NeedCount": 1,
+   "NeedGold": 600,
+   "AttackBonus": 1200,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Legendary_4",
+   "Grade": "Legendary",
+   "Level": 4,
+   "NeedCount": 1,
+   "NeedGold": 900,
+   "AttackBonus": 1800,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Legendary_5",
+   "Grade": "Legendary",
+   "Level": 5,
+   "NeedCount": 1,
+   "NeedGold": 1200,
+   "AttackBonus": 2400,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Legendary_6",
+   "Grade": "Legendary",
+   "Level": 6,
+   "NeedCount": 1,
+   "NeedGold": 1500,
+   "AttackBonus": 3000,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Legendary_7",
+   "Grade": "Legendary",
+   "Level": 7,
+   "NeedCount": 1,
+   "NeedGold": 1800,
+   "AttackBonus": 3600,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Legendary_8",
+   "Grade": "Legendary",
+   "Level": 8,
+   "NeedCount": 2,
+   "NeedGold": 2100,
+   "AttackBonus": 4200,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Legendary_9",
+   "Grade": "Legendary",
+   "Level": 9,
+   "NeedCount": 2,
+   "NeedGold": 2400,
+   "AttackBonus": 4800,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Legendary_10",
+   "Grade": "Legendary",
+   "Level": 10,
+   "NeedCount": 2,
+   "NeedGold": 2700,
+   "AttackBonus": 5400,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Legendary_11",
+   "Grade": "Legendary",
+   "Level": 11,
+   "NeedCount": 2,
+   "NeedGold": 3000,
+   "AttackBonus": 6000,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Legendary_12",
+   "Grade": "Legendary",
+   "Level": 12,
+   "NeedCount": 2,
+   "NeedGold": 3300,
+   "AttackBonus": 6600,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Legendary_13",
+   "Grade": "Legendary",
+   "Level": 13,
+   "NeedCount": 3,
+   "NeedGold": 3600,
+   "AttackBonus": 7200,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Legendary_14",
+   "Grade": "Legendary",
+   "Level": 14,
+   "NeedCount": 3,
+   "NeedGold": 3900,
+   "AttackBonus": 7800,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Legendary_15",
+   "Grade": "Legendary",
+   "Level": 15,
+   "NeedCount": 3,
+   "NeedGold": 4200,
+   "AttackBonus": 8400,
+   "SkillTier": 5
+  },
+  {
+   "Key": "LV_Mythic_1",
+   "Grade": "Mythic",
+   "Level": 1,
+   "NeedCount": 0,
+   "NeedGold": 0,
+   "AttackBonus": 0,
+   "SkillTier": 0
+  },
+  {
+   "Key": "LV_Mythic_2",
+   "Grade": "Mythic",
+   "Level": 2,
+   "NeedCount": 1,
+   "NeedGold": 400,
+   "AttackBonus": 600,
+   "SkillTier": 0
+  },
+  {
+   "Key": "LV_Mythic_3",
+   "Grade": "Mythic",
+   "Level": 3,
+   "NeedCount": 1,
+   "NeedGold": 800,
+   "AttackBonus": 1200,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Mythic_4",
+   "Grade": "Mythic",
+   "Level": 4,
+   "NeedCount": 1,
+   "NeedGold": 1200,
+   "AttackBonus": 1800,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Mythic_5",
+   "Grade": "Mythic",
+   "Level": 5,
+   "NeedCount": 1,
+   "NeedGold": 1600,
+   "AttackBonus": 2400,
+   "SkillTier": 1
+  },
+  {
+   "Key": "LV_Mythic_6",
+   "Grade": "Mythic",
+   "Level": 6,
+   "NeedCount": 1,
+   "NeedGold": 2000,
+   "AttackBonus": 3000,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Mythic_7",
+   "Grade": "Mythic",
+   "Level": 7,
+   "NeedCount": 1,
+   "NeedGold": 2400,
+   "AttackBonus": 3600,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Mythic_8",
+   "Grade": "Mythic",
+   "Level": 8,
+   "NeedCount": 1,
+   "NeedGold": 2800,
+   "AttackBonus": 4200,
+   "SkillTier": 2
+  },
+  {
+   "Key": "LV_Mythic_9",
+   "Grade": "Mythic",
+   "Level": 9,
+   "NeedCount": 1,
+   "NeedGold": 3200,
+   "AttackBonus": 4800,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Mythic_10",
+   "Grade": "Mythic",
+   "Level": 10,
+   "NeedCount": 2,
+   "NeedGold": 3600,
+   "AttackBonus": 5400,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Mythic_11",
+   "Grade": "Mythic",
+   "Level": 11,
+   "NeedCount": 2,
+   "NeedGold": 4000,
+   "AttackBonus": 6000,
+   "SkillTier": 3
+  },
+  {
+   "Key": "LV_Mythic_12",
+   "Grade": "Mythic",
+   "Level": 12,
+   "NeedCount": 2,
+   "NeedGold": 4400,
+   "AttackBonus": 6600,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Mythic_13",
+   "Grade": "Mythic",
+   "Level": 13,
+   "NeedCount": 2,
+   "NeedGold": 4800,
+   "AttackBonus": 7200,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Mythic_14",
+   "Grade": "Mythic",
+   "Level": 14,
+   "NeedCount": 2,
+   "NeedGold": 5200,
+   "AttackBonus": 7800,
+   "SkillTier": 4
+  },
+  {
+   "Key": "LV_Mythic_15",
+   "Grade": "Mythic",
+   "Level": 15,
+   "NeedCount": 2,
+   "NeedGold": 5600,
+   "AttackBonus": 8400,
+   "SkillTier": 5
   }
  ]
 }

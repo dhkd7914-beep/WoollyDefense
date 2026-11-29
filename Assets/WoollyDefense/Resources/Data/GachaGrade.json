@@ -98,6 +98,51 @@
    "PityRate": 10000,
    "PickupRate": 0,
    "GradeColor": "#F39C12"
+  },
+  {
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "GradeRate": 6000,
+   "BonusRate": 0,
+   "PityRate": 0,
+   "PickupRate": 0,
+   "GradeColor": "#ECF0F1"
+  },
+  {
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "GradeRate": 2700,
+   "BonusRate": 7500,
+   "PityRate": 0,
+   "PickupRate": 0,
+   "GradeColor": "#3498DB"
+  },
+  {
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "GradeRate": 950,
+   "BonusRate": 1800,
+   "PityRate": 0,
+   "PickupRate": 0,
+   "GradeColor": "#9B59B6"
+  },
+  {
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "GradeRate": 300,
+   "BonusRate": 600,
+   "PityRate": 8500,
+   "PickupRate": 0,
+   "GradeColor": "#F39C12"
+  },
+  {
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Mythic",
+   "GradeRate": 50,
+   "BonusRate": 100,
+   "PityRate": 1500,
+   "PickupRate": 0,
+   "GradeColor": "#E74C3C"
   }
  ]
 }

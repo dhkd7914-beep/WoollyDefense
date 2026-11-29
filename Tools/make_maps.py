@@ -13,6 +13,8 @@ Unity 메뉴 WoollyDefense › 맵 › 기본 맵 프리팹 만들기 가 이 �
 """
 import os, sys, json, random
 from PIL import Image
+from chapter_maps import REGIONS, grid_rows
+from make_routes import bake_routes
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TILES = os.path.join(PROJ, 'Assets', 'WoollyDefense', 'Art', 'Tiles')
@@ -58,6 +60,10 @@ MAPS = {
         '....H....',
     ]),
 }
+
+
+for chapter, (region, _, tiles, _, route) in enumerate(REGIONS, 4):
+    MAPS['Map_' + region] = dict(theme=tiles, seed=chapter * 13, rows=grid_rows(route))
 
 
 def build(key, spec):
@@ -195,6 +201,7 @@ if __name__ == '__main__':
     maps = [build(k, v) for k, v in MAPS.items()]
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump({'maps': maps}, f, ensure_ascii=False, indent=1)
+    bake_routes(maps, os.path.join(PROJ, 'Assets', 'WoollyDefense', 'Resources'))
     print('maps ok', [m['key'] for m in maps], [len(m['deco']) for m in maps])
     if len(sys.argv) > 1:
         for m in maps:

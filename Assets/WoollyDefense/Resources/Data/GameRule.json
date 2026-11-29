@@ -115,7 +115,7 @@
   {
    "Key": "AccountExpPerDay",
    "Category": "Outgame",
-   "IntValue": 2,
+   "IntValue": 0,
    "FloatValue": 0.0,
    "StrValue": ""
   },
@@ -151,6 +151,41 @@
    "Key": "AutoNextDay",
    "Category": "UI",
    "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "LamDeckSize",
+   "Category": "Outgame",
+   "IntValue": 5,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "AccountExpPerKill",
+   "Category": "Outgame",
+   "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "AccountExpPerEliteKill",
+   "Category": "Outgame",
+   "IntValue": 3,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "AccountExpPerBossKill",
+   "Category": "Outgame",
+   "IntValue": 30,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "LamSkillTierPower",
+   "Category": "Outgame",
+   "IntValue": 1000,
    "FloatValue": 0.0,
    "StrValue": ""
   },

@@ -1440,6 +1440,138 @@
    "BuffTime": 5,
    "SummonUnitKey": "",
    "SummonCount": 0
+  },
+  {
+   "Key": "SE_RimeWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Boss_Roar",
+   "BuffTime": 2,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_BriarWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_SlotBlock",
+   "BuffTime": 2,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EmberWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Boss_Roar",
+   "BuffTime": 1.5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_RedHoodRider",
+   "SkillEffectType": "Summon",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "70001_Wolf",
+   "SummonCount": 1
+  },
+  {
+   "Key": "SE_OakCrown",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_SlotBlock",
+   "BuffTime": 3,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_GlacierWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Boss_Roar",
+   "BuffTime": 3,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_StormMask",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_SlotBlock",
+   "BuffTime": 2.5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_SiegeWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Boss_Roar",
+   "BuffTime": 4,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_MoonOracle",
+   "SkillEffectType": "Summon",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "70001_Wolf",
+   "SummonCount": 2
+  },
+  {
+   "Key": "SE_PlagueWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_SlotBlock",
+   "BuffTime": 5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EclipseWolf",
+   "SkillEffectType": "Summon",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "70001_Wolf",
+   "SummonCount": 3
+  },
+  {
+   "Key": "SE_BlackHoodClockwork",
+   "SkillEffectType": "Summon",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "70003_ArmorWolf",
+   "SummonCount": 2
   }
  ]
 }

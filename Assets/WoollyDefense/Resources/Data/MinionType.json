@@ -3,7 +3,8 @@
   {
    "Key": "MT_Gun",
    "MinionKey": "20003_GunSheep",
-   "SummonWeight": 2000,
+   "SummonWeight": 1000,
+   "Grade": "Common",
    "GreatSummonStar": 2,
    "SplashRadius": 0,
    "SkillTag": "Gun"
@@ -11,162 +12,182 @@
   {
    "Key": "MT_MeeLam",
    "MinionKey": "10101_MeeLam",
-   "SummonWeight": 360,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "MeeLam"
+   "SkillTag": "MeeLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_BowLam",
    "MinionKey": "10102_BowLam",
-   "SummonWeight": 360,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "BowLam"
+   "SkillTag": "BowLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_WizLam",
    "MinionKey": "10103_WizLam",
-   "SummonWeight": 360,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "WizLam"
+   "SkillTag": "WizLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_MedicLam",
    "MinionKey": "10104_MedicLam",
-   "SummonWeight": 360,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "MedicLam"
+   "SkillTag": "MedicLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_SwordLam",
    "MinionKey": "10201_SwordLam",
-   "SummonWeight": 230,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "SwordLam"
+   "SkillTag": "SwordLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_DancerLam",
    "MinionKey": "10202_DancerLam",
-   "SummonWeight": 230,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "DancerLam"
+   "SkillTag": "DancerLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_SlingLam",
    "MinionKey": "10203_SlingLam",
-   "SummonWeight": 230,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "SlingLam"
+   "SkillTag": "SlingLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_RobeLam",
    "MinionKey": "10204_RobeLam",
-   "SummonWeight": 230,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "RobeLam"
+   "SkillTag": "RobeLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_TankLam",
    "MinionKey": "10301_TankLam",
-   "SummonWeight": 135,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "TankLam"
+   "SkillTag": "TankLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_BoomLam",
    "MinionKey": "10302_BoomLam",
-   "SummonWeight": 135,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "BoomLam"
+   "SkillTag": "BoomLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_DeliveryLam",
    "MinionKey": "10303_DeliveryLam",
-   "SummonWeight": 135,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "DeliveryLam"
+   "SkillTag": "DeliveryLam",
+   "Grade": "Epic"
   },
   {
    "Key": "MT_WitchLam",
    "MinionKey": "10304_WitchLam",
-   "SummonWeight": 135,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "WitchLam"
+   "SkillTag": "WitchLam",
+   "Grade": "Epic"
   },
   {
    "Key": "MT_DarkLam",
    "MinionKey": "10401_DarkLam",
-   "SummonWeight": 80,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 12000,
-   "SkillTag": "DarkLam"
+   "SkillTag": "DarkLam",
+   "Grade": "Epic"
   },
   {
    "Key": "MT_ShadowLam",
    "MinionKey": "10402_ShadowLam",
-   "SummonWeight": 80,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "ShadowLam"
+   "SkillTag": "ShadowLam",
+   "Grade": "Legendary"
   },
   {
    "Key": "MT_WindLam",
    "MinionKey": "10403_WindLam",
-   "SummonWeight": 80,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "WindLam"
+   "SkillTag": "WindLam",
+   "Grade": "Epic"
   },
   {
    "Key": "MT_IdolLam",
    "MinionKey": "10501_IdolLam",
-   "SummonWeight": 45,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "IdolLam"
+   "SkillTag": "IdolLam",
+   "Grade": "Legendary"
   },
   {
    "Key": "MT_AngelLam",
    "MinionKey": "10502_AngelLam",
-   "SummonWeight": 45,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "AngelLam"
+   "SkillTag": "AngelLam",
+   "Grade": "Legendary"
   },
   {
    "Key": "MT_ArcLam",
    "MinionKey": "10503_ArcLam",
-   "SummonWeight": 45,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "ArcLam"
+   "SkillTag": "ArcLam",
+   "Grade": "Legendary"
   },
   {
    "Key": "MT_GoddessLam",
    "MinionKey": "10601_GoddessLam",
-   "SummonWeight": 25,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "GoddessLam"
+   "SkillTag": "GoddessLam",
+   "Grade": "Mythic"
   },
   {
    "Key": "MT_PaladinLam",
    "MinionKey": "10602_PaladinLam",
-   "SummonWeight": 25,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "PaladinLam"
+   "SkillTag": "PaladinLam",
+   "Grade": "Mythic"
   }
  ]
 }

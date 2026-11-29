@@ -13,6 +13,12 @@ namespace WoollyDefense.UI
     public class LobbyHeroPage : LobbyPage
     {
         bool _equipTab;
+        EquipSlot? _guideSlot;
+        public void SelectEquipment(EquipSlot slot)
+        {
+            _equipTab = true;
+            _guideSlot = slot;
+        }
         string _view;
 
         static readonly Color PanelDark = Pal.Hex("40404d");
@@ -440,6 +446,11 @@ namespace WoollyDefense.UI
                     UIK.Hit(rt, () => LobbyEquipPopup.ShowPicker(s));
                 }
                 rt.gameObject.AddComponent<PressScale>();
+            }
+            if (_guideSlot == s)
+            {
+                UIK.Pop(rt, 0.72f, 0.42f);
+                _guideSlot = null;
             }
             var lbl = LK.Txt(area, LK.SlotKo(s), 10.5f, LK.Lavender, TextAnchor.MiddleCenter, true);
             lbl.rectTransform.At(x - 6f, y + 60f, 70f, 15f);

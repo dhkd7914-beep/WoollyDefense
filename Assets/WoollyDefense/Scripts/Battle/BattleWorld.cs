@@ -145,7 +145,7 @@ namespace WoollyDefense.Battle
             if (!DB.WaveGroups.TryGetValue(Day.WaveGroupKey, out var rows)) return;
             foreach (var r in rows)
             {
-                if (!DB.Units.TryGetValue(r.UnitKey, out var def)) continue;
+                if (!DB.Units.TryGetValue(Run.WaveUnitKey(r), out var def)) continue;
                 for (int i = 0; i < r.SpawnCount; i++)
                     _schedule.Add(new SpawnEntry { T = r.SpawnTime + i * r.SpawnInterval, Def = def, HpMul = r.HpMag / 10000f, AtkMul = r.AtkMag / 10000f, Rush = r.RushDist });
             }
@@ -827,7 +827,13 @@ namespace WoollyDefense.Battle
             e.Dead = true;
             e.Hp = 0f;
             LeaveQueue(e);
-            if (!e.Counted) { e.Counted = true; KilledEnemies++; Run.Kills++; }
+            if (!e.Counted)
+            {
+                e.Counted = true; KilledEnemies++; Run.Kills++;
+                // 지휘관 경험치 (v0.8) — 일반 · 정예 · 보스 (GameRule AccountExpPer*Kill)
+                Run.KillExp += e.IsBoss ? DB.RuleInt("AccountExpPerBossKill", 30)
+                    : e.Def.UnitType == "Elite" ? DB.RuleInt("AccountExpPerEliteKill", 3) : DB.RuleInt("AccountExpPerKill", 1);
+            }
             if (a.Minion != null)
                 foreach (var skill in a.Minion.Skills)
                     if (skill.Trigger == "OwnerKill") Fire(skill, e);

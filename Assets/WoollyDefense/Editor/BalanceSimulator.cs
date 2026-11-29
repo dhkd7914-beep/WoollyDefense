@@ -21,23 +21,23 @@ namespace WoollyDefense.EditorTools
         public class Preset
         {
             public string Name;
-            public int HeroLevel, Awaken, TrainAtk, TrainHp, TrainCrit, MinionLevel;
+            public int HeroLevel, Awaken, TrainAtk, TrainHp, TrainCrit, MinionLevel, AccountLevel = 1;
             public string[] Equips = new string[0];
         }
 
         public static readonly Preset[] Presets =
         {
-            new Preset { Name = "신규 (성장 없음)", HeroLevel = 1, MinionLevel = 1 },
-            new Preset { Name = "초반 (Lv10 · 훈련 10 · 미니언 Lv5)", HeroLevel = 10, TrainAtk = 10, TrainHp = 10, MinionLevel = 5, Equips = new[] { "EQ_W01_U", "EQ_A01_U" } },
-            new Preset { Name = "중반 (Lv20 각성1 · 훈련 20 · 미니언 Lv10 · 희귀)", HeroLevel = 20, Awaken = 1, TrainAtk = 20, TrainHp = 20, TrainCrit = 10, MinionLevel = 10, Equips = new[] { "EQ_W01_R", "EQ_A01_R", "EQ_R02_R" } },
-            new Preset { Name = "후반 (Lv40 각성2 · 훈련 40 · 미니언 Lv20 · 영웅)", HeroLevel = 40, Awaken = 2, TrainAtk = 40, TrainHp = 40, TrainCrit = 20, MinionLevel = 20, Equips = new[] { "EQ_W02_E", "EQ_A02_E", "EQ_R02_E", "EQ_N02_E" } },
+            new Preset { Name = "신규 (성장 없음)", HeroLevel = 1, MinionLevel = 1, AccountLevel = 1 },
+            new Preset { Name = "초반 (Lv10 · 훈련 10 · 램 Lv5 · 지휘관 8)", HeroLevel = 10, TrainAtk = 10, TrainHp = 10, MinionLevel = 5, AccountLevel = 8, Equips = new[] { "EQ_W01_U", "EQ_A01_U" } },
+            new Preset { Name = "중반 (Lv20 각성1 · 훈련 20 · 램 Lv10 · 지휘관 20 · 희귀)", HeroLevel = 20, Awaken = 1, TrainAtk = 20, TrainHp = 20, TrainCrit = 10, MinionLevel = 10, AccountLevel = 20, Equips = new[] { "EQ_W01_R", "EQ_A01_R", "EQ_R02_R" } },
+            new Preset { Name = "후반 (Lv40 각성2 · 훈련 40 · 램 Lv15 · 지휘관 40 · 영웅)", HeroLevel = 40, Awaken = 2, TrainAtk = 40, TrainHp = 40, TrainCrit = 20, MinionLevel = 15, AccountLevel = 40, Equips = new[] { "EQ_W02_E", "EQ_A02_E", "EQ_R02_E", "EQ_N02_E" } },
         };
 
         /// <summary>성장 단계 → 실제 아웃게임 계산(Outgame.BuildLoadout)과 같은 경로로 로드아웃을 만든다.</summary>
         public static RunLoadout Build(Preset pr, string heroKey)
         {
             var p = Outgame.NewProfile();
-            p.AccountLevel = 20;
+            p.AccountLevel = pr.AccountLevel;
             p.SelectedHero = heroKey;
             Outgame.UseProfile(p);
             foreach (var h in Outgame.P.Heroes) h.Unlocked = true;
@@ -49,7 +49,7 @@ namespace WoollyDefense.EditorTools
             hs.TrainAtk = pr.TrainAtk;
             hs.TrainHp = pr.TrainHp;
             hs.TrainCrit = pr.TrainCrit;
-            foreach (var mt in DB.MinionTypes) PlayerProfile.Set(Outgame.P.MinionLevels, mt.MinionKey, pr.MinionLevel);
+            foreach (var mt in DB.MinionTypes) PlayerProfile.Set(Outgame.P.MinionLevels, mt.MinionKey, Mathf.Min(pr.MinionLevel, DB.LamMaxLevel(mt.MinionKey)));
             foreach (var key in pr.Equips)
             {
                 var e = Outgame.AddEquip(key);

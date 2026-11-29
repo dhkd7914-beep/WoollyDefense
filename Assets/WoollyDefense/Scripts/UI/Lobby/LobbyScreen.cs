@@ -30,7 +30,7 @@ namespace WoollyDefense.UI
         public enum Tab { Shop, Hero, Adventure, Minion, Talent }
 
         public const float TopH = 46f, TabH = 76f;
-        static readonly string[] TabNames = { "상점", "영웅", "모험", "미니언", "특성" };
+        static readonly string[] TabNames = { "상점", "영웅", "모험", "램", "특성" };
 
         public static LobbyScreen Current { get; private set; }
 
@@ -41,6 +41,7 @@ namespace WoollyDefense.UI
         RectTransform _pageRoot, _avatarHolder;
         Text _stamina, _stTimer, _gem, _gold, _name, _title, _power;
         string _avatarKey;
+        Text _cmdLv;
         float _acc;
 
         public Tab CurrentTab => _tab;
@@ -128,7 +129,13 @@ namespace WoollyDefense.UI
             // 프로필 — 누르면 영웅 탭
             _avatarHolder = UIK.Node("AvatarHolder", col);
             _avatarHolder.At(6f, 4f, 38f, 38f);
-            UIK.Hit(_avatarHolder, () => ShowTab(Tab.Hero));
+            // 프로필 = 지휘관 (v0.8) — 누르면 지휘관 정보 (레벨 · 경험치 · 레벨 효과)
+            UIK.Hit(_avatarHolder, () => LobbyCommanderPopup.Show());
+            var cmd = UIK.Box(col, Pal.Hex("ffd84a"), 5f, "CmdLv");
+            cmd.rectTransform.At(2f, 32f, 24f, 13f);
+            cmd.raycastTarget = false;
+            _cmdLv = LK.Txt(cmd.transform, "", 9f, LK.Brown, TextAnchor.MiddleCenter, true);
+            _cmdLv.rectTransform.Fill();
 
             _name = LK.Txt(col, "", 9, LK.Lavender, TextAnchor.MiddleLeft);
             _name.rectTransform.At(50f, 3f, 98f, 13f);
@@ -159,7 +166,9 @@ namespace WoollyDefense.UI
             var label = LK.Txt(p.transform, "", 11, Color.white, TextAnchor.MiddleCenter, true);
             label.rectTransform.Fill(20f, 0f, 4f, 0f);
             label.OneLine();
-            UIK.Hit(p.rectTransform, onClick);
+            var hit = UIK.Node("CurrencyHit", parent);
+            hit.At(x, 1f, w, 44f);
+            UIK.Hit(hit, onClick);
             return label;
         }
 
@@ -171,6 +180,7 @@ namespace WoollyDefense.UI
             _stTimer.text = sec > 0 ? $"+1  {sec / 60:00}:{sec % 60:00}" : "";
             _gem.text = LK.Short(p.Gem);
             _gold.text = LK.Short(p.Gold);
+            if (_cmdLv != null) _cmdLv.text = p.AccountLevel.ToString();
             if (!full) return;
 
             var h = Outgame.CurrentHero;
@@ -211,18 +221,19 @@ namespace WoollyDefense.UI
             line.rectTransform.TopBand(0f, 2f);
 
             var col = LK.Column(_tabs);
+            const float tabWidth = 64f, gap = 8f;
             float x = 4f;
             for (int i = 0; i < 5; i++)
             {
                 var tab = (Tab)i;
                 bool sel = tab == _tab;
-                float w = sel ? 72f : 61f, h = sel ? 74f : 61f;
+                float h = sel ? 74f : 61f;
                 var fill = UIK.Panel(col, sel ? Pal.Gold : LK.TabFace, sel ? Pal.Hex("7a4f10") : LK.TabLine, 12f, 2.5f, "Tab" + i);
                 var rt = LK.Outer(fill);
                 rt.anchorMin = rt.anchorMax = Vector2.zero;
                 rt.pivot = Vector2.zero;
                 rt.anchoredPosition = new Vector2(x, sel ? 8f : 7f);
-                rt.sizeDelta = new Vector2(w, h);
+                rt.sizeDelta = new Vector2(tabWidth, h);
                 TabIcon(fill.transform, tab, sel ? 14f : 6f);
                 var lbl = LK.Txt(fill.transform, TabNames[i], 11, Color.white, TextAnchor.MiddleCenter, true);
                 lbl.rectTransform.BottomBand(4f, 16f, 2f, 2f);
@@ -231,7 +242,7 @@ namespace WoollyDefense.UI
                 if (TabDot(tab)) LK.Dot(rt, -4f, -4f);
                 UIK.Hit(rt, () => OnTab(tab));
                 rt.gameObject.AddComponent<PressScale>();
-                x += w + 9f;
+                x += tabWidth + gap;
             }
         }
 
@@ -305,6 +316,62 @@ namespace WoollyDefense.UI
             }
         }
 
+        void OfferUnlock()
+        {
+            var profile = Outgame.P;
+            bool Pending(string key, int level) => level > profile.GuideBaselineLevel && level <= profile.AccountLevel
+                && PlayerProfile.Get(profile.Counters, key) == 0;
+
+            if (Pending("Guide:Talent", Outgame.LobbyTalentFirstLevel) && Outgame.LobbyTalentOpen)
+            {
+                Reveal("Guide:Talent", "특성", "TabTalent", "골드로 특성을 강화하면 다음 모험에도 효과가 이어집니다.", "특성 보기", () => ShowTab(Tab.Talent));
+                return;
+            }
+            foreach (var slot in Outgame.SlotOrder)
+            {
+                string key = "Guide:Slot:" + slot;
+                if (!Pending(key, Outgame.SlotUnlockLevel(slot))) continue;
+                string name = LK.SlotKo(slot);
+                Reveal(key, name + " 슬롯", LK.SlotIconName(slot), name + " 장비를 영웅에게 장착할 수 있습니다.", "장비 보기", () =>
+                {
+                    ((LobbyHeroPage)_pages[(int)Tab.Hero]).SelectEquipment(slot);
+                    ShowTab(Tab.Hero);
+                });
+                return;
+            }
+            if (Pending("Guide:Speed", DB.RuleInt("SpeedUnlockAccountLevel", 3)))
+                Reveal("Guide:Speed", "전투 배속", "Hourglass", "다음 전투에서 배속 버튼을 눌러 속도를 바꿔 보세요.", "확인", null);
+        }
+
+        void Reveal(string key, string feature, string icon, string tip, string action, Action visit)
+        {
+            var popup = LobbyPopup.Show("새 콘텐츠 해금", 292f, 256f, p =>
+            {
+                var symbol = UIK.Icon(p.Body, "Lock", 48f);
+                symbol.rectTransform.AtTop(0f, 32f, 48f, 48f);
+                GameRoot.I.StartCoroutine(RevealIcon(symbol, icon));
+                LK.Txt(p.Body, feature, 21, LK.Brown, TextAnchor.MiddleCenter, true).rectTransform.AtTop(0f, 84f, 252f, 34f);
+                LK.Txt(p.Body, tip, 13, LK.Brown).rectTransform.AtTop(0f, 122f, 246f, 48f);
+                var button = UIK.Button(p.Body, action, Pal.Green, Pal.GreenDark, 16, () =>
+                {
+                    PlayerProfile.Set(Outgame.P.Counters, key, 1);
+                    Outgame.Save();
+                    p.Close();
+                    visit?.Invoke();
+                });
+                button.Rt.AtBottom(0f, 16f, 180f, 48f);
+            }, dimClose: false);
+            popup.Live = false;
+        }
+
+        static System.Collections.IEnumerator RevealIcon(Image symbol, string icon)
+        {
+            yield return new WaitForSecondsRealtime(0.32f);
+            if (symbol == null) yield break;
+            symbol.sprite = SpriteLib.Icon(icon);
+            UIK.Pop(symbol.rectTransform, 0.5f, 0.28f);
+        }
+
         void OnChanged()
         {
             if (Root == null) return;
@@ -322,6 +389,23 @@ namespace WoollyDefense.UI
                 _acc = 0f;
                 Outgame.UpdateStamina();
                 RefreshTop(false);
+                if (_tab == Tab.Adventure && LobbyPopup.Opened.Count == 0)
+                {
+                    // 정산 뒤 지휘관 레벨업 연출 (v0.8) → 그다음 새 콘텐츠 해금 안내
+                    var prof = Outgame.P;
+                    if (prof.CommanderLevelShownFrom > 0 && prof.CommanderLevelShownFrom < prof.AccountLevel)
+                    {
+                        int from = prof.CommanderLevelShownFrom;
+                        prof.CommanderLevelShownFrom = 0;
+                        Outgame.Save();
+                        LobbyCommanderPopup.ShowLevelUp(from, prof.AccountLevel);
+                    }
+                    else
+                    {
+                        if (prof.CommanderLevelShownFrom != 0) { prof.CommanderLevelShownFrom = 0; Outgame.Save(); }
+                        OfferUnlock();
+                    }
+                }
             }
             _pages[(int)_tab].Tick(dt);
         }

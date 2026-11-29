@@ -47,6 +47,132 @@
    "StageKey": "S_03",
    "Day": 30,
    "RewardKey": "RW_S_03_Day30"
+  },
+  {
+   "Key": "SR_S_04_10",
+   "StageKey": "S_04",
+   "Day": 10,
+   "RewardKey": "RW_S_03_Day10"
+  },
+  {
+   "Key": "SR_S_04_20",
+   "StageKey": "S_04",
+   "Day": 20,
+   "RewardKey": "RW_S_03_Day20"
+  },
+  {
+   "Key": "SR_S_04_30",
+   "StageKey": "S_04",
+   "Day": 30,
+   "RewardKey": "RW_S_03_Day30"
+  },
+  {
+   "Key": "SR_S_05_10",
+   "StageKey": "S_05",
+   "Day": 10,
+   "RewardKey": "RW_S_03_Day10"
+  },
+  {
+   "Key": "SR_S_05_20",
+   "StageKey": "S_05",
+   "Day": 20,
+   "RewardKey": "RW_S_03_Day20"
+  },
+  {
+   "Key": "SR_S_05_30",
+   "StageKey": "S_05",
+   "Day": 30,
+   "RewardKey": "RW_S_03_Day30"
+  },
+  {
+   "Key": "SR_S_06_10",
+   "StageKey": "S_06",
+   "Day": 10,
+   "RewardKey": "RW_S_03_Day10"
+  },
+  {
+   "Key": "SR_S_06_20",
+   "StageKey": "S_06",
+   "Day": 20,
+   "RewardKey": "RW_S_03_Day20"
+  },
+  {
+   "Key": "SR_S_06_30",
+   "StageKey": "S_06",
+   "Day": 30,
+   "RewardKey": "RW_S_03_Day30"
+  },
+  {
+   "Key": "SR_S_07_10",
+   "StageKey": "S_07",
+   "Day": 10,
+   "RewardKey": "RW_S_03_Day10"
+  },
+  {
+   "Key": "SR_S_07_20",
+   "StageKey": "S_07",
+   "Day": 20,
+   "RewardKey": "RW_S_03_Day20"
+  },
+  {
+   "Key": "SR_S_07_30",
+   "StageKey": "S_07",
+   "Day": 30,
+   "RewardKey": "RW_S_03_Day30"
+  },
+  {
+   "Key": "SR_S_08_10",
+   "StageKey": "S_08",
+   "Day": 10,
+   "RewardKey": "RW_S_03_Day10"
+  },
+  {
+   "Key": "SR_S_08_20",
+   "StageKey": "S_08",
+   "Day": 20,
+   "RewardKey": "RW_S_03_Day20"
+  },
+  {
+   "Key": "SR_S_08_30",
+   "StageKey": "S_08",
+   "Day": 30,
+   "RewardKey": "RW_S_03_Day30"
+  },
+  {
+   "Key": "SR_S_09_10",
+   "StageKey": "S_09",
+   "Day": 10,
+   "RewardKey": "RW_S_03_Day10"
+  },
+  {
+   "Key": "SR_S_09_20",
+   "StageKey": "S_09",
+   "Day": 20,
+   "RewardKey": "RW_S_03_Day20"
+  },
+  {
+   "Key": "SR_S_09_30",
+   "StageKey": "S_09",
+   "Day": 30,
+   "RewardKey": "RW_S_03_Day30"
+  },
+  {
+   "Key": "SR_S_10_10",
+   "StageKey": "S_10",
+   "Day": 10,
+   "RewardKey": "RW_S_03_Day10"
+  },
+  {
+   "Key": "SR_S_10_20",
+   "StageKey": "S_10",
+   "Day": 20,
+   "RewardKey": "RW_S_03_Day20"
+  },
+  {
+   "Key": "SR_S_10_30",
+   "StageKey": "S_10",
+   "Day": 30,
+   "RewardKey": "RW_S_03_Day30"
   }
  ]
 }

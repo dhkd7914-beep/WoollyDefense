@@ -26,6 +26,8 @@ namespace WoollyDefense.Run
         public List<float> BonusValues = new List<float>();
         public List<string> EquipSkills = new List<string>();
         public List<string> UnlockedMinions = new List<string>();
+        public List<string> TierTags = new List<string>();
+        public List<int> TierValues = new List<int>();
 
         public static SavedLoadout From(RunLoadout l) => new SavedLoadout
         {
@@ -33,6 +35,7 @@ namespace WoollyDefense.Run
             MetaAdd = (float[])l.Meta.Add.Clone(), MetaRate = (float[])l.Meta.Rate.Clone(),
             BonusTags = l.MinionLevelBonus.Keys.ToList(), BonusValues = l.MinionLevelBonus.Values.ToList(),
             EquipSkills = l.EquipSkills.ToList(), UnlockedMinions = l.UnlockedMinions.ToList(),
+            TierTags = l.MinionSkillTier.Keys.ToList(), TierValues = l.MinionSkillTier.Values.ToList(),
         };
 
         public RunLoadout ToLoadout()
@@ -46,6 +49,8 @@ namespace WoollyDefense.Run
                 l.MinionLevelBonus.TryGetValue(tag, out var existing);
                 l.MinionLevelBonus[tag] = Mathf.Max(existing, BonusValues[i]);
             }
+            if (TierTags != null && TierValues != null)
+                for (int i = 0; i < TierTags.Count && i < TierValues.Count; i++) l.MinionSkillTier[DB.CurrentMinionTag(TierTags[i])] = TierValues[i];
             l.EquipSkills.AddRange(EquipSkills);
             l.UnlockedMinions.AddRange(UnlockedMinions.Select(DB.CurrentMinionKey).Distinct());
             return l;
@@ -66,7 +71,7 @@ namespace WoollyDefense.Run
         public int Seed, Day;
         public bool Started;
         public float HeroHp, BarricadeHp;
-        public int Coin, NoFailDays, FailStreak, FreeRerolls, Kills, CoinEarned;
+        public int Coin, NoFailDays, FailStreak, FreeRerolls, Kills, KillExp, CoinEarned;
         public bool ReviveUsed;
         public List<float> ExtraHp = new List<float>(), ExtraMax = new List<float>();
         public List<string> RunSkills = new List<string>(), AcquiredChoices = new List<string>();
@@ -189,6 +194,7 @@ namespace WoollyDefense.Run
             s.FailStreak = FailStreak;
             s.FreeRerolls = FreeRerolls;
             s.Kills = Kills;
+            s.KillExp = KillExp;
             s.CoinEarned = CoinEarned;
             s.ReviveUsed = ReviveUsed;
             return s;

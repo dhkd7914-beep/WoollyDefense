@@ -889,6 +889,216 @@
    "RewardKey": "HeroShard_10003_Carpenter",
    "RewardValue": 40,
    "RewardRate": 3334
+  },
+  {
+   "Key": "Lam_Box_C_Gun",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_20003_GunSheep",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_MeeLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10101_MeeLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_BowLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10102_BowLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_WizLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10103_WizLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_MedicLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10104_MedicLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_SwordLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10201_SwordLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_DancerLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10202_DancerLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_SlingLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10203_SlingLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_RobeLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10204_RobeLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_TankLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10301_TankLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_BoomLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10302_BoomLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_E_DeliveryLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10303_DeliveryLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_E_WitchLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10304_WitchLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_E_DarkLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10401_DarkLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_E_WindLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10403_WindLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_L_ShadowLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10402_ShadowLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_L_IdolLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10501_IdolLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_L_AngelLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10502_AngelLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_L_ArcLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10503_ArcLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_M_GoddessLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Mythic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10601_GoddessLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_M_PaladinLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Mythic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10602_PaladinLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
   }
  ]
 }

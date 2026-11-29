@@ -58,6 +58,7 @@ namespace WoollyDefense.Data
         public string Key;
         public string MinionKey;
         public int SummonWeight;
+        public string Grade;
         public int GreatSummonStar;
         public int SplashRadius;
         public string SkillTag;
@@ -617,6 +618,9 @@ namespace WoollyDefense.Data
         public int Level;
         public int Exp;
         public int TotalExp;
+        public string RewardStat;
+        public string RewardApply;
+        public int RewardValue;
     }
 
     [Serializable] public class AccountLevelExpTable { public AccountLevelExpRow[] rows; }
@@ -698,10 +702,13 @@ namespace WoollyDefense.Data
     [Serializable]
     public class MinionLevelRow
     {
+        public string Key;
+        public string Grade;
         public int Level;
+        public int NeedCount;
+        public int NeedGold;
         public int AttackBonus;
-        public string[] MaterialsKey;
-        public int[] MaterialsValue;
+        public int SkillTier;
     }
 
     [Serializable] public class MinionLevelTable { public MinionLevelRow[] rows; }
@@ -770,6 +777,7 @@ namespace WoollyDefense.Data
         public int HpMag;
         public int AtkMag;
         public float RushDist;
+        public string[] UnitVariants;
     }
 
     [Serializable] public class WaveGroupTable { public WaveGroupRow[] rows; }

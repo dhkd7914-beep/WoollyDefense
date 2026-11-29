@@ -191,6 +191,15 @@ namespace WoollyDefense.UI
             }
             var f2 = LK.GradeFrame(front, Pal.Grade(grade), r);
             f2.Fill();
+            if (Outgame.CardUnit(it.Key) is string lam && DB.MinionTypeOf(lam) != null)
+            {
+                // 램 모집 (v0.8) — 처음이면 NEW · 보유, 아니면 레벨업 재료 +1
+                LK.Avatar(f2, lam, size * 0.7f, Pal.Hex("e8f5dc"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
+                LK.Txt(f2, it.IsNew ? "획득!" : "+" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
+                if (it.IsNew) LK.Badge(f2, "NEW", Pal.Green, 34f, 16f).AtAnchor(1f, 1f, -8f, 0f, 34f, 16f);
+                label = DB.UnitName(lam);
+                return;
+            }
             if (LK.IsPortraitKey(it.Key))
             {
                 LK.Avatar(f2, LK.PortraitUnit(it.Key), size * 0.7f, Pal.Hex("e9dcff"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);

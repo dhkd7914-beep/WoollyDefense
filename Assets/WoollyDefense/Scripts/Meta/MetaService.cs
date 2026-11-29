@@ -36,6 +36,8 @@ namespace WoollyDefense.Meta
         public readonly List<RewardLine> Rewards = new List<RewardLine>();
         public readonly List<int> NewChests = new List<int>();
         public bool LevelUp;
+        /// <summary>정산 전 지휘관 레벨.</summary>
+        public int PrevLevel;
         /// <summary>'보상 2배'를 받았는지.</summary>
         public bool Doubled;
     }
@@ -100,6 +102,12 @@ namespace WoollyDefense.Meta
             if (P.Counters == null) P.Counters = new List<KV>();
             if (P.AdLast == null) P.AdLast = new List<KV>();
             if (P.WeekKey == null) P.WeekKey = "";
+            if (P.GuideBaselineLevel == 0)
+            {
+                P.GuideBaselineLevel = Math.Max(1, P.AccountLevel);
+                P.NextDayCoachSeen = P.ChoiceCoachSeen || P.Stages.Any(s => s.BestDay > 0);
+            }
+            NormalizeLams();
             if (!GetHero(P.SelectedHero)?.Unlocked ?? true) P.SelectedHero = DB.Heroes[0].Key;
             if (!DB.Stages.ContainsKey(P.SelectedStage)) P.SelectedStage = DB.StageList[0].Key;
         }
@@ -171,6 +179,8 @@ namespace WoollyDefense.Meta
                 case "Stamina": P.Stamina = (int)Math.Min(999, P.Stamina + amount); return;
             }
             if (DB.Equips.ContainsKey(key)) { for (int i = 0; i < amount; i++) AddEquip(key); return; }
+            // 램 카드 (v0.8) — 아직 없는 램이면 1장은 보유로, 나머지만 레벨업 재료
+            if (GrantLamCard(key, ref amount) && amount <= 0) return;
             // 재료 · 열쇠는 Item.MaxStack 까지 (열쇠 9,999)
             if (amount > 0 && DB.Items.TryGetValue(key, out var item) && item.MaxStack > 0)
                 amount = Math.Max(0, Math.Min(amount, item.MaxStack - Count(key)));
@@ -548,41 +558,7 @@ namespace WoollyDefense.Meta
             return log;
         }
 
-        // ------------------------------------------------------------------ 미니언
-
-        public static int MinionLevel(string unitKey) => (int)Math.Max(1, PlayerProfile.Get(P.MinionLevels, unitKey));
-        public static int MaxMinionLevel => DB.MinionLevels.Keys.Max();
-        public static string MinionCardKey(string unitKey) => "MinionCard_" + unitKey;
-
-        public static bool MinionUnlocked(string unitKey)
-        {
-            return DB.MinionTypeOf(unitKey) != null;
-        }
-
-        public static List<(string key, long n)> MinionLevelCost(string unitKey)
-        {
-            var list = new List<(string, long)>();
-            if (!DB.MinionLevels.TryGetValue(MinionLevel(unitKey) + 1, out var r)) return list;
-            for (int i = 0; i < r.MaterialsKey.Length && i < r.MaterialsValue.Length; i++)
-                list.Add((r.MaterialsKey[i] == "MinionCard" ? MinionCardKey(unitKey) : r.MaterialsKey[i], r.MaterialsValue[i]));
-            return list;
-        }
-
-        public static bool CanLevelUpMinion(string unitKey) =>
-            MinionUnlocked(unitKey) && MinionLevel(unitKey) < MaxMinionLevel && Has(MinionLevelCost(unitKey));
-
-        public static bool LevelUpMinion(string unitKey)
-        {
-            if (!CanLevelUpMinion(unitKey)) return false;
-            Spend(MinionLevelCost(unitKey));
-            PlayerProfile.Set(P.MinionLevels, unitKey, MinionLevel(unitKey) + 1);
-            Track("Growth");   // 일일 미션 · 성장
-            Commit();
-            return true;
-        }
-
-        public static float MinionLevelBonus(string unitKey) =>
-            DB.MinionLevels.TryGetValue(MinionLevel(unitKey), out var r) ? r.AttackBonus / 10000f : 0f;
+        // ------------------------------------------------------------------ 미니언 → LamGrowth.cs (v0.8 램 보유 · 편성 · 레벨)
 
         // ------------------------------------------------------------------ 특성
 
@@ -674,11 +650,16 @@ namespace WoollyDefense.Meta
                 int lv = TalentLevel(t.Key);
                 if (lv > 0) m.Apply(t.StatType, t.ApplyType, t.ValuePerLevel * lv);
             }
+            // 지휘관 레벨 효과 (v0.8) — 레벨 2 ~ 현재 레벨 보상 합
+            ApplyAccountRewards(m, P.AccountLevel);
             foreach (var mt in DB.MinionTypes)
             {
                 l.MinionLevelBonus[mt.SkillTag] = MinionLevelBonus(mt.MinionKey);
-                if (MinionUnlocked(mt.MinionKey)) l.UnlockedMinions.Add(mt.MinionKey);
+                l.MinionSkillTier[mt.SkillTag] = MinionSkillTier(mt.MinionKey);
             }
+            // 런에서 쓰는 램 = 편성 5마리 (v0.8)
+            NormalizeDeck();
+            l.UnlockedMinions.AddRange(P.Deck);
             return l;
         }
 
@@ -691,19 +672,25 @@ namespace WoollyDefense.Meta
             float hp = l.Meta.Final(StatKind.MaxHP, d.MaxHP);
             float def = l.Meta.Final(StatKind.Defence, d.Defence);
             float crit = (d.CriticalChance + l.Meta.A(StatKind.CriticalChance)) / 100f;
-            float minion = l.Meta.R(StatKind.MinionAttack) * 2000f + l.MinionLevelBonus.Values.Sum() * 400f;
+            float lamLv = 0f;
+            foreach (var k in l.UnlockedMinions)
+                if (DB.MinionTypeOf(k) is MinionTypeRow mt && l.MinionLevelBonus.TryGetValue(mt.SkillTag, out var b)) lamLv += b;
+            float minion = l.Meta.R(StatKind.MinionAttack) * 2000f + lamLv * 400f;
             return Mathf.RoundToInt(atk * 60f + hp * 3f + def * 40f + crit * 50f + minion);
         }
 
-        /// <summary>런 종료 정산 — 계정 경험치(생존 일수 × 2 + 클리어 보너스) · 최고 기록 · 클리어 보상 · 생존 상자.</summary>
+        /// <summary>런 종료 정산 — 지휘관 경험치(늑대 처치 + 클리어 보너스, v0.8) · 최고 기록 · 클리어 보상 · 생존 상자.</summary>
         public static RunSettlement Settle(StageRow stage, RunResult r)
         {
             var st = new RunSettlement { Result = r, StageKey = stage.Key };
             var ss = StageSave(stage.Key);
             st.PrevBest = ss.BestDay;
-            int exp = r.SurvivedDays * DB.RuleInt("AccountExpPerDay", 2) + (r.Victory ? stage.ClearAccountExp : 0);
+            int exp = r.KillExp + r.SurvivedDays * DB.RuleInt("AccountExpPerDay", 0) + (r.Victory ? stage.ClearAccountExp : 0);
             st.AccountExp = exp;
+            st.PrevLevel = P.AccountLevel;
             st.LevelUp = AddAccountExp(exp);
+            // 로비로 돌아가면 지휘관 레벨업 연출 (아직 못 본 연출이 있으면 그 레벨부터)
+            if (st.LevelUp && P.CommanderLevelShownFrom <= 0) P.CommanderLevelShownFrom = st.PrevLevel;
             if (r.SurvivedDays > ss.BestDay) { ss.BestDay = r.SurvivedDays; st.NewBest = true; }
             // 미션 (v0.6) — 생존 일수 · 처치 · 클리어 · 선택지 트리
             Track("SurviveDays", r.SurvivedDays);
@@ -786,6 +773,7 @@ namespace WoollyDefense.Meta
                 bool tenLast = p.PullCount >= 10 && i == p.PullCount - 1 && !string.IsNullOrEmpty(g.TenPullMinGrade);
                 var item = PullOne(g, tenLast);
                 if (item.RewardType == "Equip") { item.IsNew = !owned.Contains(item.Key); owned.Add(item.Key); }
+                else if (CardUnit(item.Key) is string lam) item.IsNew = !MinionOwned(lam);
                 Grant(item.Key, item.RewardType == "Equip" ? 1 : item.Amount);
                 res.Add(item);
             }

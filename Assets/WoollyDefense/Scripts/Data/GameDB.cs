@@ -73,7 +73,8 @@ namespace WoollyDefense.Data
         public static Dictionary<int, HeroTrainingCostRow> HeroTrainingCosts;
         public static Dictionary<string, EquipLevelRow> EquipLevels; // "Common|3"
         public static Dictionary<string, EquipMergeRow> EquipMerges; // FromGrade
-        public static Dictionary<int, MinionLevelRow> MinionLevels;
+        /// <summary>램 등급 → 레벨 → 비용 · 효과 (v0.8, 최대 Lv15).</summary>
+        public static Dictionary<string, Dictionary<int, MinionLevelRow>> MinionLevels;
         public static List<TalentRow> Talents;
         public static List<ShopProductRow> ShopProducts;
         public static Dictionary<string, AdPlacementRow> AdPlacements;
@@ -191,7 +192,7 @@ namespace WoollyDefense.Data
             HeroTrainingCosts = t.HeroTrainingCost.ToDictionary(r => r.Level);
             EquipLevels = t.EquipLevel.ToDictionary(r => r.Grade + "|" + r.Level);
             EquipMerges = t.EquipMerge.ToDictionary(r => r.FromGrade);
-            MinionLevels = t.MinionLevel.ToDictionary(r => r.Level);
+            MinionLevels = t.MinionLevel.GroupBy(r => r.Grade).ToDictionary(g => g.Key, g => g.ToDictionary(r => r.Level));
             Talents = t.Talent.OrderBy(r => r.Order).ToList();
             ShopProducts = t.ShopProduct.OrderBy(r => r.Order).ToList();
             AdPlacements = t.AdPlacement.ToDictionary(r => r.Key);
@@ -302,6 +303,23 @@ namespace WoollyDefense.Data
 
         public static MinionTypeRow MinionTypeOf(string unitKey) =>
             MinionTypeByUnit.TryGetValue(unitKey, out var m) ? m : null;
+
+        /// <summary>램 등급 순서 (v0.8) — 일반 · 희귀 · 영웅 · 전설 · 신화.</summary>
+        public static readonly string[] LamGrades = { "Common", "Rare", "Epic", "Legendary", "Mythic" };
+
+        /// <summary>새 계정 기본 편성 (v0.8) — 기술 트리가 있는 일반 램 5종.</summary>
+        public static readonly string[] DefaultDeck = { "10201_SwordLam", "10102_BowLam", "10103_WizLam", "10104_MedicLam", "20003_GunSheep" };
+
+        public static string LamGrade(string unitKey) =>
+            MinionTypeOf(unitKey) is MinionTypeRow m && !string.IsNullOrEmpty(m.Grade) ? m.Grade : "Common";
+
+        public static int LamGradeIndex(string unitKey) => Math.Max(0, Array.IndexOf(LamGrades, LamGrade(unitKey)));
+
+        public static MinionLevelRow LamLevelRow(string unitKey, int level) =>
+            MinionLevels.TryGetValue(LamGrade(unitKey), out var g) && g.TryGetValue(level, out var r) ? r : null;
+
+        public static int LamMaxLevel(string unitKey) =>
+            MinionLevels.TryGetValue(LamGrade(unitKey), out var g) && g.Count > 0 ? g.Keys.Max() : 1;
 
         public static int SellValue(int star) => MinionStars.TryGetValue(star, out var s) ? s.SellValue : 0;
 

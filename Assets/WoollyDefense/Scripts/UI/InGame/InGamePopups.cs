@@ -329,6 +329,7 @@ namespace WoollyDefense.UI
             UIK.Hit(outer.rectTransform, () =>
             {
                 _confirmChoice.SetEnabled(true);
+                if (!Outgame.P.ChoiceCoachSeen) UIK.Pop(_confirmChoice.Rt, 0.86f, 0.22f);
                 _choiceHint.text = Outgame.P.ChoiceCoachSeen ? "" : "선택 확정을 눌러 데려가세요";
                 _selectedChoiceIcon = ic.rectTransform;
                 _selectedCard = idx;
@@ -448,9 +449,10 @@ namespace WoollyDefense.UI
                 return;
             }
             if (_replaceBanner != null) return;
-            var b = UIK.Panel(_hud, Pal.PanelDark.A(0.92f), Pal.Outline, 10f);
+            // 하단 패널 (스탯 · 기록 · 다음날 버튼) 자리에 띄운다 — 전투 영역 위쪽에 두면 맵에 따라 맨 윗줄 칸의 양을 가려 고르기 어렵다
+            var b = UIK.Panel(_bottom, Pal.PanelDark.A(0.97f), Pal.Outline, 10f);
             _replaceBanner = (RectTransform)b.transform.parent;
-            _replaceBanner.AtTop(0f, 78f, 320f, 92f);
+            _replaceBanner.Fill(6f, 0f, 6f, 4f);
             var incoming = RC.Overflow.NewMinion;
             _replaceSlot = -1;
             UIK.Pic(b.transform, SpriteLib.Portrait(incoming.UnitKey)).rectTransform.At(8f, 4f, 38f, 38f);
@@ -463,7 +465,7 @@ namespace WoollyDefense.UI
                 RC.OverflowReplace(_replaceSlot);
                 SetReplaceBanner(false);
             });
-            _confirmReplace.Rt.AtBottom(-45f, 2f, 132f, 44f);
+            _confirmReplace.Rt.AtBottom(-50f, 12f, 170f, 50f);
             _confirmReplace.SetEnabled(false);
             var cancel = UIK.Button(b.transform, "취소", Pal.Gray, Pal.GrayDark, 11, () =>
             {
@@ -473,10 +475,10 @@ namespace WoollyDefense.UI
                 _overflowShown = false;
                 RefreshPrompts();
             }, 7f);
-            cancel.Rt.anchorMin = cancel.Rt.anchorMax = new Vector2(1f, 0.5f);
-            cancel.Rt.pivot = new Vector2(1f, 0.5f);
-            cancel.Rt.anchoredPosition = new Vector2(-10f, -20f);
-            cancel.Rt.sizeDelta = new Vector2(72f, 44f);
+            cancel.Rt.anchorMin = cancel.Rt.anchorMax = new Vector2(1f, 0f);
+            cancel.Rt.pivot = new Vector2(1f, 0f);
+            cancel.Rt.anchoredPosition = new Vector2(-14f, 12f);
+            cancel.Rt.sizeDelta = new Vector2(92f, 50f);
         }
 
         // ------------------------------------------------------------------ 보스 등장 (UI 기획서 p.23)

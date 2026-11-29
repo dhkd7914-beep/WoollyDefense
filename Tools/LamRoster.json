@@ -147,7 +147,7 @@
    "Tag": [
     "Minion",
     "SwordLam",
-    "Uncommon"
+    "Common"
    ],
    "Scale": 1.0,
    "NameKey": "10201_SwordLam_Name",
@@ -160,13 +160,13 @@
    "UnitType": "Minion",
    "UnitClass": "DancerLam",
    "AttackType": "Melee",
-   "Attack": 23,
+   "Attack": 24,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 10000,
    "AttackRange": 37000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 600,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -178,7 +178,7 @@
    "Tag": [
     "Minion",
     "DancerLam",
-    "Uncommon"
+    "Rare"
    ],
    "Scale": 1.0,
    "NameKey": "10202_DancerLam_Name",
@@ -197,7 +197,7 @@
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 600,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -209,7 +209,7 @@
    "Tag": [
     "Minion",
     "SlingLam",
-    "Uncommon"
+    "Rare"
    ],
    "Scale": 1.0,
    "NameKey": "10203_SlingLam_Name",
@@ -228,7 +228,7 @@
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 600,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -240,7 +240,7 @@
    "Tag": [
     "Minion",
     "RobeLam",
-    "Uncommon"
+    "Rare"
    ],
    "Scale": 1.0,
    "NameKey": "10204_RobeLam_Name",
@@ -253,13 +253,13 @@
    "UnitType": "Minion",
    "UnitClass": "TankLam",
    "AttackType": "Melee",
-   "Attack": 25,
+   "Attack": 24,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 10000,
    "AttackRange": 37000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 600,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -284,13 +284,13 @@
    "UnitType": "Minion",
    "UnitClass": "BoomLam",
    "AttackType": "Melee",
-   "Attack": 25,
+   "Attack": 24,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 10000,
    "AttackRange": 37000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 600,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -321,7 +321,7 @@
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 700,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -333,7 +333,7 @@
    "Tag": [
     "Minion",
     "DeliveryLam",
-    "Rare"
+    "Epic"
    ],
    "Scale": 1.0,
    "NameKey": "10303_DeliveryLam_Name",
@@ -352,7 +352,7 @@
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 700,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -364,7 +364,7 @@
    "Tag": [
     "Minion",
     "WitchLam",
-    "Rare"
+    "Epic"
    ],
    "Scale": 1.0,
    "NameKey": "10304_WitchLam_Name",
@@ -383,7 +383,7 @@
    "AttackSpeed": 10000,
    "AttackRange": 37000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 700,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -395,7 +395,7 @@
    "Tag": [
     "Minion",
     "DarkLam",
-    "Unique"
+    "Epic"
    ],
    "Scale": 1.0,
    "NameKey": "10401_DarkLam_Name",
@@ -408,13 +408,13 @@
    "UnitType": "Minion",
    "UnitClass": "ShadowLam",
    "AttackType": "Melee",
-   "Attack": 27,
+   "Attack": 30,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 10000,
    "AttackRange": 37000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 800,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -426,7 +426,7 @@
    "Tag": [
     "Minion",
     "ShadowLam",
-    "Unique"
+    "Legendary"
    ],
    "Scale": 1.0,
    "NameKey": "10402_ShadowLam_Name",
@@ -439,13 +439,13 @@
    "UnitType": "Minion",
    "UnitClass": "WindLam",
    "AttackType": "Ranged",
-   "Attack": 20,
+   "Attack": 18,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 700,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -457,7 +457,7 @@
    "Tag": [
     "Minion",
     "WindLam",
-    "Unique"
+    "Epic"
    ],
    "Scale": 1.0,
    "NameKey": "10403_WindLam_Name",
@@ -470,13 +470,13 @@
    "UnitType": "Minion",
    "UnitClass": "IdolLam",
    "AttackType": "Ranged",
-   "Attack": 22,
+   "Attack": 20,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 800,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -502,13 +502,13 @@
    "UnitType": "Minion",
    "UnitClass": "AngelLam",
    "AttackType": "Ranged",
-   "Attack": 22,
+   "Attack": 20,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 800,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -534,13 +534,13 @@
    "UnitType": "Minion",
    "UnitClass": "ArcLam",
    "AttackType": "Ranged",
-   "Attack": 22,
+   "Attack": 20,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 800,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -565,13 +565,13 @@
    "UnitType": "Minion",
    "UnitClass": "GoddessLam",
    "AttackType": "Ranged",
-   "Attack": 24,
+   "Attack": 23,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 13333,
    "AttackRange": 76000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 1000,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -596,13 +596,13 @@
    "UnitType": "Minion",
    "UnitClass": "PaladinLam",
    "AttackType": "Melee",
-   "Attack": 31,
+   "Attack": 35,
    "Defence": 0,
    "MaxHP": 0,
    "AttackSpeed": 10000,
    "AttackRange": 37000,
    "MoveSpeed": 0,
-   "CriticalChance": 500,
+   "CriticalChance": 1000,
    "CriticalDamage": 15000,
    "Luck": 0,
    "TimeoutDamage": 0,
@@ -711,162 +711,182 @@
   {
    "Key": "MT_MeeLam",
    "MinionKey": "10101_MeeLam",
-   "SummonWeight": 360,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "MeeLam"
+   "SkillTag": "MeeLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_BowLam",
    "MinionKey": "10102_BowLam",
-   "SummonWeight": 360,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "BowLam"
+   "SkillTag": "BowLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_WizLam",
    "MinionKey": "10103_WizLam",
-   "SummonWeight": 360,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "WizLam"
+   "SkillTag": "WizLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_MedicLam",
    "MinionKey": "10104_MedicLam",
-   "SummonWeight": 360,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "MedicLam"
+   "SkillTag": "MedicLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_SwordLam",
    "MinionKey": "10201_SwordLam",
-   "SummonWeight": 230,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "SwordLam"
+   "SkillTag": "SwordLam",
+   "Grade": "Common"
   },
   {
    "Key": "MT_DancerLam",
    "MinionKey": "10202_DancerLam",
-   "SummonWeight": 230,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "DancerLam"
+   "SkillTag": "DancerLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_SlingLam",
    "MinionKey": "10203_SlingLam",
-   "SummonWeight": 230,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "SlingLam"
+   "SkillTag": "SlingLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_RobeLam",
    "MinionKey": "10204_RobeLam",
-   "SummonWeight": 230,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "RobeLam"
+   "SkillTag": "RobeLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_TankLam",
    "MinionKey": "10301_TankLam",
-   "SummonWeight": 135,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "TankLam"
+   "SkillTag": "TankLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_BoomLam",
    "MinionKey": "10302_BoomLam",
-   "SummonWeight": 135,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "BoomLam"
+   "SkillTag": "BoomLam",
+   "Grade": "Rare"
   },
   {
    "Key": "MT_DeliveryLam",
    "MinionKey": "10303_DeliveryLam",
-   "SummonWeight": 135,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "DeliveryLam"
+   "SkillTag": "DeliveryLam",
+   "Grade": "Epic"
   },
   {
    "Key": "MT_WitchLam",
    "MinionKey": "10304_WitchLam",
-   "SummonWeight": 135,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "WitchLam"
+   "SkillTag": "WitchLam",
+   "Grade": "Epic"
   },
   {
    "Key": "MT_DarkLam",
    "MinionKey": "10401_DarkLam",
-   "SummonWeight": 80,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 12000,
-   "SkillTag": "DarkLam"
+   "SkillTag": "DarkLam",
+   "Grade": "Epic"
   },
   {
    "Key": "MT_ShadowLam",
    "MinionKey": "10402_ShadowLam",
-   "SummonWeight": 80,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "ShadowLam"
+   "SkillTag": "ShadowLam",
+   "Grade": "Legendary"
   },
   {
    "Key": "MT_WindLam",
    "MinionKey": "10403_WindLam",
-   "SummonWeight": 80,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "WindLam"
+   "SkillTag": "WindLam",
+   "Grade": "Epic"
   },
   {
    "Key": "MT_IdolLam",
    "MinionKey": "10501_IdolLam",
-   "SummonWeight": 45,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "IdolLam"
+   "SkillTag": "IdolLam",
+   "Grade": "Legendary"
   },
   {
    "Key": "MT_AngelLam",
    "MinionKey": "10502_AngelLam",
-   "SummonWeight": 45,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "AngelLam"
+   "SkillTag": "AngelLam",
+   "Grade": "Legendary"
   },
   {
    "Key": "MT_ArcLam",
    "MinionKey": "10503_ArcLam",
-   "SummonWeight": 45,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "ArcLam"
+   "SkillTag": "ArcLam",
+   "Grade": "Legendary"
   },
   {
    "Key": "MT_GoddessLam",
    "MinionKey": "10601_GoddessLam",
-   "SummonWeight": 25,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "GoddessLam"
+   "SkillTag": "GoddessLam",
+   "Grade": "Mythic"
   },
   {
    "Key": "MT_PaladinLam",
    "MinionKey": "10602_PaladinLam",
-   "SummonWeight": 25,
+   "SummonWeight": 1000,
    "GreatSummonStar": 2,
    "SplashRadius": 0,
-   "SkillTag": "PaladinLam"
+   "SkillTag": "PaladinLam",
+   "Grade": "Mythic"
   }
  ],
  "Projectile": [
@@ -2470,344 +2490,892 @@
  ],
  "Localization": [
   {
-   "Key": "Name_BE_IdolAttack",
-   "Ko": "응원 무대"
+   "Key": "10004_MeeNecro_Desc",
+   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
   },
   {
-   "Key": "Desc_BE_IdolAttack",
-   "Ko": "5초간 아군을 응원합니다."
+   "Key": "10004_MeeNecro_Name",
+   "Ko": "메에크로맨서"
   },
   {
-   "Key": "Name_BE_IdolSpeed",
-   "Ko": "응원 무대"
+   "Key": "10005_BlackMeadow_Desc",
+   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
   },
   {
-   "Key": "Desc_BE_IdolSpeed",
-   "Ko": "5초간 아군을 응원합니다."
+   "Key": "10005_BlackMeadow_Name",
+   "Ko": "블랙메에도우"
   },
   {
-   "Key": "Name_PS_MeeLam1",
-   "Ko": "박치기"
+   "Key": "10006_MeeSnow_Desc",
+   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
   },
   {
-   "Key": "10101_MeeLam_Name",
-   "Ko": "메에램"
+   "Key": "10006_MeeSnow_Name",
+   "Ko": "메에스노우"
   },
   {
    "Key": "10101_MeeLam_Desc",
    "Ko": "적중 시 5% 확률로 적을 1초간 기절시킵니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10101_MeeLam",
-   "Ko": "메에램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10101_MeeLam",
-   "Ko": "메에램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_BowLam1",
-   "Ko": "밀어내는 화살"
-  },
-  {
-   "Key": "10102_BowLam_Name",
-   "Ko": "보우램"
+   "Key": "10101_MeeLam_Name",
+   "Ko": "메에램"
   },
   {
    "Key": "10102_BowLam_Desc",
    "Ko": "5초마다 화살에 맞은 적을 뒤로 밀어냅니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10102_BowLam",
-   "Ko": "보우램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10102_BowLam",
-   "Ko": "보우램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_WizLam1",
-   "Ko": "마력 파동"
-  },
-  {
-   "Key": "10103_WizLam_Name",
-   "Ko": "위즈램"
+   "Key": "10102_BowLam_Name",
+   "Ko": "보우램"
   },
   {
    "Key": "10103_WizLam_Desc",
    "Ko": "적중 시 5% 확률로 마력이 폭발해 주변 적을 둔화시킵니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10103_WizLam",
-   "Ko": "위즈램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10103_WizLam",
-   "Ko": "위즈램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_MedicLam1",
-   "Ko": "응급 처치"
-  },
-  {
-   "Key": "10104_MedicLam_Name",
-   "Ko": "메에딕램"
+   "Key": "10103_WizLam_Name",
+   "Ko": "위즈램"
   },
   {
    "Key": "10104_MedicLam_Desc",
    "Ko": "5초마다 영웅의 최대 체력 10%를 회복합니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10104_MedicLam",
-   "Ko": "메에딕램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10104_MedicLam",
-   "Ko": "메에딕램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_SwordLam1",
-   "Ko": "관통 검기"
-  },
-  {
-   "Key": "10201_SwordLam_Name",
-   "Ko": "소드램"
+   "Key": "10104_MedicLam_Name",
+   "Ko": "메에딕램"
   },
   {
    "Key": "10201_SwordLam_Desc",
    "Ko": "여섯 번째 공격마다 적을 관통하는 검기를 발사합니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10201_SwordLam",
-   "Ko": "소드램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10201_SwordLam",
-   "Ko": "소드램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_DancerLam1",
-   "Ko": "치유의 춤"
-  },
-  {
-   "Key": "10202_DancerLam_Name",
-   "Ko": "무희램"
+   "Key": "10201_SwordLam_Name",
+   "Ko": "소드램"
   },
   {
    "Key": "10202_DancerLam_Desc",
    "Ko": "기본 공격 적중 시 영웅의 최대 체력 3%를 회복합니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10202_DancerLam",
-   "Ko": "무희램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10202_DancerLam",
-   "Ko": "무희램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_SlingLam1",
-   "Ko": "도탄"
-  },
-  {
-   "Key": "10203_SlingLam_Name",
-   "Ko": "새총램"
+   "Key": "10202_DancerLam_Name",
+   "Ko": "무희램"
   },
   {
    "Key": "10203_SlingLam_Desc",
    "Ko": "돌멩이가 근처의 다른 적에게 한 번 튕깁니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10203_SlingLam",
-   "Ko": "새총램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10203_SlingLam",
-   "Ko": "새총램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_RobeLam1",
-   "Ko": "서리 안개"
-  },
-  {
-   "Key": "10204_RobeLam_Name",
-   "Ko": "로브램"
+   "Key": "10203_SlingLam_Name",
+   "Ko": "새총램"
   },
   {
    "Key": "10204_RobeLam_Desc",
    "Ko": "적중 시 5% 확률로 주변 적에게 피해를 주고 3초간 둔화시킵니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10204_RobeLam",
-   "Ko": "로브램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10204_RobeLam",
-   "Ko": "로브램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_TankLam1",
-   "Ko": "가시 방패"
-  },
-  {
-   "Key": "10301_TankLam_Name",
-   "Ko": "탱크램"
+   "Key": "10204_RobeLam_Name",
+   "Ko": "로브램"
   },
   {
    "Key": "10301_TankLam_Desc",
    "Ko": "바리케이드를 공격한 적에게 고정 피해 20을 되돌려줍니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10301_TankLam",
-   "Ko": "탱크램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10301_TankLam",
-   "Ko": "탱크램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_BoomLam1",
-   "Ko": "최후의 폭발"
-  },
-  {
-   "Key": "10302_BoomLam_Name",
-   "Ko": "폭탄램"
+   "Key": "10301_TankLam_Name",
+   "Ko": "탱크램"
   },
   {
    "Key": "10302_BoomLam_Desc",
    "Ko": "바리케이드가 파괴되면 공격한 적 주변에 공격력 400%의 폭발 피해를 줍니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10302_BoomLam",
-   "Ko": "폭탄램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10302_BoomLam",
-   "Ko": "폭탄램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_DeliveryLam1",
-   "Ko": "공중 지원"
-  },
-  {
-   "Key": "10303_DeliveryLam_Name",
-   "Ko": "배달램"
+   "Key": "10302_BoomLam_Name",
+   "Ko": "폭탄램"
   },
   {
    "Key": "10303_DeliveryLam_Desc",
    "Ko": "적중 시 5% 확률로 지원기를 보내 폭격합니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10303_DeliveryLam",
-   "Ko": "배달램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10303_DeliveryLam",
-   "Ko": "배달램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_WitchLam1",
-   "Ko": "저주 폭발"
-  },
-  {
-   "Key": "10304_WitchLam_Name",
-   "Ko": "마녀램"
+   "Key": "10303_DeliveryLam_Name",
+   "Ko": "배달램"
   },
   {
    "Key": "10304_WitchLam_Desc",
    "Ko": "6초마다 폭발을 일으켜 주변 적을 1초간 기절시킵니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10304_WitchLam",
-   "Ko": "마녀램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10304_WitchLam",
-   "Ko": "마녀램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_DarkLam1",
-   "Ko": "어둠의 수확"
-  },
-  {
-   "Key": "10401_DarkLam_Name",
-   "Ko": "다크램"
+   "Key": "10304_WitchLam_Name",
+   "Ko": "마녀램"
   },
   {
    "Key": "10401_DarkLam_Desc",
    "Ko": "근접 범위 공격을 하며 직접 적을 처치할 때마다 이번 웨이브 공격력이 5%씩 증가합니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10401_DarkLam",
-   "Ko": "다크램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10401_DarkLam",
-   "Ko": "다크램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_ShadowLam1",
-   "Ko": "그림자 낙뢰"
-  },
-  {
-   "Key": "10402_ShadowLam_Name",
-   "Ko": "그림자램"
+   "Key": "10401_DarkLam_Name",
+   "Ko": "다크램"
   },
   {
    "Key": "10402_ShadowLam_Desc",
    "Ko": "5초마다 적에게 번개를 떨어뜨립니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10402_ShadowLam",
-   "Ko": "그림자램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10402_ShadowLam",
-   "Ko": "그림자램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_WindLam1",
-   "Ko": "쌍풍 화살"
-  },
-  {
-   "Key": "10403_WindLam_Name",
-   "Ko": "바람램"
+   "Key": "10402_ShadowLam_Name",
+   "Ko": "그림자램"
   },
   {
    "Key": "10403_WindLam_Desc",
    "Ko": "적중 시 20% 확률로 다른 적 한 명에게 화살을 발사합니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10403_WindLam",
-   "Ko": "바람램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10403_WindLam",
-   "Ko": "바람램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_IdolLam1",
-   "Ko": "응원 무대"
-  },
-  {
-   "Key": "Name_PS_IdolLam2",
-   "Ko": "응원 무대"
-  },
-  {
-   "Key": "10501_IdolLam_Name",
-   "Ko": "아이돌"
+   "Key": "10403_WindLam_Name",
+   "Ko": "바람램"
   },
   {
    "Key": "10501_IdolLam_Desc",
    "Ko": "웨이브 시작 후 5초간 아군의 공격력과 공격 속도를 15% 높이고, 5초마다 영웅의 최대 체력 10%를 회복합니다."
   },
   {
-   "Key": "Name_Item_MinionCard_10501_IdolLam",
-   "Ko": "아이돌 카드"
+   "Key": "10501_IdolLam_Name",
+   "Ko": "아이돌"
+  },
+  {
+   "Key": "10502_AngelLam_Desc",
+   "Ko": "기본 공격이 한 번 튕기며, 7초마다 적을 아군 쪽으로 끌어당기고 1초간 기절시킵니다."
+  },
+  {
+   "Key": "10502_AngelLam_Name",
+   "Ko": "천사램"
+  },
+  {
+   "Key": "10503_ArcLam_Desc",
+   "Ko": "6초마다 운석을 떨어뜨려 주변 적에게 공격력 300%의 피해를 줍니다."
+  },
+  {
+   "Key": "10503_ArcLam_Name",
+   "Ko": "아크램"
+  },
+  {
+   "Key": "10601_GoddessLam_Desc",
+   "Ko": "4초마다 직선으로 광선을 쏴 경로에 있는 적을 관통합니다."
+  },
+  {
+   "Key": "10601_GoddessLam_Name",
+   "Ko": "여신램"
+  },
+  {
+   "Key": "10602_PaladinLam_Desc",
+   "Ko": "5초마다 성창을 앞세워 적에게 돌진하고 영웅의 최대 체력 3%를 회복합니다."
+  },
+  {
+   "Key": "10602_PaladinLam_Name",
+   "Ko": "팔라램"
+  },
+  {
+   "Key": "AB_BloodDaggers_Desc",
+   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+  },
+  {
+   "Key": "AB_BloodDaggers_Name",
+   "Ko": "핏빛 쌍단검"
+  },
+  {
+   "Key": "AB_FrostShatter_Desc",
+   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
+  },
+  {
+   "Key": "AB_FrostShatter_Name",
+   "Ko": "서리 파쇄"
+  },
+  {
+   "Key": "AB_SoulCall_Desc",
+   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+  },
+  {
+   "Key": "AB_SoulCall_Name",
+   "Ko": "망자의 부름"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_AngelLam_1",
+   "Ko": "천사램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_AngelLam_2x",
+   "Ko": "천사램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_ArcLam_1",
+   "Ko": "아크램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_ArcLam_2x",
+   "Ko": "아크램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_BoomLam_1",
+   "Ko": "폭탄램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_BoomLam_2x",
+   "Ko": "폭탄램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DancerLam_1",
+   "Ko": "무희램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DancerLam_2x",
+   "Ko": "무희램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DarkLam_1",
+   "Ko": "다크램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DarkLam_2x",
+   "Ko": "다크램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DeliveryLam_1",
+   "Ko": "배달램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DeliveryLam_2x",
+   "Ko": "배달램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_GoddessLam_1",
+   "Ko": "여신램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_GoddessLam_2x",
+   "Ko": "여신램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_IdolLam_1",
+   "Ko": "아이돌 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_IdolLam_2x",
+   "Ko": "아이돌 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_MedicLam_2x",
+   "Ko": "메에딕램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_MeeLam_1",
+   "Ko": "메에램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_MeeLam_2x",
+   "Ko": "메에램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_PaladinLam_1",
+   "Ko": "팔라램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_PaladinLam_2x",
+   "Ko": "팔라램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_RobeLam_1",
+   "Ko": "로브램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_RobeLam_2x",
+   "Ko": "로브램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_ShadowLam_1",
+   "Ko": "그림자램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_ShadowLam_2x",
+   "Ko": "그림자램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_SlingLam_1",
+   "Ko": "새총램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_SlingLam_2x",
+   "Ko": "새총램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_TankLam_1",
+   "Ko": "탱크램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_TankLam_2x",
+   "Ko": "탱크램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WindLam_1",
+   "Ko": "바람램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WindLam_2x",
+   "Ko": "바람램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WitchLam_1",
+   "Ko": "마녀램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WitchLam_2x",
+   "Ko": "마녀램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WizLam_2x",
+   "Ko": "위즈램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_AngelLam_20",
+   "Ko": "천사램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_ArcLam_20",
+   "Ko": "아크램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_BoomLam_20",
+   "Ko": "폭탄램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_DancerLam_20",
+   "Ko": "무희램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_DarkLam_20",
+   "Ko": "다크램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_DeliveryLam_20",
+   "Ko": "배달램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_GoddessLam_20",
+   "Ko": "여신램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_IdolLam_20",
+   "Ko": "아이돌 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_MedicLam_20",
+   "Ko": "메에딕램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_MeeLam_20",
+   "Ko": "메에램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_PaladinLam_20",
+   "Ko": "팔라램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_RobeLam_20",
+   "Ko": "로브램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_ShadowLam_20",
+   "Ko": "그림자램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_SlingLam_20",
+   "Ko": "새총램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_TankLam_20",
+   "Ko": "탱크램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_WindLam_20",
+   "Ko": "바람램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_WitchLam_20",
+   "Ko": "마녀램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_WizLam_20",
+   "Ko": "위즈램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_BE_IdolAttack",
+   "Ko": "5초간 아군을 응원합니다."
+  },
+  {
+   "Key": "Desc_BE_IdolSpeed",
+   "Ko": "5초간 아군을 응원합니다."
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_AngelLam",
+   "Ko": "1성 천사램 1마리 — 천사램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_ArcLam",
+   "Ko": "1성 아크램 1마리 — 아크램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_BoomLam",
+   "Ko": "1성 폭탄램 1마리 — 폭탄램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_DancerLam",
+   "Ko": "1성 무희램 1마리 — 무희램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_DarkLam",
+   "Ko": "1성 다크램 1마리 — 다크램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_DeliveryLam",
+   "Ko": "1성 배달램 1마리 — 배달램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_GoddessLam",
+   "Ko": "1성 여신램 1마리 — 여신램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_IdolLam",
+   "Ko": "1성 아이돌 1마리 — 아이돌 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_MeeLam",
+   "Ko": "1성 메에램 1마리 — 메에램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_PaladinLam",
+   "Ko": "1성 팔라램 1마리 — 팔라램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_RobeLam",
+   "Ko": "1성 로브램 1마리 — 로브램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_ShadowLam",
+   "Ko": "1성 그림자램 1마리 — 그림자램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_SlingLam",
+   "Ko": "1성 새총램 1마리 — 새총램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_TankLam",
+   "Ko": "1성 탱크램 1마리 — 탱크램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_WindLam",
+   "Ko": "1성 바람램 1마리 — 바람램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_WitchLam",
+   "Ko": "1성 마녀램 1마리 — 마녀램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_S_L_AngelLam",
+   "Ko": "1성 천사램 2마리 + 천사램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_ArcLam",
+   "Ko": "1성 아크램 2마리 + 아크램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_BoomLam",
+   "Ko": "1성 폭탄램 2마리 + 폭탄램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_DancerLam",
+   "Ko": "1성 무희램 2마리 + 무희램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_DarkLam",
+   "Ko": "1성 다크램 2마리 + 다크램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_DeliveryLam",
+   "Ko": "1성 배달램 2마리 + 배달램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_GoddessLam",
+   "Ko": "1성 여신램 2마리 + 여신램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_IdolLam",
+   "Ko": "1성 아이돌 2마리 + 아이돌 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_MedicLam",
+   "Ko": "1성 메에딕램 2마리 + 메에딕램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_MeeLam",
+   "Ko": "1성 메에램 2마리 + 메에램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_PaladinLam",
+   "Ko": "1성 팔라램 2마리 + 팔라램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_RobeLam",
+   "Ko": "1성 로브램 2마리 + 로브램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_ShadowLam",
+   "Ko": "1성 그림자램 2마리 + 그림자램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_SlingLam",
+   "Ko": "1성 새총램 2마리 + 새총램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_TankLam",
+   "Ko": "1성 탱크램 2마리 + 탱크램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_WindLam",
+   "Ko": "1성 바람램 2마리 + 바람램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_WitchLam",
+   "Ko": "1성 마녀램 2마리 + 마녀램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_WizLam",
+   "Ko": "1성 위즈램 2마리 + 위즈램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10004_MeeNecro",
+   "Ko": "메에크로맨서 각성 재료"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10005_BlackMeadow",
+   "Ko": "블랙메에도우 각성 재료"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10006_MeeSnow",
+   "Ko": "메에스노우 각성 재료"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10101_MeeLam",
+   "Ko": "메에램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10102_BowLam",
+   "Ko": "보우램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10103_WizLam",
+   "Ko": "위즈램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10104_MedicLam",
+   "Ko": "메에딕램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10201_SwordLam",
+   "Ko": "소드램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10202_DancerLam",
+   "Ko": "무희램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10203_SlingLam",
+   "Ko": "새총램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10204_RobeLam",
+   "Ko": "로브램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10301_TankLam",
+   "Ko": "탱크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10302_BoomLam",
+   "Ko": "폭탄램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10303_DeliveryLam",
+   "Ko": "배달램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10304_WitchLam",
+   "Ko": "마녀램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10401_DarkLam",
+   "Ko": "다크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10402_ShadowLam",
+   "Ko": "그림자램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10403_WindLam",
+   "Ko": "바람램 강화에 사용하는 카드입니다."
   },
   {
    "Key": "Desc_Item_MinionCard_10501_IdolLam",
    "Ko": "아이돌 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10502_AngelLam",
+   "Ko": "천사램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10503_ArcLam",
+   "Ko": "아크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10601_GoddessLam",
+   "Ko": "여신램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10602_PaladinLam",
+   "Ko": "팔라램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Name_BE_IdolAttack",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Name_BE_IdolSpeed",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_AngelLam",
+   "Ko": "천사램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_ArcLam",
+   "Ko": "아크램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_BoomLam",
+   "Ko": "폭탄램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_DancerLam",
+   "Ko": "무희램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_DarkLam",
+   "Ko": "다크램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_DeliveryLam",
+   "Ko": "배달램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_GoddessLam",
+   "Ko": "여신램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_IdolLam",
+   "Ko": "아이돌 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_MeeLam",
+   "Ko": "메에램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_PaladinLam",
+   "Ko": "팔라램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_RobeLam",
+   "Ko": "로브램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_ShadowLam",
+   "Ko": "그림자램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_SlingLam",
+   "Ko": "새총램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_TankLam",
+   "Ko": "탱크램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_WindLam",
+   "Ko": "바람램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_WitchLam",
+   "Ko": "마녀램 합류"
+  },
+  {
+   "Key": "Name_CH_S_L_AngelLam",
+   "Ko": "천사램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_ArcLam",
+   "Ko": "아크램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_BoomLam",
+   "Ko": "폭탄램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_DancerLam",
+   "Ko": "무희램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_DarkLam",
+   "Ko": "다크램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_DeliveryLam",
+   "Ko": "배달램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_GoddessLam",
+   "Ko": "여신램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_IdolLam",
+   "Ko": "아이돌 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_MedicLam",
+   "Ko": "메에딕램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_MeeLam",
+   "Ko": "메에램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_PaladinLam",
+   "Ko": "팔라램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_RobeLam",
+   "Ko": "로브램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_ShadowLam",
+   "Ko": "그림자램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_SlingLam",
+   "Ko": "새총램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_TankLam",
+   "Ko": "탱크램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_WindLam",
+   "Ko": "바람램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_WitchLam",
+   "Ko": "마녀램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_WizLam",
+   "Ko": "위즈램 2마리"
+  },
+  {
+   "Key": "Name_Item_HeroShard_10004_MeeNecro",
+   "Ko": "메에크로맨서 조각"
+  },
+  {
+   "Key": "Name_Item_HeroShard_10005_BlackMeadow",
+   "Ko": "블랙메에도우 조각"
+  },
+  {
+   "Key": "Name_Item_HeroShard_10006_MeeSnow",
+   "Ko": "메에스노우 조각"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10101_MeeLam",
+   "Ko": "메에램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10102_BowLam",
+   "Ko": "보우램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10103_WizLam",
+   "Ko": "위즈램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10104_MedicLam",
+   "Ko": "메에딕램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10201_SwordLam",
+   "Ko": "소드램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10202_DancerLam",
+   "Ko": "무희램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10203_SlingLam",
+   "Ko": "새총램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10204_RobeLam",
+   "Ko": "로브램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10301_TankLam",
+   "Ko": "탱크램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10302_BoomLam",
+   "Ko": "폭탄램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10303_DeliveryLam",
+   "Ko": "배달램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10304_WitchLam",
+   "Ko": "마녀램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10401_DarkLam",
+   "Ko": "다크램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10402_ShadowLam",
+   "Ko": "그림자램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10403_WindLam",
+   "Ko": "바람램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10501_IdolLam",
+   "Ko": "아이돌 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10502_AngelLam",
+   "Ko": "천사램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10503_ArcLam",
+   "Ko": "아크램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10601_GoddessLam",
+   "Ko": "여신램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10602_PaladinLam",
+   "Ko": "팔라램 카드"
   },
   {
    "Key": "Name_PS_AngelLam1",
@@ -2818,176 +3386,316 @@
    "Ko": "천상의 인도"
   },
   {
-   "Key": "10502_AngelLam_Name",
-   "Ko": "천사램"
-  },
-  {
-   "Key": "10502_AngelLam_Desc",
-   "Ko": "기본 공격이 한 번 튕기며, 7초마다 적을 아군 쪽으로 끌어당기고 1초간 기절시킵니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10502_AngelLam",
-   "Ko": "천사램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10502_AngelLam",
-   "Ko": "천사램 강화에 사용하는 카드입니다."
-  },
-  {
    "Key": "Name_PS_ArcLam1",
    "Ko": "메에테오"
   },
   {
-   "Key": "10503_ArcLam_Name",
-   "Ko": "아크램"
+   "Key": "Name_PS_BoomLam1",
+   "Ko": "최후의 폭발"
   },
   {
-   "Key": "10503_ArcLam_Desc",
-   "Ko": "6초마다 운석을 떨어뜨려 주변 적에게 공격력 300%의 피해를 줍니다."
+   "Key": "Name_PS_BowLam1",
+   "Ko": "밀어내는 화살"
   },
   {
-   "Key": "Name_Item_MinionCard_10503_ArcLam",
-   "Ko": "아크램 카드"
+   "Key": "Name_PS_DancerLam1",
+   "Ko": "치유의 춤"
   },
   {
-   "Key": "Desc_Item_MinionCard_10503_ArcLam",
-   "Ko": "아크램 강화에 사용하는 카드입니다."
+   "Key": "Name_PS_DarkLam1",
+   "Ko": "어둠의 수확"
+  },
+  {
+   "Key": "Name_PS_DeliveryLam1",
+   "Ko": "공중 지원"
   },
   {
    "Key": "Name_PS_GoddessLam1",
    "Ko": "광휘의 레이저"
   },
   {
-   "Key": "10601_GoddessLam_Name",
-   "Ko": "여신램"
+   "Key": "Name_PS_IdolLam1",
+   "Ko": "응원 무대"
   },
   {
-   "Key": "10601_GoddessLam_Desc",
-   "Ko": "4초마다 직선으로 광선을 쏴 경로에 있는 적을 관통합니다."
+   "Key": "Name_PS_IdolLam2",
+   "Ko": "응원 무대"
   },
   {
-   "Key": "Name_Item_MinionCard_10601_GoddessLam",
-   "Ko": "여신램 카드"
+   "Key": "Name_PS_MedicLam1",
+   "Ko": "응급 처치"
   },
   {
-   "Key": "Desc_Item_MinionCard_10601_GoddessLam",
-   "Ko": "여신램 강화에 사용하는 카드입니다."
+   "Key": "Name_PS_MeeLam1",
+   "Ko": "박치기"
   },
   {
    "Key": "Name_PS_PaladinLam1",
    "Ko": "성스러운 돌진"
   },
   {
-   "Key": "10602_PaladinLam_Name",
-   "Ko": "팔라램"
+   "Key": "Name_PS_RobeLam1",
+   "Ko": "서리 안개"
   },
   {
-   "Key": "10602_PaladinLam_Desc",
-   "Ko": "5초마다 성창을 앞세워 적에게 돌진하고 영웅의 최대 체력 3%를 회복합니다."
+   "Key": "Name_PS_ShadowLam1",
+   "Ko": "그림자 낙뢰"
   },
   {
-   "Key": "Name_Item_MinionCard_10602_PaladinLam",
-   "Ko": "팔라램 카드"
+   "Key": "Name_PS_SlingLam1",
+   "Ko": "도탄"
   },
   {
-   "Key": "Desc_Item_MinionCard_10602_PaladinLam",
-   "Ko": "팔라램 강화에 사용하는 카드입니다."
+   "Key": "Name_PS_SwordLam1",
+   "Ko": "관통 검기"
   },
   {
-   "Key": "10004_MeeNecro_Name",
-   "Ko": "메에크로맨서"
+   "Key": "Name_PS_TankLam1",
+   "Ko": "가시 방패"
   },
   {
-   "Key": "10004_MeeNecro_Desc",
-   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+   "Key": "Name_PS_WindLam1",
+   "Ko": "쌍풍 화살"
   },
   {
-   "Key": "AB_SoulCall_Name",
-   "Ko": "망자의 부름"
+   "Key": "Name_PS_WitchLam1",
+   "Ko": "저주 폭발"
   },
   {
-   "Key": "AB_SoulCall_Desc",
-   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+   "Key": "Name_PS_WizLam1",
+   "Ko": "마력 파동"
   },
   {
-   "Key": "Name_Item_HeroShard_10004_MeeNecro",
-   "Ko": "메에크로맨서 조각"
+   "Key": "RE_L_Summon_AngelLam_1_Name",
+   "Ko": "천사램 1성 소환"
   },
   {
-   "Key": "Desc_Item_HeroShard_10004_MeeNecro",
-   "Ko": "메에크로맨서 각성 재료"
+   "Key": "RE_L_Summon_AngelLam_2x_Name",
+   "Ko": "천사램 1성 ×2"
   },
   {
-   "Key": "SP_D_Shard_SoulCall_Name",
-   "Ko": "메에크로맨서 조각"
+   "Key": "RE_L_Summon_ArcLam_1_Name",
+   "Ko": "아크램 1성 소환"
   },
   {
-   "Key": "SP_D_Shard_SoulCall_Desc",
-   "Ko": "메에크로맨서 조각 5개"
+   "Key": "RE_L_Summon_ArcLam_2x_Name",
+   "Ko": "아크램 1성 ×2"
   },
   {
-   "Key": "10005_BlackMeadow_Name",
-   "Ko": "블랙메에도우"
+   "Key": "RE_L_Summon_BoomLam_1_Name",
+   "Ko": "폭탄램 1성 소환"
   },
   {
-   "Key": "10005_BlackMeadow_Desc",
-   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+   "Key": "RE_L_Summon_BoomLam_2x_Name",
+   "Ko": "폭탄램 1성 ×2"
   },
   {
-   "Key": "AB_BloodDaggers_Name",
-   "Ko": "핏빛 쌍단검"
+   "Key": "RE_L_Summon_DancerLam_1_Name",
+   "Ko": "무희램 1성 소환"
   },
   {
-   "Key": "AB_BloodDaggers_Desc",
-   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+   "Key": "RE_L_Summon_DancerLam_2x_Name",
+   "Ko": "무희램 1성 ×2"
   },
   {
-   "Key": "Name_Item_HeroShard_10005_BlackMeadow",
-   "Ko": "블랙메에도우 조각"
+   "Key": "RE_L_Summon_DarkLam_1_Name",
+   "Ko": "다크램 1성 소환"
   },
   {
-   "Key": "Desc_Item_HeroShard_10005_BlackMeadow",
-   "Ko": "블랙메에도우 각성 재료"
+   "Key": "RE_L_Summon_DarkLam_2x_Name",
+   "Ko": "다크램 1성 ×2"
   },
   {
-   "Key": "SP_D_Shard_BloodDaggers_Name",
-   "Ko": "블랙메에도우 조각"
+   "Key": "RE_L_Summon_DeliveryLam_1_Name",
+   "Ko": "배달램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_DeliveryLam_2x_Name",
+   "Ko": "배달램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_GoddessLam_1_Name",
+   "Ko": "여신램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_GoddessLam_2x_Name",
+   "Ko": "여신램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_IdolLam_1_Name",
+   "Ko": "아이돌 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_IdolLam_2x_Name",
+   "Ko": "아이돌 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_MedicLam_2x_Name",
+   "Ko": "메에딕램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_MeeLam_1_Name",
+   "Ko": "메에램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_MeeLam_2x_Name",
+   "Ko": "메에램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_PaladinLam_1_Name",
+   "Ko": "팔라램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_PaladinLam_2x_Name",
+   "Ko": "팔라램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_RobeLam_1_Name",
+   "Ko": "로브램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_RobeLam_2x_Name",
+   "Ko": "로브램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_ShadowLam_1_Name",
+   "Ko": "그림자램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_ShadowLam_2x_Name",
+   "Ko": "그림자램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_SlingLam_1_Name",
+   "Ko": "새총램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_SlingLam_2x_Name",
+   "Ko": "새총램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_TankLam_1_Name",
+   "Ko": "탱크램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_TankLam_2x_Name",
+   "Ko": "탱크램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_WindLam_1_Name",
+   "Ko": "바람램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_WindLam_2x_Name",
+   "Ko": "바람램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_WitchLam_1_Name",
+   "Ko": "마녀램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_WitchLam_2x_Name",
+   "Ko": "마녀램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_WizLam_2x_Name",
+   "Ko": "위즈램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_TypeAtk_AngelLam_20_Name",
+   "Ko": "천사램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_ArcLam_20_Name",
+   "Ko": "아크램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_BoomLam_20_Name",
+   "Ko": "폭탄램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DancerLam_20_Name",
+   "Ko": "무희램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DarkLam_20_Name",
+   "Ko": "다크램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DeliveryLam_20_Name",
+   "Ko": "배달램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_GoddessLam_20_Name",
+   "Ko": "여신램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_IdolLam_20_Name",
+   "Ko": "아이돌 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_MedicLam_20_Name",
+   "Ko": "메에딕램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_MeeLam_20_Name",
+   "Ko": "메에램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_PaladinLam_20_Name",
+   "Ko": "팔라램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_RobeLam_20_Name",
+   "Ko": "로브램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_ShadowLam_20_Name",
+   "Ko": "그림자램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_SlingLam_20_Name",
+   "Ko": "새총램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_TankLam_20_Name",
+   "Ko": "탱크램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WindLam_20_Name",
+   "Ko": "바람램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WitchLam_20_Name",
+   "Ko": "마녀램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WizLam_20_Name",
+   "Ko": "위즈램 공격력 +20%"
   },
   {
    "Key": "SP_D_Shard_BloodDaggers_Desc",
    "Ko": "블랙메에도우 조각 5개"
   },
   {
-   "Key": "10006_MeeSnow_Name",
-   "Ko": "메에스노우"
+   "Key": "SP_D_Shard_BloodDaggers_Name",
+   "Ko": "블랙메에도우 조각"
   },
   {
-   "Key": "10006_MeeSnow_Desc",
-   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
-  },
-  {
-   "Key": "AB_FrostShatter_Name",
-   "Ko": "서리 파쇄"
-  },
-  {
-   "Key": "AB_FrostShatter_Desc",
-   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
-  },
-  {
-   "Key": "Name_Item_HeroShard_10006_MeeSnow",
-   "Ko": "메에스노우 조각"
-  },
-  {
-   "Key": "Desc_Item_HeroShard_10006_MeeSnow",
-   "Ko": "메에스노우 각성 재료"
+   "Key": "SP_D_Shard_FrostShatter_Desc",
+   "Ko": "메에스노우 조각 5개"
   },
   {
    "Key": "SP_D_Shard_FrostShatter_Name",
    "Ko": "메에스노우 조각"
   },
   {
-   "Key": "SP_D_Shard_FrostShatter_Desc",
-   "Ko": "메에스노우 조각 5개"
+   "Key": "SP_D_Shard_SoulCall_Desc",
+   "Ko": "메에크로맨서 조각 5개"
+  },
+  {
+   "Key": "SP_D_Shard_SoulCall_Name",
+   "Ko": "메에크로맨서 조각"
   }
  ],
  "HeroUnlock": [
@@ -3224,6 +3932,1870 @@
    "ResetInterval": "Daily",
    "Order": 52,
    "ProductNameKey": "SP_D_Shard_FrostShatter_Name"
+  }
+ ],
+ "EquipGacha": [
+  {
+   "Key": "Lam_Box_C_Gun",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_20003_GunSheep",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_MeeLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10101_MeeLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_BowLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10102_BowLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_WizLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10103_WizLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_MedicLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10104_MedicLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_C_SwordLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Common",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10201_SwordLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_DancerLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10202_DancerLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_SlingLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10203_SlingLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_RobeLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10204_RobeLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_TankLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10301_TankLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_R_BoomLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10302_BoomLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_E_DeliveryLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10303_DeliveryLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_E_WitchLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10304_WitchLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_E_DarkLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10401_DarkLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_E_WindLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10403_WindLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_L_ShadowLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10402_ShadowLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_L_IdolLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10501_IdolLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_L_AngelLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10502_AngelLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_L_ArcLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10503_ArcLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_M_GoddessLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Mythic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10601_GoddessLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  },
+  {
+   "Key": "Lam_Box_M_PaladinLam",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Mythic",
+   "RewardType": "Item",
+   "RewardKey": "MinionCard_10602_PaladinLam",
+   "RewardValue": 1,
+   "RewardRate": 1000
+  }
+ ],
+ "Choice": [
+  {
+   "Key": "CH_S_L_MeeLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "MeeLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_MeeLam_2x",
+    "RE_L_TypeAtk_MeeLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_MeeLam",
+   "DescKey": "Desc_CH_S_L_MeeLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_MeeLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "MeeLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_MeeLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_MeeLam",
+   "DescKey": "Desc_CH_N_SU_L_MeeLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_WizLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "WizLam",
+   "Family": "WizLam",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_WizLam_2x",
+    "RE_L_TypeAtk_WizLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_WizLam",
+   "DescKey": "Desc_CH_S_L_WizLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_MedicLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "MedicLam",
+   "Family": "MedicLam",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_MedicLam_2x",
+    "RE_L_TypeAtk_MedicLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_MedicLam",
+   "DescKey": "Desc_CH_S_L_MedicLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_DancerLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "DancerLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_DancerLam_2x",
+    "RE_L_TypeAtk_DancerLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_DancerLam",
+   "DescKey": "Desc_CH_S_L_DancerLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_DancerLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "DancerLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_DancerLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_DancerLam",
+   "DescKey": "Desc_CH_N_SU_L_DancerLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_SlingLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "SlingLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_SlingLam_2x",
+    "RE_L_TypeAtk_SlingLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_SlingLam",
+   "DescKey": "Desc_CH_S_L_SlingLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_SlingLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "SlingLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_SlingLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_SlingLam",
+   "DescKey": "Desc_CH_N_SU_L_SlingLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_RobeLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "RobeLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_RobeLam_2x",
+    "RE_L_TypeAtk_RobeLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_RobeLam",
+   "DescKey": "Desc_CH_S_L_RobeLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_RobeLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "RobeLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_RobeLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_RobeLam",
+   "DescKey": "Desc_CH_N_SU_L_RobeLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_TankLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "TankLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_TankLam_2x",
+    "RE_L_TypeAtk_TankLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_TankLam",
+   "DescKey": "Desc_CH_S_L_TankLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_TankLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "TankLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_TankLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_TankLam",
+   "DescKey": "Desc_CH_N_SU_L_TankLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_BoomLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "BoomLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_BoomLam_2x",
+    "RE_L_TypeAtk_BoomLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_BoomLam",
+   "DescKey": "Desc_CH_S_L_BoomLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_BoomLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "BoomLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_BoomLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_BoomLam",
+   "DescKey": "Desc_CH_N_SU_L_BoomLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_DeliveryLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "DeliveryLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_DeliveryLam_2x",
+    "RE_L_TypeAtk_DeliveryLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_DeliveryLam",
+   "DescKey": "Desc_CH_S_L_DeliveryLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_DeliveryLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "DeliveryLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_DeliveryLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_DeliveryLam",
+   "DescKey": "Desc_CH_N_SU_L_DeliveryLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_WitchLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "WitchLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_WitchLam_2x",
+    "RE_L_TypeAtk_WitchLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_WitchLam",
+   "DescKey": "Desc_CH_S_L_WitchLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_WitchLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "WitchLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_WitchLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_WitchLam",
+   "DescKey": "Desc_CH_N_SU_L_WitchLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_DarkLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "DarkLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_DarkLam_2x",
+    "RE_L_TypeAtk_DarkLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_DarkLam",
+   "DescKey": "Desc_CH_S_L_DarkLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_DarkLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "DarkLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_DarkLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_DarkLam",
+   "DescKey": "Desc_CH_N_SU_L_DarkLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_WindLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "WindLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_WindLam_2x",
+    "RE_L_TypeAtk_WindLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_WindLam",
+   "DescKey": "Desc_CH_S_L_WindLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_WindLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "WindLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_WindLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_WindLam",
+   "DescKey": "Desc_CH_N_SU_L_WindLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_ShadowLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "ShadowLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_ShadowLam_2x",
+    "RE_L_TypeAtk_ShadowLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_ShadowLam",
+   "DescKey": "Desc_CH_S_L_ShadowLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_ShadowLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "ShadowLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_ShadowLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_ShadowLam",
+   "DescKey": "Desc_CH_N_SU_L_ShadowLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_IdolLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "IdolLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_IdolLam_2x",
+    "RE_L_TypeAtk_IdolLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_IdolLam",
+   "DescKey": "Desc_CH_S_L_IdolLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_IdolLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "IdolLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_IdolLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_IdolLam",
+   "DescKey": "Desc_CH_N_SU_L_IdolLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_AngelLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "AngelLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_AngelLam_2x",
+    "RE_L_TypeAtk_AngelLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_AngelLam",
+   "DescKey": "Desc_CH_S_L_AngelLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_AngelLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "AngelLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_AngelLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_AngelLam",
+   "DescKey": "Desc_CH_N_SU_L_AngelLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_ArcLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "ArcLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_ArcLam_2x",
+    "RE_L_TypeAtk_ArcLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_ArcLam",
+   "DescKey": "Desc_CH_S_L_ArcLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_ArcLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "ArcLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_ArcLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_ArcLam",
+   "DescKey": "Desc_CH_N_SU_L_ArcLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_GoddessLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "GoddessLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_GoddessLam_2x",
+    "RE_L_TypeAtk_GoddessLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_GoddessLam",
+   "DescKey": "Desc_CH_S_L_GoddessLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_GoddessLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "GoddessLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_GoddessLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_GoddessLam",
+   "DescKey": "Desc_CH_N_SU_L_GoddessLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_S_L_PaladinLam",
+   "PoolKey": "PL_Start",
+   "Category": "Summon",
+   "TagTarget": "PaladinLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 1000,
+   "MaxPick": 1,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_PaladinLam_2x",
+    "RE_L_TypeAtk_PaladinLam_20"
+   ],
+   "CardTagText": "출정",
+   "NameKey": "Name_CH_S_L_PaladinLam",
+   "DescKey": "Desc_CH_S_L_PaladinLam",
+   "IconPath": ""
+  },
+  {
+   "Key": "CH_N_SU_L_PaladinLam",
+   "PoolKey": "PL_Normal",
+   "Category": "Summon",
+   "TagTarget": "PaladinLam",
+   "Family": "",
+   "Tier": 0,
+   "Weight": 250,
+   "MaxPick": 999,
+   "RequireHeroClass": "",
+   "RequireOnField": "",
+   "RequireMinStar": 0,
+   "RequireChoices": [],
+   "RequireAnyChoices": [],
+   "ExcludeChoices": [],
+   "ReplaceSkills": [],
+   "SkillKey": "",
+   "EffectKeys": [
+    "RE_L_Summon_PaladinLam_1"
+   ],
+   "CardTagText": "소환",
+   "NameKey": "Name_CH_N_SU_L_PaladinLam",
+   "DescKey": "Desc_CH_N_SU_L_PaladinLam",
+   "IconPath": ""
+  }
+ ],
+ "RunEffect": [
+  {
+   "Key": "RE_L_Summon_MeeLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10101_MeeLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_MeeLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_MeeLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10101_MeeLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_MeeLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_MeeLam_20",
+   "EffectType": "StatMod",
+   "Target": "MeeLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_MeeLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_WizLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10103_WizLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_WizLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WizLam_20",
+   "EffectType": "StatMod",
+   "Target": "WizLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_WizLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_MedicLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10104_MedicLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_MedicLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_MedicLam_20",
+   "EffectType": "StatMod",
+   "Target": "MedicLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_MedicLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_DancerLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10202_DancerLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_DancerLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_DancerLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10202_DancerLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_DancerLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DancerLam_20",
+   "EffectType": "StatMod",
+   "Target": "DancerLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_DancerLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_SlingLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10203_SlingLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_SlingLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_SlingLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10203_SlingLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_SlingLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_SlingLam_20",
+   "EffectType": "StatMod",
+   "Target": "SlingLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_SlingLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_RobeLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10204_RobeLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_RobeLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_RobeLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10204_RobeLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_RobeLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_RobeLam_20",
+   "EffectType": "StatMod",
+   "Target": "RobeLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_RobeLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_TankLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10301_TankLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_TankLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_TankLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10301_TankLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_TankLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_TankLam_20",
+   "EffectType": "StatMod",
+   "Target": "TankLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_TankLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_BoomLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10302_BoomLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_BoomLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_BoomLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10302_BoomLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_BoomLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_BoomLam_20",
+   "EffectType": "StatMod",
+   "Target": "BoomLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_BoomLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_DeliveryLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10303_DeliveryLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_DeliveryLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_DeliveryLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10303_DeliveryLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_DeliveryLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DeliveryLam_20",
+   "EffectType": "StatMod",
+   "Target": "DeliveryLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_DeliveryLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_WitchLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10304_WitchLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_WitchLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_WitchLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10304_WitchLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_WitchLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WitchLam_20",
+   "EffectType": "StatMod",
+   "Target": "WitchLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_WitchLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_DarkLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10401_DarkLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_DarkLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_DarkLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10401_DarkLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_DarkLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DarkLam_20",
+   "EffectType": "StatMod",
+   "Target": "DarkLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_DarkLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_WindLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10403_WindLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_WindLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_WindLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10403_WindLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_WindLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WindLam_20",
+   "EffectType": "StatMod",
+   "Target": "WindLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_WindLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_ShadowLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10402_ShadowLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_ShadowLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_ShadowLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10402_ShadowLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_ShadowLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_ShadowLam_20",
+   "EffectType": "StatMod",
+   "Target": "ShadowLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_ShadowLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_IdolLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10501_IdolLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_IdolLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_IdolLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10501_IdolLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_IdolLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_IdolLam_20",
+   "EffectType": "StatMod",
+   "Target": "IdolLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_IdolLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_AngelLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10502_AngelLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_AngelLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_AngelLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10502_AngelLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_AngelLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_AngelLam_20",
+   "EffectType": "StatMod",
+   "Target": "AngelLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_AngelLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_ArcLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10503_ArcLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_ArcLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_ArcLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10503_ArcLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_ArcLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_ArcLam_20",
+   "EffectType": "StatMod",
+   "Target": "ArcLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_ArcLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_GoddessLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10601_GoddessLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_GoddessLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_GoddessLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10601_GoddessLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_GoddessLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_GoddessLam_20",
+   "EffectType": "StatMod",
+   "Target": "GoddessLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_GoddessLam_20"
+  },
+  {
+   "Key": "RE_L_Summon_PaladinLam_1",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10602_PaladinLam",
+   "Star": 1,
+   "Count": 1,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_PaladinLam_1"
+  },
+  {
+   "Key": "RE_L_Summon_PaladinLam_2x",
+   "EffectType": "SummonMinion",
+   "Target": "Minion",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "10602_PaladinLam",
+   "Star": 1,
+   "Count": 2,
+   "ScaleByDay": false,
+   "ChipColor": "green",
+   "ChipTextKey": "Chip_RE_L_Summon_PaladinLam_2x"
+  },
+  {
+   "Key": "RE_L_TypeAtk_PaladinLam_20",
+   "EffectType": "StatMod",
+   "Target": "PaladinLam",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 2000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_L_TypeAtk_PaladinLam_20"
   }
  ]
 }

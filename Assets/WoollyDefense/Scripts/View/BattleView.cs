@@ -114,16 +114,17 @@ namespace WoollyDefense.View
         readonly List<UnitV> _dying = new List<UnitV>();
         readonly List<SpriteRenderer> _soulBodies = new List<SpriteRenderer>();
         readonly List<BarV> _bars = new List<BarV>();
-        readonly Dictionary<int, SpriteRenderer> _proj = new Dictionary<int, SpriteRenderer>();
+        readonly ProjectileParticles _shots;
         readonly List<FxV> _fx = new List<FxV>();
+        readonly BattleParticles _particles;
         readonly Stack<SpriteRenderer> _pool = new Stack<SpriteRenderer>();
         SpriteRenderer _backdrop, _hero, _heroShadow, _heroHpBg, _heroHpFill;
         /// <summary>전투 맵 타일맵 (Resources/Map/&lt;Key&gt;.prefab). 없으면 예전 한 장짜리 배경을 쓴다.</summary>
         GameObject _mapGo;
+        SpriteRenderer _regionArt;
         bool TileMap => _mapGo != null;
-        readonly Dictionary<int, SpriteRenderer> _shotWakes = new Dictionary<int, SpriteRenderer>();
-        readonly List<int> _expiredProjectiles = new List<int>();
-        readonly HashSet<int> _seenProj = new HashSet<int>();
+        HashSet<int> _previousShots = new HashSet<int>();
+        HashSet<int> _seenProj = new HashSet<int>();
         float _spawnWarn;
         public bool ReplaceMode;
 
@@ -205,6 +206,8 @@ namespace WoollyDefense.View
             _hero.transform.position = map.Hero;
             _heroHpBg = MakeSr("HeroHpBg", SpriteLib.White, SortFx - 20);
             _heroHpFill = MakeSr("HeroHpFill", SpriteLib.White, SortFx - 19);
+            _shots = new ProjectileParticles(Root.transform, _hero.sharedMaterial, SortFx);
+            _particles = new BattleParticles(Root.transform, _hero.sharedMaterial, SortFx + 2);
         }
 
         SpriteRenderer MakeSr(string name, Sprite s, int order)
@@ -247,7 +250,23 @@ namespace WoollyDefense.View
             _mapGo = UnityEngine.Object.Instantiate(prefab, Root.transform);
             _mapGo.name = "Map";
             var decor = MapBaker.Layer(_mapGo, MapBaker.Deco);
-            if (decor != null)
+            var theme = WoollyDefense.Meta.Outgame.LobbyStageTheme(S.Stage);
+            var art = SpriteLib.RegionArt(theme);
+            if (art != null)
+            {
+                _regionArt = MakeSr("RegionTerrain", art, -31950);
+                if (decor != null) decor.GetComponent<TilemapRenderer>().enabled = false;
+                var route = SpriteLib.RegionRoute(theme);
+                var path = MapBaker.Layer(_mapGo, MapBaker.PathLayer);
+                if (route != null && path != null)
+                {
+                    // The route texture covers cells x=-5..5 and y=-1..9.
+                    var road = MakeSr("RegionRoute", route, -31900);
+                    road.transform.position = new Vector3(0f, 4f * map.CellSize, 0f);
+                    path.GetComponent<TilemapRenderer>().enabled = false;
+                }
+            }
+            else if (decor != null)
             {
                 foreach (var cell in decor.cellBounds.allPositionsWithin)
                 {
@@ -276,19 +295,35 @@ namespace WoollyDefense.View
 
         public void FitBackdrop(float bottom, float top)
         {
+            if (_regionArt != null)
+            {
+                var cam = GameRoot.I.Cam;
+                float height = top - bottom;
+                var artSize = _regionArt.sprite.bounds.size;
+                _regionArt.transform.position = new Vector3(cam.transform.position.x, (top + bottom) * 0.5f);
+                float scale = Mathf.Max(height * cam.aspect / artSize.x, height / artSize.y);
+                _regionArt.transform.localScale = new Vector3(scale, scale, 1f);
+                return;
+            }
             if (_backdrop == null || _backdrop.sprite == null) return;
             var size = _backdrop.sprite.bounds.size;
             _backdrop.transform.position = new Vector3(-size.x * 0.5f, bottom, 0f);
             _backdrop.transform.localScale = new Vector3(1f, (top - bottom) / size.y, 1f);
         }
 
-        public void Dispose() => UnityEngine.Object.Destroy(Root);
+        public void Dispose()
+        {
+            _shots.Dispose();
+            _particles.Dispose();
+            UnityEngine.Object.Destroy(Root);
+        }
 
         // ------------------------------------------------------------------ frame
 
         public void Update(float dt)
         {
             _viewTime += dt;
+            _particles.Advance(dt);
             BeginWaveIfNew();
             AdvanceMerges(dt);
             HandleEvents();
@@ -309,6 +344,7 @@ namespace WoollyDefense.View
             SyncBarricades(dt);
             SyncEnemies(dt);
             SyncProjectiles();
+            _shots.Flush(dt);
             UpdateFx(dt);
             if (PressedSlot >= 0 && !_infoShown && Time.unscaledTime - _pressTime >= DB.RuleFloat("MinionInfoInput", 0.4f))
             {
@@ -663,10 +699,8 @@ namespace WoollyDefense.View
                 {
                     if (p.Move == "Fixed" || p.Move == "Instant" || p.Done) continue;
                     _seenProj.Add(p.Id);
-                    if (!_proj.TryGetValue(p.Id, out var sr))
+                    if (!_previousShots.Contains(p.Id))
                     {
-                        sr = Rent(SpriteLib.Fx(p.Def.Key) ?? SpriteLib.Fx("Glow"), SortFx);
-                        _proj[p.Id] = sr;
                         if (p.Src.Minion != null && p.Src.Minion.Slot >= 0 && p.Src.Minion.Slot < _slots.Length)
                         {
                             var sourceSlot = _slots[p.Src.Minion.Slot];
@@ -680,27 +714,26 @@ namespace WoollyDefense.View
                             sourceSlot.AimLeft = p.Dir.x > 0f;
                         }
                         var accent = ShotAccent(p.Def.Key);
-                        var wake = Rent(SpriteLib.Fx("ShotWake"), SortFx - 1);
-                        wake.color = ShotTint(accent);
-                        _shotWakes.Add(p.Id, wake);
                         PlayCast(accent, p.Origin, 0.14f, 0.68f * p.Scale);
+                        if (p.Def.Key == "PJ_Bullet")
+                            _particles.Burst(BattleParticles.Shape.Spark, p.Origin, p.Dir, ShotTint(accent),
+                                3, 32f, 2.4f, 0.10f);
                     }
                     var pos = p.Pos;
                     var dir = p.Dir;
+                    float angle;
                     if (p.Move == "Arc")
                     {
                         float total = Mathf.Max(0.5f, (p.TargetPos - p.Origin).magnitude);
                         float k = Mathf.Clamp01(p.Traveled / total);
                         pos += new Vector2(0f, Mathf.Sin(k * Mathf.PI) * total * 0.25f);
                         dir = (dir + Vector2.up * (0.25f * Mathf.PI * Mathf.Cos(k * Mathf.PI))).normalized;
-                        sr.transform.rotation = Quaternion.Euler(0f, 0f, -p.Life * 900f);
+                        angle = -p.Life * 900f;
                     }
                     else
                     {
-                        float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-                        sr.transform.rotation = Quaternion.Euler(0f, 0f, ang);
+                        angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
                     }
-                    sr.transform.position = pos;
                     float s = p.Def.Key == "PJ_MagicOrb" ? 0.95f : p.Def.Key.StartsWith("PJ_SwordWave") ? 1.2f : 1f;
                     if (p.Src.Minion != null)
                         s *= 1.12f + 0.09f * (p.Src.Minion.Data.Star - 1);
@@ -708,38 +741,20 @@ namespace WoollyDefense.View
                     bool promotedShot = p.Src.Minion != null && !HighlightsSupport(p.Src.Minion.Tag) &&
                         p.Src.Minion.Slot >= 0 && p.Src.Minion.Slot < _slots.Length &&
                         _slots[p.Src.Minion.Slot].FirstAction == p.Src.Minion.Data;
-                    if (promotedShot)
-                    {
-                        s *= 1.45f;
-                        sr.color = RoleColor(p.Src.Minion.Tag);
-                    }
-                    else sr.color = Color.white;
-                    sr.transform.localScale = Vector3.one * s * p.Scale;
-                    var wakeRenderer = _shotWakes[p.Id];
-                    float length = Mathf.Min(p.Traveled, Mathf.Clamp(p.Speed * 0.065f, 0.32f, 1.05f) * s * p.Scale);
-                    if (promotedShot)
-                    {
-                        wakeRenderer.color = RoleColor(p.Src.Minion.Tag);
-                        length = Mathf.Min(p.Traveled, length * 1.65f);
-                    }
+                    Color bodyTint = promotedShot ? RoleColor(p.Src.Minion.Tag) : Color.white;
+                    if (promotedShot) s *= 1.45f;
+                    float scale = s * p.Scale;
+                    _shots.Draw(p.Def.Key, pos, Vector2.one * scale, angle, bodyTint);
+                    float length = Mathf.Min(p.Traveled, Mathf.Clamp(p.Speed * 0.065f, 0.32f, 1.05f)
+                        * scale * (promotedShot ? 1.65f : 1f));
                     float heading = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-                    wakeRenderer.transform.SetPositionAndRotation(pos - dir * (length * 0.5f),
-                        Quaternion.Euler(0f, 0f, heading));
-                    wakeRenderer.transform.localScale = new Vector3(s * p.Scale, length / 0.64f, 1f);
+                    _shots.Draw("ShotWake", pos - dir * (length * 0.5f), new Vector2(scale, length / 0.64f),
+                        heading, promotedShot ? bodyTint : ShotTint(ShotAccent(p.Def.Key)));
                 }
             }
-            _expiredProjectiles.Clear();
-            foreach (var kv in _proj) if (!_seenProj.Contains(kv.Key)) _expiredProjectiles.Add(kv.Key);
-            foreach (int id in _expiredProjectiles)
-            {
-                Return(_proj[id]);
-                _proj.Remove(id);
-                if (_shotWakes.TryGetValue(id, out var edge))
-                {
-                    Return(edge);
-                    _shotWakes.Remove(id);
-                }
-            }
+            var reusable = _previousShots;
+            _previousShots = _seenProj;
+            _seenProj = reusable;
         }
 
         // ------------------------------------------------------------------ events → fx
@@ -765,16 +780,16 @@ namespace WoollyDefense.View
                     case FxKind.Heal:
                         if (featured) break;
                         if (ev.Key == "hero") FloatText?.Invoke(ev.Pos, "+" + Mathf.RoundToInt(ev.Value), new Color(0.45f, 1f, 0.5f), 14f);
-                        Spawn("PJ_Heal", ev.Pos + new Vector2(0f, 0.6f), 0.5f, 0.6f, 1f, new Vector2(0f, 1f));
+                        _shots.Play("PJ_Heal", ev.Pos + new Vector2(0f, 0.6f), 0.5f, 0.6f, 1f, new Vector2(0f, 1f));
                         break;
                     case FxKind.Repair:
                         if (ev.Source != 0) { _lastRepairAt = _viewTime; _lastRepairSrc = ev.Source; }
                         if (featured) break;
                         FloatText?.Invoke(ev.Pos + new Vector2(0.6f, 0.9f), "+" + Mathf.RoundToInt(ev.Value), new Color(0.45f, 1f, 0.5f), 11f);
                         if (ev.Key == "medic")
-                            SpawnSprite(SpriteLib.Fx("PJ_Heal"), ev.SrcPos + Vector2.up * 0.4f, 0.22f, 0.38f, 0.65f,
-                                (ev.Pos - ev.SrcPos) / 0.22f, RoleColor("Medic"), false);
-                        if (ev.Key != "medic") Spawn("PJ_Heal", ev.Pos + new Vector2(0f, 0.5f), 0.6f, 0.7f, 1.2f, new Vector2(0f, 0.8f));
+                            _shots.Play("PJ_Heal", ev.SrcPos + Vector2.up * 0.4f, 0.22f, 0.38f, 0.65f,
+                                (ev.Pos - ev.SrcPos) / 0.22f, RoleColor("Medic"));
+                        if (ev.Key != "medic") _shots.Play("PJ_Heal", ev.Pos + new Vector2(0f, 0.5f), 0.6f, 0.7f, 1.2f, new Vector2(0f, 0.8f));
                         else Spawn("Glow", ev.Pos + new Vector2(0f, 0.3f), 0.35f, 0.5f, 0.9f, Vector2.zero, new Color(0.5f, 1f, 0.6f, 0.8f));
                         break;
                     case FxKind.Hit:
@@ -790,7 +805,7 @@ namespace WoollyDefense.View
                         Sound.Play("BossRoar", 1f, 1f);
                         Haptics.Heavy();
                         BossAppear?.Invoke(ev.Key, DB.UnitName(ev.Key));
-                        Spawn("PJ_Shockwave", ev.Pos + new Vector2(0f, 1f), 0.6f, 0.5f, 4f, Vector2.zero, new Color(0.8f, 0.4f, 1f, 0.8f));
+                        _shots.Play("PJ_Shockwave", ev.Pos + new Vector2(0f, 1f), 0.6f, 0.5f, 4f, Vector2.zero, new Color(0.8f, 0.4f, 1f, 0.8f));
                         break;
                     case FxKind.BarricadeBuilt:
                         Sound.Play("FenceHit", 0.8f);
@@ -811,20 +826,20 @@ namespace WoollyDefense.View
                         break;
                     case FxKind.Roar:
                         Sound.Play("BossRoar", 0.8f, 0.8f);
-                        Spawn("PJ_Shockwave", ev.Pos + new Vector2(0f, 1.2f), 0.6f, 1f, 7f, Vector2.zero, new Color(1f, 0.4f, 0.35f, 0.7f));
+                        _shots.Play("PJ_Shockwave", ev.Pos + new Vector2(0f, 1.2f), 0.6f, 1f, 7f, Vector2.zero, new Color(1f, 0.4f, 0.35f, 0.7f));
                         FloatText?.Invoke(ev.Pos + new Vector2(0f, 2.8f), "포효!", new Color(1f, 0.45f, 0.4f), 15f);
                         break;
                     case FxKind.Summon:
                         Sound.Play("Summon", 0.7f, 0.3f);
-                        Spawn("PJ_Shockwave", ev.Pos + new Vector2(0f, 0.5f), 0.5f, 0.5f, 3f, Vector2.zero, new Color(0.5f, 0.3f, 0.7f, 0.8f));
+                        _shots.Play("PJ_Shockwave", ev.Pos + new Vector2(0f, 0.5f), 0.5f, 0.5f, 3f, Vector2.zero, new Color(0.5f, 0.3f, 0.7f, 0.8f));
                         FloatText?.Invoke(ev.Pos + new Vector2(0f, 2.8f), "무리 소환!", new Color(0.8f, 0.55f, 1f), 13f);
                         break;
                     case FxKind.Shockwave:
-                        Spawn("PJ_Shockwave", ev.Pos, 0.4f, 0.3f, Mathf.Max(1f, ev.Radius * 2f), Vector2.zero, new Color(1f, 1f, 1f, 0.9f));
+                        _shots.Play("PJ_Shockwave", ev.Pos, 0.4f, 0.3f, Mathf.Max(1f, ev.Radius * 2f), Vector2.zero, new Color(1f, 1f, 1f, 0.9f));
                         break;
                     case FxKind.Explosion:
                         Sound.Play(ev.Key == "PJ_Lightning" ? "Zap" : "Boom", 0.6f, 0.1f);
-                        Spawn(ev.Key == "PJ_Lightning" ? "PJ_SmallBlast" : ev.Key == "PJ_Shockwave" ? "PJ_Shockwave" : "PJ_Explosion",
+                        _shots.Play(ev.Key == "PJ_Lightning" ? "PJ_SmallBlast" : ev.Key == "PJ_Shockwave" ? "PJ_Shockwave" : "PJ_Explosion",
                             ev.Pos + new Vector2(0f, 0.35f), 0.35f, 0.3f, Mathf.Max(0.8f, ev.Radius * 2f), Vector2.zero);
                         break;
                     case FxKind.Coin:
@@ -844,12 +859,12 @@ namespace WoollyDefense.View
                         PlayMinionSkill(ev);
                         break;
                     case FxKind.Ice:
-                        Spawn("PJ_Ice", ev.Pos + Vector2.up * 0.4f, 0.38f, 0.45f, ev.Radius * 1.5f, Vector2.zero);
+                        _shots.Play("PJ_Ice", ev.Pos + Vector2.up * 0.4f, 0.38f, 0.45f, ev.Radius * 1.5f, Vector2.zero);
                         break;
                     case FxKind.Ability:
                         Sound.Play("HeroAbility", 0.88f, 0.18f, 0.015f);
                         if (ev.Key == "SoulCall")
-                            Spawn("PJ_SoulOrb", ev.Pos + Vector2.up * 0.35f, 0.3f, 0.85f, 0.2f, Vector2.up * 0.4f);
+                            _shots.Play("PJ_SoulOrb", ev.Pos + Vector2.up * 0.35f, 0.3f, 0.85f, 0.2f, Vector2.up * 0.4f);
                         if (ev.Key == "BarricadeRepair" && W.Barricades.Count > 0)
                             PlayCast("CarpenterRepair", W.Barricades[0].Pos + Vector2.up * 0.7f, 0.55f, 1.6f);
                         break;
@@ -881,40 +896,64 @@ namespace WoollyDefense.View
                     PlayCast(ev.Key, pos, 0.32f, 1.15f);
                     return;
             }
-            var mark = SpawnSprite(SpriteLib.Fx(sprite), pos, 0.26f, 0.4f, 0.75f,
-                direction * 0.8f, Color.white, false);
-            if (ev.Key == "Bow" || ev.Key == "Sword")
-                mark.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f);
+            float angle = ev.Key == "Bow" || ev.Key == "Sword"
+                ? Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f : 0f;
+            _shots.Play(sprite, pos, 0.26f, 0.4f, 0.75f, direction * 0.8f, Color.white, angle);
         }
 
         void HitFx(BattleEvent ev)
         {
+            var contact = ev.Pos + Vector2.up * 0.35f;
+            var incoming = (ev.Pos - ev.SrcPos).normalized;
+            switch (ShotAccent(ev.Key))
+            {
+                case "ImpactSpark":
+                    _particles.Burst(BattleParticles.Shape.Spark, contact, incoming, ShotTint("ImpactSpark"),
+                        7, 66f, 4.2f, 0.14f);
+                    break;
+                case "ImpactCrystal":
+                    _particles.Burst(BattleParticles.Shape.Shard, contact, Vector2.up, Color.white,
+                        6, 102f, 3.6f, 0.29f);
+                    break;
+                case "ImpactArcane":
+                    _particles.Burst(BattleParticles.Shape.Mote, contact, Vector2.up, ShotTint("ImpactArcane"),
+                        8, 180f, 2.3f, 0.19f);
+                    break;
+                default:
+                    if (ev.Key != "PJ_Heal")
+                        _particles.Burst(BattleParticles.Shape.Spark, contact, incoming, ShotTint("ImpactSteel"),
+                            4, 58f, 2.8f, 0.11f);
+                    break;
+            }
             switch (ev.Key)
             {
+                case "PJ_Heal":
+                    _shots.Play(ev.Key, contact, 0.38f, 0.55f, 1f, Vector2.up);
+                    break;
                 case "PJ_BloodDagger":
-                    Spawn("PJ_BloodDagger", ev.Pos + Vector2.up * 0.45f, 0.16f, 0.8f, 1.3f, Vector2.zero);
+                    _shots.Play("PJ_BloodDagger", ev.Pos + Vector2.up * 0.45f, 0.16f, 0.8f, 1.3f, Vector2.zero);
                     break;
                 case "PJ_PrismBeam":
                     SpawnLine(ev.SrcPos, ev.Pos, new Color(0.58f, 0.84f, 1f), 0.24f, 0.16f);
                     SpawnLine(ev.SrcPos, ev.Pos, Color.white, 0.14f, 0.06f);
+                    _shots.Play(ev.Key, ev.Pos, 0.22f, 0.8f, 0.2f, Vector2.zero);
                     break;
                 case "PJ_Lightning":
                 {
-                    var s = Spawn("PJ_Lightning", ev.Pos + new Vector2(0f, 0.8f), 0.25f, 1f, 1f, Vector2.zero);
-                    s.transform.localScale = new Vector3(0.9f, 1.4f, 1f);
+                    _shots.Play("PJ_Lightning", ev.Pos + Vector2.up * 0.8f, 0.25f, 1.15f, 1f, Vector2.zero);
                     Spawn("Hit", ev.Pos + new Vector2(0f, 0.3f), 0.2f, 0.4f, 0.9f, Vector2.zero, new Color(1f, 1f, 0.5f));
                     break;
                 }
                 case "PJ_Ice":
                     Sound.Play("Ice", 0.5f, 0.1f);
-                    Spawn("PJ_Ice", ev.Pos + new Vector2(0f, 0.45f), 0.8f, 0.8f, 1f, Vector2.zero, new Color(1f, 1f, 1f, 0.9f));
+                    _shots.Play("PJ_Ice", ev.Pos + new Vector2(0f, 0.45f), 0.8f, 0.8f, 1f, Vector2.zero, new Color(1f, 1f, 1f, 0.9f));
                     break;
                 case "PJ_Explosion":
                 case "PJ_SmallBlast":
-                    Spawn(ev.Key, ev.Pos + new Vector2(0f, 0.35f), 0.3f, 0.3f, Mathf.Max(0.8f, ev.Radius * 2f + 0.6f), Vector2.zero);
+                    _shots.Play(ev.Key, ev.Pos + new Vector2(0f, 0.35f), 0.3f, 0.3f, Mathf.Max(0.8f, ev.Radius * 2f + 0.6f), Vector2.zero);
                     break;
                 case "PJ_Shockwave":
-                    Spawn("PJ_Shockwave", ev.Pos + new Vector2(0f, 0.2f), 0.35f, 0.3f, 2.2f, Vector2.zero);
+                    _shots.Play("PJ_Shockwave", ev.Pos + new Vector2(0f, 0.2f), 0.35f, 0.3f, 2.2f, Vector2.zero);
                     break;
                 case "PJ_HeroSlash":
                     if (ev.Value > 1.5f)
@@ -943,7 +982,7 @@ namespace WoollyDefense.View
                     break;
                 }
                 case "PJ_ShieldBash":
-                    Spawn("PJ_ShieldBash", ev.Pos + new Vector2(0f, 0.4f), 0.2f, 0.4f, 0.9f, Vector2.zero);
+                    _shots.Play("PJ_ShieldBash", ev.Pos + new Vector2(0f, 0.4f), 0.2f, 0.4f, 0.9f, Vector2.zero);
                     break;
                 default:
                     Spawn("Hit", ev.Pos + new Vector2(0f, 0.4f), 0.15f, 0.3f, 0.6f, Vector2.zero);
@@ -1082,11 +1121,13 @@ namespace WoollyDefense.View
             Trace?.Invoke($"합성 도착 · 착지 · ★{fromStar}→★{toStar} · 효과음");
             if (S.Board.Slots[slot] == result) sv.FirstAction = result;
             Sound.Play("Merge");
+            _particles.Burst(BattleParticles.Shape.Spark, sv.Pos + Vector2.up * 0.65f, Vector2.up,
+                new Color(1f, 0.76f, 0.24f), Mathf.Min(8 + toStar * 2, 20), 155f, 4f, 0.17f);
             Haptics.Medium();
             sv.Landing = 0.28f;
             sv.MergeFlash = 0.6f;
             sv.Pop = 0.35f;
-            Spawn("PJ_ShieldBash", sv.Pos + new Vector2(0f, 0.6f), 0.45f, 0.4f, 2.6f, Vector2.zero, new Color(1f, 1f, 0.8f));
+            _shots.Play("PJ_ShieldBash", sv.Pos + new Vector2(0f, 0.6f), 0.45f, 0.4f, 2.6f, Vector2.zero, new Color(1f, 1f, 0.8f));
             FloatText?.Invoke(sv.Pos + new Vector2(0f, 1.9f), $"★{fromStar} → ★{toStar}", new Color(1f, 0.9f, 0.35f), 16f);
         }
 
@@ -1098,6 +1139,8 @@ namespace WoollyDefense.View
             var unit = S.Board.Slots[slot];
             if (unit == null) return;
             sv.Landing = 0.28f;
+            _particles.Burst(BattleParticles.Shape.Mote, sv.Pos + Vector2.up * 0.2f, Vector2.up,
+                RoleColor(unit.Type.SkillTag), 8, 62f, 2.7f, 0.16f);
             var count = S.Board.SameCount(unit);
             var needed = MinionBoard.MergeNeeded(unit.Star);
             string label = count > 1 && needed > 0 ? $"{unit.Name}  {count}/{needed}" : unit.Name;
@@ -1184,7 +1227,7 @@ namespace WoollyDefense.View
             if (!roleEffect)
             {
                 SpawnLine(from, to, color, promoted ? 0.5f : 0.38f, promoted ? 0.13f : 0.09f);
-                SpawnSprite(SpriteLib.Fx("Glow"), from, 0.16f, 0.5f, 0.25f, (to - from) / 0.16f, color, false);
+                _shots.Play("Glow", from, 0.16f, 0.5f, 0.25f, (to - from) / 0.16f, color);
                 SpawnSprite(SpriteLib.Fx("SelectRing"), to + new Vector2(0f, -0.1f), 0.42f, 0.55f, promoted ? 1.7f : 1.35f, Vector2.zero, color, false);
                 Spawn("Hit", to + new Vector2(0f, 0.2f), 0.22f, 0.5f, promoted ? 1.5f : 1.15f, Vector2.zero, color);
             }
@@ -1231,30 +1274,18 @@ namespace WoollyDefense.View
             PlayCast(tag, from, 0.21f, 1.05f);
             float travel = healing ? 0.24f : 0.12f;
             SpawnSprite(SpriteLib.Fx("Glow"), from, 0.14f, 0.55f, 0.16f, Vector2.zero, tint, false);
-            var flight = SpawnSprite(SpriteLib.Fx(healing ? "PJ_Heal" : "PJ_SwordWave"),
-                from, travel, healing ? 0.6f : 0.95f, healing ? 0.75f : 1.55f,
-                (to - from) / travel, tint, false);
-            if (!healing) flight.transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
-            SpawnSprite(SpriteLib.Fx(healing ? "SelectRing" : "PJ_SwordWaveSkill"),
-                to, healing ? 0.45f : 0.2f, 0.4f, healing ? 1.7f : 1.35f,
-                Vector2.zero, tint, false, delay: travel);
+            _shots.Play(healing ? "PJ_Heal" : "PJ_SwordWave", from, travel,
+                healing ? 0.6f : 0.95f, healing ? 0.75f : 1.55f,
+                (to - from) / travel, tint, healing ? 0f : angle - 90f);
+            _shots.Play(healing ? "SelectRing" : "PJ_SwordWaveSkill", to, healing ? 0.45f : 0.2f,
+                0.4f, healing ? 1.7f : 1.35f, Vector2.zero, tint, delay: travel);
             return true;
         }
 
         /// <summary>a → b 를 잇는 얇은 빛줄기 (월드 단위 폭) — 누가 누구를 쳤는지 잇는 선.</summary>
         void SpawnLine(Vector2 a, Vector2 b, Color c, float dur, float width)
         {
-            var d = b - a;
-            float len = d.magnitude;
-            if (len < 0.05f) return;
-            var sr = Rent(SpriteLib.White, SortFx + 3);
-            sr.transform.position = (a + b) * 0.5f;
-            sr.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
-            var c0 = new Color(c.r, c.g, c.b, 0.9f);
-            sr.color = c0;
-            var s0 = new Vector3(len, width, 1f);
-            sr.transform.localScale = s0;
-            _fx.Add(new FxV { Sr = sr, Life = 0f, Dur = dur, Scale0 = s0, Scale1 = new Vector3(len, width * 0.15f, 1f), C0 = c0, Vel = Vector2.zero, Gravity = false });
+            _shots.Beam(a, b, c, dur, width);
         }
 
         /// <summary>내가 고른 기술이 실제로 발동했을 때 — 주인 위에 기술 이름. 고른 뒤 첫 발동은 크게 + 고리 · 효과음, 그 뒤로는 작게 (기술마다 2.5초에 한 번).</summary>
@@ -1322,7 +1353,7 @@ namespace WoollyDefense.View
             var color = n >= 3 ? new Color(1f, 0.85f, 0.3f) : new Color(0.85f, 0.95f, 1f);
             FloatText?.Invoke(ev.Pos + new Vector2(0f, 1.3f), pierce ? $"관통 {n}마리!" : $"{n}마리 적중!", color, 13.5f + Mathf.Min(n, 6) * 0.6f);
             if (!pierce && n >= 3)
-                Spawn("PJ_Shockwave", ev.Pos + new Vector2(0f, 0.3f), 0.35f, 0.4f, Mathf.Max(1.6f, ev.Radius * 2f + 0.4f), Vector2.zero, new Color(color.r, color.g, color.b, 0.6f));
+                _shots.Play("PJ_Shockwave", ev.Pos + new Vector2(0f, 0.3f), 0.35f, 0.4f, Mathf.Max(1.6f, ev.Radius * 2f + 0.4f), Vector2.zero, new Color(color.r, color.g, color.b, 0.6f));
             Trace?.Invoke($"다중 적중 {n} ({(pierce ? "관통" : "광역")}{(chosen ? " · 고른 기술" : "")})");
         }
 
@@ -1331,7 +1362,7 @@ namespace WoollyDefense.View
         {
             bool boss = W != null && W.IsBossWave;
             var p = ev.Pos + new Vector2(0f, 0.45f);
-            Spawn("PJ_Shockwave", p, 0.5f, 0.6f, 4.4f, Vector2.zero, new Color(1f, 0.88f, 0.4f, 0.85f));
+            _shots.Play("PJ_Shockwave", p, 0.5f, 0.6f, 4.4f, Vector2.zero, new Color(1f, 0.88f, 0.4f, 0.85f));
             Spawn("Glow", p, 0.45f, 0.9f, 3.2f, Vector2.zero, new Color(1f, 1f, 0.9f, 0.9f));
             for (int k = 0; k < 8; k++)
             {
@@ -1405,6 +1436,7 @@ namespace WoollyDefense.View
         {
             if (W == null || W == _lastWorld) return;
             _lastWorld = W;
+            _previousShots.Clear();
             _firstHitShown = false;
             _procShown.Clear();
             _multiShown.Clear();

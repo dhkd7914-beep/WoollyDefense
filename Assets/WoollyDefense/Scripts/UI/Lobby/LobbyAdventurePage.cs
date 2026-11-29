@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using WoollyDefense.Data;
@@ -22,10 +22,19 @@ namespace WoollyDefense.UI
         };
 
         static int _noticeIdx;
-        RectTransform _noticeRt, _noticeView, _heroRt;
-        readonly List<RectTransform> _bobbers = new List<RectTransform>();
-        readonly List<Vector2> _bobBase = new List<Vector2>();
-        float _noticeX, _t;
+        RectTransform _noticeRt, _noticeView;
+        Text _noticeText;
+        readonly List<(Image image, string key)> _actors = new List<(Image, string)>();
+        static int _nextDisplayIndex;
+        int _displayIndex, _idleFrame;
+        float _noticeX, _noticeTime, _idleTime;
+
+        public override void OnShow()
+        {
+            int count = DB.MinionTypes.Count;
+            _displayIndex = count == 0 ? 0 : _nextDisplayIndex % count;
+            _nextDisplayIndex = count == 0 ? 0 : (_displayIndex + 5) % count;
+        }
 
         public LobbyAdventurePage(LobbyScreen l) : base(l) { }
 
@@ -33,8 +42,9 @@ namespace WoollyDefense.UI
 
         public override void Build(RectTransform root)
         {
-            _bobbers.Clear();
-            _bobBase.Clear();
+            _actors.Clear();
+            _idleTime = 0f;
+            _idleFrame = 0;
             var stage = Outgame.LobbyStage;
             var save = Outgame.StageSave(stage.Key);
 
@@ -42,7 +52,7 @@ namespace WoollyDefense.UI
             var scene = UIK.Node("Scene", root);
             scene.Fill();
             scene.gameObject.AddComponent<RectMask2D>();
-            var bgSprite = SpriteLib.Background(Outgame.LobbyStageTheme(stage));
+            var bgSprite = SpriteLib.LobbyCamp(Outgame.LobbyStageTheme(stage));
             if (bgSprite != null)
             {
                 var bg = UIK.Pic(scene, bgSprite, "Map");
@@ -68,16 +78,16 @@ namespace WoollyDefense.UI
 
             // 햄버거 메뉴
             var menu = UIK.Button(col, "", LK.TabFace, LK.TabLine, 12, () => L.OpenMenu(), 9f);
-            menu.Rt.At(10f, 10f, 36f, 32f);
+            menu.Rt.At(6f, 3f, 44f, 44f);
             UIK.Icon(menu.Rt, "Menu", 20f).rectTransform.AtCenter(0f, 2f, 20f, 20f);
 
             // 미션 (v0.6 BM — 보석 주요 통로) — 햄버거 메뉴 아래, 받을 수 있으면 빨간 점
             var mission = UIK.Button(col, "", Pal.Gold, Pal.GoldDark, 12, () => LobbyMissionPopup.Show(), 9f);
             mission.Rt.name = "MissionButton";
-            mission.Rt.At(10f, 50f, 36f, 34f);
-            UIK.Icon(mission.Rt, "Check", 20f).rectTransform.AtCenter(0f, 3f, 20f, 20f);
-            var ml = LK.Txt(col, "미션", 10, Color.white, TextAnchor.MiddleCenter, true);
-            ml.rectTransform.At(4f, 85f, 48f, 14f);
+            mission.Rt.At(6f, 51f, 44f, 48f);
+            UIK.Icon(mission.Rt, "Check", 20f).rectTransform.AtCenter(0f, 7f, 20f, 20f);
+            var ml = LK.Txt(mission.Rt, "미션", 10, Color.white, TextAnchor.MiddleCenter, true);
+            ml.rectTransform.BottomBand(2f, 15f);
             if (Outgame.AnyMissionClaimable()) LK.Dot(mission.Rt, -3f, -3f);
 
             // 영웅 + 미니언
@@ -85,49 +95,53 @@ namespace WoollyDefense.UI
             var stage2 = UIK.Node("Stage", sceneCol);
             stage2.Fill(0f, 0f, 0f, 0f);
             var hero = Outgame.CurrentHero;
-            GroundShadow(stage2, 0f, 25f, 59f);
-            _heroRt = UIK.Pic(stage2, SpriteLib.Portrait(hero.Key), "Hero").rectTransform;
-            _heroRt.AtCenter(0f, 78f, 110f, 110f);
-            AddBob(_heroRt);
+            GroundShadow(stage2, 0f, 1f, 59f);
+            AddActor(stage2, hero.Key, "Hero", 0f, 48f, 110f);
 
-            Vector2[] spots = { new Vector2(-118f, 88f), new Vector2(116f, 104f), new Vector2(-132f, -6f), new Vector2(130f, 4f), new Vector2(-62f, 168f) };
+            Vector2[] spots = { new Vector2(-79f, 78f), new Vector2(77f, 89f), new Vector2(-95f, -5f), new Vector2(93f, 2f), new Vector2(-32f, 124f) };
+            // 영웅 1 + 편성한 램 5 (v0.8)
             int si = 0;
-            foreach (var mt in DB.MinionTypes)
+            foreach (var key in Outgame.Deck)
             {
                 if (si >= spots.Length) break;
-                if (!Outgame.MinionUnlocked(mt.MinionKey)) continue;
                 GroundShadow(stage2, spots[si].x, spots[si].y - 27f, 47f);
-                var m = UIK.Pic(stage2, SpriteLib.Portrait(mt.MinionKey), "Minion").rectTransform;
-                m.AtCenter(spots[si].x, spots[si].y, 62f, 62f);
+                var m = AddActor(stage2, key, "Minion", spots[si].x, spots[si].y, 62f);
                 if (spots[si].x > 0f) m.localScale = new Vector3(-1f, 1f, 1f);
-                AddBob(m);
                 si++;
             }
 
             // 생존 상자 — 다음 받을 상자 · 받을 수 있으면 빨간 점
             var next = Outgame.NextChest(stage);
             bool ready = Outgame.ChestReady(stage);
-            var chest = UIK.Box(col, Pal.Hex("314f4c"), 25f, "Chest");
-            chest.rectTransform.AtBottom(0f, 122f, 52f, 52f);
-            var ci = UIK.Icon(chest.transform, "Chest", 34f);
-            ci.rectTransform.AtCenter(0f, 1f, 34f, 34f);
-            if (next == null) ci.color = new Color(1f, 1f, 1f, 0.45f);
-            if (ready) LK.Dot(chest.rectTransform, -4f, -4f);
-            UIK.Hit(chest.rectTransform, () => OnChest(stage));
-            chest.gameObject.AddComponent<PressScale>();
-            if (ready) UIK.Pop(chest.rectTransform, 0.8f, 0.4f);
-            var cl = LK.Txt(col, next != null ? (ready ? "받기!" : $"{Mathf.Max(0, next.Day - save.BestDay)}일 남음") : "완료", 12, ready ? LK.GoldText : Color.white, TextAnchor.MiddleCenter, true);
-            cl.rectTransform.AtBottom(0f, 106f, 80f, 16f);
-            // 상자 아래 "받기!" · "N일" 글자를 눌러도 상자와 같이 동작
-            var clHit = UIK.Node("ChestLabelHit", col);
-            clHit.AtBottom(0f, 102f, 80f, 22f);
-            UIK.Hit(clHit, () => OnChest(stage));
+            var chest = UIK.Button(col, "", ready ? Pal.Green : Pal.Hex("314f4c"),
+                ready ? Pal.GreenDark : Pal.Outline, 12, () => OnChest(stage), 9f);
+            chest.Rt.name = "Chest";
+            chest.Rt.AtBottom(0f, 110f, 184f, 46f);
+            var ci = UIK.Icon(chest.Rt, "Chest", 30f);
+            ci.rectTransform.At(8f, 8f, 30f, 30f);
+            var chestName = LK.Txt(chest.Rt, "생존 상자", 11, LK.GoldText, TextAnchor.MiddleLeft, true);
+            chestName.rectTransform.At(46f, 3f, 130f, 18f);
+            string progress = next == null ? "모든 보상 수령 완료" : ready ? "보상 받기" : $"최고 기록 {save.BestDay}/{next.Day}일";
+            var chestStatus = LK.Txt(chest.Rt, progress, 13, Color.white, TextAnchor.MiddleLeft, true);
+            chestStatus.rectTransform.At(46f, 20f, 130f, 22f);
+            if (next != null)
+            {
+                var track = UIK.Box(chest.Rt, Pal.Outline, 1f, "ChestProgress");
+                track.rectTransform.At(46f, 40f, 124f, 3f);
+                float fraction = Mathf.Clamp01((float)save.BestDay / Mathf.Max(1, next.Day));
+                if (fraction > 0f)
+                {
+                    var fill = UIK.Box(track.transform, ready ? LK.GreenLight : LK.GoldText, 1f, "Fill");
+                    fill.rectTransform.At(0f, 0f, 124f * fraction, 3f);
+                }
+            }
+            if (ready) LK.Dot(chest.Rt, -3f, -3f);
 
             // 시작 버튼
             bool unlocked = Outgame.StageUnlocked(stage);
             var start = UIK.Button(col, "", Pal.Gold, Pal.GoldDark, 26, () => OnStart(), 14f);
             start.Rt.AtBottom(0f, 34f, 200f, 66f);
-            var st = LK.Txt(start.Rt, "시작", 27, Color.white, TextAnchor.MiddleCenter, true);
+            var st = LK.Txt(start.Rt, Outgame.P.NextDayCoachSeen || PlayerProfile.Get(Outgame.P.Counters, "C:PlayStage") > 0 ? "시작" : "첫 모험 시작", 27, Color.white, TextAnchor.MiddleCenter, true);
             st.rectTransform.anchorMin = new Vector2(0f, 0.4f);
             st.rectTransform.anchorMax = new Vector2(1f, 1f);
             st.rectTransform.offsetMin = new Vector2(4f, 0f);
@@ -144,13 +158,14 @@ namespace WoollyDefense.UI
             bar.rectTransform.BottomBand(4f, 22f);
             _noticeView = bar.rectTransform;
             bar.gameObject.AddComponent<RectMask2D>();
-            var nt = LK.Txt(bar.transform, Notices[_noticeIdx % Notices.Length], 11, Color.white, TextAnchor.MiddleLeft);
+            var nt = _noticeText = LK.Txt(bar.transform, Notices[_noticeIdx % Notices.Length], 11, Color.white, TextAnchor.MiddleLeft);
             nt.horizontalOverflow = HorizontalWrapMode.Overflow;
             _noticeRt = nt.rectTransform;
             _noticeRt.anchorMin = new Vector2(0f, 0f);
             _noticeRt.anchorMax = new Vector2(0f, 1f);
             _noticeRt.pivot = new Vector2(0f, 0.5f);
             _noticeRt.sizeDelta = new Vector2(nt.preferredWidth + 10f, 0f);
+            _noticeTime = 0f;
             _noticeX = 10f;
             _noticeRt.anchoredPosition = new Vector2(_noticeX, 0f);
         }
@@ -161,40 +176,44 @@ namespace WoollyDefense.UI
             shadow.rectTransform.AtCenter(x, y, width, width * 0.35f);
         }
 
-        void AddBob(RectTransform rt)
+        RectTransform AddActor(RectTransform parent, string key, string name, float x, float y, float size)
         {
-            _bobbers.Add(rt);
-            _bobBase.Add(rt.anchoredPosition);
+            var image = UIK.Pic(parent, SpriteLib.UnitPose(key, SpriteLib.Pose.Idle, _actors.Count % 4), name);
+            image.rectTransform.AtCenter(x, y, size, size);
+            _actors.Add((image, key));
+            return image.rectTransform;
         }
 
         public override void Tick(float dt)
         {
-            _t += dt;
-            for (int i = 0; i < _bobbers.Count; i++)
+            _idleTime = Mathf.Repeat(_idleTime + dt, 0.8f);
+            int frame = Mathf.Min(3, (int)(_idleTime * 5f));
+            if (frame != _idleFrame)
             {
-                var b = _bobbers[i];
-                if (b == null) continue;
-                float breath = Mathf.Sin(_t * (2.1f + i * 0.09f) + i * 1.3f);
-                float facing = Mathf.Sign(b.localScale.x);
-                float height = 1f + breath * 0.022f;
-                b.localScale = new Vector3(facing * (2f - height), height, 1f);
-                b.anchoredPosition = _bobBase[i] + Vector2.up * (b.rect.height * (height - 1f) * 0.45f);
+                _idleFrame = frame;
+                for (int i = 0; i < _actors.Count; i++)
+                {
+                    var actor = _actors[i];
+                    actor.image.sprite = SpriteLib.UnitPose(actor.key, SpriteLib.Pose.Idle, (frame + i) % 4);
+                }
             }
 
-            // 공지 문구 흐름 — 처음 2초는 멈췄다가 왼쪽으로 흘러가고, 다 지나가면 다음 공지
-            if (_noticeRt == null || _noticeView == null) return;
-            float w = _noticeRt.sizeDelta.x, view = _noticeView.rect.width;
-            if (w <= view - 20f) return;
-            if (_t < 2f) return;
-            _noticeX -= 18f * dt;
-            if (_noticeX < -w)
+            _noticeTime += dt;
+            float width = _noticeRt.sizeDelta.x;
+            if (width > _noticeView.rect.width - 20f)
             {
-                _noticeIdx = (_noticeIdx + 1) % Notices.Length;
-                var t = _noticeRt.GetComponent<Text>();
-                t.text = Notices[_noticeIdx];
-                _noticeRt.sizeDelta = new Vector2(t.preferredWidth + 10f, 0f);
-                _noticeX = view;
+                if (_noticeTime <= 2f) return;
+                _noticeX -= 18f * dt;
+                _noticeRt.anchoredPosition = new Vector2(_noticeX, 0f);
+                if (_noticeX > -width) return;
             }
+            else if (_noticeTime < 5f) return;
+
+            _noticeIdx = (_noticeIdx + 1) % Notices.Length;
+            _noticeText.text = Notices[_noticeIdx];
+            _noticeRt.sizeDelta = new Vector2(_noticeText.preferredWidth + 10f, 0f);
+            _noticeTime = 0f;
+            _noticeX = 10f;
             _noticeRt.anchoredPosition = new Vector2(_noticeX, 0f);
         }
 
@@ -264,7 +283,7 @@ namespace WoollyDefense.UI
             outer.Fill();
             fill.gameObject.AddComponent<Mask>();
 
-            var bgSprite = SpriteLib.Background(Outgame.LobbyStageTheme(s));
+            var bgSprite = SpriteLib.LobbyCamp(Outgame.LobbyStageTheme(s));
             if (bgSprite != null)
             {
                 var bg = UIK.Pic(fill.transform, bgSprite, "Map");

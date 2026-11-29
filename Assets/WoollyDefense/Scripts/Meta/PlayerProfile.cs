@@ -43,7 +43,8 @@ namespace WoollyDefense.Meta
         public long StaminaTick;
         public List<KV> Items = new List<KV>();
 
-        public bool ChoiceCoachSeen, HoldHintSeen;
+        public bool ChoiceCoachSeen, HoldHintSeen, NextDayCoachSeen;
+        public int GuideBaselineLevel;
         public int AccountLevel = 1;
         public int AccountExp;
 
@@ -56,6 +57,14 @@ namespace WoollyDefense.Meta
         public int[] Equipped = new int[4];   // Weapon, Armor, Ring, Necklace → Uid (0 = 비어 있음)
 
         public List<KV> MinionLevels = new List<KV>();
+        /// <summary>보유한 램 (v0.8) — 램 모집에서 처음 얻으면 보유, 다시 얻으면 MinionCard_{키} 가 레벨업 재료.</summary>
+        public List<string> OwnedMinions = new List<string>();
+        /// <summary>편성한 램 5마리 (v0.8) — 런의 출정 · 소환 카드 · 무작위 소환은 이 안에서만.</summary>
+        public List<string> Deck = new List<string>();
+        /// <summary>성장 체계 판 (8 = v0.8 램 보유 · 편성 · 지휘관 레벨).</summary>
+        public int GrowthVer;
+        /// <summary>로비에서 보여 줄 지휘관 레벨업 연출 — 정산 전 레벨 (0 = 없음).</summary>
+        public int CommanderLevelShownFrom;
         public List<KV> Talents = new List<KV>();
         public List<StageSave> Stages = new List<StageSave>();
         public List<KV> Pity = new List<KV>();

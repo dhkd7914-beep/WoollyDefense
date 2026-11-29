@@ -17,7 +17,8 @@ namespace WoollyDefense.View
         static Sprite Load(string path, Vector2 pivot, float ppu, Vector4 border = default)
         {
             var key = path + "|" + ppu + "|" + pivot;
-            if (Cache.TryGetValue(key, out var s)) return s;
+            // 플레이 모드가 끝나면 런타임에 만든 스프라이트는 파괴된다 — 파괴된 캐시는 다시 만든다 (없는 텍스처의 null 은 그대로)
+            if (Cache.TryGetValue(key, out var s) && (s != null || ReferenceEquals(s, null))) return s;
             var tex = Resources.Load<Texture2D>(path);
             if (tex == null)
             {
@@ -105,6 +106,12 @@ namespace WoollyDefense.View
 
         public static Sprite Background(string theme) => Load("Sprites/Battle/Bg_" + theme, Vector2.zero, 50f);
 
+        public static Sprite RegionRoute(string theme) => Load("Routes/" + theme, new Vector2(0.5f, 0.5f), 32f);
+
+        public static Sprite RegionArt(string theme) => Load("Camp/" + theme, new Vector2(0.5f, 0.5f), 100f);
+
+        public static Sprite LobbyCamp(string theme) => RegionArt(theme) ?? Background(theme);
+
         static Sprite _white;
         public static Sprite White
         {
@@ -126,7 +133,7 @@ namespace WoollyDefense.View
         {
             radius = Mathf.Clamp(radius, 2, 10);
             var key = "round|" + radius;
-            if (Cache.TryGetValue(key, out var s)) return s;
+            if (Cache.TryGetValue(key, out var s) && s != null) return s;
             int r = Mathf.Max(2, radius);
             int size = r * 2 + 4;
             var t = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
@@ -152,7 +159,7 @@ namespace WoollyDefense.View
         {
             radius = Mathf.Clamp(radius, 2, 12);
             var key = "circle|" + radius;
-            if (Cache.TryGetValue(key, out var s)) return s;
+            if (Cache.TryGetValue(key, out var s) && s != null) return s;
             int size = radius * 2;
             var t = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
             var px = new Color32[size * size];

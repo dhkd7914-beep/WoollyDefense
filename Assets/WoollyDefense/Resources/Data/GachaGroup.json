@@ -6,7 +6,7 @@
    "PityCount": 0,
    "PityGrade": "",
    "TenPullMinGrade": "Uncommon",
-   "CardRate": 3000,
+   "CardRate": 0,
    "CardReward": "RW_Gacha_Card_Normal"
   },
   {
@@ -15,7 +15,7 @@
    "PityCount": 40,
    "PityGrade": "Legendary",
    "TenPullMinGrade": "Rare",
-   "CardRate": 2000,
+   "CardRate": 0,
    "CardReward": "RW_Gacha_Card_Premium"
   },
   {
@@ -24,6 +24,15 @@
    "PityCount": 40,
    "PityGrade": "Legendary",
    "TenPullMinGrade": "Epic",
+   "CardRate": 0,
+   "CardReward": ""
+  },
+  {
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "PityCount": 50,
+   "PityGrade": "Legendary",
+   "TenPullMinGrade": "Rare",
    "CardRate": 0,
    "CardReward": ""
   }

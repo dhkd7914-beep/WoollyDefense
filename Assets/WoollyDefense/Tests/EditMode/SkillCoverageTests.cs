@@ -54,6 +54,37 @@ namespace WoollyDefense.Tests
             return s;
         }
 
+        /// <summary>영웅 '5번째 공격마다' 기술 — 성장을 다 넣은 판은 웨이브가 영웅 5타 전에 끝날 수 있어 성장 없는 대장 양으로 따로 본다.</summary>
+        static RunState AttackCountRun()
+        {
+            var s = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault("10001_Captain"), 7) { Day = 5 };
+            foreach (var sk in DB.T.PassiveSkill.Where(x => x.OwnerType == "Run" && x.Owner == "Hero" && x.TriggerType == "AttackCount"))
+                s.RunSkills.Add(sk.Key);
+            s.Recompute();
+            return s;
+        }
+
+        /// <summary>확률이 낮은 미니언 기술 (뱅뱅 폭발탄 10% · 번개 등) — 성장을 다 넣은 판은 늑대가 몇 초 만에 쓰러져 그 램이 맞히는 횟수가 적으므로,
+        /// 성장 없는 판에 그 램만 1 · 2 · 3성으로 놓고 그 램의 런 기술을 넣어 따로 본다.</summary>
+        static IEnumerable<RunState> LowChanceMinionRuns()
+        {
+            var triggers = new HashSet<string> { "OnAttack", "OnHit", "OnCrit" };
+            var tags = DB.T.PassiveSkill
+                .Where(x => x.OwnerType == "Run" && x.Owner != "Hero" && x.TriggerChance < 10000 && triggers.Contains(x.TriggerType))
+                .Select(x => x.Owner).Distinct().ToList();
+            foreach (var tag in tags)
+            {
+                var mt = DB.MinionTypes.FirstOrDefault(m => m.SkillTag == tag);
+                Assert.IsNotNull(mt, "기술 주인 램 없음: " + tag);
+                var s = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault("10001_Captain"), 11) { Day = 5 };
+                foreach (var sk in DB.T.PassiveSkill.Where(x => x.OwnerType == "Run" && x.Owner == tag)) s.RunSkills.Add(sk.Key);
+                s.Recompute();
+                var merges = new List<MergeInfo>();
+                for (int star = 1; star <= 3; star++) s.Board.Summon(s.Board.Create(mt.MinionKey, star), merges, out _);
+                yield return s;
+            }
+        }
+
         /// <summary>한 웨이브를 돌리며 발동한 스킬 키와 이벤트 종류를 모은다.</summary>
         static void RunWave(RunState s, HashSet<string> fired, HashSet<FxKind> events, HashSet<string> enemyBuffs, float lowHpAt = -1f)
         {
@@ -91,6 +122,26 @@ namespace WoollyDefense.Tests
             // 망치질 충격파의 기절은 수리할 때 바리케이드 앞 늑대에게만 걸린다 — 런 기술을 전부 넣으면
             // (선택지 트리 v0.5 의 조합 기술까지) 늑대가 바리케이드에 닿기 전에 쓰러지므로 성장 없는 목수 양으로 따로 확인
             RunWave(StunRun(), fired, events, buffs);
+            RunWave(AttackCountRun(), fired, events, buffs);
+            foreach (var run in LowChanceMinionRuns()) RunWave(run, fired, events, buffs);
+
+            foreach (var def in DB.Units.Values.Where(u => u.UnitType == "Boss" || u.UnitType == "Elite"))
+            {
+                var run = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault(), 0) { Day = 1 };
+                run.Board.Summon(run.Board.Create("10104_MedicLam", 1), new List<MergeInfo>(), out _);
+                var world = new BattleWorld(run);
+                var enemy = world.SpawnEnemy(def, 100f, 0.01f, 0f);
+                enemy.Hp = enemy.MaxHp * 0.4f;
+                for (int frame = 0; frame < 600 && !world.Ended; frame++)
+                    world.Step(BattleWorld.FixedDt);
+                foreach (var skill in enemy.Skills)
+                {
+                    Assert.Greater(skill.Activations, 0, def.Key + " / " + skill.S.Key);
+                    fired.Add(skill.S.Key);
+                }
+                foreach (var evt in world.Events) events.Add(evt.Kind);
+                foreach (var buff in enemy.Buffs) buffs.Add(buff.Def.Key);
+            }
 
             var expected = DB.T.PassiveSkill
                 .Where(x => x.OwnerType != "Minion" && !OutOfBattle.Contains(x.TriggerType))
@@ -146,21 +197,41 @@ namespace WoollyDefense.Tests
             }
         }
 
+        [TestCase("S_01", 10, "80004_RedHoodRider")]
+        [TestCase("S_03", 30, "80013_EclipseWolf")]       // 그림자 숲 최종 보스 = 일식의 늑대 황제 (Codex WolfRoster EncounterChanges)
+        [TestCase("S_10", 30, "80014_BlackHoodRider")]    // 검은모자는 마지막 지역 '기계 요새' 최종 보스로 (chapter_maps REGIONS)
+        public void StoryBossPreview_MatchesRestoredBattle(string stage, int day, string expected)
+        {
+            for (int seed = -12; seed <= 12; seed++)
+            {
+                var run = new RunState(DB.Stages[stage], RunLoadout.CreateDefault(), seed) { Day = day };
+                var controller = new RunController(run);
+                string preview = controller.TodayBoss().UnitKey;
+                var restored = RunSave.Capture(controller).CreateState();
+                var battle = new BattleWorld(restored);
+                for (int i = 0; i < 180 && battle.Boss == null; i++)
+                    battle.Step(BattleWorld.FixedDt);
+                Assert.AreEqual(preview, battle.Boss?.Def.Key);
+                Assert.AreEqual(expected, preview);
+            }
+        }
+
         [Test]
         public void BossPatterns_RoarSlotBlockSummon_Fire()
         {
             // 영웅 공격력을 0 으로 만들어 보스가 오래 살아 있게 한 뒤 패턴 발동을 본다
             foreach (var (stage, day, boss, kinds) in new[]
             {
-                ("S_01", 10, "80001_WolfChief", new[] { FxKind.Roar }),
+                ("S_01", 10, "80004_RedHoodRider", new[] { FxKind.Summon }),
                 ("S_02", 15, "80002_GreyWolfKing", new[] { FxKind.Roar, FxKind.SlotBlocked }),
-                ("S_03", 30, "80003_ShadowWolfLord", new[] { FxKind.SlotBlocked, FxKind.Summon }),
+                ("S_03", 30, "80013_EclipseWolf", new[] { FxKind.Roar, FxKind.Summon }),
+                ("S_10", 30, "80014_BlackHoodRider", new[] { FxKind.SlotBlocked, FxKind.Summon }),
             })
             {
                 var lo = RunLoadout.CreateDefault();
                 lo.Meta.Apply(StatKind.Attack, true, -10000);
                 lo.Meta.Apply(StatKind.MaxHP, true, 100000);
-                var s = new RunState(DB.Stages[stage], lo, 5) { Day = day };
+                var s = new RunState(DB.Stages[stage], lo, 0) { Day = day };
                 var merges = new List<MergeInfo>();
                 s.Board.Summon(s.Board.Create("10104_MedicLam", 1), merges, out _);
                 var w = new BattleWorld(s);

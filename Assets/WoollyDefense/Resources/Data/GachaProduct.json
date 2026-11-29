@@ -104,6 +104,36 @@
    "Order": 7,
    "AdPlacementKey": "",
    "ProductNameKey": "Hero_10_Name"
+  },
+  {
+   "Key": "Lam_1",
+   "GachaGroup": "Lam_Box",
+   "PullCount": 1,
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 150,
+   "SubCostKey": "",
+   "SubCostValue": 0,
+   "LimitCount": 0,
+   "ResetInterval": "",
+   "Order": 8,
+   "AdPlacementKey": "",
+   "ProductNameKey": "Lam_1_Name"
+  },
+  {
+   "Key": "Lam_10",
+   "GachaGroup": "Lam_Box",
+   "PullCount": 10,
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 1350,
+   "SubCostKey": "",
+   "SubCostValue": 0,
+   "LimitCount": 0,
+   "ResetInterval": "",
+   "Order": 9,
+   "AdPlacementKey": "",
+   "ProductNameKey": "Lam_10_Name"
   }
  ]
 }

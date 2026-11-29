@@ -25,6 +25,190 @@
    "Ko": "목수 양"
   },
   {
+   "Key": "10004_MeeNecro_Desc",
+   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+  },
+  {
+   "Key": "10004_MeeNecro_Name",
+   "Ko": "메에크로맨서"
+  },
+  {
+   "Key": "10005_BlackMeadow_Desc",
+   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+  },
+  {
+   "Key": "10005_BlackMeadow_Name",
+   "Ko": "블랙메에도우"
+  },
+  {
+   "Key": "10006_MeeSnow_Desc",
+   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
+  },
+  {
+   "Key": "10006_MeeSnow_Name",
+   "Ko": "메에스노우"
+  },
+  {
+   "Key": "10101_MeeLam_Desc",
+   "Ko": "적중 시 5% 확률로 적을 1초간 기절시킵니다."
+  },
+  {
+   "Key": "10101_MeeLam_Name",
+   "Ko": "메에램"
+  },
+  {
+   "Key": "10102_BowLam_Desc",
+   "Ko": "5초마다 화살에 맞은 적을 뒤로 밀어냅니다."
+  },
+  {
+   "Key": "10102_BowLam_Name",
+   "Ko": "보우램"
+  },
+  {
+   "Key": "10103_WizLam_Desc",
+   "Ko": "적중 시 5% 확률로 마력이 폭발해 주변 적을 둔화시킵니다."
+  },
+  {
+   "Key": "10103_WizLam_Name",
+   "Ko": "위즈램"
+  },
+  {
+   "Key": "10104_MedicLam_Desc",
+   "Ko": "5초마다 영웅의 최대 체력 10%를 회복합니다."
+  },
+  {
+   "Key": "10104_MedicLam_Name",
+   "Ko": "메에딕램"
+  },
+  {
+   "Key": "10201_SwordLam_Desc",
+   "Ko": "여섯 번째 공격마다 적을 관통하는 검기를 발사합니다."
+  },
+  {
+   "Key": "10201_SwordLam_Name",
+   "Ko": "소드램"
+  },
+  {
+   "Key": "10202_DancerLam_Desc",
+   "Ko": "기본 공격 적중 시 영웅의 최대 체력 3%를 회복합니다."
+  },
+  {
+   "Key": "10202_DancerLam_Name",
+   "Ko": "무희램"
+  },
+  {
+   "Key": "10203_SlingLam_Desc",
+   "Ko": "돌멩이가 근처의 다른 적에게 한 번 튕깁니다."
+  },
+  {
+   "Key": "10203_SlingLam_Name",
+   "Ko": "새총램"
+  },
+  {
+   "Key": "10204_RobeLam_Desc",
+   "Ko": "적중 시 5% 확률로 주변 적에게 피해를 주고 3초간 둔화시킵니다."
+  },
+  {
+   "Key": "10204_RobeLam_Name",
+   "Ko": "로브램"
+  },
+  {
+   "Key": "10301_TankLam_Desc",
+   "Ko": "바리케이드를 공격한 적에게 고정 피해 20을 되돌려줍니다."
+  },
+  {
+   "Key": "10301_TankLam_Name",
+   "Ko": "탱크램"
+  },
+  {
+   "Key": "10302_BoomLam_Desc",
+   "Ko": "바리케이드가 파괴되면 공격한 적 주변에 공격력 400%의 폭발 피해를 줍니다."
+  },
+  {
+   "Key": "10302_BoomLam_Name",
+   "Ko": "폭탄램"
+  },
+  {
+   "Key": "10303_DeliveryLam_Desc",
+   "Ko": "적중 시 5% 확률로 지원기를 보내 폭격합니다."
+  },
+  {
+   "Key": "10303_DeliveryLam_Name",
+   "Ko": "배달램"
+  },
+  {
+   "Key": "10304_WitchLam_Desc",
+   "Ko": "6초마다 폭발을 일으켜 주변 적을 1초간 기절시킵니다."
+  },
+  {
+   "Key": "10304_WitchLam_Name",
+   "Ko": "마녀램"
+  },
+  {
+   "Key": "10401_DarkLam_Desc",
+   "Ko": "근접 범위 공격을 하며 직접 적을 처치할 때마다 이번 웨이브 공격력이 5%씩 증가합니다."
+  },
+  {
+   "Key": "10401_DarkLam_Name",
+   "Ko": "다크램"
+  },
+  {
+   "Key": "10402_ShadowLam_Desc",
+   "Ko": "5초마다 적에게 번개를 떨어뜨립니다."
+  },
+  {
+   "Key": "10402_ShadowLam_Name",
+   "Ko": "그림자램"
+  },
+  {
+   "Key": "10403_WindLam_Desc",
+   "Ko": "적중 시 20% 확률로 다른 적 한 명에게 화살을 발사합니다."
+  },
+  {
+   "Key": "10403_WindLam_Name",
+   "Ko": "바람램"
+  },
+  {
+   "Key": "10501_IdolLam_Desc",
+   "Ko": "웨이브 시작 후 5초간 아군의 공격력과 공격 속도를 15% 높이고, 5초마다 영웅의 최대 체력 10%를 회복합니다."
+  },
+  {
+   "Key": "10501_IdolLam_Name",
+   "Ko": "아이돌"
+  },
+  {
+   "Key": "10502_AngelLam_Desc",
+   "Ko": "기본 공격이 한 번 튕기며, 7초마다 적을 아군 쪽으로 끌어당기고 1초간 기절시킵니다."
+  },
+  {
+   "Key": "10502_AngelLam_Name",
+   "Ko": "천사램"
+  },
+  {
+   "Key": "10503_ArcLam_Desc",
+   "Ko": "6초마다 운석을 떨어뜨려 주변 적에게 공격력 300%의 피해를 줍니다."
+  },
+  {
+   "Key": "10503_ArcLam_Name",
+   "Ko": "아크램"
+  },
+  {
+   "Key": "10601_GoddessLam_Desc",
+   "Ko": "4초마다 직선으로 광선을 쏴 경로에 있는 적을 관통합니다."
+  },
+  {
+   "Key": "10601_GoddessLam_Name",
+   "Ko": "여신램"
+  },
+  {
+   "Key": "10602_PaladinLam_Desc",
+   "Ko": "5초마다 성창을 앞세워 적에게 돌진하고 영웅의 최대 체력 3%를 회복합니다."
+  },
+  {
+   "Key": "10602_PaladinLam_Name",
+   "Ko": "팔라램"
+  },
+  {
    "Key": "20003_GunSheep_Name",
    "Ko": "뱅뱅 양"
   },
@@ -61,6 +245,46 @@
    "Ko": "붉은 늑대"
   },
   {
+   "Key": "71002_RimeWolf_Desc",
+   "Ko": "서리 울음으로 잠시 미니언의 공격 속도를 낮춥니다."
+  },
+  {
+   "Key": "71002_RimeWolf_Name",
+   "Ko": "서릿발 늑대"
+  },
+  {
+   "Key": "71003_BriarWolf_Desc",
+   "Ko": "가시덩굴로 가까운 슬롯 하나를 잠시 봉쇄합니다."
+  },
+  {
+   "Key": "71003_BriarWolf_Name",
+   "Ko": "가시덤불 늑대"
+  },
+  {
+   "Key": "71004_CopperWolf_Desc",
+   "Ko": "두꺼운 갑옷으로 버티다가 반피 아래에서 공격력이 오릅니다."
+  },
+  {
+   "Key": "71004_CopperWolf_Name",
+   "Ko": "동갑옷 늑대"
+  },
+  {
+   "Key": "71005_DuskWolf_Desc",
+   "Ko": "빠르게 접근해 짧은 간격으로 물어뜯습니다. 반피 아래에서 가속합니다."
+  },
+  {
+   "Key": "71005_DuskWolf_Name",
+   "Ko": "황혼 추적자"
+  },
+  {
+   "Key": "71006_EmberWolf_Desc",
+   "Ko": "불꽃갈기를 세우고 울어 아군의 사격을 방해합니다."
+  },
+  {
+   "Key": "71006_EmberWolf_Name",
+   "Ko": "불꽃갈기 늑대"
+  },
+  {
    "Key": "80001_WolfChief_Desc",
    "Ko": "10일차 보스"
   },
@@ -85,12 +309,116 @@
    "Ko": "그림자 늑대 군주"
   },
   {
+   "Key": "80004_RedHoodRider_ClearStory",
+   "Ko": "빨간모자가 다친 늑대를 수레에 태웁니다. 바구니에서 작은 태엽 하나가 굴러떨어집니다."
+  },
+  {
+   "Key": "80004_RedHoodRider_Desc",
+   "Ko": "늑대 등에 탄 빨간모자가 호위 늑대를 한 마리씩 부릅니다."
+  },
+  {
+   "Key": "80004_RedHoodRider_Name",
+   "Ko": "늑대 기수 빨간모자"
+  },
+  {
+   "Key": "80005_FangFist_Desc",
+   "Ko": "얼굴에 흉터가 난 늑대 무투가. 빠른 연타를 날리며 반피 아래에서 공격력과 이동 속도가 오릅니다."
+  },
+  {
+   "Key": "80005_FangFist_Name",
+   "Ko": "낭아권의 잔"
+  },
+  {
+   "Key": "80006_OakCrown_Desc",
+   "Ko": "왕관의 가지로 가까운 미니언 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "80006_OakCrown_Name",
+   "Ko": "떡갈나무 왕"
+  },
+  {
+   "Key": "80007_GlacierWolf_Desc",
+   "Ko": "단단한 얼음 갑옷으로 버티며 냉기 포효로 사격을 늦춥니다."
+  },
+  {
+   "Key": "80007_GlacierWolf_Name",
+   "Ko": "빙하 성채의 파수견"
+  },
+  {
+   "Key": "80008_StormMask_Desc",
+   "Ko": "빠르게 접근해 번개처럼 연타하고 주기적으로 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "80008_StormMask_Name",
+   "Ko": "뇌우의 가면"
+  },
+  {
+   "Key": "80009_SiegeWolf_Desc",
+   "Ko": "중장갑을 두르고 느리고 강한 일격을 가합니다. 포효로 지원 사격을 늦춥니다."
+  },
+  {
+   "Key": "80009_SiegeWolf_Name",
+   "Ko": "철갑 공성대장"
+  },
+  {
+   "Key": "80010_MoonOracle_Desc",
+   "Ko": "달빛 지팡이로 호위 늑대 두 마리를 불러냅니다."
+  },
+  {
+   "Key": "80010_MoonOracle_Name",
+   "Ko": "백월의 예언자"
+  },
+  {
+   "Key": "80011_MagmaWolf_Desc",
+   "Ko": "흑요석 갑각 아래 심장이 드러나는 반피부터 공격력과 이동 속도가 오릅니다."
+  },
+  {
+   "Key": "80011_MagmaWolf_Name",
+   "Ko": "용암심장 펜리르"
+  },
+  {
+   "Key": "80012_PlagueWolf_Desc",
+   "Ko": "약병의 연무로 가까운 슬롯을 반복해서 봉쇄합니다."
+  },
+  {
+   "Key": "80012_PlagueWolf_Name",
+   "Ko": "역병 조제사"
+  },
+  {
+   "Key": "80013_EclipseWolf_Desc",
+   "Ko": "일식의 포효로 사격을 늦추고 그림자 숲의 늑대 무리를 불러냅니다."
+  },
+  {
+   "Key": "80013_EclipseWolf_Name",
+   "Ko": "일식의 늑대 황제"
+  },
+  {
+   "Key": "80014_BlackHoodRider_ArrivalStory",
+   "Ko": "익숙한 체크무늬 바구니가 보입니다. 검은 모자 아래, 빨간모자가 웃으며 늑대의 태엽을 감습니다."
+  },
+  {
+   "Key": "80014_BlackHoodRider_Desc",
+   "Ko": "첫 패배 뒤 빨간모자가 태엽 다리를 달아 준 늑대입니다. 갑옷 늑대 둘을 부르고 가까운 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "80014_BlackHoodRider_Name",
+   "Ko": "검은모자와 태엽 늑대"
+  },
+  {
    "Key": "90001_Barricade_Desc",
    "Ko": "MaxHP = 내구도 · 다음날 이월 (결정 1)"
   },
   {
    "Key": "90001_Barricade_Name",
    "Ko": "바리케이드"
+  },
+  {
+   "Key": "AB_BloodDaggers_Desc",
+   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
+  },
+  {
+   "Key": "AB_BloodDaggers_Name",
+   "Ko": "핏빛 쌍단검"
   },
   {
    "Key": "AB_Captain_Slash_Desc",
@@ -109,12 +437,28 @@
    "Ko": "긴급 수리"
   },
   {
+   "Key": "AB_FrostShatter_Desc",
+   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
+  },
+  {
+   "Key": "AB_FrostShatter_Name",
+   "Ko": "서리 파쇄"
+  },
+  {
    "Key": "AB_Shield_Build_Desc",
    "Ko": "20초마다 기존 바리케이드 위쪽에 내구도 150짜리 추가 설치, 최대 2개 · 다음 날로 이월 (GameRule ExtraBarricadeCarryOver)"
   },
   {
    "Key": "AB_Shield_Build_Name",
    "Ko": "바리케이드 추가 설치"
+  },
+  {
+   "Key": "AB_SoulCall_Desc",
+   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
+  },
+  {
+   "Key": "AB_SoulCall_Name",
+   "Ko": "망자의 부름"
   },
   {
    "Key": "AD_DoubleReward_Name",
@@ -247,6 +591,214 @@
   {
    "Key": "Chip_RE_HeroDmg_10",
    "Ko": "체력 -10%"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_AngelLam_1",
+   "Ko": "천사램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_AngelLam_2x",
+   "Ko": "천사램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_ArcLam_1",
+   "Ko": "아크램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_ArcLam_2x",
+   "Ko": "아크램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_BoomLam_1",
+   "Ko": "폭탄램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_BoomLam_2x",
+   "Ko": "폭탄램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DancerLam_1",
+   "Ko": "무희램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DancerLam_2x",
+   "Ko": "무희램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DarkLam_1",
+   "Ko": "다크램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DarkLam_2x",
+   "Ko": "다크램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DeliveryLam_1",
+   "Ko": "배달램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_DeliveryLam_2x",
+   "Ko": "배달램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_GoddessLam_1",
+   "Ko": "여신램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_GoddessLam_2x",
+   "Ko": "여신램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_IdolLam_1",
+   "Ko": "아이돌 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_IdolLam_2x",
+   "Ko": "아이돌 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_MedicLam_2x",
+   "Ko": "메에딕램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_MeeLam_1",
+   "Ko": "메에램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_MeeLam_2x",
+   "Ko": "메에램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_PaladinLam_1",
+   "Ko": "팔라램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_PaladinLam_2x",
+   "Ko": "팔라램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_RobeLam_1",
+   "Ko": "로브램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_RobeLam_2x",
+   "Ko": "로브램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_ShadowLam_1",
+   "Ko": "그림자램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_ShadowLam_2x",
+   "Ko": "그림자램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_SlingLam_1",
+   "Ko": "새총램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_SlingLam_2x",
+   "Ko": "새총램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_TankLam_1",
+   "Ko": "탱크램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_TankLam_2x",
+   "Ko": "탱크램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WindLam_1",
+   "Ko": "바람램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WindLam_2x",
+   "Ko": "바람램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WitchLam_1",
+   "Ko": "마녀램 1성 소환"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WitchLam_2x",
+   "Ko": "마녀램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_Summon_WizLam_2x",
+   "Ko": "위즈램 1성 ×2"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_AngelLam_20",
+   "Ko": "천사램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_ArcLam_20",
+   "Ko": "아크램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_BoomLam_20",
+   "Ko": "폭탄램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_DancerLam_20",
+   "Ko": "무희램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_DarkLam_20",
+   "Ko": "다크램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_DeliveryLam_20",
+   "Ko": "배달램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_GoddessLam_20",
+   "Ko": "여신램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_IdolLam_20",
+   "Ko": "아이돌 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_MedicLam_20",
+   "Ko": "메에딕램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_MeeLam_20",
+   "Ko": "메에램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_PaladinLam_20",
+   "Ko": "팔라램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_RobeLam_20",
+   "Ko": "로브램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_ShadowLam_20",
+   "Ko": "그림자램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_SlingLam_20",
+   "Ko": "새총램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_TankLam_20",
+   "Ko": "탱크램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_WindLam_20",
+   "Ko": "바람램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_WitchLam_20",
+   "Ko": "마녀램 공격력 +20%"
+  },
+  {
+   "Key": "Chip_RE_L_TypeAtk_WizLam_20",
+   "Ko": "위즈램 공격력 +20%"
   },
   {
    "Key": "Chip_RE_Luck_15",
@@ -459,6 +1011,14 @@
   {
    "Key": "Desc_BE_Hero_Shield",
    "Ko": "바리케이드 최대 내구도 +15%"
+  },
+  {
+   "Key": "Desc_BE_IdolAttack",
+   "Ko": "5초간 아군을 응원합니다."
+  },
+  {
+   "Key": "Desc_BE_IdolSpeed",
+   "Ko": "5초간 아군을 응원합니다."
   },
   {
    "Key": "Desc_BE_Paralyze",
@@ -777,6 +1337,70 @@
    "Ko": "1성 뱅뱅 양 1마리 — 뱅뱅 양 기술이 열림"
   },
   {
+   "Key": "Desc_CH_N_SU_L_AngelLam",
+   "Ko": "1성 천사램 1마리 — 천사램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_ArcLam",
+   "Ko": "1성 아크램 1마리 — 아크램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_BoomLam",
+   "Ko": "1성 폭탄램 1마리 — 폭탄램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_DancerLam",
+   "Ko": "1성 무희램 1마리 — 무희램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_DarkLam",
+   "Ko": "1성 다크램 1마리 — 다크램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_DeliveryLam",
+   "Ko": "1성 배달램 1마리 — 배달램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_GoddessLam",
+   "Ko": "1성 여신램 1마리 — 여신램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_IdolLam",
+   "Ko": "1성 아이돌 1마리 — 아이돌 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_MeeLam",
+   "Ko": "1성 메에램 1마리 — 메에램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_PaladinLam",
+   "Ko": "1성 팔라램 1마리 — 팔라램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_RobeLam",
+   "Ko": "1성 로브램 1마리 — 로브램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_ShadowLam",
+   "Ko": "1성 그림자램 1마리 — 그림자램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_SlingLam",
+   "Ko": "1성 새총램 1마리 — 새총램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_TankLam",
+   "Ko": "1성 탱크램 1마리 — 탱크램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_WindLam",
+   "Ko": "1성 바람램 1마리 — 바람램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_N_SU_L_WitchLam",
+   "Ko": "1성 마녀램 1마리 — 마녀램 기술이 열림"
+  },
+  {
    "Key": "Desc_CH_N_SU_Mage",
    "Ko": "1성 위즈램 1마리 — 위즈램 기술이 열림"
   },
@@ -799,6 +1423,78 @@
   {
    "Key": "Desc_CH_S_Gun",
    "Ko": "1성 뱅뱅 양 2마리 + 뱅뱅 양 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_AngelLam",
+   "Ko": "1성 천사램 2마리 + 천사램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_ArcLam",
+   "Ko": "1성 아크램 2마리 + 아크램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_BoomLam",
+   "Ko": "1성 폭탄램 2마리 + 폭탄램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_DancerLam",
+   "Ko": "1성 무희램 2마리 + 무희램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_DarkLam",
+   "Ko": "1성 다크램 2마리 + 다크램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_DeliveryLam",
+   "Ko": "1성 배달램 2마리 + 배달램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_GoddessLam",
+   "Ko": "1성 여신램 2마리 + 여신램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_IdolLam",
+   "Ko": "1성 아이돌 2마리 + 아이돌 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_MedicLam",
+   "Ko": "1성 메에딕램 2마리 + 메에딕램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_MeeLam",
+   "Ko": "1성 메에램 2마리 + 메에램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_PaladinLam",
+   "Ko": "1성 팔라램 2마리 + 팔라램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_RobeLam",
+   "Ko": "1성 로브램 2마리 + 로브램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_ShadowLam",
+   "Ko": "1성 그림자램 2마리 + 그림자램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_SlingLam",
+   "Ko": "1성 새총램 2마리 + 새총램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_TankLam",
+   "Ko": "1성 탱크램 2마리 + 탱크램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_WindLam",
+   "Ko": "1성 바람램 2마리 + 바람램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_WitchLam",
+   "Ko": "1성 마녀램 2마리 + 마녀램 공격력 +20%"
+  },
+  {
+   "Key": "Desc_CH_S_L_WizLam",
+   "Ko": "1성 위즈램 2마리 + 위즈램 공격력 +20%"
   },
   {
    "Key": "Desc_CH_S_Sword",
@@ -1003,6 +1699,98 @@
   {
    "Key": "Desc_Item_HeroShard_10003_Carpenter",
    "Ko": "목수 양 조각 — 해금·각성"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10004_MeeNecro",
+   "Ko": "메에크로맨서 각성 재료"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10005_BlackMeadow",
+   "Ko": "블랙메에도우 각성 재료"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10006_MeeSnow",
+   "Ko": "메에스노우 각성 재료"
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10101_MeeLam",
+   "Ko": "메에램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10102_BowLam",
+   "Ko": "보우램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10103_WizLam",
+   "Ko": "위즈램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10104_MedicLam",
+   "Ko": "메에딕램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10201_SwordLam",
+   "Ko": "소드램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10202_DancerLam",
+   "Ko": "무희램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10203_SlingLam",
+   "Ko": "새총램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10204_RobeLam",
+   "Ko": "로브램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10301_TankLam",
+   "Ko": "탱크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10302_BoomLam",
+   "Ko": "폭탄램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10303_DeliveryLam",
+   "Ko": "배달램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10304_WitchLam",
+   "Ko": "마녀램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10401_DarkLam",
+   "Ko": "다크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10402_ShadowLam",
+   "Ko": "그림자램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10403_WindLam",
+   "Ko": "바람램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10501_IdolLam",
+   "Ko": "아이돌 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10502_AngelLam",
+   "Ko": "천사램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10503_ArcLam",
+   "Ko": "아크램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10601_GoddessLam",
+   "Ko": "여신램 강화에 사용하는 카드입니다."
+  },
+  {
+   "Key": "Desc_Item_MinionCard_10602_PaladinLam",
+   "Ko": "팔라램 강화에 사용하는 카드입니다."
   },
   {
    "Key": "Desc_Item_MinionCard_20003_GunSheep",
@@ -1438,7 +2226,7 @@
   },
   {
    "Key": "Equip_Normal_Desc",
-   "Ko": "일반~영웅 등급 · 광고·일반 열쇠·보석 · 30%는 미니언 카드 2장"
+   "Ko": "일반~영웅 등급 · 광고·일반 열쇠·보석 · v0.8부터 램 카드는 램 모집에서만"
   },
   {
    "Key": "Equip_Normal_Name",
@@ -1446,7 +2234,7 @@
   },
   {
    "Key": "Equip_Premium_Desc",
-   "Ko": "고급~전설 · 40회 안에 전설 1개 확정 · 20%는 미니언 카드 5장 · 전설은 카드 포함 실제 3% (GradeRate 375)"
+   "Ko": "고급~전설 · 40회 안에 전설 1개 확정 · v0.8부터 램 카드는 램 모집에서만"
   },
   {
    "Key": "Equip_Premium_Name",
@@ -1507,6 +2295,22 @@
   {
    "Key": "Hero_Shard_Name",
    "Ko": "영웅 모집"
+  },
+  {
+   "Key": "Lam_10_Name",
+   "Ko": "램 모집 10회"
+  },
+  {
+   "Key": "Lam_1_Name",
+   "Ko": "램 모집 1회"
+  },
+  {
+   "Key": "Lam_Box_Desc",
+   "Ko": "램 전용 뽑기 (v0.8) · 처음 얻으면 보유, 다시 얻으면 레벨업 재료(MinionCard) · 10회 시 희귀 이상 1마리 · 50회 안에 전설 이상"
+  },
+  {
+   "Key": "Lam_Box_Name",
+   "Ko": "램 모집"
   },
   {
    "Key": "Log_EV_F_Ambush",
@@ -1747,6 +2551,14 @@
   {
    "Key": "Name_BE_Hero_Shield",
    "Ko": "든든한 수비"
+  },
+  {
+   "Key": "Name_BE_IdolAttack",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Name_BE_IdolSpeed",
+   "Ko": "응원 무대"
   },
   {
    "Key": "Name_BE_Paralyze",
@@ -2065,6 +2877,70 @@
    "Ko": "뱅뱅 양 합류"
   },
   {
+   "Key": "Name_CH_N_SU_L_AngelLam",
+   "Ko": "천사램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_ArcLam",
+   "Ko": "아크램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_BoomLam",
+   "Ko": "폭탄램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_DancerLam",
+   "Ko": "무희램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_DarkLam",
+   "Ko": "다크램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_DeliveryLam",
+   "Ko": "배달램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_GoddessLam",
+   "Ko": "여신램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_IdolLam",
+   "Ko": "아이돌 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_MeeLam",
+   "Ko": "메에램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_PaladinLam",
+   "Ko": "팔라램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_RobeLam",
+   "Ko": "로브램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_ShadowLam",
+   "Ko": "그림자램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_SlingLam",
+   "Ko": "새총램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_TankLam",
+   "Ko": "탱크램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_WindLam",
+   "Ko": "바람램 합류"
+  },
+  {
+   "Key": "Name_CH_N_SU_L_WitchLam",
+   "Ko": "마녀램 합류"
+  },
+  {
    "Key": "Name_CH_N_SU_Mage",
    "Ko": "위즈램 합류"
   },
@@ -2087,6 +2963,78 @@
   {
    "Key": "Name_CH_S_Gun",
    "Ko": "뱅뱅 양 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_AngelLam",
+   "Ko": "천사램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_ArcLam",
+   "Ko": "아크램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_BoomLam",
+   "Ko": "폭탄램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_DancerLam",
+   "Ko": "무희램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_DarkLam",
+   "Ko": "다크램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_DeliveryLam",
+   "Ko": "배달램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_GoddessLam",
+   "Ko": "여신램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_IdolLam",
+   "Ko": "아이돌 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_MedicLam",
+   "Ko": "메에딕램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_MeeLam",
+   "Ko": "메에램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_PaladinLam",
+   "Ko": "팔라램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_RobeLam",
+   "Ko": "로브램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_ShadowLam",
+   "Ko": "그림자램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_SlingLam",
+   "Ko": "새총램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_TankLam",
+   "Ko": "탱크램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_WindLam",
+   "Ko": "바람램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_WitchLam",
+   "Ko": "마녀램 2마리"
+  },
+  {
+   "Key": "Name_CH_S_L_WizLam",
+   "Ko": "위즈램 2마리"
   },
   {
    "Key": "Name_CH_S_Sword",
@@ -2413,6 +3361,98 @@
    "Ko": "목수 양 조각"
   },
   {
+   "Key": "Name_Item_HeroShard_10004_MeeNecro",
+   "Ko": "메에크로맨서 조각"
+  },
+  {
+   "Key": "Name_Item_HeroShard_10005_BlackMeadow",
+   "Ko": "블랙메에도우 조각"
+  },
+  {
+   "Key": "Name_Item_HeroShard_10006_MeeSnow",
+   "Ko": "메에스노우 조각"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10101_MeeLam",
+   "Ko": "메에램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10102_BowLam",
+   "Ko": "보우램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10103_WizLam",
+   "Ko": "위즈램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10104_MedicLam",
+   "Ko": "메에딕램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10201_SwordLam",
+   "Ko": "소드램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10202_DancerLam",
+   "Ko": "무희램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10203_SlingLam",
+   "Ko": "새총램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10204_RobeLam",
+   "Ko": "로브램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10301_TankLam",
+   "Ko": "탱크램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10302_BoomLam",
+   "Ko": "폭탄램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10303_DeliveryLam",
+   "Ko": "배달램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10304_WitchLam",
+   "Ko": "마녀램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10401_DarkLam",
+   "Ko": "다크램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10402_ShadowLam",
+   "Ko": "그림자램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10403_WindLam",
+   "Ko": "바람램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10501_IdolLam",
+   "Ko": "아이돌 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10502_AngelLam",
+   "Ko": "천사램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10503_ArcLam",
+   "Ko": "아크램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10601_GoddessLam",
+   "Ko": "여신램 카드"
+  },
+  {
+   "Key": "Name_Item_MinionCard_10602_PaladinLam",
+   "Ko": "팔라램 카드"
+  },
+  {
    "Key": "Name_Item_MinionCard_20003_GunSheep",
    "Ko": "뱅뱅 양 카드"
   },
@@ -2521,6 +3561,22 @@
    "Ko": "생존 일수 합계 60일"
   },
   {
+   "Key": "Name_PS_AngelLam1",
+   "Ko": "천상의 인도"
+  },
+  {
+   "Key": "Name_PS_AngelLam2",
+   "Ko": "천상의 인도"
+  },
+  {
+   "Key": "Name_PS_ArcLam1",
+   "Ko": "메에테오"
+  },
+  {
+   "Key": "Name_PS_BoomLam1",
+   "Ko": "최후의 폭발"
+  },
+  {
    "Key": "Name_PS_Boss_Roar",
    "Ko": "포효"
   },
@@ -2531,6 +3587,22 @@
   {
    "Key": "Name_PS_Boss_Summon",
    "Ko": "무리 소환"
+  },
+  {
+   "Key": "Name_PS_BowLam1",
+   "Ko": "밀어내는 화살"
+  },
+  {
+   "Key": "Name_PS_DancerLam1",
+   "Ko": "치유의 춤"
+  },
+  {
+   "Key": "Name_PS_DarkLam1",
+   "Ko": "어둠의 수확"
+  },
+  {
+   "Key": "Name_PS_DeliveryLam1",
+   "Ko": "공중 지원"
   },
   {
    "Key": "Name_PS_EQ_A01_1",
@@ -2657,6 +3729,10 @@
    "Ko": "분노"
   },
   {
+   "Key": "Name_PS_GoddessLam1",
+   "Ko": "광휘의 레이저"
+  },
+  {
    "Key": "Name_PS_Hero_Captain",
    "Ko": "지휘"
   },
@@ -2667,6 +3743,30 @@
   {
    "Key": "Name_PS_Hero_Shield",
    "Ko": "든든한 수비"
+  },
+  {
+   "Key": "Name_PS_IdolLam1",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Name_PS_IdolLam2",
+   "Ko": "응원 무대"
+  },
+  {
+   "Key": "Name_PS_MedicLam1",
+   "Ko": "응급 처치"
+  },
+  {
+   "Key": "Name_PS_MeeLam1",
+   "Ko": "박치기"
+  },
+  {
+   "Key": "Name_PS_PaladinLam1",
+   "Ko": "성스러운 돌진"
+  },
+  {
+   "Key": "Name_PS_RobeLam1",
+   "Ko": "서리 안개"
   },
   {
    "Key": "Name_PS_Run_BlastShot_1",
@@ -2861,6 +3961,34 @@
    "Ko": "저격수의 눈 (추가 피해)"
   },
   {
+   "Key": "Name_PS_ShadowLam1",
+   "Ko": "그림자 낙뢰"
+  },
+  {
+   "Key": "Name_PS_SlingLam1",
+   "Ko": "도탄"
+  },
+  {
+   "Key": "Name_PS_SwordLam1",
+   "Ko": "관통 검기"
+  },
+  {
+   "Key": "Name_PS_TankLam1",
+   "Ko": "가시 방패"
+  },
+  {
+   "Key": "Name_PS_WindLam1",
+   "Ko": "쌍풍 화살"
+  },
+  {
+   "Key": "Name_PS_WitchLam1",
+   "Ko": "저주 폭발"
+  },
+  {
+   "Key": "Name_PS_WizLam1",
+   "Ko": "마력 파동"
+  },
+  {
    "Key": "Necklace_Name",
    "Ko": "목걸이"
   },
@@ -2875,6 +4003,134 @@
   {
    "Key": "Normal_AD_Name",
    "Ko": "일반 상자 광고"
+  },
+  {
+   "Key": "PS_BlackHoodClockwork_Desc",
+   "Ko": "14초마다 갑옷 늑대 두 마리를 부릅니다."
+  },
+  {
+   "Key": "PS_BlackHoodClockwork_Name",
+   "Ko": "태엽 호위대"
+  },
+  {
+   "Key": "PS_BriarWolf_Desc",
+   "Ko": "가시덩굴로 가까운 슬롯 하나를 잠시 봉쇄합니다."
+  },
+  {
+   "Key": "PS_BriarWolf_Name",
+   "Ko": "슬롯 봉쇄"
+  },
+  {
+   "Key": "PS_CopperWolf_Desc",
+   "Ko": "두꺼운 갑옷으로 버티다가 반피 아래에서 공격력이 오릅니다."
+  },
+  {
+   "Key": "PS_CopperWolf_Name",
+   "Ko": "야성 해방"
+  },
+  {
+   "Key": "PS_DuskWolf_Desc",
+   "Ko": "빠르게 접근해 짧은 간격으로 물어뜯습니다. 반피 아래에서 가속합니다."
+  },
+  {
+   "Key": "PS_DuskWolf_Name",
+   "Ko": "야성 해방"
+  },
+  {
+   "Key": "PS_EclipseWolf_Desc",
+   "Ko": "일식의 포효로 사격을 늦추고 그림자 숲의 늑대 무리를 불러냅니다."
+  },
+  {
+   "Key": "PS_EclipseWolf_Name",
+   "Ko": "무리 부르기"
+  },
+  {
+   "Key": "PS_EmberWolf_Desc",
+   "Ko": "불꽃갈기를 세우고 울어 아군의 사격을 방해합니다."
+  },
+  {
+   "Key": "PS_EmberWolf_Name",
+   "Ko": "위압의 포효"
+  },
+  {
+   "Key": "PS_FangFist_Desc",
+   "Ko": "얼굴에 흉터가 난 늑대 무투가. 빠른 연타를 날리며 반피 아래에서 공격력과 이동 속도가 오릅니다."
+  },
+  {
+   "Key": "PS_FangFist_Name",
+   "Ko": "야성 해방"
+  },
+  {
+   "Key": "PS_GlacierWolf_Desc",
+   "Ko": "단단한 얼음 갑옷으로 버티며 냉기 포효로 사격을 늦춥니다."
+  },
+  {
+   "Key": "PS_GlacierWolf_Name",
+   "Ko": "위압의 포효"
+  },
+  {
+   "Key": "PS_MagmaWolf_Desc",
+   "Ko": "흑요석 갑각 아래 심장이 드러나는 반피부터 공격력과 이동 속도가 오릅니다."
+  },
+  {
+   "Key": "PS_MagmaWolf_Name",
+   "Ko": "야성 해방"
+  },
+  {
+   "Key": "PS_MoonOracle_Desc",
+   "Ko": "달빛 지팡이로 호위 늑대 두 마리를 불러냅니다."
+  },
+  {
+   "Key": "PS_MoonOracle_Name",
+   "Ko": "무리 부르기"
+  },
+  {
+   "Key": "PS_OakCrown_Desc",
+   "Ko": "왕관의 가지로 가까운 미니언 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "PS_OakCrown_Name",
+   "Ko": "슬롯 봉쇄"
+  },
+  {
+   "Key": "PS_PlagueWolf_Desc",
+   "Ko": "약병의 연무로 가까운 슬롯을 반복해서 봉쇄합니다."
+  },
+  {
+   "Key": "PS_PlagueWolf_Name",
+   "Ko": "슬롯 봉쇄"
+  },
+  {
+   "Key": "PS_RedHoodRider_Desc",
+   "Ko": "늑대 등에 탄 빨간모자가 호위 늑대를 한 마리씩 부릅니다."
+  },
+  {
+   "Key": "PS_RedHoodRider_Name",
+   "Ko": "무리 부르기"
+  },
+  {
+   "Key": "PS_RimeWolf_Desc",
+   "Ko": "서리 울음으로 잠시 미니언의 공격 속도를 낮춥니다."
+  },
+  {
+   "Key": "PS_RimeWolf_Name",
+   "Ko": "위압의 포효"
+  },
+  {
+   "Key": "PS_SiegeWolf_Desc",
+   "Ko": "중장갑을 두르고 느리고 강한 일격을 가합니다. 포효로 지원 사격을 늦춥니다."
+  },
+  {
+   "Key": "PS_SiegeWolf_Name",
+   "Ko": "위압의 포효"
+  },
+  {
+   "Key": "PS_StormMask_Desc",
+   "Ko": "빠르게 접근해 번개처럼 연타하고 주기적으로 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "PS_StormMask_Name",
+   "Ko": "슬롯 봉쇄"
   },
   {
    "Key": "Premium_10_Name",
@@ -2963,6 +4219,214 @@
   {
    "Key": "RE_HeroDmg_10_Name",
    "Ko": "체력 -10%"
+  },
+  {
+   "Key": "RE_L_Summon_AngelLam_1_Name",
+   "Ko": "천사램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_AngelLam_2x_Name",
+   "Ko": "천사램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_ArcLam_1_Name",
+   "Ko": "아크램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_ArcLam_2x_Name",
+   "Ko": "아크램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_BoomLam_1_Name",
+   "Ko": "폭탄램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_BoomLam_2x_Name",
+   "Ko": "폭탄램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_DancerLam_1_Name",
+   "Ko": "무희램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_DancerLam_2x_Name",
+   "Ko": "무희램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_DarkLam_1_Name",
+   "Ko": "다크램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_DarkLam_2x_Name",
+   "Ko": "다크램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_DeliveryLam_1_Name",
+   "Ko": "배달램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_DeliveryLam_2x_Name",
+   "Ko": "배달램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_GoddessLam_1_Name",
+   "Ko": "여신램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_GoddessLam_2x_Name",
+   "Ko": "여신램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_IdolLam_1_Name",
+   "Ko": "아이돌 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_IdolLam_2x_Name",
+   "Ko": "아이돌 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_MedicLam_2x_Name",
+   "Ko": "메에딕램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_MeeLam_1_Name",
+   "Ko": "메에램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_MeeLam_2x_Name",
+   "Ko": "메에램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_PaladinLam_1_Name",
+   "Ko": "팔라램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_PaladinLam_2x_Name",
+   "Ko": "팔라램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_RobeLam_1_Name",
+   "Ko": "로브램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_RobeLam_2x_Name",
+   "Ko": "로브램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_ShadowLam_1_Name",
+   "Ko": "그림자램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_ShadowLam_2x_Name",
+   "Ko": "그림자램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_SlingLam_1_Name",
+   "Ko": "새총램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_SlingLam_2x_Name",
+   "Ko": "새총램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_TankLam_1_Name",
+   "Ko": "탱크램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_TankLam_2x_Name",
+   "Ko": "탱크램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_WindLam_1_Name",
+   "Ko": "바람램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_WindLam_2x_Name",
+   "Ko": "바람램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_WitchLam_1_Name",
+   "Ko": "마녀램 1성 소환"
+  },
+  {
+   "Key": "RE_L_Summon_WitchLam_2x_Name",
+   "Ko": "마녀램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_Summon_WizLam_2x_Name",
+   "Ko": "위즈램 1성 ×2"
+  },
+  {
+   "Key": "RE_L_TypeAtk_AngelLam_20_Name",
+   "Ko": "천사램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_ArcLam_20_Name",
+   "Ko": "아크램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_BoomLam_20_Name",
+   "Ko": "폭탄램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DancerLam_20_Name",
+   "Ko": "무희램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DarkLam_20_Name",
+   "Ko": "다크램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_DeliveryLam_20_Name",
+   "Ko": "배달램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_GoddessLam_20_Name",
+   "Ko": "여신램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_IdolLam_20_Name",
+   "Ko": "아이돌 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_MedicLam_20_Name",
+   "Ko": "메에딕램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_MeeLam_20_Name",
+   "Ko": "메에램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_PaladinLam_20_Name",
+   "Ko": "팔라램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_RobeLam_20_Name",
+   "Ko": "로브램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_ShadowLam_20_Name",
+   "Ko": "그림자램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_SlingLam_20_Name",
+   "Ko": "새총램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_TankLam_20_Name",
+   "Ko": "탱크램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WindLam_20_Name",
+   "Ko": "바람램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WitchLam_20_Name",
+   "Ko": "마녀램 공격력 +20%"
+  },
+  {
+   "Key": "RE_L_TypeAtk_WizLam_20_Name",
+   "Ko": "위즈램 공격력 +20%"
   },
   {
    "Key": "RE_Luck_15_Name",
@@ -3113,6 +4577,14 @@
    "Ko": "영웅 주문서"
   },
   {
+   "Key": "SP_D_Shard_BloodDaggers_Desc",
+   "Ko": "블랙메에도우 조각 5개"
+  },
+  {
+   "Key": "SP_D_Shard_BloodDaggers_Name",
+   "Ko": "블랙메에도우 조각"
+  },
+  {
    "Key": "SP_D_Shard_Captain_Desc",
    "Ko": "영웅 조각 획득처 (상점)"
   },
@@ -3125,8 +4597,24 @@
    "Ko": "목수 양 조각"
   },
   {
+   "Key": "SP_D_Shard_FrostShatter_Desc",
+   "Ko": "메에스노우 조각 5개"
+  },
+  {
+   "Key": "SP_D_Shard_FrostShatter_Name",
+   "Ko": "메에스노우 조각"
+  },
+  {
    "Key": "SP_D_Shard_Shield_Name",
    "Ko": "방패 양 조각"
+  },
+  {
+   "Key": "SP_D_Shard_SoulCall_Desc",
+   "Ko": "메에크로맨서 조각 5개"
+  },
+  {
+   "Key": "SP_D_Shard_SoulCall_Name",
+   "Ko": "메에크로맨서 조각"
   },
   {
    "Key": "SP_G_AdBig_Desc",
@@ -3261,524 +4749,88 @@
    "Ko": "무기"
   },
   {
-   "Key": "Name_BE_IdolAttack",
-   "Ko": "응원 무대"
+   "Key": "S_04_Name",
+   "Ko": "노을 풍차 들판"
   },
   {
-   "Key": "Desc_BE_IdolAttack",
-   "Ko": "5초간 아군을 응원합니다."
+   "Key": "Map_Harvest_Name",
+   "Ko": "노을 풍차 들판"
   },
   {
-   "Key": "Name_BE_IdolSpeed",
-   "Ko": "응원 무대"
+   "Key": "S_04_Desc",
+   "Ko": "노을 풍차 들판에서 늑대의 습격을 막아내세요."
   },
   {
-   "Key": "Desc_BE_IdolSpeed",
-   "Ko": "5초간 아군을 응원합니다."
+   "Key": "S_05_Name",
+   "Ko": "조개빛 만"
   },
   {
-   "Key": "Name_PS_MeeLam1",
-   "Ko": "박치기"
+   "Key": "Map_TideCove_Name",
+   "Ko": "조개빛 만"
   },
   {
-   "Key": "10101_MeeLam_Name",
-   "Ko": "메에램"
+   "Key": "S_05_Desc",
+   "Ko": "조개빛 만에서 늑대의 습격을 막아내세요."
   },
   {
-   "Key": "10101_MeeLam_Desc",
-   "Ko": "적중 시 5% 확률로 적을 1초간 기절시킵니다."
+   "Key": "S_06_Name",
+   "Ko": "구릿빛 광산 협곡"
   },
   {
-   "Key": "Name_Item_MinionCard_10101_MeeLam",
-   "Ko": "메에램 카드"
+   "Key": "Map_CopperCanyon_Name",
+   "Ko": "구릿빛 광산 협곡"
   },
   {
-   "Key": "Desc_Item_MinionCard_10101_MeeLam",
-   "Ko": "메에램 강화에 사용하는 카드입니다."
+   "Key": "S_06_Desc",
+   "Ko": "구릿빛 광산 협곡에서 늑대의 습격을 막아내세요."
   },
   {
-   "Key": "Name_PS_BowLam1",
-   "Ko": "밀어내는 화살"
+   "Key": "S_07_Name",
+   "Ko": "자수정 동굴"
   },
   {
-   "Key": "10102_BowLam_Name",
-   "Ko": "보우램"
+   "Key": "Map_Amethyst_Name",
+   "Ko": "자수정 동굴"
   },
   {
-   "Key": "10102_BowLam_Desc",
-   "Ko": "5초마다 화살에 맞은 적을 뒤로 밀어냅니다."
+   "Key": "S_07_Desc",
+   "Ko": "자수정 동굴에서 늑대의 습격을 막아내세요."
   },
   {
-   "Key": "Name_Item_MinionCard_10102_BowLam",
-   "Ko": "보우램 카드"
+   "Key": "S_08_Name",
+   "Ko": "덩굴문 유적"
   },
   {
-   "Key": "Desc_Item_MinionCard_10102_BowLam",
-   "Ko": "보우램 강화에 사용하는 카드입니다."
+   "Key": "Map_VineRuins_Name",
+   "Ko": "덩굴문 유적"
   },
   {
-   "Key": "Name_PS_WizLam1",
-   "Ko": "마력 파동"
+   "Key": "S_08_Desc",
+   "Ko": "덩굴문 유적에서 늑대의 습격을 막아내세요."
   },
   {
-   "Key": "10103_WizLam_Name",
-   "Ko": "위즈램"
+   "Key": "S_09_Name",
+   "Ko": "잿불 용광로"
   },
   {
-   "Key": "10103_WizLam_Desc",
-   "Ko": "적중 시 5% 확률로 마력이 폭발해 주변 적을 둔화시킵니다."
+   "Key": "Map_EmberForge_Name",
+   "Ko": "잿불 용광로"
   },
   {
-   "Key": "Name_Item_MinionCard_10103_WizLam",
-   "Ko": "위즈램 카드"
+   "Key": "S_09_Desc",
+   "Ko": "잿불 용광로에서 늑대의 습격을 막아내세요."
   },
   {
-   "Key": "Desc_Item_MinionCard_10103_WizLam",
-   "Ko": "위즈램 강화에 사용하는 카드입니다."
+   "Key": "S_10_Name",
+   "Ko": "검은 두건의 기계 요새"
   },
   {
-   "Key": "Name_PS_MedicLam1",
-   "Ko": "응급 처치"
+   "Key": "Map_IronKeep_Name",
+   "Ko": "검은 두건의 기계 요새"
   },
   {
-   "Key": "10104_MedicLam_Name",
-   "Ko": "메에딕램"
-  },
-  {
-   "Key": "10104_MedicLam_Desc",
-   "Ko": "5초마다 영웅의 최대 체력 10%를 회복합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10104_MedicLam",
-   "Ko": "메에딕램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10104_MedicLam",
-   "Ko": "메에딕램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_SwordLam1",
-   "Ko": "관통 검기"
-  },
-  {
-   "Key": "10201_SwordLam_Name",
-   "Ko": "소드램"
-  },
-  {
-   "Key": "10201_SwordLam_Desc",
-   "Ko": "여섯 번째 공격마다 적을 관통하는 검기를 발사합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10201_SwordLam",
-   "Ko": "소드램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10201_SwordLam",
-   "Ko": "소드램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_DancerLam1",
-   "Ko": "치유의 춤"
-  },
-  {
-   "Key": "10202_DancerLam_Name",
-   "Ko": "무희램"
-  },
-  {
-   "Key": "10202_DancerLam_Desc",
-   "Ko": "기본 공격 적중 시 영웅의 최대 체력 3%를 회복합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10202_DancerLam",
-   "Ko": "무희램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10202_DancerLam",
-   "Ko": "무희램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_SlingLam1",
-   "Ko": "도탄"
-  },
-  {
-   "Key": "10203_SlingLam_Name",
-   "Ko": "새총램"
-  },
-  {
-   "Key": "10203_SlingLam_Desc",
-   "Ko": "돌멩이가 근처의 다른 적에게 한 번 튕깁니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10203_SlingLam",
-   "Ko": "새총램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10203_SlingLam",
-   "Ko": "새총램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_RobeLam1",
-   "Ko": "서리 안개"
-  },
-  {
-   "Key": "10204_RobeLam_Name",
-   "Ko": "로브램"
-  },
-  {
-   "Key": "10204_RobeLam_Desc",
-   "Ko": "적중 시 5% 확률로 주변 적에게 피해를 주고 3초간 둔화시킵니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10204_RobeLam",
-   "Ko": "로브램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10204_RobeLam",
-   "Ko": "로브램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_TankLam1",
-   "Ko": "가시 방패"
-  },
-  {
-   "Key": "10301_TankLam_Name",
-   "Ko": "탱크램"
-  },
-  {
-   "Key": "10301_TankLam_Desc",
-   "Ko": "바리케이드를 공격한 적에게 고정 피해 20을 되돌려줍니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10301_TankLam",
-   "Ko": "탱크램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10301_TankLam",
-   "Ko": "탱크램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_BoomLam1",
-   "Ko": "최후의 폭발"
-  },
-  {
-   "Key": "10302_BoomLam_Name",
-   "Ko": "폭탄램"
-  },
-  {
-   "Key": "10302_BoomLam_Desc",
-   "Ko": "바리케이드가 파괴되면 공격한 적 주변에 공격력 400%의 폭발 피해를 줍니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10302_BoomLam",
-   "Ko": "폭탄램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10302_BoomLam",
-   "Ko": "폭탄램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_DeliveryLam1",
-   "Ko": "공중 지원"
-  },
-  {
-   "Key": "10303_DeliveryLam_Name",
-   "Ko": "배달램"
-  },
-  {
-   "Key": "10303_DeliveryLam_Desc",
-   "Ko": "적중 시 5% 확률로 지원기를 보내 폭격합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10303_DeliveryLam",
-   "Ko": "배달램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10303_DeliveryLam",
-   "Ko": "배달램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_WitchLam1",
-   "Ko": "저주 폭발"
-  },
-  {
-   "Key": "10304_WitchLam_Name",
-   "Ko": "마녀램"
-  },
-  {
-   "Key": "10304_WitchLam_Desc",
-   "Ko": "6초마다 폭발을 일으켜 주변 적을 1초간 기절시킵니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10304_WitchLam",
-   "Ko": "마녀램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10304_WitchLam",
-   "Ko": "마녀램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_DarkLam1",
-   "Ko": "어둠의 수확"
-  },
-  {
-   "Key": "10401_DarkLam_Name",
-   "Ko": "다크램"
-  },
-  {
-   "Key": "10401_DarkLam_Desc",
-   "Ko": "근접 범위 공격을 하며 직접 적을 처치할 때마다 이번 웨이브 공격력이 5%씩 증가합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10401_DarkLam",
-   "Ko": "다크램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10401_DarkLam",
-   "Ko": "다크램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_ShadowLam1",
-   "Ko": "그림자 낙뢰"
-  },
-  {
-   "Key": "10402_ShadowLam_Name",
-   "Ko": "그림자램"
-  },
-  {
-   "Key": "10402_ShadowLam_Desc",
-   "Ko": "5초마다 적에게 번개를 떨어뜨립니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10402_ShadowLam",
-   "Ko": "그림자램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10402_ShadowLam",
-   "Ko": "그림자램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_WindLam1",
-   "Ko": "쌍풍 화살"
-  },
-  {
-   "Key": "10403_WindLam_Name",
-   "Ko": "바람램"
-  },
-  {
-   "Key": "10403_WindLam_Desc",
-   "Ko": "적중 시 20% 확률로 다른 적 한 명에게 화살을 발사합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10403_WindLam",
-   "Ko": "바람램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10403_WindLam",
-   "Ko": "바람램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_IdolLam1",
-   "Ko": "응원 무대"
-  },
-  {
-   "Key": "Name_PS_IdolLam2",
-   "Ko": "응원 무대"
-  },
-  {
-   "Key": "10501_IdolLam_Name",
-   "Ko": "아이돌"
-  },
-  {
-   "Key": "10501_IdolLam_Desc",
-   "Ko": "웨이브 시작 후 5초간 아군의 공격력과 공격 속도를 15% 높이고, 5초마다 영웅의 최대 체력 10%를 회복합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10501_IdolLam",
-   "Ko": "아이돌 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10501_IdolLam",
-   "Ko": "아이돌 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_AngelLam1",
-   "Ko": "천상의 인도"
-  },
-  {
-   "Key": "Name_PS_AngelLam2",
-   "Ko": "천상의 인도"
-  },
-  {
-   "Key": "10502_AngelLam_Name",
-   "Ko": "천사램"
-  },
-  {
-   "Key": "10502_AngelLam_Desc",
-   "Ko": "기본 공격이 한 번 튕기며, 7초마다 적을 아군 쪽으로 끌어당기고 1초간 기절시킵니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10502_AngelLam",
-   "Ko": "천사램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10502_AngelLam",
-   "Ko": "천사램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_ArcLam1",
-   "Ko": "메에테오"
-  },
-  {
-   "Key": "10503_ArcLam_Name",
-   "Ko": "아크램"
-  },
-  {
-   "Key": "10503_ArcLam_Desc",
-   "Ko": "6초마다 운석을 떨어뜨려 주변 적에게 공격력 300%의 피해를 줍니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10503_ArcLam",
-   "Ko": "아크램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10503_ArcLam",
-   "Ko": "아크램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_GoddessLam1",
-   "Ko": "광휘의 레이저"
-  },
-  {
-   "Key": "10601_GoddessLam_Name",
-   "Ko": "여신램"
-  },
-  {
-   "Key": "10601_GoddessLam_Desc",
-   "Ko": "4초마다 직선으로 광선을 쏴 경로에 있는 적을 관통합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10601_GoddessLam",
-   "Ko": "여신램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10601_GoddessLam",
-   "Ko": "여신램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "Name_PS_PaladinLam1",
-   "Ko": "성스러운 돌진"
-  },
-  {
-   "Key": "10602_PaladinLam_Name",
-   "Ko": "팔라램"
-  },
-  {
-   "Key": "10602_PaladinLam_Desc",
-   "Ko": "5초마다 성창을 앞세워 적에게 돌진하고 영웅의 최대 체력 3%를 회복합니다."
-  },
-  {
-   "Key": "Name_Item_MinionCard_10602_PaladinLam",
-   "Ko": "팔라램 카드"
-  },
-  {
-   "Key": "Desc_Item_MinionCard_10602_PaladinLam",
-   "Ko": "팔라램 강화에 사용하는 카드입니다."
-  },
-  {
-   "Key": "10004_MeeNecro_Name",
-   "Ko": "메에크로맨서"
-  },
-  {
-   "Key": "10004_MeeNecro_Desc",
-   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
-  },
-  {
-   "Key": "AB_SoulCall_Name",
-   "Ko": "망자의 부름"
-  },
-  {
-   "Key": "AB_SoulCall_Desc",
-   "Ko": "검은 영혼탄을 발사합니다. 직접 처치한 적의 위치에 메에램을 소환합니다. 최대 3마리까지 함께 싸웁니다."
-  },
-  {
-   "Key": "Name_Item_HeroShard_10004_MeeNecro",
-   "Ko": "메에크로맨서 조각"
-  },
-  {
-   "Key": "Desc_Item_HeroShard_10004_MeeNecro",
-   "Ko": "메에크로맨서 각성 재료"
-  },
-  {
-   "Key": "SP_D_Shard_SoulCall_Name",
-   "Ko": "메에크로맨서 조각"
-  },
-  {
-   "Key": "SP_D_Shard_SoulCall_Desc",
-   "Ko": "메에크로맨서 조각 5개"
-  },
-  {
-   "Key": "10005_BlackMeadow_Name",
-   "Ko": "블랙메에도우"
-  },
-  {
-   "Key": "10005_BlackMeadow_Desc",
-   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
-  },
-  {
-   "Key": "AB_BloodDaggers_Name",
-   "Ko": "핏빛 쌍단검"
-  },
-  {
-   "Key": "AB_BloodDaggers_Desc",
-   "Ko": "근접한 적을 한 번에 최대 3마리 베고, 실제로 깎은 체력에 비례해 흡혈합니다."
-  },
-  {
-   "Key": "Name_Item_HeroShard_10005_BlackMeadow",
-   "Ko": "블랙메에도우 조각"
-  },
-  {
-   "Key": "Desc_Item_HeroShard_10005_BlackMeadow",
-   "Ko": "블랙메에도우 각성 재료"
-  },
-  {
-   "Key": "SP_D_Shard_BloodDaggers_Name",
-   "Ko": "블랙메에도우 조각"
-  },
-  {
-   "Key": "SP_D_Shard_BloodDaggers_Desc",
-   "Ko": "블랙메에도우 조각 5개"
-  },
-  {
-   "Key": "10006_MeeSnow_Name",
-   "Ko": "메에스노우"
-  },
-  {
-   "Key": "10006_MeeSnow_Desc",
-   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
-  },
-  {
-   "Key": "AB_FrostShatter_Name",
-   "Ko": "서리 파쇄"
-  },
-  {
-   "Key": "AB_FrostShatter_Desc",
-   "Ko": "서리탄을 발사합니다. 주기적으로 표적 주변의 적을 2초간 얼리고, 빙결 중인 적에게 추가 피해를 줍니다."
-  },
-  {
-   "Key": "Name_Item_HeroShard_10006_MeeSnow",
-   "Ko": "메에스노우 조각"
-  },
-  {
-   "Key": "Desc_Item_HeroShard_10006_MeeSnow",
-   "Ko": "메에스노우 각성 재료"
-  },
-  {
-   "Key": "SP_D_Shard_FrostShatter_Name",
-   "Ko": "메에스노우 조각"
-  },
-  {
-   "Key": "SP_D_Shard_FrostShatter_Desc",
-   "Ko": "메에스노우 조각 5개"
+   "Key": "S_10_Desc",
+   "Ko": "검은 두건의 기계 요새에서 늑대의 습격을 막아내세요."
   }
  ]
 }

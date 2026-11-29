@@ -191,7 +191,11 @@ namespace WoollyDefense.UI
                 {
                     TalentRow row = null;
                     foreach (var x in DB.Talents) if (x.Key == key) row = x;
-                    if (row != null && Outgame.UpgradeTalent(row)) GameRoot.I.Toast($"{DB.Text(key + "_Name")} Lv.{Outgame.TalentLevel(key)}!");
+                    if (row != null && Outgame.UpgradeTalent(row))
+                    {
+                        int newLevel = Outgame.TalentLevel(key);
+                        GameRoot.I.Toast($"{name} Lv.{newLevel} · {Outgame.TalentEffectText(row, newLevel)}");
+                    }
                 }, 14f);
                 b.SetEnabled(Outgame.CanTalent(t));
             }

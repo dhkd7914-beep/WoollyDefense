@@ -162,6 +162,46 @@ namespace WoollyDefense.View
             if (b == null && hit == null) Issue($"'{text}' 를 눌러도 반응하는 대상이 없음");
             yield return Wait(after);
         }
+        /// <summary>모험 탭의 시작 버튼 — 첫 판 전에는 '첫 모험 시작'. 로비로 돌아올 때 뜨는 레벨업 · 새 콘텐츠 안내 팝업이 있으면
+        /// 사람이 하듯 닫고 누른다 (안내 팝업 자체는 각 시나리오의 Shot 으로 확인).</summary>
+        IEnumerator TapStart()
+        {
+            yield return DismissGuides();
+            yield return Tap(FindTarget("시작", false, 0, false, out _) != null ? "시작" : "첫 모험 시작");
+        }
+
+        /// <summary>로비 안내 팝업 (지휘관 레벨업 · 새 콘텐츠 해금) — 안내 버튼을 눌러야 다시 안 뜨므로 닫지 않고 버튼을 누른다.
+        /// 안내가 여러 개면 로비가 하나씩 띄우므로 더 안 뜰 때까지. shotTag 가 있으면 팝업마다 캡처.</summary>
+        IEnumerator DismissGuides(string shotTag = null)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                yield return Wait(0.7f);   // 로비 Tick 이 다음 안내를 띄울 시간
+                var open = LobbyPopup.Opened.FirstOrDefault(p => p.IsOpen);
+                if (open == null)
+                {
+                    // '특성 보기' · '장비 보기' 는 다른 탭으로 옮겨 가고 남은 안내는 모험 탭에서 뜬다 — 모험 탭으로 돌아와 한 번 더 본다
+                    var lobby = LobbyScreen.Current;
+                    if (lobby != null && GameRoot.I.Current == lobby && lobby.CurrentTab != LobbyScreen.Tab.Adventure)
+                    {
+                        yield return Tap("모험", bottomFirst: true);
+                        continue;
+                    }
+                    yield break;
+                }
+                if (shotTag != null) { Shot($"{shotTag}_{i + 1}"); yield return Settle(); }
+                var buttons = open.Body.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled).ToList();
+                string LabelOf(Button b) => Plain(b.GetComponentInChildren<Text>()?.text);
+                var pick = buttons.FirstOrDefault(b => LabelOf(b) == "확인") ?? buttons.LastOrDefault();
+                if (pick == null) { Issue("안내 팝업에 누를 버튼이 없음"); open.Close(); continue; }
+                Log($"안내 팝업 '{LabelOf(pick)}'");
+                TapAt(CenterOf((RectTransform)pick.transform), pick.gameObject, LabelOf(pick));
+            }
+            Issue("로비 안내 팝업이 12번 넘게 이어서 뜸");
+        }
+
+        /// <summary>인게임 '다음날' — 처음에는 '눌러서 다음날로' (InGameScreen 코치 문구).</summary>
+        IEnumerator TapNextDay() => Tap("다음날", contains: true, bottomFirst: true);
         IEnumerator TapNamed(string goName, float after = 0.45f)
         {
             var go = FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).FirstOrDefault(r => r.name == goName && r.gameObject.activeInHierarchy);
@@ -264,6 +304,7 @@ namespace WoollyDefense.View
             if (scenario == "lite") yield return Lite();
             else if (scenario == "late") yield return LateGame();
             else if (scenario == "fail") yield return FailFlows();
+            else if (scenario == "lam") yield return LamScreens();
             else
             {
                 yield return LobbyTour();
@@ -290,7 +331,7 @@ namespace WoollyDefense.View
             Shot("lobby_shop");
             yield return Settle();
             yield return Tap("모험", bottomFirst: true);
-            yield return Tap("시작");
+            yield return TapStart();
             yield return Wait(1f);
             yield return PlayRun(null, "lite", 3);
         }
@@ -303,7 +344,7 @@ namespace WoollyDefense.View
             Outgame.Commit();
             GameRoot.I.ShowLobby();
             yield return Wait(0.6f);
-            yield return Tap("시작");
+            yield return TapStart();
             yield return Wait(1f);
             var g = GameRoot.I.Current as InGameScreen;
             var rc = g.RC;
@@ -313,7 +354,7 @@ namespace WoollyDefense.View
             rc.S.Mods.Add(new RunMod { Target = "Hero", Stat = StatKind.MaxHP, IsRate = true, Value = 200000 });
             rc.S.Recompute();
             rc.S.HeroHp = rc.S.HeroMaxHp;
-            yield return Tap("다음날");
+            yield return TapNextDay();
             // 1일차 — 선택 후 웨이브가 시간 초과로 끝날 때까지
             float t0 = Time.realtimeSinceStartup;
             bool shotTimeout = false;
@@ -330,7 +371,7 @@ namespace WoollyDefense.View
             // 10일차 중간 보스로 건너뛰기
             rc.S.Day = 9;
             float hpBefore = rc.S.HeroHp;
-            yield return Tap("다음날");
+            yield return TapNextDay();
             t0 = Time.realtimeSinceStartup;
             bool shotBoss = false;
             while (Time.realtimeSinceStartup - t0 < 150f && rc.Result == null)
@@ -375,9 +416,47 @@ namespace WoollyDefense.View
             Shot("late_lobby");
             yield return Settle();
             Log($"전투력 {Outgame.Power()}");
-            yield return Tap("시작");
+            yield return TapStart();
             yield return Wait(1f);
             yield return PlayRun("S_03", "stage3", 99);
+        }
+
+        /// <summary>v0.8 램 · 지휘관 화면 확인용 — 지휘관 레벨업 연출 · 램 모집 10회 결과 · 램 탭 · 미보유 / 얻은 램 정보.</summary>
+        IEnumerator LamScreens()
+        {
+            var p = Outgame.P;
+            p.GuideBaselineLevel = 100;   // 새 콘텐츠 해금 안내는 이 시나리오에서 건너뜀
+            Outgame.AddAccountExp(700);
+            p.CommanderLevelShownFrom = 1;
+            Outgame.Grant("Gem", 5000);
+            Outgame.Grant("Gold", 50000);
+            Outgame.Commit();
+            GameRoot.I.ShowLobby();
+            yield return Wait(1.8f);
+            Shot("lam_commander_levelup");
+            yield return Settle();
+            yield return Tap("확인", required: false);
+            LobbyPopup.CloseAll();
+            yield return Tap("상점", bottomFirst: true);
+            var lamBox = FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).FirstOrDefault(r => r.name == "Box_Lam_Box");
+            if (lamBox != null) yield return ScrollIntoView(lamBox);
+            Shot("lam_box");
+            yield return Settle();
+            LobbyShopPage.DoPull(DB.GachaProducts.First(x => x.Key == "Lam_10"));
+            yield return WaitFor("확인", 6f);
+            yield return Wait(0.6f);
+            Shot("lam_gacha_result");
+            yield return Settle();
+            yield return Tap("확인", required: false);
+            LobbyPopup.CloseAll();
+            yield return Tap("램", bottomFirst: true);
+            Shot("lam_tab_owned");
+            yield return Settle();
+            string unowned = DB.MinionTypes.Select(m => m.MinionKey).LastOrDefault(k => !Outgame.MinionOwned(k));
+            string rare = DB.MinionTypes.Select(m => m.MinionKey).FirstOrDefault(k => Outgame.MinionOwned(k) && DB.LamGrade(k) != "Common");
+            if (unowned != null) { LobbyLamPopup.Show(unowned, null); yield return Wait(0.5f); Shot("lam_info_unowned"); yield return Settle(); LobbyPopup.CloseAll(); }
+            if (rare != null) { LobbyLamPopup.Show(rare, null); yield return Wait(0.5f); Shot("lam_info_rare"); yield return Settle(); LobbyPopup.CloseAll(); }
+            Expect(Outgame.OwnedLamCount > 6, "램 모집 10회 → 새 램 보유");
         }
 
         IEnumerator LobbyTour()
@@ -399,7 +478,7 @@ namespace WoollyDefense.View
             yield return Settle();
             yield return Tap("골드 +10,000");
             yield return Tap("골드 +10,000");
-            yield return Tap("보석 +1,000");
+            for (int i = 0; i < 3; i++) yield return Tap("보석 +1,000");   // 장비 10회 + 램 모집 10회 (1,350)
             yield return Tap("각종 재료 지급");
             yield return Tap("장비 지급");
             for (int i = 0; i < 3; i++) yield return Tap("계정 경험치 +100");
@@ -407,10 +486,12 @@ namespace WoollyDefense.View
             Expect(Outgame.P.AccountLevel >= 3, "계정 레벨 3 이상 (x2 배속 해금)");
             yield return Tap("닫기", required: false);
             LobbyPopup.CloseAll();
-            yield return Wait(0.3f);
+            // 계정 레벨이 올라 뜨는 새 콘텐츠 해금 안내 (특성 · 슬롯 · 배속) — 캡처하고 안내 버튼으로 넘긴다
+            yield return DismissGuides("unlock");
 
-            // 영웅 — 성장
+            // 영웅 — 성장 ('장비 보기' 안내를 누르면 영웅 탭이 장비 화면으로 열려 있다)
             yield return Tap("영웅", bottomFirst: true);
+            yield return Tap("성장", required: false);
             Shot("hero_growth");
             yield return Settle();
             var h = Outgame.CurrentHero;
@@ -450,13 +531,39 @@ namespace WoollyDefense.View
             LobbyPopup.CloseAll();
             yield return Tap("성장");
 
-            // 미니언
-            yield return Tap("미니언", bottomFirst: true);
-            Shot("minion_tab");
+            // 램 (v0.8) — 편성 · 도감 → 램 정보 팝업 레벨업 → 편성 교체 → 지휘관 정보
+            yield return Tap("램", bottomFirst: true);
+            Shot("lam_tab");
             yield return Settle();
             int ml = Outgame.MinionLevel("10201_SwordLam");
-            yield return Tap("레벨업", required: false);
-            Expect(Outgame.MinionLevel("10201_SwordLam") > ml, "미니언 레벨업");
+            yield return TapNamedScroll("Lam_10201_SwordLam");
+            yield return Wait(0.4f);
+            Shot("lam_info");
+            yield return Settle();
+            yield return Tap("레벨 업");
+            yield return Wait(0.5f);
+            Expect(Outgame.MinionLevel("10201_SwordLam") > ml, "램 레벨업 (중복 + 골드)");
+            Shot("lam_info_after");
+            yield return Settle();
+            LobbyPopup.CloseAll();
+            yield return Wait(0.3f);
+            yield return TapNamedScroll("Lam_10101_MeeLam");
+            yield return Wait(0.4f);
+            yield return Tap("편성하기");
+            yield return Wait(0.4f);
+            Shot("lam_swap");
+            yield return Settle();
+            yield return TapNamedScroll("Slot0");
+            Expect(Outgame.Deck[0] == "10101_MeeLam", "램 편성 교체 (1번 칸)");
+            yield return Wait(0.3f);
+            Shot("lam_tab_after");
+            yield return Settle();
+            yield return TapNamed("AvatarHolder");
+            yield return Wait(0.5f);
+            Shot("commander");
+            yield return Settle();
+            LobbyPopup.CloseAll();
+            yield return Wait(0.3f);
 
             // 특성
             yield return Tap("특성", bottomFirst: true);
@@ -478,6 +585,21 @@ namespace WoollyDefense.View
             yield return Wait(0.3f);
             Shot("gacha_result");
             yield return Settle();
+            yield return Tap("확인", required: false);
+            LobbyPopup.CloseAll();
+            // 램 모집 (v0.8) — 세 번째 '10회' 버튼
+            int owned0 = Outgame.OwnedLamCount;
+            long gemLam = Outgame.P.Gem;
+            var lamBox = FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).FirstOrDefault(r => r.name == "Box_Lam_Box");
+            if (lamBox != null) yield return ScrollIntoView(lamBox); else Issue("상점에 램 모집 상자가 없음");
+            Shot("lam_box");
+            yield return Settle();
+            yield return Tap("10회", nth: 2, required: false);
+            yield return WaitFor("확인", 6f);
+            yield return Wait(0.3f);
+            Shot("lam_gacha_result");
+            yield return Settle();
+            Expect(Outgame.OwnedLamCount >= owned0 && Outgame.P.Gem == gemLam - 1350, "램 모집 10회 — 보석 1,350 사용 · 결과 반영");
             yield return Tap("확인", required: false);
             LobbyPopup.CloseAll();
 
@@ -511,7 +633,7 @@ namespace WoollyDefense.View
             LobbyPopup.CloseAll();
             Shot("lobby_ready");
             yield return Settle();
-            yield return Tap("시작");
+            yield return TapStart();
             yield return Wait(1.0f);
             Expect(GameRoot.I.Current is InGameScreen, "시작 버튼 → 인게임");
         }
@@ -702,7 +824,7 @@ namespace WoollyDefense.View
                     }
                     if (rc.S.Day == 2 || rc.S.Day == 5) { Shot(tag + "_log_d" + rc.S.Day); yield return Settle(); }
                     int d = rc.S.Day;
-                    yield return Tap("다음날");
+                    yield return TapNextDay();
                     yield return Wait(0.2f);
                     if (rc.Phase == RunPhase.Ready && rc.S.Day == d && rc.CanNextDay) Issue("다음날 버튼을 눌렀는데 진행되지 않음 (day " + d + ")");
                     continue;
@@ -738,6 +860,9 @@ namespace WoollyDefense.View
 
         IEnumerator AfterRun()
         {
+            // 지휘관 레벨업 연출 (v0.8) — 로비에 들어오면 1초 안에 뜬다
+            yield return Wait(0.6f);
+            yield return DismissGuides("after_run_popup");
             Shot("lobby_after_run");
             yield return Settle();
             // 생존 상자 받기
@@ -761,12 +886,14 @@ namespace WoollyDefense.View
                 yield return Tap("각종 재료 지급");
                 LobbyPopup.CloseAll();
             }
-            // 방패 양 해금 · 선택
+            yield return DismissGuides();
+            // 방패 양 해금 · 선택 — 영웅 탭은 마지막에 본 '장비' 화면으로 열릴 수 있다 ('장비 보기' 안내)
             yield return Tap("영웅", bottomFirst: true);
+            yield return Tap("성장", required: false);
             yield return Tap("방패 양", required: false);
             Shot("hero_shield_locked");
             yield return Settle();
-            yield return Tap("해금", required: false);
+            yield return Tap("해금", required: false, bottomFirst: true);   // 카드 모서리의 '해금' 표시가 아니라 아래 해금 버튼
             yield return Tap("방패 양", required: false);
             for (int i = 0; i < 19; i++) yield return Tap("레벨업", after: 0.2f);
             var sh = Outgame.GetHero("10002_Shield");
@@ -784,7 +911,7 @@ namespace WoollyDefense.View
             Expect(Outgame.P.SelectedStage == "S_02", "스테이지 선택 → 서리 언덕");
             Shot("lobby_stage2");
             yield return Settle();
-            yield return Tap("시작");
+            yield return TapStart();
             yield return Wait(1f);
             yield return PlayRun("S_02", "stage2", 11);
         }

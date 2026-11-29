@@ -50,7 +50,10 @@ namespace WoollyDefense.Run
         public readonly StatSheet Meta = new StatSheet();
         /// <summary>미니언 타입 태그 → 아웃게임 레벨 공격력 보너스 (0.03 = +3%).</summary>
         public readonly Dictionary<string, float> MinionLevelBonus = new Dictionary<string, float>();
+        /// <summary>미니언 타입 태그 → 램 레벨 고유 기술 강화 단계 (v0.8, Lv3 · 6 · 9 · 12 · 15).</summary>
+        public readonly Dictionary<string, int> MinionSkillTier = new Dictionary<string, int>();
         public readonly List<string> EquipSkills = new List<string>();
+        /// <summary>이번 런에서 쓰는 램 = 편성 5마리 (v0.8). 출정 · 소환 카드 · 무작위 소환은 이 안에서만.</summary>
         public readonly List<string> UnlockedMinions = new List<string>();
         public bool SpeedUnlocked = true;
         public int AccountLevel = 1;
@@ -62,10 +65,15 @@ namespace WoollyDefense.Run
         public static RunLoadout CreateDefault(string heroKey = "10001_Captain", bool includeMage = false)
         {
             var l = new RunLoadout { HeroKey = heroKey };
-            foreach (var mt in DB.MinionTypes)
-                l.UnlockedMinions.Add(mt.MinionKey);
+            // 새 계정 기본 편성 (v0.8) — 기술 트리가 있는 일반 램 5종
+            foreach (var k in DB.DefaultDeck)
+                if (DB.MinionTypeOf(k) != null) l.UnlockedMinions.Add(k);
             return l;
         }
+
+        /// <summary>램 고유 기술 위력 배율 — 강화 1단계당 GameRule LamSkillTierPower (기본 +10%).</summary>
+        public float SkillPower(string tag) =>
+            tag != null && MinionSkillTier.TryGetValue(tag, out var t) && t > 0 ? 1f + t * DB.RuleInt("LamSkillTierPower", 2000) / 10000f : 1f;
     }
 
     /// <summary>한 판(런) 동안 유지되는 상태. 런이 끝나면 사라진다.</summary>
@@ -100,6 +108,8 @@ namespace WoollyDefense.Run
         public bool ReviveUsed;
         public int FreeRerolls;
         public int Kills;
+        /// <summary>이번 런 처치 지휘관 경험치 (v0.8) — 일반 · 정예 · 보스 처치 합.</summary>
+        public int KillExp;
         public int CoinEarned;
 
         public readonly StatSheet Player = new StatSheet();
@@ -125,6 +135,18 @@ namespace WoollyDefense.Run
 
         public StageDayRow Today => DB.StageDay(Stage.Key, Mathf.Max(1, Day));
         public WaveRuleRow TodayRule => DB.WaveRules[Today.WaveRuleKey];
+
+        public string WaveUnitKey(WaveGroupRow row)
+        {
+            var variants = row.UnitVariants;
+            if (variants == null || variants.Length == 0) return row.UnitKey;
+            // Keep the preview and resumed battle in sync without consuming the combat RNG.
+            uint hash = unchecked((uint)Seed);
+            foreach (char c in row.Key)
+                hash = unchecked((hash ^ c) * 16777619u);
+            int index = (int)((hash ^ (hash >> 16)) % (uint)(variants.Length + 1));
+            return index < variants.Length ? variants[index] : row.UnitKey;
+        }
 
         /// <summary>영웅 기본 패시브 + 장비 스킬 + 런 기술.</summary>
         public IEnumerable<string> AllSkills

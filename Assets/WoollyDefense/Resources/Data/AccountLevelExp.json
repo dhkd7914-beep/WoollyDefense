@@ -3,302 +3,802 @@
   {
    "Level": 1,
    "Exp": 0,
-   "TotalExp": 0
+   "TotalExp": 0,
+   "RewardStat": "",
+   "RewardApply": "",
+   "RewardValue": 0
   },
   {
    "Level": 2,
-   "Exp": 30,
-   "TotalExp": 30
+   "Exp": 100,
+   "TotalExp": 100,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 3,
-   "Exp": 32,
-   "TotalExp": 62
+   "Exp": 160,
+   "TotalExp": 260,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 4,
-   "Exp": 35,
-   "TotalExp": 97
+   "Exp": 170,
+   "TotalExp": 430,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 5,
-   "Exp": 38,
-   "TotalExp": 135
+   "Exp": 180,
+   "TotalExp": 610,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 6,
-   "Exp": 41,
-   "TotalExp": 176
+   "Exp": 190,
+   "TotalExp": 800,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 7,
-   "Exp": 44,
-   "TotalExp": 220
+   "Exp": 200,
+   "TotalExp": 1000,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 8,
-   "Exp": 48,
-   "TotalExp": 268
+   "Exp": 210,
+   "TotalExp": 1210,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 9,
-   "Exp": 51,
-   "TotalExp": 319
+   "Exp": 220,
+   "TotalExp": 1430,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 10,
-   "Exp": 56,
-   "TotalExp": 375
+   "Exp": 230,
+   "TotalExp": 1660,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 11,
-   "Exp": 60,
-   "TotalExp": 435
+   "Exp": 240,
+   "TotalExp": 1900,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 12,
-   "Exp": 65,
-   "TotalExp": 500
+   "Exp": 250,
+   "TotalExp": 2150,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 13,
-   "Exp": 70,
-   "TotalExp": 570
+   "Exp": 260,
+   "TotalExp": 2410,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 14,
-   "Exp": 76,
-   "TotalExp": 646
+   "Exp": 270,
+   "TotalExp": 2680,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 15,
-   "Exp": 82,
-   "TotalExp": 728
+   "Exp": 280,
+   "TotalExp": 2960,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 16,
-   "Exp": 88,
-   "TotalExp": 816
+   "Exp": 290,
+   "TotalExp": 3250,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 17,
-   "Exp": 95,
-   "TotalExp": 911
+   "Exp": 300,
+   "TotalExp": 3550,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 18,
-   "Exp": 103,
-   "TotalExp": 1014
+   "Exp": 310,
+   "TotalExp": 3860,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 19,
-   "Exp": 111,
-   "TotalExp": 1125
+   "Exp": 320,
+   "TotalExp": 4180,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 20,
-   "Exp": 120,
-   "TotalExp": 1245
+   "Exp": 330,
+   "TotalExp": 4510,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 21,
-   "Exp": 129,
-   "TotalExp": 1374
+   "Exp": 340,
+   "TotalExp": 4850,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 22,
-   "Exp": 140,
-   "TotalExp": 1514
+   "Exp": 350,
+   "TotalExp": 5200,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 23,
-   "Exp": 151,
-   "TotalExp": 1665
+   "Exp": 360,
+   "TotalExp": 5560,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 24,
-   "Exp": 163,
-   "TotalExp": 1828
+   "Exp": 370,
+   "TotalExp": 5930,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 25,
-   "Exp": 176,
-   "TotalExp": 2004
+   "Exp": 380,
+   "TotalExp": 6310,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 26,
-   "Exp": 190,
-   "TotalExp": 2194
+   "Exp": 390,
+   "TotalExp": 6700,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 27,
-   "Exp": 205,
-   "TotalExp": 2399
+   "Exp": 400,
+   "TotalExp": 7100,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 28,
-   "Exp": 222,
-   "TotalExp": 2621
+   "Exp": 410,
+   "TotalExp": 7510,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 29,
-   "Exp": 240,
-   "TotalExp": 2861
+   "Exp": 420,
+   "TotalExp": 7930,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 30,
-   "Exp": 259,
-   "TotalExp": 3120
+   "Exp": 430,
+   "TotalExp": 8360,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 31,
-   "Exp": 280,
-   "TotalExp": 3400
+   "Exp": 440,
+   "TotalExp": 8800,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 32,
-   "Exp": 302,
-   "TotalExp": 3702
+   "Exp": 450,
+   "TotalExp": 9250,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 33,
-   "Exp": 326,
-   "TotalExp": 4028
+   "Exp": 460,
+   "TotalExp": 9710,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 34,
-   "Exp": 352,
-   "TotalExp": 4380
+   "Exp": 470,
+   "TotalExp": 10180,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 35,
-   "Exp": 380,
-   "TotalExp": 4760
+   "Exp": 480,
+   "TotalExp": 10660,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 36,
-   "Exp": 411,
-   "TotalExp": 5171
+   "Exp": 490,
+   "TotalExp": 11150,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 37,
-   "Exp": 444,
-   "TotalExp": 5615
+   "Exp": 500,
+   "TotalExp": 11650,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 38,
-   "Exp": 479,
-   "TotalExp": 6094
+   "Exp": 510,
+   "TotalExp": 12160,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 39,
-   "Exp": 517,
-   "TotalExp": 6611
+   "Exp": 520,
+   "TotalExp": 12680,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 40,
-   "Exp": 559,
-   "TotalExp": 7170
+   "Exp": 530,
+   "TotalExp": 13210,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 41,
-   "Exp": 603,
-   "TotalExp": 7773
+   "Exp": 540,
+   "TotalExp": 13750,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 42,
-   "Exp": 652,
-   "TotalExp": 8425
+   "Exp": 550,
+   "TotalExp": 14300,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 43,
-   "Exp": 704,
-   "TotalExp": 9129
+   "Exp": 560,
+   "TotalExp": 14860,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 44,
-   "Exp": 760,
-   "TotalExp": 9889
+   "Exp": 570,
+   "TotalExp": 15430,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 45,
-   "Exp": 821,
-   "TotalExp": 10710
+   "Exp": 580,
+   "TotalExp": 16010,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 46,
-   "Exp": 887,
-   "TotalExp": 11597
+   "Exp": 590,
+   "TotalExp": 16600,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 47,
-   "Exp": 958,
-   "TotalExp": 12555
+   "Exp": 600,
+   "TotalExp": 17200,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 48,
-   "Exp": 1034,
-   "TotalExp": 13589
+   "Exp": 610,
+   "TotalExp": 17810,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 49,
-   "Exp": 1117,
-   "TotalExp": 14706
+   "Exp": 620,
+   "TotalExp": 18430,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 50,
-   "Exp": 1206,
-   "TotalExp": 15912
+   "Exp": 630,
+   "TotalExp": 19060,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 51,
-   "Exp": 1303,
-   "TotalExp": 17215
+   "Exp": 640,
+   "TotalExp": 19700,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 52,
-   "Exp": 1407,
-   "TotalExp": 18622
+   "Exp": 650,
+   "TotalExp": 20350,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 53,
-   "Exp": 1520,
-   "TotalExp": 20142
+   "Exp": 660,
+   "TotalExp": 21010,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 54,
-   "Exp": 1641,
-   "TotalExp": 21783
+   "Exp": 670,
+   "TotalExp": 21680,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 55,
-   "Exp": 1772,
-   "TotalExp": 23555
+   "Exp": 680,
+   "TotalExp": 22360,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 56,
-   "Exp": 1914,
-   "TotalExp": 25469
+   "Exp": 690,
+   "TotalExp": 23050,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
   },
   {
    "Level": 57,
-   "Exp": 2067,
-   "TotalExp": 27536
+   "Exp": 700,
+   "TotalExp": 23750,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 58,
-   "Exp": 2233,
-   "TotalExp": 29769
+   "Exp": 710,
+   "TotalExp": 24460,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
   },
   {
    "Level": 59,
-   "Exp": 2411,
-   "TotalExp": 32180
+   "Exp": 720,
+   "TotalExp": 25180,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   },
   {
    "Level": 60,
-   "Exp": 2604,
-   "TotalExp": 34784
+   "Exp": 730,
+   "TotalExp": 25910,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 61,
+   "Exp": 740,
+   "TotalExp": 26650,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
+  },
+  {
+   "Level": 62,
+   "Exp": 750,
+   "TotalExp": 27400,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 63,
+   "Exp": 760,
+   "TotalExp": 28160,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 64,
+   "Exp": 770,
+   "TotalExp": 28930,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 65,
+   "Exp": 780,
+   "TotalExp": 29710,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 66,
+   "Exp": 790,
+   "TotalExp": 30500,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
+  },
+  {
+   "Level": 67,
+   "Exp": 800,
+   "TotalExp": 31300,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 68,
+   "Exp": 810,
+   "TotalExp": 32110,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 69,
+   "Exp": 820,
+   "TotalExp": 32930,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 70,
+   "Exp": 830,
+   "TotalExp": 33760,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 71,
+   "Exp": 840,
+   "TotalExp": 34600,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
+  },
+  {
+   "Level": 72,
+   "Exp": 850,
+   "TotalExp": 35450,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 73,
+   "Exp": 860,
+   "TotalExp": 36310,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 74,
+   "Exp": 870,
+   "TotalExp": 37180,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 75,
+   "Exp": 880,
+   "TotalExp": 38060,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 76,
+   "Exp": 890,
+   "TotalExp": 38950,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
+  },
+  {
+   "Level": 77,
+   "Exp": 900,
+   "TotalExp": 39850,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 78,
+   "Exp": 910,
+   "TotalExp": 40760,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 79,
+   "Exp": 920,
+   "TotalExp": 41680,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 80,
+   "Exp": 930,
+   "TotalExp": 42610,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 81,
+   "Exp": 940,
+   "TotalExp": 43550,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
+  },
+  {
+   "Level": 82,
+   "Exp": 950,
+   "TotalExp": 44500,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 83,
+   "Exp": 960,
+   "TotalExp": 45460,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 84,
+   "Exp": 970,
+   "TotalExp": 46430,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 85,
+   "Exp": 980,
+   "TotalExp": 47410,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 86,
+   "Exp": 990,
+   "TotalExp": 48400,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
+  },
+  {
+   "Level": 87,
+   "Exp": 1000,
+   "TotalExp": 49400,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 88,
+   "Exp": 1010,
+   "TotalExp": 50410,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 89,
+   "Exp": 1020,
+   "TotalExp": 51430,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 90,
+   "Exp": 1030,
+   "TotalExp": 52460,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 91,
+   "Exp": 1040,
+   "TotalExp": 53500,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
+  },
+  {
+   "Level": 92,
+   "Exp": 1050,
+   "TotalExp": 54550,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 93,
+   "Exp": 1060,
+   "TotalExp": 55610,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 94,
+   "Exp": 1070,
+   "TotalExp": 56680,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 95,
+   "Exp": 1080,
+   "TotalExp": 57760,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 96,
+   "Exp": 1090,
+   "TotalExp": 58850,
+   "RewardStat": "CriticalChance",
+   "RewardApply": "Add",
+   "RewardValue": 25
+  },
+  {
+   "Level": 97,
+   "Exp": 1100,
+   "TotalExp": 59950,
+   "RewardStat": "MinionAttack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 98,
+   "Exp": 1110,
+   "TotalExp": 61060,
+   "RewardStat": "Attack",
+   "RewardApply": "Rate",
+   "RewardValue": 50
+  },
+  {
+   "Level": 99,
+   "Exp": 1120,
+   "TotalExp": 62180,
+   "RewardStat": "MaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
+  },
+  {
+   "Level": 100,
+   "Exp": 1130,
+   "TotalExp": 63310,
+   "RewardStat": "BarricadeMaxHP",
+   "RewardApply": "Rate",
+   "RewardValue": 100
   }
  ]
 }

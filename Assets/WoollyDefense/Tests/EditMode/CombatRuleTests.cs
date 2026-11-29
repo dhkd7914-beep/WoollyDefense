@@ -30,14 +30,18 @@ namespace WoollyDefense.Tests
         [Test]
         public void Tables_RowCountsMatchGuide()
         {
-            Assert.AreEqual(35, DB.T.UnitData.Length);
-            Assert.AreEqual(55, DB.T.StageDay.Length);
+            // 2026-11-28 늑대 16종 (정예 · 보스 변종, Tools/WolfRoster.json) 추가 35 → 51
+            Assert.AreEqual(51, DB.T.UnitData.Length);
+            // 2026-11-28 지역 7곳 (S_04 ~ S_10, Tools/chapter_maps.py — 그림자 숲 30일을 복사) 추가 55 → 55 + 7 × 30
+            Assert.AreEqual(265, DB.T.StageDay.Length);
             // v0.7 — 모든 스테이지 1~3일차를 무리 출현 (무리마다 한 행) + 3일차 갑옷 늑대로 바꿔 154 → 175
-            Assert.AreEqual(175, DB.T.WaveGroup.Length);
+            // + 새 지역 7곳의 30일 최종 보스 웨이브 (WG_03_30 4행씩) 175 → 203
+            Assert.AreEqual(203, DB.T.WaveGroup.Length);
             // 선택지 트리 v0.5 — 미니언 계열 강화 · 보조 · 완성 · 조합 기술 15종, 기술 트리 카드 · 타입 소환 카드 추가
-            Assert.AreEqual(107, DB.T.PassiveSkill.Length);
-            Assert.AreEqual(131, DB.T.SkillEffect.Length);
-            Assert.AreEqual(72, DB.T.Choice.Length);
+            // + 새 늑대 기술 (WolfRoster.json) 107 → 123 · 효과 131 → 143
+            Assert.AreEqual(123, DB.T.PassiveSkill.Length);
+            Assert.AreEqual(143, DB.T.SkillEffect.Length);
+            Assert.AreEqual(106, DB.T.Choice.Length);
             Assert.AreEqual(60, DB.T.Equip.Length);
         }
 
@@ -352,14 +356,15 @@ namespace WoollyDefense.Tests
         public void Outgame_SettleExpAndFirstClearRewards()
         {
             Outgame.UseProfile(Outgame.NewProfile());
-            var st = Outgame.Settle(DB.Stages["S_01"], new RunResult { Victory = true, SurvivedDays = 10 });
-            Assert.AreEqual(10 * 2 + 20, st.AccountExp);
+            // v0.8 지휘관 경험치 = 처치 경험치 + 클리어 보너스 (생존 일수 경험치 없음)
+            var st = Outgame.Settle(DB.Stages["S_01"], new RunResult { Victory = true, SurvivedDays = 10, KillExp = 57 });
+            Assert.AreEqual(57 + 20, st.AccountExp);
             Assert.IsTrue(st.FirstClear);
             Assert.AreEqual(30, Outgame.Count("HeroShard_10002_Shield"));
             Assert.IsTrue(Outgame.CanUnlockHero("10002_Shield", out _));
             Assert.IsTrue(Outgame.ChestReady(DB.Stages["S_01"]));
-            var lose = Outgame.Settle(DB.Stages["S_02"], new RunResult { Victory = false, SurvivedDays = 4 });
-            Assert.AreEqual(8, lose.AccountExp);
+            var lose = Outgame.Settle(DB.Stages["S_02"], new RunResult { Victory = false, SurvivedDays = 4, KillExp = 12 });
+            Assert.AreEqual(12, lose.AccountExp);
         }
 
         [Test]

@@ -59,6 +59,8 @@ namespace WoollyDefense.UI
             Header(content, "장비 상자", "열쇠가 있으면 보석 대신 열쇠를 먼저 씁니다");
             BoxCard(content, "Equip_Normal", false);
             BoxCard(content, "Equip_Premium", true);
+            Header(content, "램 모집", "처음 얻으면 보유 · 다시 얻으면 레벨업 재료");
+            BoxCard(content, "Lam_Box", true);
             Header(content, "영웅 모집", "영웅 조각 전용");
             BoxCard(content, "Hero_Shard", false);
             Header(content, "광고 보석", "광고를 끝까지 보면 보석 · 매일 자정 초기화");
@@ -190,6 +192,10 @@ namespace WoollyDefense.UI
                         amounts.Add(pool[0].RewardValue.ToString());
                 s = "영웅 조각 " + string.Join(" / ", amounts) + "개 (3명 중 1명)";
             }
+            else if (g.GroupKey == "Lam_Box")
+            {
+                s = $"일반 ~ 신화 램 {DB.MinionTypes.Count}종 · 중복은 레벨업 재료";
+            }
             else if (grades.Count > 0)
             {
                 var lo = grades.Min(x => GradeUtil.Parse(x.GachaGrade));
@@ -208,6 +214,7 @@ namespace WoollyDefense.UI
             var prods = DB.GachaProducts.Where(x => x.GachaGroup == group).ToList();
             if (prods.Count == 0) return;
             bool hero = group == "Hero_Shard";
+            bool lam = group == "Lam_Box";
             bool pity = g.PityCount > 0;
 
             float h = pity ? 252f : 218f;
@@ -216,7 +223,7 @@ namespace WoollyDefense.UI
             LK.Outer(fill).Fill();
             var f = fill.transform;
 
-            LK.Txt(f, DB.Text(group + "_Name", hero ? "영웅 모집" : group), 17, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(16f, 10f, 200f, 24f);
+            LK.Txt(f, DB.Text(group + "_Name", hero ? "영웅 모집" : lam ? "램 모집" : group), 17, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(16f, 10f, 200f, 24f);
             var sub = LK.Txt(f, Subtitle(g), 9.5f, LK.BrownSoft, TextAnchor.UpperLeft);
             sub.rectTransform.At(16f, 35f, 220f, 28f);
 
@@ -237,6 +244,18 @@ namespace WoollyDefense.UI
             {
                 for (int i = 0; i < DB.Heroes.Count && i < 3; i++)
                     LK.Avatar(f, DB.Heroes[i].Key, 56f, Pal.Hex("b9a6e6"), Pal.Outline).AtTop((i - 1) * 66f, 70f, 56f, 56f);
+            }
+            else if (lam)
+            {
+                // 신화 · 전설 · 영웅 램 하나씩 (등급 테두리)
+                string[] show = { "Epic", "Mythic", "Legendary" };
+                for (int i = 0; i < show.Length; i++)
+                {
+                    var mt = DB.MinionTypes.FirstOrDefault(m => DB.LamGrade(m.MinionKey) == show[i]);
+                    if (mt == null) continue;
+                    float sz = i == 1 ? 66f : 54f;
+                    LK.Avatar(f, mt.MinionKey, sz, Pal.Hex("e8f5dc"), Pal.Grade(GradeUtil.Parse(show[i]))).AtTop((i - 1) * 72f, i == 1 ? 64f : 72f, sz, sz);
+                }
             }
             else
             {
@@ -326,7 +345,7 @@ namespace WoollyDefense.UI
                 LK.Txt(p.Body, DB.Text(group + "_Name", group), 14, LK.Brown).rectTransform.TopBand(30f, 20f, 10f, 10f);
                 float y = 56f;
                 LK.Txt(p.Body, "등급", 9.5f, LK.BrownSoft).rectTransform.At(12f, y, 62f, 16f);
-                LK.Txt(p.Body, "장비 중", 9.5f, LK.BrownSoft).rectTransform.At(78f, y, 58f, 16f);
+                LK.Txt(p.Body, group == "Lam_Box" ? "등급" : "장비 중", 9.5f, LK.BrownSoft).rectTransform.At(78f, y, 58f, 16f);
                 LK.Txt(p.Body, "실제", 9.5f, LK.BrownSoft).rectTransform.At(136f, y, 58f, 16f);
                 LK.Txt(p.Body, "10회 마지막", 9.5f, LK.BrownSoft).rectTransform.At(194f, y, 66f, 16f);
                 LK.Txt(p.Body, "1종당", 9.5f, LK.BrownSoft).rectTransform.At(262f, y, 60f, 16f);

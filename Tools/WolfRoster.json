@@ -1,0 +1,1370 @@
+{
+ "UnitData": [
+  {
+   "Key": "71002_RimeWolf",
+   "UnitType": "Elite",
+   "UnitClass": "Elite",
+   "AttackType": "Melee",
+   "Attack": 17,
+   "Defence": 4,
+   "MaxHP": 165,
+   "AttackSpeed": 9500,
+   "AttackRange": 6000,
+   "MoveSpeed": 16000,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 90,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_RimeWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Elite"
+   ],
+   "Scale": 1.2,
+   "NameKey": "71002_RimeWolf_Name",
+   "DescKey": "71002_RimeWolf_Desc",
+   "PrefabPath": "Unit/71002_RimeWolf",
+   "IconPath": "_Atlas_Unit@71002_RimeWolf"
+  },
+  {
+   "Key": "71003_BriarWolf",
+   "UnitType": "Elite",
+   "UnitClass": "Elite",
+   "AttackType": "Melee",
+   "Attack": 17,
+   "Defence": 3,
+   "MaxHP": 175,
+   "AttackSpeed": 9000,
+   "AttackRange": 6000,
+   "MoveSpeed": 15000,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 90,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_BriarWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Elite"
+   ],
+   "Scale": 1.2,
+   "NameKey": "71003_BriarWolf_Name",
+   "DescKey": "71003_BriarWolf_Desc",
+   "PrefabPath": "Unit/71003_BriarWolf",
+   "IconPath": "_Atlas_Unit@71003_BriarWolf"
+  },
+  {
+   "Key": "71004_CopperWolf",
+   "UnitType": "Elite",
+   "UnitClass": "Elite",
+   "AttackType": "Melee",
+   "Attack": 21,
+   "Defence": 5,
+   "MaxHP": 195,
+   "AttackSpeed": 8500,
+   "AttackRange": 6000,
+   "MoveSpeed": 13900,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 90,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_CopperWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Elite"
+   ],
+   "Scale": 1.2,
+   "NameKey": "71004_CopperWolf_Name",
+   "DescKey": "71004_CopperWolf_Desc",
+   "PrefabPath": "Unit/71004_CopperWolf",
+   "IconPath": "_Atlas_Unit@71004_CopperWolf"
+  },
+  {
+   "Key": "71005_DuskWolf",
+   "UnitType": "Elite",
+   "UnitClass": "Elite",
+   "AttackType": "Melee",
+   "Attack": 15,
+   "Defence": 2,
+   "MaxHP": 145,
+   "AttackSpeed": 13700,
+   "AttackRange": 6000,
+   "MoveSpeed": 19200,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 90,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_DuskWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Elite"
+   ],
+   "Scale": 1.2,
+   "NameKey": "71005_DuskWolf_Name",
+   "DescKey": "71005_DuskWolf_Desc",
+   "PrefabPath": "Unit/71005_DuskWolf",
+   "IconPath": "_Atlas_Unit@71005_DuskWolf"
+  },
+  {
+   "Key": "71006_EmberWolf",
+   "UnitType": "Elite",
+   "UnitClass": "Elite",
+   "AttackType": "Melee",
+   "Attack": 25,
+   "Defence": 2,
+   "MaxHP": 155,
+   "AttackSpeed": 8300,
+   "AttackRange": 6000,
+   "MoveSpeed": 17400,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 90,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_EmberWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Elite"
+   ],
+   "Scale": 1.2,
+   "NameKey": "71006_EmberWolf_Name",
+   "DescKey": "71006_EmberWolf_Desc",
+   "PrefabPath": "Unit/71006_EmberWolf",
+   "IconPath": "_Atlas_Unit@71006_EmberWolf"
+  },
+  {
+   "Key": "80004_RedHoodRider",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 54,
+   "Defence": 9,
+   "MaxHP": 2200,
+   "AttackSpeed": 8200,
+   "AttackRange": 8000,
+   "MoveSpeed": 14500,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_RedHoodRider"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.0,
+   "NameKey": "80004_RedHoodRider_Name",
+   "DescKey": "80004_RedHoodRider_Desc",
+   "PrefabPath": "Unit/80004_RedHoodRider",
+   "IconPath": "_Atlas_Unit@80004_RedHoodRider"
+  },
+  {
+   "Key": "80005_FangFist",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 37,
+   "Defence": 8,
+   "MaxHP": 2150,
+   "AttackSpeed": 13100,
+   "AttackRange": 8000,
+   "MoveSpeed": 15300,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_FangFist"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.0,
+   "NameKey": "80005_FangFist_Name",
+   "DescKey": "80005_FangFist_Desc",
+   "PrefabPath": "Unit/80005_FangFist",
+   "IconPath": "_Atlas_Unit@80005_FangFist"
+  },
+  {
+   "Key": "80006_OakCrown",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 62,
+   "Defence": 11,
+   "MaxHP": 2460,
+   "AttackSpeed": 7600,
+   "AttackRange": 8000,
+   "MoveSpeed": 12500,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_OakCrown"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.0,
+   "NameKey": "80006_OakCrown_Name",
+   "DescKey": "80006_OakCrown_Desc",
+   "PrefabPath": "Unit/80006_OakCrown",
+   "IconPath": "_Atlas_Unit@80006_OakCrown"
+  },
+  {
+   "Key": "80007_GlacierWolf",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 91,
+   "Defence": 17,
+   "MaxHP": 5050,
+   "AttackSpeed": 7300,
+   "AttackRange": 8000,
+   "MoveSpeed": 11800,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_GlacierWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.1,
+   "NameKey": "80007_GlacierWolf_Name",
+   "DescKey": "80007_GlacierWolf_Desc",
+   "PrefabPath": "Unit/80007_GlacierWolf",
+   "IconPath": "_Atlas_Unit@80007_GlacierWolf"
+  },
+  {
+   "Key": "80008_StormMask",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 44,
+   "Defence": 8,
+   "MaxHP": 2220,
+   "AttackSpeed": 11000,
+   "AttackRange": 8000,
+   "MoveSpeed": 16000,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_StormMask"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.0,
+   "NameKey": "80008_StormMask_Name",
+   "DescKey": "80008_StormMask_Desc",
+   "PrefabPath": "Unit/80008_StormMask",
+   "IconPath": "_Atlas_Unit@80008_StormMask"
+  },
+  {
+   "Key": "80009_SiegeWolf",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 118,
+   "Defence": 18,
+   "MaxHP": 5150,
+   "AttackSpeed": 6200,
+   "AttackRange": 8000,
+   "MoveSpeed": 11200,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_SiegeWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.1,
+   "NameKey": "80009_SiegeWolf_Name",
+   "DescKey": "80009_SiegeWolf_Desc",
+   "PrefabPath": "Unit/80009_SiegeWolf",
+   "IconPath": "_Atlas_Unit@80009_SiegeWolf"
+  },
+  {
+   "Key": "80010_MoonOracle",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 85,
+   "Defence": 12,
+   "MaxHP": 4480,
+   "AttackSpeed": 8300,
+   "AttackRange": 8000,
+   "MoveSpeed": 13500,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_MoonOracle"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.1,
+   "NameKey": "80010_MoonOracle_Name",
+   "DescKey": "80010_MoonOracle_Desc",
+   "PrefabPath": "Unit/80010_MoonOracle",
+   "IconPath": "_Atlas_Unit@80010_MoonOracle"
+  },
+  {
+   "Key": "80011_MagmaWolf",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 102,
+   "Defence": 14,
+   "MaxHP": 4650,
+   "AttackSpeed": 7400,
+   "AttackRange": 8000,
+   "MoveSpeed": 13000,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_MagmaWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.1,
+   "NameKey": "80011_MagmaWolf_Name",
+   "DescKey": "80011_MagmaWolf_Desc",
+   "PrefabPath": "Unit/80011_MagmaWolf",
+   "IconPath": "_Atlas_Unit@80011_MagmaWolf"
+  },
+  {
+   "Key": "80012_PlagueWolf",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 114,
+   "Defence": 16,
+   "MaxHP": 8850,
+   "AttackSpeed": 9000,
+   "AttackRange": 9000,
+   "MoveSpeed": 12800,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_PlagueWolf"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.2,
+   "NameKey": "80012_PlagueWolf_Name",
+   "DescKey": "80012_PlagueWolf_Desc",
+   "PrefabPath": "Unit/80012_PlagueWolf",
+   "IconPath": "_Atlas_Unit@80012_PlagueWolf"
+  },
+  {
+   "Key": "80013_EclipseWolf",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 133,
+   "Defence": 16,
+   "MaxHP": 8700,
+   "AttackSpeed": 7700,
+   "AttackRange": 9000,
+   "MoveSpeed": 13100,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_EclipseWolf",
+    "PS_Boss_Roar"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.2,
+   "NameKey": "80013_EclipseWolf_Name",
+   "DescKey": "80013_EclipseWolf_Desc",
+   "PrefabPath": "Unit/80013_EclipseWolf",
+   "IconPath": "_Atlas_Unit@80013_EclipseWolf"
+  },
+  {
+   "Key": "80014_BlackHoodRider",
+   "UnitType": "Boss",
+   "UnitClass": "Boss",
+   "AttackType": "Melee",
+   "Attack": 125,
+   "Defence": 18,
+   "MaxHP": 9000,
+   "AttackSpeed": 8000,
+   "AttackRange": 9000,
+   "MoveSpeed": 12800,
+   "CriticalChance": 0,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Barricade",
+   "ProjectileKey": "",
+   "PassiveSkillList": [
+    "PS_BlackHoodClockwork",
+    "PS_Boss_SlotBlock"
+   ],
+   "Tag": [
+    "Enemy",
+    "Wolf",
+    "Boss"
+   ],
+   "Scale": 1.2,
+   "NameKey": "80014_BlackHoodRider_Name",
+   "DescKey": "80014_BlackHoodRider_Desc",
+   "PrefabPath": "Unit/80014_BlackHoodRider",
+   "IconPath": "_Atlas_Unit@80014_BlackHoodRider"
+  }
+ ],
+ "Localization": [
+  {
+   "Key": "71002_RimeWolf_Name",
+   "Ko": "서릿발 늑대"
+  },
+  {
+   "Key": "71002_RimeWolf_Desc",
+   "Ko": "서리 울음으로 잠시 미니언의 공격 속도를 낮춥니다."
+  },
+  {
+   "Key": "PS_RimeWolf_Name",
+   "Ko": "위압의 포효"
+  },
+  {
+   "Key": "PS_RimeWolf_Desc",
+   "Ko": "서리 울음으로 잠시 미니언의 공격 속도를 낮춥니다."
+  },
+  {
+   "Key": "71003_BriarWolf_Name",
+   "Ko": "가시덤불 늑대"
+  },
+  {
+   "Key": "71003_BriarWolf_Desc",
+   "Ko": "가시덩굴로 가까운 슬롯 하나를 잠시 봉쇄합니다."
+  },
+  {
+   "Key": "PS_BriarWolf_Name",
+   "Ko": "슬롯 봉쇄"
+  },
+  {
+   "Key": "PS_BriarWolf_Desc",
+   "Ko": "가시덩굴로 가까운 슬롯 하나를 잠시 봉쇄합니다."
+  },
+  {
+   "Key": "71004_CopperWolf_Name",
+   "Ko": "동갑옷 늑대"
+  },
+  {
+   "Key": "71004_CopperWolf_Desc",
+   "Ko": "두꺼운 갑옷으로 버티다가 반피 아래에서 공격력이 오릅니다."
+  },
+  {
+   "Key": "PS_CopperWolf_Name",
+   "Ko": "야성 해방"
+  },
+  {
+   "Key": "PS_CopperWolf_Desc",
+   "Ko": "두꺼운 갑옷으로 버티다가 반피 아래에서 공격력이 오릅니다."
+  },
+  {
+   "Key": "71005_DuskWolf_Name",
+   "Ko": "황혼 추적자"
+  },
+  {
+   "Key": "71005_DuskWolf_Desc",
+   "Ko": "빠르게 접근해 짧은 간격으로 물어뜯습니다. 반피 아래에서 가속합니다."
+  },
+  {
+   "Key": "PS_DuskWolf_Name",
+   "Ko": "야성 해방"
+  },
+  {
+   "Key": "PS_DuskWolf_Desc",
+   "Ko": "빠르게 접근해 짧은 간격으로 물어뜯습니다. 반피 아래에서 가속합니다."
+  },
+  {
+   "Key": "71006_EmberWolf_Name",
+   "Ko": "불꽃갈기 늑대"
+  },
+  {
+   "Key": "71006_EmberWolf_Desc",
+   "Ko": "불꽃갈기를 세우고 울어 아군의 사격을 방해합니다."
+  },
+  {
+   "Key": "PS_EmberWolf_Name",
+   "Ko": "위압의 포효"
+  },
+  {
+   "Key": "PS_EmberWolf_Desc",
+   "Ko": "불꽃갈기를 세우고 울어 아군의 사격을 방해합니다."
+  },
+  {
+   "Key": "80004_RedHoodRider_Name",
+   "Ko": "늑대 기수 빨간모자"
+  },
+  {
+   "Key": "80004_RedHoodRider_Desc",
+   "Ko": "늑대 등에 탄 빨간모자가 호위 늑대를 한 마리씩 부릅니다."
+  },
+  {
+   "Key": "PS_RedHoodRider_Name",
+   "Ko": "무리 부르기"
+  },
+  {
+   "Key": "PS_RedHoodRider_Desc",
+   "Ko": "늑대 등에 탄 빨간모자가 호위 늑대를 한 마리씩 부릅니다."
+  },
+  {
+   "Key": "80005_FangFist_Name",
+   "Ko": "낭아권의 잔"
+  },
+  {
+   "Key": "80005_FangFist_Desc",
+   "Ko": "얼굴에 흉터가 난 늑대 무투가. 빠른 연타를 날리며 반피 아래에서 공격력과 이동 속도가 오릅니다."
+  },
+  {
+   "Key": "PS_FangFist_Name",
+   "Ko": "야성 해방"
+  },
+  {
+   "Key": "PS_FangFist_Desc",
+   "Ko": "얼굴에 흉터가 난 늑대 무투가. 빠른 연타를 날리며 반피 아래에서 공격력과 이동 속도가 오릅니다."
+  },
+  {
+   "Key": "80006_OakCrown_Name",
+   "Ko": "떡갈나무 왕"
+  },
+  {
+   "Key": "80006_OakCrown_Desc",
+   "Ko": "왕관의 가지로 가까운 미니언 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "PS_OakCrown_Name",
+   "Ko": "슬롯 봉쇄"
+  },
+  {
+   "Key": "PS_OakCrown_Desc",
+   "Ko": "왕관의 가지로 가까운 미니언 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "80007_GlacierWolf_Name",
+   "Ko": "빙하 성채의 파수견"
+  },
+  {
+   "Key": "80007_GlacierWolf_Desc",
+   "Ko": "단단한 얼음 갑옷으로 버티며 냉기 포효로 사격을 늦춥니다."
+  },
+  {
+   "Key": "PS_GlacierWolf_Name",
+   "Ko": "위압의 포효"
+  },
+  {
+   "Key": "PS_GlacierWolf_Desc",
+   "Ko": "단단한 얼음 갑옷으로 버티며 냉기 포효로 사격을 늦춥니다."
+  },
+  {
+   "Key": "80008_StormMask_Name",
+   "Ko": "뇌우의 가면"
+  },
+  {
+   "Key": "80008_StormMask_Desc",
+   "Ko": "빠르게 접근해 번개처럼 연타하고 주기적으로 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "PS_StormMask_Name",
+   "Ko": "슬롯 봉쇄"
+  },
+  {
+   "Key": "PS_StormMask_Desc",
+   "Ko": "빠르게 접근해 번개처럼 연타하고 주기적으로 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "80009_SiegeWolf_Name",
+   "Ko": "철갑 공성대장"
+  },
+  {
+   "Key": "80009_SiegeWolf_Desc",
+   "Ko": "중장갑을 두르고 느리고 강한 일격을 가합니다. 포효로 지원 사격을 늦춥니다."
+  },
+  {
+   "Key": "PS_SiegeWolf_Name",
+   "Ko": "위압의 포효"
+  },
+  {
+   "Key": "PS_SiegeWolf_Desc",
+   "Ko": "중장갑을 두르고 느리고 강한 일격을 가합니다. 포효로 지원 사격을 늦춥니다."
+  },
+  {
+   "Key": "80010_MoonOracle_Name",
+   "Ko": "백월의 예언자"
+  },
+  {
+   "Key": "80010_MoonOracle_Desc",
+   "Ko": "달빛 지팡이로 호위 늑대 두 마리를 불러냅니다."
+  },
+  {
+   "Key": "PS_MoonOracle_Name",
+   "Ko": "무리 부르기"
+  },
+  {
+   "Key": "PS_MoonOracle_Desc",
+   "Ko": "달빛 지팡이로 호위 늑대 두 마리를 불러냅니다."
+  },
+  {
+   "Key": "80011_MagmaWolf_Name",
+   "Ko": "용암심장 펜리르"
+  },
+  {
+   "Key": "80011_MagmaWolf_Desc",
+   "Ko": "흑요석 갑각 아래 심장이 드러나는 반피부터 공격력과 이동 속도가 오릅니다."
+  },
+  {
+   "Key": "PS_MagmaWolf_Name",
+   "Ko": "야성 해방"
+  },
+  {
+   "Key": "PS_MagmaWolf_Desc",
+   "Ko": "흑요석 갑각 아래 심장이 드러나는 반피부터 공격력과 이동 속도가 오릅니다."
+  },
+  {
+   "Key": "80012_PlagueWolf_Name",
+   "Ko": "역병 조제사"
+  },
+  {
+   "Key": "80012_PlagueWolf_Desc",
+   "Ko": "약병의 연무로 가까운 슬롯을 반복해서 봉쇄합니다."
+  },
+  {
+   "Key": "PS_PlagueWolf_Name",
+   "Ko": "슬롯 봉쇄"
+  },
+  {
+   "Key": "PS_PlagueWolf_Desc",
+   "Ko": "약병의 연무로 가까운 슬롯을 반복해서 봉쇄합니다."
+  },
+  {
+   "Key": "80013_EclipseWolf_Name",
+   "Ko": "일식의 늑대 황제"
+  },
+  {
+   "Key": "80013_EclipseWolf_Desc",
+   "Ko": "일식의 포효로 사격을 늦추고 그림자 숲의 늑대 무리를 불러냅니다."
+  },
+  {
+   "Key": "PS_EclipseWolf_Name",
+   "Ko": "무리 부르기"
+  },
+  {
+   "Key": "PS_EclipseWolf_Desc",
+   "Ko": "일식의 포효로 사격을 늦추고 그림자 숲의 늑대 무리를 불러냅니다."
+  },
+  {
+   "Key": "80014_BlackHoodRider_Name",
+   "Ko": "검은모자와 태엽 늑대"
+  },
+  {
+   "Key": "80014_BlackHoodRider_Desc",
+   "Ko": "첫 패배 뒤 빨간모자가 태엽 다리를 달아 준 늑대입니다. 갑옷 늑대 둘을 부르고 가까운 슬롯을 봉쇄합니다."
+  },
+  {
+   "Key": "PS_BlackHoodClockwork_Name",
+   "Ko": "태엽 호위대"
+  },
+  {
+   "Key": "PS_BlackHoodClockwork_Desc",
+   "Ko": "14초마다 갑옷 늑대 두 마리를 부릅니다."
+  },
+  {
+   "Key": "80004_RedHoodRider_ClearStory",
+   "Ko": "빨간모자가 다친 늑대를 수레에 태웁니다. 바구니에서 작은 태엽 하나가 굴러떨어집니다."
+  },
+  {
+   "Key": "80014_BlackHoodRider_ArrivalStory",
+   "Ko": "익숙한 체크무늬 바구니가 보입니다. 검은 모자 아래, 빨간모자가 웃으며 늑대의 태엽을 감습니다."
+  }
+ ],
+ "PassiveSkill": [
+  {
+   "Key": "PS_RimeWolf",
+   "OwnerType": "Elite",
+   "Owner": "71002_RimeWolf",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 16,
+   "StartCooltime": 7,
+   "MaxActivateCount": 0,
+   "TargetType": "AllMinion",
+   "TargetCount": 0,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_RimeWolf"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_RimeWolf_Name",
+   "DescKey": "PS_RimeWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_Roar"
+  },
+  {
+   "Key": "PS_BriarWolf",
+   "OwnerType": "Elite",
+   "Owner": "71003_BriarWolf",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 16,
+   "StartCooltime": 8,
+   "MaxActivateCount": 0,
+   "TargetType": "NearSlot",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_BriarWolf"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_BriarWolf_Name",
+   "DescKey": "PS_BriarWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_SlotBlock"
+  },
+  {
+   "Key": "PS_CopperWolf",
+   "OwnerType": "Elite",
+   "Owner": "71004_CopperWolf",
+   "Level": 1,
+   "TriggerType": "SelfHpBelow",
+   "TriggerValue": 5000,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 1,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_Elite_Rage_1",
+    "SE_Elite_Rage_2"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_CopperWolf_Name",
+   "DescKey": "PS_CopperWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Elite_Rage"
+  },
+  {
+   "Key": "PS_DuskWolf",
+   "OwnerType": "Elite",
+   "Owner": "71005_DuskWolf",
+   "Level": 1,
+   "TriggerType": "SelfHpBelow",
+   "TriggerValue": 5000,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 1,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_Elite_Rage_1",
+    "SE_Elite_Rage_2"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_DuskWolf_Name",
+   "DescKey": "PS_DuskWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Elite_Rage"
+  },
+  {
+   "Key": "PS_EmberWolf",
+   "OwnerType": "Elite",
+   "Owner": "71006_EmberWolf",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 12,
+   "StartCooltime": 5,
+   "MaxActivateCount": 0,
+   "TargetType": "AllMinion",
+   "TargetCount": 0,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_EmberWolf"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_EmberWolf_Name",
+   "DescKey": "PS_EmberWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_Roar"
+  },
+  {
+   "Key": "PS_RedHoodRider",
+   "OwnerType": "Boss",
+   "Owner": "80004_RedHoodRider",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 13,
+   "StartCooltime": 6,
+   "MaxActivateCount": 0,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_RedHoodRider"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_RedHoodRider_Name",
+   "DescKey": "PS_RedHoodRider_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_Summon"
+  },
+  {
+   "Key": "PS_FangFist",
+   "OwnerType": "Boss",
+   "Owner": "80005_FangFist",
+   "Level": 1,
+   "TriggerType": "SelfHpBelow",
+   "TriggerValue": 5000,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 1,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_Elite_Rage_1",
+    "SE_Elite_Rage_2"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_FangFist_Name",
+   "DescKey": "PS_FangFist_Desc",
+   "IconPath": "_Atlas_Skill@PS_Elite_Rage"
+  },
+  {
+   "Key": "PS_OakCrown",
+   "OwnerType": "Boss",
+   "Owner": "80006_OakCrown",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 16,
+   "StartCooltime": 8,
+   "MaxActivateCount": 0,
+   "TargetType": "NearSlot",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_OakCrown"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_OakCrown_Name",
+   "DescKey": "PS_OakCrown_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_SlotBlock"
+  },
+  {
+   "Key": "PS_GlacierWolf",
+   "OwnerType": "Boss",
+   "Owner": "80007_GlacierWolf",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 11,
+   "StartCooltime": 6,
+   "MaxActivateCount": 0,
+   "TargetType": "AllMinion",
+   "TargetCount": 0,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_GlacierWolf"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_GlacierWolf_Name",
+   "DescKey": "PS_GlacierWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_Roar"
+  },
+  {
+   "Key": "PS_StormMask",
+   "OwnerType": "Boss",
+   "Owner": "80008_StormMask",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 13,
+   "StartCooltime": 7,
+   "MaxActivateCount": 0,
+   "TargetType": "NearSlot",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_StormMask"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_StormMask_Name",
+   "DescKey": "PS_StormMask_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_SlotBlock"
+  },
+  {
+   "Key": "PS_SiegeWolf",
+   "OwnerType": "Boss",
+   "Owner": "80009_SiegeWolf",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 15,
+   "StartCooltime": 7,
+   "MaxActivateCount": 0,
+   "TargetType": "AllMinion",
+   "TargetCount": 0,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_SiegeWolf"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_SiegeWolf_Name",
+   "DescKey": "PS_SiegeWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_Roar"
+  },
+  {
+   "Key": "PS_MoonOracle",
+   "OwnerType": "Boss",
+   "Owner": "80010_MoonOracle",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 14,
+   "StartCooltime": 7,
+   "MaxActivateCount": 0,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_MoonOracle"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_MoonOracle_Name",
+   "DescKey": "PS_MoonOracle_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_Summon"
+  },
+  {
+   "Key": "PS_MagmaWolf",
+   "OwnerType": "Boss",
+   "Owner": "80011_MagmaWolf",
+   "Level": 1,
+   "TriggerType": "SelfHpBelow",
+   "TriggerValue": 5000,
+   "TriggerChance": 10000,
+   "Cooltime": 0,
+   "StartCooltime": 0,
+   "MaxActivateCount": 1,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_Elite_Rage_1",
+    "SE_Elite_Rage_2"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_MagmaWolf_Name",
+   "DescKey": "PS_MagmaWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Elite_Rage"
+  },
+  {
+   "Key": "PS_PlagueWolf",
+   "OwnerType": "Boss",
+   "Owner": "80012_PlagueWolf",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 11,
+   "StartCooltime": 6,
+   "MaxActivateCount": 0,
+   "TargetType": "NearSlot",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_PlagueWolf"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_PlagueWolf_Name",
+   "DescKey": "PS_PlagueWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_SlotBlock"
+  },
+  {
+   "Key": "PS_EclipseWolf",
+   "OwnerType": "Boss",
+   "Owner": "80013_EclipseWolf",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 12,
+   "StartCooltime": 5,
+   "MaxActivateCount": 0,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_EclipseWolf"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_EclipseWolf_Name",
+   "DescKey": "PS_EclipseWolf_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_Summon"
+  },
+  {
+   "Key": "PS_BlackHoodClockwork",
+   "OwnerType": "Boss",
+   "Owner": "80014_BlackHoodRider",
+   "Level": 1,
+   "TriggerType": "Periodic",
+   "TriggerValue": 0,
+   "TriggerChance": 10000,
+   "Cooltime": 14,
+   "StartCooltime": 5,
+   "MaxActivateCount": 0,
+   "TargetType": "Self",
+   "TargetCount": 1,
+   "ProjectileKey": "",
+   "EffectKeys": [
+    "SE_BlackHoodClockwork"
+   ],
+   "LinkedSkills": [],
+   "NameKey": "PS_BlackHoodClockwork_Name",
+   "DescKey": "PS_BlackHoodClockwork_Desc",
+   "IconPath": "_Atlas_Skill@PS_Boss_Summon"
+  }
+ ],
+ "SkillEffect": [
+  {
+   "Key": "SE_RimeWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Boss_Roar",
+   "BuffTime": 2,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_BriarWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_SlotBlock",
+   "BuffTime": 2,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EmberWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Boss_Roar",
+   "BuffTime": 1.5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_RedHoodRider",
+   "SkillEffectType": "Summon",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "70001_Wolf",
+   "SummonCount": 1
+  },
+  {
+   "Key": "SE_OakCrown",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_SlotBlock",
+   "BuffTime": 3,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_GlacierWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Boss_Roar",
+   "BuffTime": 3,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_StormMask",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_SlotBlock",
+   "BuffTime": 2.5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_SiegeWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_Boss_Roar",
+   "BuffTime": 4,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_MoonOracle",
+   "SkillEffectType": "Summon",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "70001_Wolf",
+   "SummonCount": 2
+  },
+  {
+   "Key": "SE_PlagueWolf",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_SlotBlock",
+   "BuffTime": 5,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EclipseWolf",
+   "SkillEffectType": "Summon",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "70001_Wolf",
+   "SummonCount": 3
+  },
+  {
+   "Key": "SE_BlackHoodClockwork",
+   "SkillEffectType": "Summon",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "70003_ArmorWolf",
+   "SummonCount": 2
+  }
+ ],
+ "WaveVariants": {
+  "WG_01_05_4": [
+   "71002_RimeWolf",
+   "71003_BriarWolf"
+  ],
+  "WG_02_05_4": [
+   "71004_CopperWolf",
+   "71005_DuskWolf"
+  ],
+  "WG_03_05_4": [
+   "71006_EmberWolf",
+   "71004_CopperWolf"
+  ],
+  "WG_03_15_4": [
+   "71003_BriarWolf",
+   "71005_DuskWolf"
+  ],
+  "WG_03_20_4": [
+   "71004_CopperWolf",
+   "71006_EmberWolf"
+  ],
+  "WG_03_25_4": [
+   "71005_DuskWolf",
+   "71002_RimeWolf"
+  ],
+  "WG_03_30_4": [
+   "71006_EmberWolf",
+   "71003_BriarWolf"
+  ],
+  "WG_02_10_1": [
+   "80005_FangFist",
+   "80006_OakCrown"
+  ],
+  "WG_02_15_1": [
+   "80007_GlacierWolf",
+   "80009_SiegeWolf"
+  ],
+  "WG_03_10_1": [
+   "80008_StormMask",
+   "80006_OakCrown"
+  ],
+  "WG_03_20_1": [
+   "80010_MoonOracle",
+   "80011_MagmaWolf"
+  ],
+  "WG_03_25_1": [
+   "80012_PlagueWolf",
+   "80013_EclipseWolf"
+  ]
+ },
+ "EncounterChanges": {
+  "StageDay": {
+   "SD_02_07": {
+    "WaveRuleKey": "WR_Boss"
+   },
+   "SD_03_07": {
+    "WaveRuleKey": "WR_Boss"
+   },
+   "SD_03_15": {
+    "WaveRuleKey": "WR_Boss"
+   },
+   "SD_03_25": {
+    "WaveRuleKey": "WR_Boss"
+   }
+  },
+  "WaveGroup": {
+   "WG_01_10_1": {
+    "UnitKey": "80004_RedHoodRider"
+   },
+   "WG_03_30_1": {
+    "UnitKey": "80013_EclipseWolf"
+   },
+   "WG_02_07_1": {
+    "UnitKey": "80005_FangFist",
+    "SpawnTime": 2,
+    "SpawnInterval": 0,
+    "SpawnCount": 1,
+    "HpMag": 7600,
+    "AtkMag": 8500,
+    "RushDist": 0
+   },
+   "WG_03_07_1": {
+    "UnitKey": "80006_OakCrown",
+    "SpawnTime": 2,
+    "SpawnInterval": 0,
+    "SpawnCount": 1,
+    "HpMag": 8000,
+    "AtkMag": 8600,
+    "RushDist": 0
+   },
+   "WG_03_15_1": {
+    "UnitKey": "80009_SiegeWolf",
+    "SpawnTime": 2,
+    "SpawnInterval": 0,
+    "SpawnCount": 1,
+    "HpMag": 8000,
+    "AtkMag": 8700,
+    "RushDist": 0
+   },
+   "WG_03_25_1": {
+    "UnitKey": "80003_ShadowWolfLord",
+    "SpawnTime": 2,
+    "SpawnInterval": 0,
+    "SpawnCount": 1,
+    "HpMag": 7800,
+    "AtkMag": 8500,
+    "RushDist": 0
+   }
+  }
+ }
+}

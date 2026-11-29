@@ -206,5 +206,7 @@ namespace WoollyDefense.Battle
         public MinionUnit Minion;       // 미니언별 인스턴스
         public Enemy Enemy;             // 적 스킬
         public bool HeroOwned;
+        /// <summary>위력 배율 — 램 고유 기술은 램 레벨 강화 단계만큼 (v0.8). 피해 · 회복 · 수리량에 곱한다.</summary>
+        public float Power = 1f;
     }
 }

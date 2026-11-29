@@ -677,7 +677,13 @@ namespace WoollyDefense.UI
 
         void OnMain()
         {
-            if (RC.CanNextDay) RC.NextDay();
+            if (!RC.CanNextDay) return;
+            if (!Outgame.P.NextDayCoachSeen)
+            {
+                Outgame.P.NextDayCoachSeen = true;
+                Outgame.Save();
+            }
+            RC.NextDay();
         }
 
         void RefreshButtons()
@@ -699,7 +705,7 @@ namespace WoollyDefense.UI
             _lastShopKey = null;
             if (RC.CanNextDay)
             {
-                _mainBtn.SetText("다음날");
+                _mainBtn.SetText(Outgame.P.NextDayCoachSeen ? "다음날" : "눌러서 다음날로");
                 _mainBtn.SetColors(Pal.Green, Pal.GreenDark);
                 _mainBtn.SetEnabled(true);
                 if (_pulseNextDay)

@@ -57,7 +57,7 @@ namespace WoollyDefense.Run
             if (!string.IsNullOrEmpty(c.SkillKey) && s.RunSkills.Contains(c.SkillKey)) { reason = "이미 가짐"; return false; }
             if (!string.IsNullOrEmpty(c.RequireHeroClass) && c.RequireHeroClass != s.HeroDef.UnitClass) { reason = ClassName(c.RequireHeroClass) + " 영웅 전용"; return false; }
             if (c.Category == "Summon" && DB.MinionTypeByTag.TryGetValue(c.TagTarget ?? "", out var mt) && !s.Loadout.UnlockedMinions.Contains(mt.MinionKey))
-            { reason = "아직 잠긴 미니언"; return false; }
+            { reason = "편성에 없는 램"; return false; }
 
             var missing = L(c.RequireChoices).Where(k => !Picked(s, k)).ToList();
             if (missing.Count > 0) { reason = "선행: " + string.Join(" + ", missing.Select(ChoiceName)); return false; }

@@ -55,6 +55,8 @@ namespace WoollyDefense.Run
         public bool GaveUp;
         public int SurvivedDays;
         public int Kills;
+        /// <summary>처치 지휘관 경험치 (v0.8).</summary>
+        public int KillExp;
         public int CoinEarned;
         /// <summary>미션용 — 이번 런에서 고른 선택지 수 · 3단계(완성) · 4단계(조합) 카드 수.</summary>
         public int ChoicesPicked, Tier3Picked, FusionPicked;
@@ -644,7 +646,7 @@ namespace WoollyDefense.Run
         {
             if (!DB.WaveGroups.TryGetValue(S.Today.WaveGroupKey, out var rows)) return null;
             foreach (var r in rows)
-                if (DB.Units.TryGetValue(r.UnitKey, out var u) && u.UnitType == "Boss")
+                if (DB.Units.TryGetValue(S.WaveUnitKey(r), out var u) && u.UnitType == "Boss")
                     return new BossInfo { UnitKey = u.Key, Name = DB.Text(u.NameKey, u.Key) };
             return null;
         }
@@ -661,6 +663,8 @@ namespace WoollyDefense.Run
             if (boss != null)
             {
                 Log.Add(LogStyle.Fail, LogBadge.Boss, $"{Josa.IGa(Rt.Threat(boss.Name))} 나타났습니다! 시간 안에 처치하세요.");
+                if (DB.Loc.TryGetValue(boss.UnitKey + "_ArrivalStory", out var arrival))
+                    Log.Add(LogStyle.Plain, LogBadge.Boss, arrival);
                 Flash?.Invoke("boss");
             }
             else if (S.TodayRule.WaveType == "Elite")
@@ -713,6 +717,8 @@ namespace WoollyDefense.Run
             {
                 case BattleOutcome.Cleared:
                     var clearCard = Log.Add(LogStyle.Normal, LogBadge.Clear, w.IsBossWave ? $"{Josa.EulReul(Rt.Threat(TodayBoss()?.Name ?? "보스"))} 쓰러뜨렸습니다!" : "늑대 무리를 막아냈습니다!");
+                    if (w.Boss != null && DB.Loc.TryGetValue(w.Boss.Def.Key + "_ClearStory", out var farewell))
+                        Log.Add(LogStyle.Plain, LogBadge.Boss, farewell);
                     if (w.BestMinionHitCount >= 2)
                         clearCard.Chip("blue", "Sword", $"{w.BestMinionName} · 한 공격으로 {w.BestMinionHitCount}마리 명중");
                     break;
@@ -847,6 +853,7 @@ namespace WoollyDefense.Run
                 GaveUp = gaveUp,
                 SurvivedDays = victory ? S.TotalDays : Mathf.Max(0, S.Day - 1),
                 Kills = S.Kills,
+                KillExp = S.KillExp,
                 CoinEarned = S.CoinEarned,
                 ChoicesPicked = S.ChoicePicks.Values.Sum(),
                 Tier3Picked = S.ChoicePicks.Where(kv => DB.Choices.TryGetValue(kv.Key, out var c) && c.Tier == 3).Sum(kv => kv.Value),
