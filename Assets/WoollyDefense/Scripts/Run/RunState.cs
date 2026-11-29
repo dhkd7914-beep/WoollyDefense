@@ -73,7 +73,7 @@ namespace WoollyDefense.Run
 
         /// <summary>램 고유 기술 위력 배율 — 강화 1단계당 GameRule LamSkillTierPower (기본 +10%).</summary>
         public float SkillPower(string tag) =>
-            tag != null && MinionSkillTier.TryGetValue(tag, out var t) && t > 0 ? 1f + t * DB.RuleInt("LamSkillTierPower", 2000) / 10000f : 1f;
+            tag != null && MinionSkillTier.TryGetValue(tag, out var t) && t > 0 ? 1f + t * DB.RuleInt("LamSkillTierPower", 1000) / 10000f : 1f;
     }
 
     /// <summary>한 판(런) 동안 유지되는 상태. 런이 끝나면 사라진다.</summary>
