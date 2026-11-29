@@ -101,6 +101,14 @@ namespace WoollyDefense.Meta
 
         // ------------------------------------------------------------------ 개발용 치트 (메뉴 → 개발용)
 
+        /// <summary>메뉴에 개발용 치트를 보일지 — 스토어용 빌드(WOOLLY_STORE 정의, AndroidSetup.BuildAab)에서는 숨긴다.
+        /// 에디터 · 테스트 APK · Windows QA 빌드에서는 보인다 (QA 봇이 쓴다).</summary>
+#if WOOLLY_STORE
+        public static bool LobbyDevCheats => false;
+#else
+        public static bool LobbyDevCheats => true;
+#endif
+
         public static void LobbyCheatGrant(string key, long amount)
         {
             Grant(key, amount);

@@ -1,0 +1,72 @@
+﻿# Google Play 업로드용 AAB 빌드 (업로드 키 서명 · 개발용 치트 제외 · 디버그 기호 포함 · versionCode 자동)
+#   실행:  powershell -ExecutionPolicy Bypass -File "D:\Project_1\WollyDefece\WollyDefence\Tools\스토어용_AAB_빌드.ps1"
+#
+# - 먼저 Tools\업로드키_만들기.ps1 로 업로드 키를 만들어 둘 것.
+# - Unity 에디터가 이 프로젝트를 열고 있어도 되도록, 확인용 복사본(_BatchVerify)에 최신 파일을 맞춘 뒤 거기서 빌드한다.
+# - 비밀번호는 이 창에서 묻고, 빌드하는 Unity 프로세스에만 환경 변수로 넘긴다 (파일 · 로그에 남기지 않음).
+# - 결과: Builds\Android\WoollyDefense_store_<versionCode>.aab  (빌드에 10~20분)
+
+$ErrorActionPreference = 'Stop'
+$project = Split-Path -Parent $PSScriptRoot
+$parent = Split-Path -Parent $project
+$mirror = Join-Path $parent '_BatchVerify'
+$keystore = Join-Path $parent '_Release\woollydefense-upload.jks'
+$unity = 'C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Unity.exe'
+$keytool = 'C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK\bin\keytool.exe'
+
+if (-not (Test-Path $keystore)) { throw "업로드 키가 없습니다: $keystore — 먼저 Tools\업로드키_만들기.ps1 을 실행하세요." }
+if (-not (Test-Path $unity)) { throw "Unity 6000.6.10f1 을 찾지 못했습니다: $unity" }
+
+$sec = Read-Host -AsSecureString "업로드 키 비밀번호"
+$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+try { $pass = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+if ([string]::IsNullOrEmpty($pass)) { throw "비밀번호가 비어 있습니다." }
+
+# 1) 확인용 복사본을 최신으로 (Assets · Tools 는 똑같이, ProjectSettings · Packages 는 바뀐 파일만 덮어씀)
+Write-Host "확인용 복사본을 최신으로 맞춥니다: $mirror" -ForegroundColor Cyan
+New-Item -ItemType Directory -Force $mirror | Out-Null
+foreach ($d in 'Assets', 'Tools') { robocopy (Join-Path $project $d) (Join-Path $mirror $d) /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null }
+foreach ($d in 'ProjectSettings', 'Packages') { robocopy (Join-Path $project $d) (Join-Path $mirror $d) /E /NFL /NDL /NJH /NJS /NP | Out-Null }
+
+# 2) 빌드
+$logDir = Join-Path $parent '_Release\build_logs'
+New-Item -ItemType Directory -Force $logDir | Out-Null
+$log = Join-Path $logDir ("store_aab_{0:yyyyMMdd_HHmm}.log" -f (Get-Date))
+Write-Host "스토어용 AAB 를 빌드합니다 (10~20분). 로그: $log" -ForegroundColor Cyan
+$env:WOOLLY_KEYSTORE = $keystore
+$env:WOOLLY_KEYSTORE_PASS = $pass
+$env:WOOLLY_REQUIRE_UPLOAD_KEY = '1'
+try {
+    $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList @(
+        '-batchmode', '-nographics', '-projectPath', "`"$mirror`"", '-buildTarget', 'Android',
+        '-executeMethod', 'WoollyDefense.EditorTools.AndroidSetup.BuildAab', '-logFile', "`"$log`"")
+} finally {
+    Remove-Item Env:WOOLLY_KEYSTORE_PASS -ErrorAction SilentlyContinue
+    Remove-Item Env:WOOLLY_REQUIRE_UPLOAD_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:WOOLLY_KEYSTORE -ErrorAction SilentlyContinue
+    $pass = $null
+}
+$result = Select-String -Path $log -Pattern '\[Android\] Build result:.*' | Select-Object -Last 1
+$errors = Select-String -Path $log -Pattern '\[Android\] 업로드 키|error CS|BuildFailedException|Keystore was tampered|password was incorrect' | Select-Object -First 5
+if ($p.ExitCode -ne 0 -or -not $result -or $result.Line -notmatch 'Succeeded') {
+    Write-Host "빌드 실패 (종료 코드 $($p.ExitCode))" -ForegroundColor Red
+    $errors | ForEach-Object { Write-Host "  $($_.Line.Trim())" }
+    Write-Host "자세한 내용: $log"
+    exit 1
+}
+
+# 3) 결과 복사 · 서명 확인
+$code = [regex]::Match($result.Line, 'versionCode (\d+)').Groups[1].Value
+$src = Join-Path $mirror 'Builds\Android\WoollyDefense.aab'
+$outDir = Join-Path $project 'Builds\Android'
+New-Item -ItemType Directory -Force $outDir | Out-Null
+$dst = Join-Path $outDir "WoollyDefense_store_$code.aab"
+Copy-Item $src $dst -Force
+$owner = (& $keytool -printcert -jarfile $dst 2>$null | Select-String 'CN=' | Select-Object -First 1).Line
+
+Write-Host ""
+Write-Host "완료" -ForegroundColor Green
+Write-Host "  AAB        : $dst  ($([math]::Round((Get-Item $dst).Length / 1MB, 1)) MB)"
+Write-Host "  versionCode: $code"
+Write-Host "  서명       : $owner"
+Write-Host "Play Console › 테스트 및 출시 › (내부 테스트 등) › 새 버전 만들기 에 이 파일을 올리세요."

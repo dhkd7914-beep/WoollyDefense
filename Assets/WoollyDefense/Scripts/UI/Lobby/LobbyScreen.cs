@@ -422,7 +422,7 @@ namespace WoollyDefense.UI
 
         public void OpenMenu()
         {
-            LobbyPopup.Show("메뉴", 300f, 540f, p =>
+            LobbyPopup.Show("메뉴", 300f, Outgame.LobbyDevCheats ? 540f : 278f, p =>
             {
                 // 설정 — 배경음 · 효과음 · 진동
                 SettingsRows.Build(p.Body, 30f, 240f, LK.Brown);
@@ -447,30 +447,33 @@ namespace WoollyDefense.UI
                     }));
                 reset.Rt.AtTop(0f, 154f, 200f, 44f);
 
-                // 개발용 치트 — 눈에 띄게 따로 묶는다
-                var dev = UIK.Panel(p.Body, Pal.Hex("ffe2c2"), Pal.OrangeDark, 10f, 2f, "Dev");
-                LK.Outer(dev).TopBand(210f, 250f, 12f, 12f);
-                var dt = LK.Txt(dev.transform, "개발용 치트 (테스트 전용)", 12, Pal.OrangeDark);
-                dt.rectTransform.TopBand(6f, 18f, 6f, 6f);
-
-                void Cheat(string label, int i, Action a)
+                // 개발용 치트 — 눈에 띄게 따로 묶는다 (스토어용 빌드에서는 숨김)
+                if (Outgame.LobbyDevCheats)
                 {
-                    var b = UIK.Button(dev.transform, label, Pal.Orange, Pal.OrangeDark, 12, () =>
-                    {
-                        a();
-                        GameRoot.I.Toast("[개발용] " + label);
-                    }, 9f);
-                    float bx = i % 2 == 0 ? -64f : 64f;
-                    b.Rt.AtTop(bx, 30f + (i / 2) * 42f, 120f, 36f);
-                }
+                    var dev = UIK.Panel(p.Body, Pal.Hex("ffe2c2"), Pal.OrangeDark, 10f, 2f, "Dev");
+                    LK.Outer(dev).TopBand(210f, 250f, 12f, 12f);
+                    var dt = LK.Txt(dev.transform, "개발용 치트 (테스트 전용)", 12, Pal.OrangeDark);
+                    dt.rectTransform.TopBand(6f, 18f, 6f, 6f);
 
-                Cheat("골드 +10,000", 0, () => Outgame.LobbyCheatGrant("Gold", 10000));
-                Cheat("보석 +1,000", 1, () => Outgame.LobbyCheatGrant("Gem", 1000));
-                Cheat("스태미나 +30", 2, () => Outgame.LobbyCheatGrant("Stamina", 30));
-                Cheat("각종 재료 지급", 3, Outgame.LobbyCheatMaterials);
-                Cheat("장비 지급", 4, Outgame.LobbyCheatEquips);
-                Cheat("계정 경험치 +100", 5, () => Outgame.LobbyCheatAccountExp(100));
-                Cheat("스테이지 전부 클리어", 6, Outgame.LobbyCheatClearStages);
+                    void Cheat(string label, int i, Action a)
+                    {
+                        var b = UIK.Button(dev.transform, label, Pal.Orange, Pal.OrangeDark, 12, () =>
+                        {
+                            a();
+                            GameRoot.I.Toast("[개발용] " + label);
+                        }, 9f);
+                        float bx = i % 2 == 0 ? -64f : 64f;
+                        b.Rt.AtTop(bx, 30f + (i / 2) * 42f, 120f, 36f);
+                    }
+
+                    Cheat("골드 +10,000", 0, () => Outgame.LobbyCheatGrant("Gold", 10000));
+                    Cheat("보석 +1,000", 1, () => Outgame.LobbyCheatGrant("Gem", 1000));
+                    Cheat("스태미나 +30", 2, () => Outgame.LobbyCheatGrant("Stamina", 30));
+                    Cheat("각종 재료 지급", 3, Outgame.LobbyCheatMaterials);
+                    Cheat("장비 지급", 4, Outgame.LobbyCheatEquips);
+                    Cheat("계정 경험치 +100", 5, () => Outgame.LobbyCheatAccountExp(100));
+                    Cheat("스테이지 전부 클리어", 6, Outgame.LobbyCheatClearStages);
+                }
 
                 var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 16, p.Close);
                 close.Rt.AtBottom(0f, 10f, 140f, 44f);

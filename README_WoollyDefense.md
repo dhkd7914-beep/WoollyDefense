@@ -10,7 +10,7 @@ Unity **6000.6.10f1 (2D URP)**, 세로 360 × 640 dp 기준.
 - 저장 데이터: `Application.persistentDataPath/woolly_profile.json` — 메뉴 **WoollyDefense › 저장 데이터 초기화** 로 삭제.
 - 런 이어 하기: 하루가 끝나 '다음날'을 기다릴 때마다 `woolly_run.json` 에 저장하고, 런이 끝나면 지웁니다. 앱을 다시 켜면 로비에서 **이어하기 / 포기하기**를 묻습니다 (전투 · 선택지 도중에 꺼졌으면 마지막으로 끝난 날 다음부터). 날마다 난수 시드를 고정해, 같은 날을 다시 해도 판정 · 이벤트가 같습니다.
 - 사운드 · 진동: `Resources/Audio/<이름>.wav` 를 이름으로 재생합니다 (임시 합성음 — `python Tools/make_audio.py`, 진짜 소리는 같은 이름으로 바꿔 넣기). 배경음 `Bgm_Lobby · Bgm_Battle · Bgm_Boss`. 설정(배경음 · 효과음 · 진동)은 로비 메뉴와 인게임 일시 정지에 있고 프로필에 저장됩니다. 누를 수 있는 버튼은 딸깍 + 짧은 진동 (비활성 버튼은 없음).
-- 로비 햄버거 메뉴에 개발용 치트(골드 · 보석 · 스태미나 · 재료 지급)가 있습니다.
+- 로비 햄버거 메뉴에 개발용 치트(골드 · 보석 · 스태미나 · 재료 지급)가 있습니다. 스토어용 AAB(`WOOLLY_STORE` 정의)에서는 숨깁니다 (`Outgame.LobbyDevCheats`).
 
 ## Android (모바일)
 - 빌드 대상은 **Android** 입니다. 이 PC 에서 처음 스크립트를 읽을 때 `Editor/AndroidSetup.cs` 가 한 번 설정을 적용하고 Android 로 전환합니다 (다시 하려면 메뉴 **WoollyDefense › Android › 설정 적용 · Android 로 전환**).
@@ -18,6 +18,10 @@ Unity **6000.6.10f1 (2D URP)**, 세로 360 × 640 dp 기준.
 - APK: 메뉴 **WoollyDefense › Android › APK 빌드** → `Builds/Android/WoollyDefense.apk` (디버그 키 서명, arm64, 목표 API 36). 배치: `-buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildApk` (첫 빌드 약 13분).
   필요한 모듈 **OpenJDK 17 · Android SDK & NDK Tools (NDK r27c · Build Tools 36 · Platforms 34/36/37 · CMake 3.22.1)** 은 2026-11-27 이 PC 에 설치함.
   Unity Hub 의 자동 설치가 Android SDK 약관 동의 단계에서 멈춰서, Hub 가 받아 둔 파일을 Hub 와 같은 위치(`Editor/Data/PlaybackEngines/AndroidPlayer`)에 풀어 넣었습니다. Hub 화면에는 이 모듈들이 '설치 안 됨'으로 보일 수 있으나 빌드에는 문제없습니다.
+- AAB (Google Play 업로드용): 메뉴 **WoollyDefense › Android › AAB 빌드** 또는 배치 `-executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildAab` → `Builds/Android/WoollyDefense.aab`.
+  개발용 치트 제외 · 네이티브 디버그 기호 포함 · versionCode 는 빌드 시각(yyDDDHHmm, `WOOLLY_VERSION_CODE` 로 직접 지정 가능) · 업로드 키가 있으면 그 키로 서명 (없으면 디버그 키 — Play 업로드 불가).
+  업로드 키는 저장소 밖 `../_Release/woollydefense-upload.jks` (`Tools/업로드키_만들기.ps1` 로 한 번 만듦), 스토어용 빌드는 `Tools/스토어용_AAB_빌드.ps1` (비밀번호를 묻고 `_BatchVerify` 에서 빌드).
+- 앱 아이콘: `Art/AppIcon` (기본 아이콘 + 적응형 배경 · 전경) — `ApplySettings` 가 비어 있는 아이콘 칸만 채움. 그림은 `python Tools/make_app_icon.py <폴더>`, 스토어 대표 이미지는 `Tools/make_store_feature.py`.
 - Android 뒤로 가기 버튼 = ESC 처리 (팝업 닫기 · 일시 정지).
 - 아래 QA 도구의 실행 파일은 PC(Windows) 빌드용입니다 (`WoollyEditorTools.BuildWindows`).
 

@@ -14,7 +14,7 @@ using WoollyDefense.UI;
 namespace WoollyDefense.View
 {
     /// <summary>
-    /// QA 봇 — 실행 인자 -qa [-shots 폴더] [-qascenario full|lite]
+    /// QA 봇 — 실행 인자 -qa [-shots 폴더] [-qascenario full|lite] [-shotscale 2 (스크린샷 배율, 스토어 이미지용)]
     /// 게임 로직을 직접 부르지 않고, 화면의 버튼을 '그 좌표에서 레이캐스트로 맨 위에 있는 대상'에 클릭 이벤트를 보내 플레이한다.
     /// 다른 UI 에 가려 눌리지 않는 버튼 · 못 찾은 버튼 · 예외 · 상태 이상은 [QA] 로그와 qa_report.txt 로 남긴다.
     /// </summary>
@@ -59,10 +59,12 @@ namespace WoollyDefense.View
             }
         }
 
+        static readonly int ShotScale = int.TryParse(Arg("-shotscale"), out var s) && s > 1 ? s : 1;
+
         void Shot(string name)
         {
             var p = Path.Combine(_dir, $"{_n++:00}_{name}.png");
-            ScreenCapture.CaptureScreenshot(p);
+            ScreenCapture.CaptureScreenshot(p, ShotScale);
             Log("shot " + name);
         }
 

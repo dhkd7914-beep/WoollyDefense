@@ -85,8 +85,36 @@ namespace WoollyDefense.EditorTools
             // UI 가 노치(카메라 구멍) 영역을 따로 피하지 않으므로 안전 영역 안에만 그린다
             PlayerSettings.Android.renderOutsideSafeArea = false;
             PlayerSettings.Android.startInFullscreen = true;
+            ApplyIcons();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Android] 설정 적용: {PlayerSettings.GetApplicationIdentifier(android)} · 세로 고정 · IL2CPP · ARM64 · 최소 API {(int)PlayerSettings.Android.minSdkVersion}");
+        }
+
+        const string IconDir = "Assets/WoollyDefense/Art/AppIcon/";
+
+        /// <summary>앱 아이콘 (Tools/make_app_icon.py 로 만든 그림) — 아직 아무도 정하지 않은 칸만 채운다.
+        /// 기본 아이콘 1장 + Android 적응형 아이콘(배경 · 전경 432px). Android 8.0(API 26) 이상은 모두 적응형 아이콘을 쓴다.</summary>
+        static void ApplyIcons()
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "AppIcon.png");
+            if (icon == null) { Debug.LogWarning("[Android] 앱 아이콘을 읽지 못했습니다: " + IconDir + "AppIcon.png — Unity 기본 아이콘으로 빌드됩니다."); return; }
+            var current = PlayerSettings.GetIcons(NamedBuildTarget.Unknown, IconKind.Any);
+            if (current == null || current.Length == 0 || current.All(t => t == null))
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+#if UNITY_ANDROID
+            var bg = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "AppIcon_Background.png");
+            var fg = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "AppIcon_Foreground.png");
+            if (bg == null || fg == null) { Debug.LogWarning("[Android] 적응형 아이콘 배경 · 전경을 읽지 못했습니다: " + IconDir); return; }
+            var kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
+            var adaptive = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+            if (adaptive.Length > 0 && adaptive.All(i => i.GetTexture(0) == null && i.GetTexture(1) == null))
+            {
+                foreach (var i in adaptive) i.SetTextures(bg, fg);   // 층 0 = 배경, 1 = 전경
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, adaptive);
+                Debug.Log("[Android] 앱 아이콘 적용: " + IconDir + " (기본 + 적응형)");
+            }
+            // 예전 · 둥근 아이콘 칸은 Unity 6 에서 쓰이지 않는다 (최소 API 26 = 모든 기기가 적응형 아이콘을 씀)
+#endif
         }
 
         /// <summary>Unity 기본 경로(PlaybackEngines/AndroidPlayer) 에 없는 빌드 도구 이름.</summary>
@@ -106,17 +134,59 @@ namespace WoollyDefense.EditorTools
         /// <summary>Builds/Android/WoollyDefense.apk (디버그 키 서명). 배치: -buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildApk</summary>
         public static void BuildApk() => Build(false);
 
-        /// <summary>Builds/Android/WoollyDefense.aab (Google Play 업로드용 묶음).
-        /// Player Settings › Publishing Settings 에 업로드 키스토어를 지정하지 않았으면 디버그 키로 서명되어 Play Console 에는 올릴 수 없다.
-        /// 배치: -buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildAab</summary>
+        /// <summary>Builds/Android/WoollyDefense.aab — Google Play 업로드용 스토어 빌드.
+        ///  · 개발용 치트를 뺀다 (WOOLLY_STORE 정의)
+        ///  · 네이티브 디버그 기호(심볼 테이블)를 AAB 안에 넣는다 (Play Console 충돌 보고서 해석용)
+        ///  · versionCode 를 빌드 시각으로 올린다 (yyDDDHHmm, 예: 263331830) — 환경 변수 WOOLLY_VERSION_CODE 로 직접 줄 수도 있다
+        ///  · 업로드 키(KeystorePath)가 있으면 그 키로 서명한다. 비밀번호는 환경 변수 WOOLLY_KEYSTORE_PASS,
+        ///    에디터에서는 Player Settings › Publishing Settings 에 입력해 둔 값. 키가 없으면 디버그 키로 서명(Play 업로드 불가) —
+        ///    WOOLLY_REQUIRE_UPLOAD_KEY=1 이면 그때는 빌드하지 않는다.
+        /// 배치: -buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildAab
+        /// (Tools/스토어용_AAB_빌드.ps1 이 비밀번호를 묻고 이 명령을 부른다)</summary>
         public static void BuildAab() => Build(true);
+
+        /// <summary>업로드 키 — 저장소 밖(프로젝트 상위 폴더의 _Release). 환경 변수 WOOLLY_KEYSTORE 로 바꿀 수 있다.</summary>
+        public static string KeystorePath
+        {
+            get
+            {
+                var env = Environment.GetEnvironmentVariable("WOOLLY_KEYSTORE");
+                return !string.IsNullOrEmpty(env) ? env
+                    : Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "_Release", "woollydefense-upload.jks"));
+            }
+        }
+        public const string KeyAlias = "upload";
 
         static void Build(bool appBundle)
         {
             ApplySettings();
             if (!File.Exists(WoollyEditorTools.ScenePath)) WoollyEditorTools.CreateMainScene();
-            if (appBundle && !PlayerSettings.Android.useCustomKeystore)
-                Debug.LogWarning("[Android] 업로드 키스토어가 지정되지 않아 디버그 키로 서명합니다 — 이 AAB 는 테스트용이며 Play Console 에는 올릴 수 없습니다.");
+
+            // 빌드 동안만 바꾸고 끝나면 되돌리는 설정 (ProjectSettings 에 비밀번호 · 키 경로 · 빌드 번호가 남지 않게)
+            var a = PlayerSettings.Android.useCustomKeystore;
+            var ks = PlayerSettings.Android.keystoreName;
+            var kp = PlayerSettings.Android.keystorePass;
+            var al = PlayerSettings.Android.keyaliasName;
+            var ap = PlayerSettings.Android.keyaliasPass;
+            var vc = PlayerSettings.Android.bundleVersionCode;
+#if UNITY_ANDROID
+            var symLevel = UnityEditor.Android.UserBuildSettings.DebugSymbols.level;
+            var symFormat = UnityEditor.Android.UserBuildSettings.DebugSymbols.format;
+#endif
+            bool signed = false;
+            if (appBundle)
+            {
+                if (!PrepareUploadKey(out signed)) { Finish(false); return; }
+                var vcEnv = Environment.GetEnvironmentVariable("WOOLLY_VERSION_CODE");
+                var now = DateTime.Now;
+                PlayerSettings.Android.bundleVersionCode = int.TryParse(vcEnv, out var v) && v > 0 ? v
+                    : int.Parse($"{now:yy}{now.DayOfYear:000}{now:HHmm}");
+#if UNITY_ANDROID
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.SymbolTable;
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.format = Unity.Android.Types.DebugSymbolFormat.IncludeInBundle;
+#endif
+            }
+
             var outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android"));
             Directory.CreateDirectory(outDir);
             var opts = new BuildPlayerOptions
@@ -126,14 +196,74 @@ namespace WoollyDefense.EditorTools
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
                 options = BuildOptions.None,
+                extraScriptingDefines = appBundle ? new[] { "WOOLLY_STORE" } : null,
             };
             UnityEditor.Build.Reporting.BuildReport report;
+            int builtCode = PlayerSettings.Android.bundleVersionCode;
             EditorUserBuildSettings.buildAppBundle = appBundle;
             try { report = BuildPipeline.BuildPlayer(opts); }
-            finally { EditorUserBuildSettings.buildAppBundle = false; }   // 빌드 설정 창의 기본값(APK)은 그대로 둔다
+            finally
+            {
+                EditorUserBuildSettings.buildAppBundle = false;   // 빌드 설정 창의 기본값(APK)은 그대로 둔다
+                PlayerSettings.Android.useCustomKeystore = a;
+                PlayerSettings.Android.keystoreName = ks;
+                PlayerSettings.Android.keystorePass = kp;
+                PlayerSettings.Android.keyaliasName = al;
+                PlayerSettings.Android.keyaliasPass = ap;
+                PlayerSettings.Android.bundleVersionCode = vc;
+#if UNITY_ANDROID
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.level = symLevel;
+                UnityEditor.Android.UserBuildSettings.DebugSymbols.format = symFormat;
+#endif
+            }
+            bool ok = report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
             Debug.Log("[Android] Build result: " + report.summary.result + " → " + opts.locationPathName +
-                      $" (versionName {PlayerSettings.bundleVersion} · versionCode {PlayerSettings.Android.bundleVersionCode})");
-            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+                      $" (versionName {PlayerSettings.bundleVersion} · versionCode {builtCode}" +
+                      (appBundle ? (signed ? " · 업로드 키 서명 · 스토어용" : " · 디버그 키 서명 · Play 업로드 불가") : "") + ")");
+            Finish(ok);
+        }
+
+        /// <summary>업로드 키로 서명할 준비. 키가 없으면 디버그 서명으로 진행(false 반환은 빌드 중단).</summary>
+        static bool PrepareUploadKey(out bool signed)
+        {
+            signed = false;
+            var path = KeystorePath;
+            bool require = Environment.GetEnvironmentVariable("WOOLLY_REQUIRE_UPLOAD_KEY") == "1";
+            if (!File.Exists(path) && PlayerSettings.Android.useCustomKeystore && File.Exists(PlayerSettings.Android.keystoreName))
+            {
+                // Publishing Settings 에 직접 고른 다른 키스토어가 있으면 그대로 쓴다
+                Debug.Log("[Android] Publishing Settings 의 키스토어로 서명합니다: " + PlayerSettings.Android.keystoreName);
+                signed = true;
+                return true;
+            }
+            if (!File.Exists(path))
+            {
+                if (require) { Debug.LogError("[Android] 업로드 키가 없습니다: " + path + " — Tools/업로드키_만들기.ps1 로 먼저 만드세요."); return false; }
+                Debug.LogWarning("[Android] 업로드 키가 없어 디버그 키로 서명합니다 (" + path + ") — 이 AAB 는 테스트용이며 Play Console 에는 올릴 수 없습니다.");
+                return true;
+            }
+            var pass = Environment.GetEnvironmentVariable("WOOLLY_KEYSTORE_PASS");
+            if (string.IsNullOrEmpty(pass) && !Application.isBatchMode && PlayerSettings.Android.useCustomKeystore)
+                pass = PlayerSettings.Android.keystorePass;   // 에디터 Publishing Settings 에 입력해 둔 값
+            if (string.IsNullOrEmpty(pass))
+            {
+                Debug.LogError("[Android] 업로드 키 비밀번호가 없습니다 — Tools/스토어용_AAB_빌드.ps1 로 빌드하거나, 에디터 Player Settings › Publishing Settings 에서 " +
+                               "Custom Keystore 로 " + path + " 를 고르고 비밀번호를 넣은 뒤 다시 빌드하세요.");
+                return false;
+            }
+            var keyPass = Environment.GetEnvironmentVariable("WOOLLY_KEY_PASS");
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = path;
+            PlayerSettings.Android.keystorePass = pass;
+            PlayerSettings.Android.keyaliasName = KeyAlias;
+            PlayerSettings.Android.keyaliasPass = string.IsNullOrEmpty(keyPass) ? pass : keyPass;   // PKCS12 키스토어는 두 비밀번호가 같다
+            signed = true;
+            return true;
+        }
+
+        static void Finish(bool ok)
+        {
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 
         /// <summary>배치 확인용: 설정만 적용하고 종료.</summary>
