@@ -1,0 +1,4 @@
+interface:
+  display_name: "WollyDefense 캐릭터 아트"
+  short_description: "WollyDefense 캐릭터 원화·도트·전투 모션 재현과 신규 제작"
+  default_prompt: "$wollydefense-character-art 기준으로 기존 캐릭터를 재출력하고 신규 캐릭터를 같은 화풍으로 제작해줘."
