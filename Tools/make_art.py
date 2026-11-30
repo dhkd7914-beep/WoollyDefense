@@ -276,13 +276,33 @@ def i_arrow_down(d, s):
     poly(d, [(40, 10), (88, 10), (88, 60), (114, 60), (64, 116), (14, 60), (40, 60)], (240, 70, 70), width=8)
 
 
+def i_wheel(d, s):
+    # 행운의 돌림판 (v0.9 로비 버튼) — 8칸 원판 + 가운데 축 + 위 바늘
+    cx, cy, r = 64, 70, 50
+    cols = [(246, 214, 120), (226, 104, 88), (250, 238, 210), (112, 168, 212)]
+    box = [S(cx - r), S(cy - r), S(cx + r), S(cy + r)]
+    for i in range(8):
+        a0 = -90 - 22.5 + i * 45
+        d.pieslice(box, a0, a0 + 45, fill=cols[i % 4], outline=OUT, width=S(3))
+    d.ellipse(box, outline=OUT, width=S(7))
+    ellipse(d, cx, cy, 11, 11, (250, 220, 120), width=6)
+    poly(d, [(48, 6), (80, 6), (64, 32)], (226, 74, 66), width=6)
+
+
+def i_wheel_pin(d, s):
+    # 돌림판 바늘 (아래를 가리킴)
+    poly(d, [(24, 14), (104, 14), (64, 118)], (226, 74, 66), width=8)
+    ellipse(d, 64, 40, 14, 14, (255, 236, 200), width=6)
+
+
 def icons():
     for n, f in [('Heart', i_heart), ('Coin', i_coin), ('Sword', i_sword), ('Gem', i_gem), ('Bolt', i_bolt),
                  ('Skull', i_skull), ('Star', i_star), ('Gear', i_gear), ('Lock', i_lock), ('Chest', i_chest),
                  ('Plus', i_plus), ('Shop', i_shop), ('Battle', i_battle), ('Scroll', i_scroll), ('Key', i_key),
                  ('Card', i_card), ('Play', i_play), ('Refresh', i_refresh), ('Check', i_check), ('Close', i_close),
                  ('Shield', i_shield), ('Hammer', i_hammer), ('Clover', i_clover), ('Fence', i_fence),
-                 ('Hourglass', i_hourglass), ('Menu', i_menu), ('Speed', i_speed), ('ArrowDown', i_arrow_down)]:
+                 ('Hourglass', i_hourglass), ('Menu', i_menu), ('Speed', i_speed), ('ArrowDown', i_arrow_down),
+                 ('Wheel', i_wheel), ('WheelPin', i_wheel_pin)]:
         if n not in {"Coin", "Gem", "Heart", "Star", "Sword", "Shield", "Chest", "Scroll"}:
             icon(n, f)
     print('icons ok')

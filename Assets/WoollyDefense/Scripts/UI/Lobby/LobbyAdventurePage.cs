@@ -89,6 +89,8 @@ namespace WoollyDefense.UI
             var ml = LK.Txt(mission.Rt, "미션", 10, Color.white, TextAnchor.MiddleCenter, true);
             ml.rectTransform.BottomBand(2f, 15f);
             if (Outgame.AnyMissionClaimable()) LK.Dot(mission.Rt, -3f, -3f);
+            // 행운의 돌림판 (v0.9) — 미션 아래, 무료 회전이 남으면 빨간 점
+            LobbyWheelPopup.LobbyButton(col)?.At(6f, 103f, 44f, 48f);
 
             // 영웅 + 미니언
             var sceneCol = LK.Column(scene);

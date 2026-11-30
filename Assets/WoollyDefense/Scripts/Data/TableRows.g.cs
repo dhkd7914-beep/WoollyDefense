@@ -465,6 +465,34 @@ namespace WoollyDefense.Data
     [Serializable] public class MissionTable { public MissionRow[] rows; }
 
     [Serializable]
+    public class LuckyWheelRow
+    {
+        public string Key;
+        public string WheelKey;
+        public int Slot;
+        public string RewardType;
+        public string RewardKey;
+        public int RewardValue;
+        public int Weight;
+        public bool IsJackpot;
+    }
+
+    [Serializable] public class LuckyWheelTable { public LuckyWheelRow[] rows; }
+
+    [Serializable]
+    public class LuckyWheelBonusRow
+    {
+        public string Key;
+        public string WheelKey;
+        public int SpinCount;
+        public string RewardType;
+        public string RewardKey;
+        public int RewardValue;
+    }
+
+    [Serializable] public class LuckyWheelBonusTable { public LuckyWheelBonusRow[] rows; }
+
+    [Serializable]
     public class PassiveSkillRow
     {
         public string Key;
@@ -816,6 +844,8 @@ namespace WoollyDefense.Data
         public ShopProductRow[] ShopProduct;
         public AdPlacementRow[] AdPlacement;
         public MissionRow[] Mission;
+        public LuckyWheelRow[] LuckyWheel;
+        public LuckyWheelBonusRow[] LuckyWheelBonus;
         public PassiveSkillRow[] PassiveSkill;
         public SkillEffectRow[] SkillEffect;
         public BuffEffectRow[] BuffEffect;
@@ -870,6 +900,8 @@ namespace WoollyDefense.Data
             ShopProduct = UnityEngine.JsonUtility.FromJson<ShopProductTable>(read("ShopProduct")).rows ?? new ShopProductRow[0];
             AdPlacement = UnityEngine.JsonUtility.FromJson<AdPlacementTable>(read("AdPlacement")).rows ?? new AdPlacementRow[0];
             Mission = UnityEngine.JsonUtility.FromJson<MissionTable>(read("Mission")).rows ?? new MissionRow[0];
+            LuckyWheel = UnityEngine.JsonUtility.FromJson<LuckyWheelTable>(read("LuckyWheel")).rows ?? new LuckyWheelRow[0];
+            LuckyWheelBonus = UnityEngine.JsonUtility.FromJson<LuckyWheelBonusTable>(read("LuckyWheelBonus")).rows ?? new LuckyWheelBonusRow[0];
             PassiveSkill = UnityEngine.JsonUtility.FromJson<PassiveSkillTable>(read("PassiveSkill")).rows ?? new PassiveSkillRow[0];
             SkillEffect = UnityEngine.JsonUtility.FromJson<SkillEffectTable>(read("SkillEffect")).rows ?? new SkillEffectRow[0];
             BuffEffect = UnityEngine.JsonUtility.FromJson<BuffEffectTable>(read("BuffEffect")).rows ?? new BuffEffectRow[0];

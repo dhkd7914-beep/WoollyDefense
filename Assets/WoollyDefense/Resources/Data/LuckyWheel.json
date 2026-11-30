@@ -1,0 +1,84 @@
+{
+ "rows": [
+  {
+   "Key": "LW_Daily_01",
+   "WheelKey": "LW_Daily",
+   "Slot": 1,
+   "RewardType": "Fund",
+   "RewardKey": "Gem",
+   "RewardValue": 150,
+   "Weight": 200,
+   "IsJackpot": true
+  },
+  {
+   "Key": "LW_Daily_02",
+   "WheelKey": "LW_Daily",
+   "Slot": 2,
+   "RewardType": "Fund",
+   "RewardKey": "Gold",
+   "RewardValue": 500,
+   "Weight": 2200,
+   "IsJackpot": false
+  },
+  {
+   "Key": "LW_Daily_03",
+   "WheelKey": "LW_Daily",
+   "Slot": 3,
+   "RewardType": "Fund",
+   "RewardKey": "Gem",
+   "RewardValue": 10,
+   "Weight": 2000,
+   "IsJackpot": false
+  },
+  {
+   "Key": "LW_Daily_04",
+   "WheelKey": "LW_Daily",
+   "Slot": 4,
+   "RewardType": "Item",
+   "RewardKey": "HeroScroll",
+   "RewardValue": 3,
+   "Weight": 1400,
+   "IsJackpot": false
+  },
+  {
+   "Key": "LW_Daily_05",
+   "WheelKey": "LW_Daily",
+   "Slot": 5,
+   "RewardType": "Item",
+   "RewardKey": "ChestKey_Normal",
+   "RewardValue": 1,
+   "Weight": 700,
+   "IsJackpot": false
+  },
+  {
+   "Key": "LW_Daily_06",
+   "WheelKey": "LW_Daily",
+   "Slot": 6,
+   "RewardType": "Fund",
+   "RewardKey": "Gold",
+   "RewardValue": 1500,
+   "Weight": 1300,
+   "IsJackpot": false
+  },
+  {
+   "Key": "LW_Daily_07",
+   "WheelKey": "LW_Daily",
+   "Slot": 7,
+   "RewardType": "Fund",
+   "RewardKey": "Gem",
+   "RewardValue": 30,
+   "Weight": 1000,
+   "IsJackpot": false
+  },
+  {
+   "Key": "LW_Daily_08",
+   "WheelKey": "LW_Daily",
+   "Slot": 8,
+   "RewardType": "Fund",
+   "RewardKey": "Stamina",
+   "RewardValue": 5,
+   "Weight": 1200,
+   "IsJackpot": false
+  }
+ ]
+}

@@ -65,6 +65,8 @@ namespace WoollyDefense.Meta
             Normalize();
             UpdateStamina();
             CheckDaily();
+            // 돌림판이 멈추기 전에 꺼졌으면 그때 뽑힌 보상을 지금 준다
+            if (LuckyWheel.ClaimPending()) Save();
         }
 
         public static void UseProfile(PlayerProfile p) { DB.Load(); P = p; Normalize(); }

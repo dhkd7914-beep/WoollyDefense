@@ -1,0 +1,20 @@
+{
+ "rows": [
+  {
+   "Key": "LWB_Daily_3",
+   "WheelKey": "LW_Daily",
+   "SpinCount": 3,
+   "RewardType": "Fund",
+   "RewardKey": "Gold",
+   "RewardValue": 1000
+  },
+  {
+   "Key": "LWB_Daily_6",
+   "WheelKey": "LW_Daily",
+   "SpinCount": 6,
+   "RewardType": "Fund",
+   "RewardKey": "Gem",
+   "RewardValue": 20
+  }
+ ]
+}

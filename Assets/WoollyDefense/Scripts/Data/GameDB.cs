@@ -79,6 +79,10 @@ namespace WoollyDefense.Data
         public static List<ShopProductRow> ShopProducts;
         public static Dictionary<string, AdPlacementRow> AdPlacements;
         public static List<MissionRow> Missions;
+        /// <summary>행운의 돌림판 (v0.9 · Shop.xlsx LuckyWheel) — WheelKey → 칸 (Slot 순, 1 = 12시부터 시계 방향).</summary>
+        public static Dictionary<string, List<LuckyWheelRow>> LuckyWheels;
+        /// <summary>돌림판 하루 누적 회전 보상 — WheelKey → SpinCount 순.</summary>
+        public static Dictionary<string, List<LuckyWheelBonusRow>> LuckyWheelBonuses;
 
         public static Dictionary<string, string> Loc;
 
@@ -197,6 +201,8 @@ namespace WoollyDefense.Data
             ShopProducts = t.ShopProduct.OrderBy(r => r.Order).ToList();
             AdPlacements = t.AdPlacement.ToDictionary(r => r.Key);
             Missions = t.Mission.ToList();
+            LuckyWheels = t.LuckyWheel.GroupBy(r => r.WheelKey).ToDictionary(g => g.Key, g => g.OrderBy(r => r.Slot).ToList());
+            LuckyWheelBonuses = t.LuckyWheelBonus.GroupBy(r => r.WheelKey).ToDictionary(g => g.Key, g => g.OrderBy(r => r.SpinCount).ToList());
 
             Loc = new Dictionary<string, string>();
             foreach (var l in t.Localization) Loc[l.Key] = l.Ko;

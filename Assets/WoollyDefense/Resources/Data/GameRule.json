@@ -286,6 +286,13 @@
    "IntValue": 0,
    "FloatValue": 8.0,
    "StrValue": ""
+  },
+  {
+   "Key": "LuckyWheelFreePerDay",
+   "Category": "Outgame",
+   "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
   }
  ]
 }

@@ -71,6 +71,16 @@
    "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
   },
   {
+   "Key": "AD_Wheel",
+   "AdType": "Rewarded",
+   "DailyLimit": 5,
+   "CooldownSec": 0,
+   "ShowInLobby": false,
+   "ShowInBattle": false,
+   "AdUnitAndroid": "ca-app-pub-3940256099942544/5224354917",
+   "AdUnitIos": "ca-app-pub-3940256099942544/1712485313"
+  },
+  {
    "Key": "BN_Top",
    "AdType": "Banner",
    "DailyLimit": 0,
