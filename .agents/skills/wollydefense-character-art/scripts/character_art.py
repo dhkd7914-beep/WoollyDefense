@@ -130,6 +130,7 @@ def bake(args, archive, manifest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, help="Unity project containing Assets and Tools")
+    parser.add_argument("--revision", choices=("original", "pixel"), help="current original-ink style or legacy pixel revision")
     parser.add_argument("--pack", type=Path, help="explicit character-art-v1.zip location")
     actions = parser.add_subparsers(dest="action", required=True)
     for name in ("export", "verify"):
@@ -144,6 +145,21 @@ def main():
     p.add_argument("--master", type=Path, help="transparent equal-width pose sheet")
     p.add_argument("--new-key", help="output unit key for a new character")
     args = parser.parse_args()
+    if args.revision == "original" and args.pack:
+        parser.error("--pack selects a legacy pixel archive.")
+    if args.revision != "pixel" and not args.pack:
+        tool = project_root(args.project) / "Tools/CharacterArt/original_motion.py"
+        command = [sys.executable, str(tool), args.action]
+        for option in ("out", "template", "master", "new_key"):
+            value = getattr(args, option, None)
+            if value is not None:
+                command.extend(("--" + option.replace("_", "-"), str(value)))
+        for unit in getattr(args, "unit", None) or []:
+            command.extend(("--unit", unit))
+        if getattr(args, "masters", False):
+            command.append("--masters")
+        subprocess.run(command, check=True)
+        return
     root = (args.project or Path.cwd()).resolve() if args.pack else project_root(args.project)
     if args.pack and args.action=="verify" and not args.out:
         root=project_root(args.project)

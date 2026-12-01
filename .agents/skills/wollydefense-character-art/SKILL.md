@@ -1,6 +1,6 @@
 ---
 name: wollydefense-character-art
-description: WoollyDefense(WollyDefense)의 미니언, 챔피언, 일반 늑대·엘리트·보스 원화와 Unity 도트 리소스를 제작·수정·재출력한다. 기존 캐릭터의 외형 또는 PNG를 그대로 재현하거나, 신규 유닛을 같은 화풍으로 추가하거나, 전투·도감·캠프 모션을 일치시킬 때 사용한다.
+description: WoollyDefense(WollyDefense)의 미니언, 챔피언, 일반 늑대·엘리트·보스 원화와 Unity 전투·캠프 모션를 제작·수정·재출력한다. 기존 캐릭터의 외형 또는 PNG를 그대로 재현하거나, 신규 유닛을 같은 화풍으로 추가하거나, 원화풍의 절제된 대기·공격·복귀 자세를 만들 때 사용한다.
 ---
 
 # WollyDefense 캐릭터 아트
@@ -9,7 +9,7 @@ description: WoollyDefense(WollyDefense)의 미니언, 챔피언, 일반 늑대�
 
 ## 기존 캐릭터 재현
 
-1. 프로젝트의 `Tools/CharacterArt/character-art-v1.zip`을 원본으로 사용한다. v1에는 캐릭터별 투명 원화 50장, 전투·도감·캠프 PNG 106개, 동작 기준점과 SHA-256 목록이 들어 있다.
+1. 현재 기본 버전은 원화풍이다. `Tools/CharacterArt/character-art-v1.zip`의 투명 원화 50장, `original-pose-pins.txt`의 대기·타격 기준점, `OriginalMotionBake.cs`의 모션과 `original-motion-sha256.json`의 출력 검증값을 함께 사용한다.
 2. 현재 프로젝트와 기준본이 일치하는지 먼저 확인한다. 숫자 ID나 전체 키로 특정 유닛을 지정할 수 있다.
 
     ```text
@@ -24,7 +24,7 @@ description: WoollyDefense(WollyDefense)의 미니언, 챔피언, 일반 늑대�
     python "<tool>" --project "<project>" verify --out "<work>"
     ```
 
-4. 사용자가 프로젝트 적용을 요청하면 선택한 PNG를 `Assets/WoollyDefense/Resources/Sprites`에 반영하고 같은 범위로 `verify`를 실행한다. 지정한 유닛 외의 변경과 기존 `.meta`를 보존한다. 기준본을 가진 다른 위치에서는 `--pack "<archive>"`를 서브커맨드 앞에 붙인다.
+4. 사용자가 프로젝트 적용을 요청하면 선택한 PNG를 `Assets/WoollyDefense/Resources/Sprites`에 반영하고 같은 범위로 `verify`를 실행한다. 지정한 유닛 외의 변경과 기존 `.meta`를 보존한다. 구버전 도트가 필요할 때만 서브커맨드 앞에 `--revision pixel`을 붙여 별도 폴더에 출력한다.
 
 ## 수정 또는 신규 유닛
 
@@ -36,5 +36,5 @@ description: WoollyDefense(WollyDefense)의 미니언, 챔피언, 일반 늑대�
     python "<tool>" --project "<project>" bake --template 10102 --master "<archer-master.png>" --new-key 10105_NewArcher --out "<work>"
     ```
 
-4. 신규 원화의 프로젝트 반영 전에 [아트 기준](references/art-direction.md)의 프레임 표로 행 순서, 투명 경계, 발바닥 높이, 1배율 장비 판독성을 확인한다. 기존 키의 재현에는 v1 검증값을 사용한다. 의도적으로 변경한 신규 아트는 그 버전의 원화, 결과 PNG, 검증값을 새 리비전으로 보존한다.
+4. 신규 원화의 프로젝트 반영 전에 [아트 기준](references/art-direction.md)의 프레임 표로 행 순서, 투명 경계, 발바닥 높이, 1배율 장비 판독성을 확인한다. 신규 원화는 대기·타격 자세별 얼굴, 손잡이, 무기 끝과 지지발 좌표를 조정한다. 활이나 투척 무기는 발사 뒤 시위와 빈손까지 검수한다. 기존 키의 재현에는 원화풍 검증값을 사용한다. 의도적으로 변경한 신규 아트는 그 버전의 원화, 결과 PNG, 검증값을 새 리비전으로 보존한다.
 5. 검수 결과에 실제로 확인한 유닛·화면·프레임 수와 사용 환경을 적는다.
