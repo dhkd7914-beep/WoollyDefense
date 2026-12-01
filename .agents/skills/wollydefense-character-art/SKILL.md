@@ -9,7 +9,7 @@ description: WoollyDefense(WollyDefense)의 미니언, 챔피언, 일반 늑대�
 
 ## 기존 캐릭터 재현
 
-1. 현재 기본 버전은 원화풍이다. `Tools/CharacterArt/character-art-v1.zip`의 투명 원화 50장, `original-pose-pins.txt`의 대기·타격 기준점, `OriginalMotionBake.cs`의 모션과 `original-motion-sha256.json`의 출력 검증값을 함께 사용한다.
+1. 현재 기본 버전은 원화풍이다. `Tools/CharacterArt/character-art-v1.zip`에 담긴 원화 중 일반 늑대 3종은 `Tools/CharacterArt/WolfMasters`의 확정 원화를 우선한다. `original-pose-pins.txt`의 대기·타격 기준점, `OriginalMotionBake.cs` 및 `WolfStride.cs`의 모션, `original-motion-sha256.json`의 출력 검증값을 함께 사용한다. `export --masters`로 현재 기준의 원화를 꺼낼 수 있다.
 2. 현재 프로젝트와 기준본이 일치하는지 먼저 확인한다. 숫자 ID나 전체 키로 특정 유닛을 지정할 수 있다.
 
     ```text

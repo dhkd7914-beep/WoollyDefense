@@ -40,10 +40,14 @@ def main():
             (TOOLS / "original-pose-pins.txt").read_text().splitlines() if line.strip() and not line.startswith("#")}
     hashes_path = TOOLS / "original-motion-sha256.json"
     hashes = json.loads(hashes_path.read_text()) if hashes_path.exists() else {}
+    wolf_directory = TOOLS / "WolfMasters"
+    wolves = json.loads((wolf_directory / "masters.json").read_text())
     out = (args.out or SPRITES).resolve()
     with zipfile.ZipFile(TOOLS / "character-art-v1.zip") as archive:
         manifest = json.loads(archive.read("manifest.json"))
         roster = manifest["templates"]
+        master_hashes = dict(manifest["masters"])
+        master_hashes.update({key: record["sha256"] for key, record in wolves.items()})
         requested = [args.template] if args.template else args.unit or list(roster)
         units = []
         for name in requested:
@@ -58,12 +62,17 @@ def main():
                 for key in units:
                     for part in ("KeyArt/" + key + ".png", *("Template/" + key + "/" + f
                                for f in ("UnitMotion.txt", "Units.txt", "poses.txt"))):
-                        data = archive.read(part)
+                        if key in wolves and part.startswith("KeyArt/"):
+                            data = (wolf_directory / (key + ".png")).read_bytes()
+                        elif key in wolves and part.endswith("/poses.txt"):
+                            data = "".join(f"{w},{h}\n" for w, h in wolves[key]["poses"]).encode("ascii")
+                        else:
+                            data = archive.read(part)
                         path = work / part
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_bytes(data)
                         if part.startswith("KeyArt/"):
-                            if digest(data) != manifest["masters"][key]:
+                            if digest(data) != master_hashes[key]:
                                 raise ValueError("Drawing checksum mismatch: " + key)
                             if args.masters:
                                 (out / "KeyArt").mkdir(parents=True, exist_ok=True)
@@ -81,7 +90,7 @@ def main():
                         source = work / "KeyArt" / (key + ".png")
                         drawing = args.master.read_bytes() if args.master else source.read_bytes()
                         (work / "KeyArt" / (target + ".png")).write_bytes(drawing)
-                        edited = digest(drawing) != manifest["masters"][key]
+                        edited = digest(drawing) != master_hashes[key]
                         subprocess.run([exe, target, family, work, out, roster[key], *coords,
                                         *(["edited"] if edited else [])], check=True)
                     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
