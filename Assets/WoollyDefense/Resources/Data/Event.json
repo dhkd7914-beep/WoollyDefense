@@ -200,6 +200,86 @@
     "RE_StarUp_1"
    ],
    "LogTextKey": "Log_EV_G_Promotion"
+  },
+  {
+   "Key": "EV_N_Cave",
+   "Result": "Normal",
+   "EventType": "Scene",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Scene_Cave"
+   ],
+   "LogTextKey": "Log_EV_N_Cave"
+  },
+  {
+   "Key": "EV_N_Smith",
+   "Result": "Normal",
+   "EventType": "Scene",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Scene_Smith"
+   ],
+   "LogTextKey": "Log_EV_N_Smith"
+  },
+  {
+   "Key": "EV_N_Altar",
+   "Result": "Normal",
+   "EventType": "Scene",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Scene_Altar"
+   ],
+   "LogTextKey": "Log_EV_N_Altar"
+  },
+  {
+   "Key": "EV_N_HurtSheep",
+   "Result": "Normal",
+   "EventType": "Scene",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Scene_HurtSheep"
+   ],
+   "LogTextKey": "Log_EV_N_HurtSheep"
+  },
+  {
+   "Key": "EV_N_Chest",
+   "Result": "Normal",
+   "EventType": "Scene",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Scene_Chest"
+   ],
+   "LogTextKey": "Log_EV_N_Chest"
+  },
+  {
+   "Key": "EV_N_Train",
+   "Result": "Normal",
+   "EventType": "Scene",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Scene_Train"
+   ],
+   "LogTextKey": "Log_EV_N_Train"
+  },
+  {
+   "Key": "EV_N_Wheel",
+   "Result": "Normal",
+   "EventType": "Scene",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Scene_Wheel"
+   ],
+   "LogTextKey": "Log_EV_N_Wheel"
+  },
+  {
+   "Key": "EV_G_ChestAll",
+   "Result": "Great",
+   "EventType": "Scene",
+   "CardStyle": "Great",
+   "EffectKeys": [
+    "RE_Scene_ChestAll"
+   ],
+   "LogTextKey": "Log_EV_G_ChestAll"
   }
  ]
 }

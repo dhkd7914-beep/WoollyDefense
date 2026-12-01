@@ -1,0 +1,147 @@
+{
+ "rows": [
+  {
+   "Key": "SC_Cave_1",
+   "SceneKey": "SC_Cave",
+   "OptionNo": 1,
+   "TextKey": "SC_Cave_1_Text",
+   "CostType": "None",
+   "CostValue": 0,
+   "CostScaleByDay": false,
+   "Require": "None",
+   "OutcomeGroup": "OG_Cave_Plain"
+  },
+  {
+   "Key": "SC_Cave_2",
+   "SceneKey": "SC_Cave",
+   "OptionNo": 2,
+   "TextKey": "SC_Cave_2_Text",
+   "CostType": "RunCoin",
+   "CostValue": 40,
+   "CostScaleByDay": true,
+   "Require": "None",
+   "OutcomeGroup": "OG_Cave_Torch"
+  },
+  {
+   "Key": "SC_Smith_1",
+   "SceneKey": "SC_Smith",
+   "OptionNo": 1,
+   "TextKey": "SC_Smith_1_Text",
+   "CostType": "RunCoin",
+   "CostValue": 60,
+   "CostScaleByDay": true,
+   "Require": "None",
+   "OutcomeGroup": "OG_Smith_Fix"
+  },
+  {
+   "Key": "SC_Smith_2",
+   "SceneKey": "SC_Smith",
+   "OptionNo": 2,
+   "TextKey": "SC_Smith_2_Text",
+   "CostType": "RunCoin",
+   "CostValue": 120,
+   "CostScaleByDay": true,
+   "Require": "None",
+   "OutcomeGroup": "OG_Smith_Reinforce"
+  },
+  {
+   "Key": "SC_Altar_1",
+   "SceneKey": "SC_Altar",
+   "OptionNo": 1,
+   "TextKey": "SC_Altar_1_Text",
+   "CostType": "HeroHpRate",
+   "CostValue": 1500,
+   "CostScaleByDay": false,
+   "Require": "None",
+   "OutcomeGroup": "OG_Altar_Blood"
+  },
+  {
+   "Key": "SC_Altar_2",
+   "SceneKey": "SC_Altar",
+   "OptionNo": 2,
+   "TextKey": "SC_Altar_2_Text",
+   "CostType": "BarricadeRate",
+   "CostValue": 2000,
+   "CostScaleByDay": false,
+   "Require": "None",
+   "OutcomeGroup": "OG_Altar_Wood"
+  },
+  {
+   "Key": "SC_HurtSheep_1",
+   "SceneKey": "SC_HurtSheep",
+   "OptionNo": 1,
+   "TextKey": "SC_HurtSheep_1_Text",
+   "CostType": "RunCoin",
+   "CostValue": 80,
+   "CostScaleByDay": true,
+   "Require": "None",
+   "OutcomeGroup": "OG_Hurt_Heal"
+  },
+  {
+   "Key": "SC_HurtSheep_2",
+   "SceneKey": "SC_HurtSheep",
+   "OptionNo": 2,
+   "TextKey": "SC_HurtSheep_2_Text",
+   "CostType": "None",
+   "CostValue": 0,
+   "CostScaleByDay": false,
+   "Require": "None",
+   "OutcomeGroup": "OG_Hurt_Leave"
+  },
+  {
+   "Key": "SC_Chest_1",
+   "SceneKey": "SC_Chest",
+   "OptionNo": 1,
+   "TextKey": "SC_Chest_1_Text",
+   "CostType": "None",
+   "CostValue": 0,
+   "CostScaleByDay": false,
+   "Require": "None",
+   "OutcomeGroup": "OG_Chest"
+  },
+  {
+   "Key": "SC_ChestAll_1",
+   "SceneKey": "SC_ChestAll",
+   "OptionNo": 1,
+   "TextKey": "SC_ChestAll_1_Text",
+   "CostType": "None",
+   "CostValue": 0,
+   "CostScaleByDay": false,
+   "Require": "None",
+   "OutcomeGroup": "OG_ChestAll"
+  },
+  {
+   "Key": "SC_Train_1",
+   "SceneKey": "SC_Train",
+   "OptionNo": 1,
+   "TextKey": "SC_Train_1_Text",
+   "CostType": "RunCoin",
+   "CostValue": 100,
+   "CostScaleByDay": true,
+   "Require": "CanStarUp",
+   "OutcomeGroup": "OG_Train_Light"
+  },
+  {
+   "Key": "SC_Train_2",
+   "SceneKey": "SC_Train",
+   "OptionNo": 2,
+   "TextKey": "SC_Train_2_Text",
+   "CostType": "RunCoin",
+   "CostValue": 180,
+   "CostScaleByDay": true,
+   "Require": "CanStarUp",
+   "OutcomeGroup": "OG_Train_Hard"
+  },
+  {
+   "Key": "SC_Wheel_1",
+   "SceneKey": "SC_Wheel",
+   "OptionNo": 1,
+   "TextKey": "SC_Wheel_1_Text",
+   "CostType": "None",
+   "CostValue": 0,
+   "CostScaleByDay": false,
+   "Require": "None",
+   "OutcomeGroup": "OG_Wheel"
+  }
+ ]
+}

@@ -1,0 +1,500 @@
+{
+ "rows": [
+  {
+   "Key": "OG_Cave_Plain_1",
+   "OutcomeGroup": "OG_Cave_Plain",
+   "Slot": 1,
+   "Weight": 5000,
+   "LuckMul": 5000,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Coin_150"
+   ],
+   "TextKey": "OG_Cave_Plain_1_Text",
+   "LabelKey": "OG_Cave_Plain_1_Label"
+  },
+  {
+   "Key": "OG_Cave_Plain_2",
+   "OutcomeGroup": "OG_Cave_Plain",
+   "Slot": 2,
+   "Weight": 2000,
+   "LuckMul": 5000,
+   "Tone": "Jackpot",
+   "EffectKeys": [
+    "RE_Choice_Upper"
+   ],
+   "TextKey": "OG_Cave_Plain_2_Text",
+   "LabelKey": "OG_Cave_Plain_2_Label"
+  },
+  {
+   "Key": "OG_Cave_Plain_3",
+   "OutcomeGroup": "OG_Cave_Plain",
+   "Slot": 3,
+   "Weight": 3000,
+   "LuckMul": -10000,
+   "Tone": "Bad",
+   "EffectKeys": [
+    "RE_HeroDmg_15"
+   ],
+   "TextKey": "OG_Cave_Plain_3_Text",
+   "LabelKey": "OG_Cave_Plain_3_Label"
+  },
+  {
+   "Key": "OG_Cave_Torch_1",
+   "OutcomeGroup": "OG_Cave_Torch",
+   "Slot": 1,
+   "Weight": 6000,
+   "LuckMul": 5000,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Coin_150"
+   ],
+   "TextKey": "OG_Cave_Torch_1_Text",
+   "LabelKey": "OG_Cave_Torch_1_Label"
+  },
+  {
+   "Key": "OG_Cave_Torch_2",
+   "OutcomeGroup": "OG_Cave_Torch",
+   "Slot": 2,
+   "Weight": 3000,
+   "LuckMul": 5000,
+   "Tone": "Jackpot",
+   "EffectKeys": [
+    "RE_Choice_Upper"
+   ],
+   "TextKey": "OG_Cave_Torch_2_Text",
+   "LabelKey": "OG_Cave_Torch_2_Label"
+  },
+  {
+   "Key": "OG_Cave_Torch_3",
+   "OutcomeGroup": "OG_Cave_Torch",
+   "Slot": 3,
+   "Weight": 1000,
+   "LuckMul": -10000,
+   "Tone": "Bad",
+   "EffectKeys": [
+    "RE_HeroDmg_15"
+   ],
+   "TextKey": "OG_Cave_Torch_3_Text",
+   "LabelKey": "OG_Cave_Torch_3_Label"
+  },
+  {
+   "Key": "OG_Smith_Fix_1",
+   "OutcomeGroup": "OG_Smith_Fix",
+   "Slot": 1,
+   "Weight": 5000,
+   "LuckMul": 5000,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Repair_50"
+   ],
+   "TextKey": "OG_Smith_Fix_1_Text",
+   "LabelKey": "OG_Smith_Fix_1_Label"
+  },
+  {
+   "Key": "OG_Smith_Fix_2",
+   "OutcomeGroup": "OG_Smith_Fix",
+   "Slot": 2,
+   "Weight": 5000,
+   "LuckMul": -5000,
+   "Tone": "Bad",
+   "EffectKeys": [],
+   "TextKey": "OG_Smith_Fix_2_Text",
+   "LabelKey": "OG_Smith_Fix_2_Label"
+  },
+  {
+   "Key": "OG_Smith_Reinforce_1",
+   "OutcomeGroup": "OG_Smith_Reinforce",
+   "Slot": 1,
+   "Weight": 4000,
+   "LuckMul": 5000,
+   "Tone": "Jackpot",
+   "EffectKeys": [
+    "RE_BarricadeMax_20"
+   ],
+   "TextKey": "OG_Smith_Reinforce_1_Text",
+   "LabelKey": "OG_Smith_Reinforce_1_Label"
+  },
+  {
+   "Key": "OG_Smith_Reinforce_2",
+   "OutcomeGroup": "OG_Smith_Reinforce",
+   "Slot": 2,
+   "Weight": 6000,
+   "LuckMul": -5000,
+   "Tone": "Bad",
+   "EffectKeys": [],
+   "TextKey": "OG_Smith_Reinforce_2_Text",
+   "LabelKey": "OG_Smith_Reinforce_2_Label"
+  },
+  {
+   "Key": "OG_Altar_Blood_1",
+   "OutcomeGroup": "OG_Altar_Blood",
+   "Slot": 1,
+   "Weight": 10000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Atk_15"
+   ],
+   "TextKey": "OG_Altar_Blood_1_Text",
+   "LabelKey": "OG_Altar_Blood_1_Label"
+  },
+  {
+   "Key": "OG_Altar_Wood_1",
+   "OutcomeGroup": "OG_Altar_Wood",
+   "Slot": 1,
+   "Weight": 10000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_MinionAtk_15"
+   ],
+   "TextKey": "OG_Altar_Wood_1_Text",
+   "LabelKey": "OG_Altar_Wood_1_Label"
+  },
+  {
+   "Key": "OG_Hurt_Heal_1",
+   "OutcomeGroup": "OG_Hurt_Heal",
+   "Slot": 1,
+   "Weight": 7000,
+   "LuckMul": 5000,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Summon_Random_1"
+   ],
+   "TextKey": "OG_Hurt_Heal_1_Text",
+   "LabelKey": "OG_Hurt_Heal_1_Label"
+  },
+  {
+   "Key": "OG_Hurt_Heal_2",
+   "OutcomeGroup": "OG_Hurt_Heal",
+   "Slot": 2,
+   "Weight": 3000,
+   "LuckMul": -5000,
+   "Tone": "Neutral",
+   "EffectKeys": [
+    "RE_Coin_30"
+   ],
+   "TextKey": "OG_Hurt_Heal_2_Text",
+   "LabelKey": "OG_Hurt_Heal_2_Label"
+  },
+  {
+   "Key": "OG_Hurt_Leave_1",
+   "OutcomeGroup": "OG_Hurt_Leave",
+   "Slot": 1,
+   "Weight": 3000,
+   "LuckMul": 5000,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Summon_Random_1"
+   ],
+   "TextKey": "OG_Hurt_Leave_1_Text",
+   "LabelKey": "OG_Hurt_Leave_1_Label"
+  },
+  {
+   "Key": "OG_Hurt_Leave_2",
+   "OutcomeGroup": "OG_Hurt_Leave",
+   "Slot": 2,
+   "Weight": 7000,
+   "LuckMul": -5000,
+   "Tone": "Neutral",
+   "EffectKeys": [],
+   "TextKey": "OG_Hurt_Leave_2_Text",
+   "LabelKey": "OG_Hurt_Leave_2_Label"
+  },
+  {
+   "Key": "OG_Chest_1",
+   "OutcomeGroup": "OG_Chest",
+   "Slot": 1,
+   "Weight": 3000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Coin_100"
+   ],
+   "TextKey": "OG_Chest_1_Text",
+   "LabelKey": "OG_Chest_1_Label"
+  },
+  {
+   "Key": "OG_Chest_2",
+   "OutcomeGroup": "OG_Chest",
+   "Slot": 2,
+   "Weight": 1500,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Heal_30"
+   ],
+   "TextKey": "OG_Chest_2_Text",
+   "LabelKey": "OG_Chest_2_Label"
+  },
+  {
+   "Key": "OG_Chest_3",
+   "OutcomeGroup": "OG_Chest",
+   "Slot": 3,
+   "Weight": 1500,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Repair_30"
+   ],
+   "TextKey": "OG_Chest_3_Text",
+   "LabelKey": "OG_Chest_3_Label"
+  },
+  {
+   "Key": "OG_Chest_4",
+   "OutcomeGroup": "OG_Chest",
+   "Slot": 4,
+   "Weight": 2000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Summon_Random_1"
+   ],
+   "TextKey": "OG_Chest_4_Text",
+   "LabelKey": "OG_Chest_4_Label"
+  },
+  {
+   "Key": "OG_Chest_5",
+   "OutcomeGroup": "OG_Chest",
+   "Slot": 5,
+   "Weight": 2000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Choice_Normal"
+   ],
+   "TextKey": "OG_Chest_5_Text",
+   "LabelKey": "OG_Chest_5_Label"
+  },
+  {
+   "Key": "OG_Chest_6",
+   "OutcomeGroup": "OG_Chest",
+   "Slot": 6,
+   "Weight": 10000,
+   "LuckMul": 0,
+   "Tone": "Bad",
+   "EffectKeys": [
+    "RE_HeroDmg_10"
+   ],
+   "TextKey": "OG_Chest_6_Text",
+   "LabelKey": "OG_Chest_6_Label"
+  },
+  {
+   "Key": "OG_ChestAll_1",
+   "OutcomeGroup": "OG_ChestAll",
+   "Slot": 1,
+   "Weight": 3000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Coin_200"
+   ],
+   "TextKey": "OG_ChestAll_1_Text",
+   "LabelKey": "OG_ChestAll_1_Label"
+  },
+  {
+   "Key": "OG_ChestAll_2",
+   "OutcomeGroup": "OG_ChestAll",
+   "Slot": 2,
+   "Weight": 2500,
+   "LuckMul": 0,
+   "Tone": "Jackpot",
+   "EffectKeys": [
+    "RE_Choice_Upper"
+   ],
+   "TextKey": "OG_ChestAll_2_Text",
+   "LabelKey": "OG_ChestAll_2_Label"
+  },
+  {
+   "Key": "OG_ChestAll_3",
+   "OutcomeGroup": "OG_ChestAll",
+   "Slot": 3,
+   "Weight": 2000,
+   "LuckMul": 0,
+   "Tone": "Jackpot",
+   "EffectKeys": [
+    "RE_Summon_Random_2"
+   ],
+   "TextKey": "OG_ChestAll_3_Text",
+   "LabelKey": "OG_ChestAll_3_Label"
+  },
+  {
+   "Key": "OG_ChestAll_4",
+   "OutcomeGroup": "OG_ChestAll",
+   "Slot": 4,
+   "Weight": 1500,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Heal_100",
+    "RE_Repair_50"
+   ],
+   "TextKey": "OG_ChestAll_4_Text",
+   "LabelKey": "OG_ChestAll_4_Label"
+  },
+  {
+   "Key": "OG_ChestAll_5",
+   "OutcomeGroup": "OG_ChestAll",
+   "Slot": 5,
+   "Weight": 1000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Luck_5"
+   ],
+   "TextKey": "OG_ChestAll_5_Text",
+   "LabelKey": "OG_ChestAll_5_Label"
+  },
+  {
+   "Key": "OG_Train_Light_1",
+   "OutcomeGroup": "OG_Train_Light",
+   "Slot": 1,
+   "Weight": 6000,
+   "LuckMul": 10000,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_StarUp_1"
+   ],
+   "TextKey": "OG_Train_Light_1_Text",
+   "LabelKey": "OG_Train_Light_1_Label"
+  },
+  {
+   "Key": "OG_Train_Light_2",
+   "OutcomeGroup": "OG_Train_Light",
+   "Slot": 2,
+   "Weight": 4000,
+   "LuckMul": -10000,
+   "Tone": "Bad",
+   "EffectKeys": [],
+   "TextKey": "OG_Train_Light_2_Text",
+   "LabelKey": "OG_Train_Light_2_Label"
+  },
+  {
+   "Key": "OG_Train_Hard_1",
+   "OutcomeGroup": "OG_Train_Hard",
+   "Slot": 1,
+   "Weight": 9000,
+   "LuckMul": 10000,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_StarUp_1"
+   ],
+   "TextKey": "OG_Train_Hard_1_Text",
+   "LabelKey": "OG_Train_Hard_1_Label"
+  },
+  {
+   "Key": "OG_Train_Hard_2",
+   "OutcomeGroup": "OG_Train_Hard",
+   "Slot": 2,
+   "Weight": 1000,
+   "LuckMul": -10000,
+   "Tone": "Bad",
+   "EffectKeys": [],
+   "TextKey": "OG_Train_Hard_2_Text",
+   "LabelKey": "OG_Train_Hard_2_Label"
+  },
+  {
+   "Key": "OG_Wheel_1",
+   "OutcomeGroup": "OG_Wheel",
+   "Slot": 1,
+   "Weight": 400,
+   "LuckMul": 2000,
+   "Tone": "Jackpot",
+   "EffectKeys": [
+    "RE_Coin_350"
+   ],
+   "TextKey": "OG_Wheel_1_Text",
+   "LabelKey": "OG_Wheel_1_Label"
+  },
+  {
+   "Key": "OG_Wheel_2",
+   "OutcomeGroup": "OG_Wheel",
+   "Slot": 2,
+   "Weight": 2000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Coin_60"
+   ],
+   "TextKey": "OG_Wheel_2_Text",
+   "LabelKey": "OG_Wheel_2_Label"
+  },
+  {
+   "Key": "OG_Wheel_3",
+   "OutcomeGroup": "OG_Wheel",
+   "Slot": 3,
+   "Weight": 1500,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Heal_30"
+   ],
+   "TextKey": "OG_Wheel_3_Text",
+   "LabelKey": "OG_Wheel_3_Label"
+  },
+  {
+   "Key": "OG_Wheel_4",
+   "OutcomeGroup": "OG_Wheel",
+   "Slot": 4,
+   "Weight": 1200,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Atk_10_2d"
+   ],
+   "TextKey": "OG_Wheel_4_Text",
+   "LabelKey": "OG_Wheel_4_Label"
+  },
+  {
+   "Key": "OG_Wheel_5",
+   "OutcomeGroup": "OG_Wheel",
+   "Slot": 5,
+   "Weight": 1300,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Repair_30"
+   ],
+   "TextKey": "OG_Wheel_5_Text",
+   "LabelKey": "OG_Wheel_5_Label"
+  },
+  {
+   "Key": "OG_Wheel_6",
+   "OutcomeGroup": "OG_Wheel",
+   "Slot": 6,
+   "Weight": 1200,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_Summon_Random_1"
+   ],
+   "TextKey": "OG_Wheel_6_Text",
+   "LabelKey": "OG_Wheel_6_Label"
+  },
+  {
+   "Key": "OG_Wheel_7",
+   "OutcomeGroup": "OG_Wheel",
+   "Slot": 7,
+   "Weight": 400,
+   "LuckMul": 2000,
+   "Tone": "Jackpot",
+   "EffectKeys": [
+    "RE_Choice_Upper"
+   ],
+   "TextKey": "OG_Wheel_7_Text",
+   "LabelKey": "OG_Wheel_7_Label"
+  },
+  {
+   "Key": "OG_Wheel_8",
+   "OutcomeGroup": "OG_Wheel",
+   "Slot": 8,
+   "Weight": 2000,
+   "LuckMul": -4000,
+   "Tone": "Bad",
+   "EffectKeys": [],
+   "TextKey": "OG_Wheel_8_Text",
+   "LabelKey": "OG_Wheel_8_Label"
+  }
+ ]
+}

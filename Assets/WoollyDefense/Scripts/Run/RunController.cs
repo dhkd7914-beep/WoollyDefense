@@ -66,7 +66,7 @@ namespace WoollyDefense.Run
     /// 하루 진행 (컨셉 기획서 p.17): 다음날 → 판정 → 이벤트 적용(선택지 · 상인 · 소환) → 웨이브 → 정산.
     /// UI 와 무관한 상태 기계이며, 사용자 입력이 필요한 지점은 Judge / Choice / Shop / Overflow 프롬프트로 노출한다.
     /// </summary>
-    public class RunController
+    public partial class RunController
     {
         public readonly RunState S;
         public readonly RunLog Log = new RunLog();
@@ -82,7 +82,7 @@ namespace WoollyDefense.Run
         public bool AwaitingRevive { get; private set; }
         /// <summary>마지막으로 끝난 웨이브 결과 (보스 보상 선택지 제목 등).</summary>
         public BattleOutcome LastOutcome { get; private set; } = BattleOutcome.None;
-        public bool HasPrompt => Choice != null || Shop != null || Overflow != null;
+        public bool HasPrompt => Choice != null || Shop != null || Overflow != null || Scene != null;
 
         /// <summary>상태가 바뀔 때마다 (UI 갱신용).</summary>
         public event Action Changed;
@@ -293,7 +293,7 @@ namespace WoollyDefense.Run
                 case "HeroDamage":
                 {
                     float amt = S.HeroMaxHp * e.Value / 10000f;
-                    S.DamageHero(amt, fromFail && DB.EventRuleInt("FailMinHeroHp", 1) > 0);
+                    S.DamageHero(amt, (fromFail && DB.EventRuleInt("FailMinHeroHp", 1) > 0) || _sceneNoDeath);
                     card?.Chip("red", "Heart", (chipText ?? "체력") + $" (-{Mathf.RoundToInt(amt)})");
                     StatPing?.Invoke("hp-");
                     break;
@@ -368,6 +368,9 @@ namespace WoollyDefense.Run
                     break;
                 case "OpenShop":
                     OpenShop(e.RefKey);
+                    break;
+                case "OpenScene":   // 만남 이벤트 (v1.0, RunScenes.cs)
+                    OpenScene(e.RefKey, card);
                     break;
                 case "JudgeMod":
                     if (e.StatType == "FailRate" && e.Value < 0) S.NoFailDays = Mathf.Max(S.NoFailDays, Mathf.Max(1, e.DurationDays));

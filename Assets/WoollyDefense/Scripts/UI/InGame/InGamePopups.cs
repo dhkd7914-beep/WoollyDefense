@@ -47,6 +47,8 @@ namespace WoollyDefense.UI
                 if (key != _lastChoiceKey) { _lastChoiceKey = key; ShowChoice(); }
             }
             else if (_choice != null) { Close(ref _choice); _lastChoiceKey = null; }
+            // 만남 이벤트 (v1.0, InGameScenePopup.cs) — 판정 연출이 끝난 뒤에 띄운다
+            RefreshScene(_judgeShown);
             // 칸 초과
             if (RC.Overflow != null)
             {

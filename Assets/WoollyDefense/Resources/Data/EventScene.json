@@ -1,0 +1,92 @@
+{
+ "rows": [
+  {
+   "Key": "SC_Cave",
+   "PickMode": "Option",
+   "TitleKey": "SC_Cave_Title",
+   "DescKey": "SC_Cave_Desc",
+   "Icon": "Cave",
+   "BlindCount": 0,
+   "TrapCount": 0,
+   "AdRetry": 0,
+   "AllowSkip": true
+  },
+  {
+   "Key": "SC_Smith",
+   "PickMode": "Option",
+   "TitleKey": "SC_Smith_Title",
+   "DescKey": "SC_Smith_Desc",
+   "Icon": "Hammer",
+   "BlindCount": 0,
+   "TrapCount": 0,
+   "AdRetry": 0,
+   "AllowSkip": true
+  },
+  {
+   "Key": "SC_Altar",
+   "PickMode": "Option",
+   "TitleKey": "SC_Altar_Title",
+   "DescKey": "SC_Altar_Desc",
+   "Icon": "Altar",
+   "BlindCount": 0,
+   "TrapCount": 0,
+   "AdRetry": 0,
+   "AllowSkip": true
+  },
+  {
+   "Key": "SC_HurtSheep",
+   "PickMode": "Option",
+   "TitleKey": "SC_HurtSheep_Title",
+   "DescKey": "SC_HurtSheep_Desc",
+   "Icon": "HurtSheep",
+   "BlindCount": 0,
+   "TrapCount": 0,
+   "AdRetry": 0,
+   "AllowSkip": true
+  },
+  {
+   "Key": "SC_Chest",
+   "PickMode": "Blind",
+   "TitleKey": "SC_Chest_Title",
+   "DescKey": "SC_Chest_Desc",
+   "Icon": "Chest",
+   "BlindCount": 3,
+   "TrapCount": 1,
+   "AdRetry": 1,
+   "AllowSkip": true
+  },
+  {
+   "Key": "SC_ChestAll",
+   "PickMode": "Blind",
+   "TitleKey": "SC_ChestAll_Title",
+   "DescKey": "SC_ChestAll_Desc",
+   "Icon": "ChestGold",
+   "BlindCount": 3,
+   "TrapCount": 0,
+   "AdRetry": 1,
+   "AllowSkip": true
+  },
+  {
+   "Key": "SC_Train",
+   "PickMode": "Option",
+   "TitleKey": "SC_Train_Title",
+   "DescKey": "SC_Train_Desc",
+   "Icon": "Train",
+   "BlindCount": 0,
+   "TrapCount": 0,
+   "AdRetry": 0,
+   "AllowSkip": true
+  },
+  {
+   "Key": "SC_Wheel",
+   "PickMode": "Wheel",
+   "TitleKey": "SC_Wheel_Title",
+   "DescKey": "SC_Wheel_Desc",
+   "Icon": "Wheel",
+   "BlindCount": 0,
+   "TrapCount": 0,
+   "AdRetry": 1,
+   "AllowSkip": true
+  }
+ ]
+}

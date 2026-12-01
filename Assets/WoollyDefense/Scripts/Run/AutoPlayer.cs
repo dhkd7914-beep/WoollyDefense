@@ -50,7 +50,53 @@ namespace WoollyDefense.Run
             return best;
         }
 
-        /// <summary>자동 진행 한 걸음 (판정 확인 · 선택 · 상인 · 칸 초과 · 전투 · 다음날 중 하나). 할 일이 없으면 false.</summary>
+        /// <summary>
+        /// 만남 이벤트 버튼 고르기 (v1.0) — 잠기지 않았고 '부담 없는' 버튼 가운데 (좋은 확률 − 0.8 × 나쁜 확률) 이 가장 높은 것.
+        /// 부담 없음 = 양털은 가진 것의 절반 이하 · 체력 / 울타리는 내고도 60% 이상 남음. 점수가 0 이하면 지나간다 (-1).
+        /// </summary>
+        public static int PickScene(RunController rc)
+        {
+            var sp = rc.Scene;
+            if (sp == null) return -1;
+            var s = rc.S;
+            int best = -1;
+            float top = 0f;
+            for (int i = 0; i < sp.Options.Count; i++)
+            {
+                var o = sp.Options[i];
+                if (o.Locked && sp.Tries == 0) continue;
+                bool easy = sp.Tries > 0 || o.Cost <= 0;
+                if (!easy)
+                    switch (o.Row.CostType)
+                    {
+                        case "RunCoin": easy = o.Cost <= s.Coin * 0.5f; break;
+                        case "HeroHpRate": easy = s.HeroHp - o.Cost >= s.HeroMaxHp * 0.6f; break;
+                        case "BarricadeRate": easy = s.BarricadeHp - o.Cost >= s.BarricadeMax * 0.6f; break;
+                    }
+                if (!easy) continue;
+                float sc = o.GoodChance - 0.8f * o.BadChance;
+                if (sc > top) { top = sc; best = i; }
+            }
+            return best;
+        }
+
+        /// <summary>만남 이벤트 한 걸음 — 고르기 (상자는 아직 안 연 첫 상자) · 결과 확인 · 광고 다시 하기는 하지 않고 닫기.</summary>
+        public static void SceneStep(RunController rc)
+        {
+            var sp = rc.Scene;
+            switch (sp.Stage)
+            {
+                case SceneStage.Choosing:
+                    int i = PickScene(rc);
+                    int box = sp.IsBlind ? System.Array.IndexOf(sp.Opened, false) : -1;
+                    if (i < 0 || !rc.PickScene(i, box)) rc.CloseScene();
+                    break;
+                case SceneStage.Revealed: rc.ConfirmScene(); break;
+                default: rc.CloseScene(); break;
+            }
+        }
+
+        /// <summary>자동 진행 한 걸음 (판정 확인 · 선택 · 상인 · 만남 이벤트 · 칸 초과 · 전투 · 다음날 중 하나). 할 일이 없으면 false.</summary>
         public static bool Step(RunController rc, bool useRevive = true, Report rep = null)
         {
             if (rc.Result != null) return false;
@@ -68,6 +114,7 @@ namespace WoollyDefense.Run
                 if (idx >= 0) rc.BuyShop(idx); else rc.SkipShop();
                 return true;
             }
+            if (rc.Scene != null) { SceneStep(rc); return true; }
             if (rc.Phase == RunPhase.Battle)
             {
                 var w = rc.Battle;

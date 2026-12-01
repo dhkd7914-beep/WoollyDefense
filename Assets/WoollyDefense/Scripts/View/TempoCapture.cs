@@ -123,6 +123,7 @@ namespace WoollyDefense.View
                 }
                 if (rc.Overflow != null) { rc.OverflowSell(); yield return null; continue; }
                 if (rc.Shop != null) { rc.SkipShop(); yield return null; continue; }
+                if (rc.Scene != null) { AutoPlayer.SceneStep(rc); yield return null; continue; }   // 만남 이벤트 (v1.0)
 
                 bool battle = rc.Phase == RunPhase.Battle && rc.Battle != null;
                 float fence = fences.Length > 0 ? fences[Mathf.Clamp(rc.S.Day - 1, 0, fences.Length - 1)] : -1f;

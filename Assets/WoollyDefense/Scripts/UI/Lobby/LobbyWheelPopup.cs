@@ -292,8 +292,8 @@ namespace WoollyDefense.UI
             p.Live = false;
         }
 
-        /// <summary>부드러운 원 (돌림판 · 칸 채우기용, 가장자리 안티에일리어싱).</summary>
-        static Image Disc(Transform parent, Color c, float size, string name)
+        /// <summary>부드러운 원 (돌림판 · 칸 채우기용, 가장자리 안티에일리어싱). 모험 중 돌림판(InGameScenePopup)도 쓴다.</summary>
+        internal static Image Disc(Transform parent, Color c, float size, string name)
         {
             var img = UIK.Box(parent, c, 0f, name);
             img.sprite = DiscSprite();

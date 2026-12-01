@@ -298,6 +298,7 @@ namespace WoollyDefense.Tests
                     if (idx >= 0) rc.BuyShop(idx); else rc.SkipShop();
                     continue;
                 }
+                if (rc.Scene != null) { AutoPlayer.SceneStep(rc); continue; }   // 만남 이벤트 (v1.0)
                 if (rc.Phase == RunPhase.Battle)
                 {
                     rc.RunBattleToEnd();

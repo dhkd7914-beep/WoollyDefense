@@ -40,6 +40,10 @@ namespace WoollyDefense.Data
         public static Dictionary<string, EventShopGroupRow> EventShopGroups;
         public static Dictionary<string, List<EventShopRow>> EventShops;
         public static Dictionary<string, EventRuleRow> EventRules;
+        // 만남 이벤트 (v1.0) — 장면 · 버튼 (OptionNo 순) · 결과 묶음 (Slot 순)
+        public static Dictionary<string, EventSceneRow> EventScenes;
+        public static Dictionary<string, List<EventSceneOptionRow>> EventSceneOptions;
+        public static Dictionary<string, List<EventSceneOutcomeRow>> EventSceneOutcomes;
 
         public static Dictionary<string, ChoiceGroupRow> ChoiceGroups;
         public static Dictionary<string, List<ChoiceRow>> ChoicesByPool;
@@ -155,6 +159,9 @@ namespace WoollyDefense.Data
             EventShopGroups = t.EventShopGroup.ToDictionary(r => r.ShopGroupKey);
             EventShops = Group(t.EventShop, r => r.ShopGroupKey);
             EventRules = t.EventRule.ToDictionary(r => r.Key);
+            EventScenes = t.EventScene.ToDictionary(r => r.Key);
+            EventSceneOptions = Group(t.EventSceneOption.OrderBy(r => r.OptionNo), r => r.SceneKey);
+            EventSceneOutcomes = Group(t.EventSceneOutcome.OrderBy(r => r.Slot), r => r.OutcomeGroup);
 
             ChoiceGroups = t.ChoiceGroup.ToDictionary(r => r.Key);
             ChoicesByPool = Group(t.Choice, r => r.PoolKey);

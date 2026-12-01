@@ -341,6 +341,54 @@ namespace WoollyDefense.Data
     [Serializable] public class EventShopTable { public EventShopRow[] rows; }
 
     [Serializable]
+    public class EventSceneRow
+    {
+        public string Key;
+        public string PickMode;
+        public string TitleKey;
+        public string DescKey;
+        public string Icon;
+        public int BlindCount;
+        public int TrapCount;
+        public int AdRetry;
+        public bool AllowSkip;
+    }
+
+    [Serializable] public class EventSceneTable { public EventSceneRow[] rows; }
+
+    [Serializable]
+    public class EventSceneOptionRow
+    {
+        public string Key;
+        public string SceneKey;
+        public int OptionNo;
+        public string TextKey;
+        public string CostType;
+        public int CostValue;
+        public bool CostScaleByDay;
+        public string Require;
+        public string OutcomeGroup;
+    }
+
+    [Serializable] public class EventSceneOptionTable { public EventSceneOptionRow[] rows; }
+
+    [Serializable]
+    public class EventSceneOutcomeRow
+    {
+        public string Key;
+        public string OutcomeGroup;
+        public int Slot;
+        public int Weight;
+        public int LuckMul;
+        public string Tone;
+        public string[] EffectKeys;
+        public string TextKey;
+        public string LabelKey;
+    }
+
+    [Serializable] public class EventSceneOutcomeTable { public EventSceneOutcomeRow[] rows; }
+
+    [Serializable]
     public class EventRuleRow
     {
         public string Key;
@@ -836,6 +884,9 @@ namespace WoollyDefense.Data
         public RunEffectRow[] RunEffect;
         public EventShopGroupRow[] EventShopGroup;
         public EventShopRow[] EventShop;
+        public EventSceneRow[] EventScene;
+        public EventSceneOptionRow[] EventSceneOption;
+        public EventSceneOutcomeRow[] EventSceneOutcome;
         public EventRuleRow[] EventRule;
         public GachaGroupRow[] GachaGroup;
         public GachaGradeRow[] GachaGrade;
@@ -892,6 +943,9 @@ namespace WoollyDefense.Data
             RunEffect = UnityEngine.JsonUtility.FromJson<RunEffectTable>(read("RunEffect")).rows ?? new RunEffectRow[0];
             EventShopGroup = UnityEngine.JsonUtility.FromJson<EventShopGroupTable>(read("EventShopGroup")).rows ?? new EventShopGroupRow[0];
             EventShop = UnityEngine.JsonUtility.FromJson<EventShopTable>(read("EventShop")).rows ?? new EventShopRow[0];
+            EventScene = UnityEngine.JsonUtility.FromJson<EventSceneTable>(read("EventScene")).rows ?? new EventSceneRow[0];
+            EventSceneOption = UnityEngine.JsonUtility.FromJson<EventSceneOptionTable>(read("EventSceneOption")).rows ?? new EventSceneOptionRow[0];
+            EventSceneOutcome = UnityEngine.JsonUtility.FromJson<EventSceneOutcomeTable>(read("EventSceneOutcome")).rows ?? new EventSceneOutcomeRow[0];
             EventRule = UnityEngine.JsonUtility.FromJson<EventRuleTable>(read("EventRule")).rows ?? new EventRuleRow[0];
             GachaGroup = UnityEngine.JsonUtility.FromJson<GachaGroupTable>(read("GachaGroup")).rows ?? new GachaGroupRow[0];
             GachaGrade = UnityEngine.JsonUtility.FromJson<GachaGradeTable>(read("GachaGrade")).rows ?? new GachaGradeRow[0];

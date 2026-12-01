@@ -34,6 +34,16 @@
    "Key": "FollowUpWeightMul",
    "IntValue": 15000,
    "StrValue": ""
+  },
+  {
+   "Key": "SceneNoDeath",
+   "IntValue": 1,
+   "StrValue": ""
+  },
+  {
+   "Key": "SceneAdKey",
+   "IntValue": 0,
+   "StrValue": "AD_SceneRetry"
   }
  ]
 }

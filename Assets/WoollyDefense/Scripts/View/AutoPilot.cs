@@ -79,7 +79,7 @@ namespace WoollyDefense.View
             g.SetSpeed(_speed);
             Shot("day1_intro");
 
-            bool shotJudge = false, shotChoice = false, shotUpper = false, shotShop = false, shotOverflow = false;
+            bool shotJudge = false, shotChoice = false, shotUpper = false, shotShop = false, shotOverflow = false, shotScene = false;
             bool shotBattle = false, shotBoss = false, shotLog = false, shotInfo = false;
             int revives = 0;
             float guard = 0f;
@@ -130,6 +130,16 @@ namespace WoollyDefense.View
                     yield return Settle();
                     int idx = rc.Shop.Offers.FindIndex(o => rc.CanBuy(o) && !o.PayWithHp);
                     if (idx >= 0) rc.BuyShop(idx); else rc.SkipShop();
+                    continue;
+                }
+                if (rc.Scene != null)
+                {
+                    // 만남 이벤트 (v1.0) — 창이 뜬 걸 보고 AutoPlayer 규칙대로
+                    yield return Wait(0.6f);
+                    if (rc.Scene == null) continue;
+                    if (!shotScene) { Shot("scene"); shotScene = true; }
+                    yield return Settle();
+                    AutoPlayer.SceneStep(rc);
                     continue;
                 }
                 if (rc.Phase == RunPhase.Battle && rc.Battle != null)

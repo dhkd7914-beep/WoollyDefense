@@ -485,6 +485,10 @@
    "Ko": "광고 부활"
   },
   {
+   "Key": "AD_SceneRetry_Name",
+   "Ko": "모험 이벤트 한 번 더"
+  },
+  {
    "Key": "AD_Stamina_Name",
    "Ko": "광고 스태미나"
   },
@@ -541,6 +545,14 @@
    "Ko": "공격력 +10%"
   },
   {
+   "Key": "Chip_RE_Atk_10_2d",
+   "Ko": "공격력 +10% (2일)"
+  },
+  {
+   "Key": "Chip_RE_Atk_15",
+   "Ko": "공격력 +15%"
+  },
+  {
    "Key": "Chip_RE_Atk_20",
    "Ko": "공격력 +20%"
   },
@@ -565,8 +577,24 @@
    "Ko": "재화 -30%"
   },
   {
+   "Key": "Chip_RE_Coin_100",
+   "Ko": "양털 +100"
+  },
+  {
+   "Key": "Chip_RE_Coin_150",
+   "Ko": "양털 +150"
+  },
+  {
    "Key": "Chip_RE_Coin_200",
    "Ko": "양털 +200"
+  },
+  {
+   "Key": "Chip_RE_Coin_30",
+   "Ko": "양털 +30"
+  },
+  {
+   "Key": "Chip_RE_Coin_350",
+   "Ko": "양털 +350"
   },
   {
    "Key": "Chip_RE_Coin_60",
@@ -595,6 +623,10 @@
   {
    "Key": "Chip_RE_HeroDmg_10",
    "Ko": "체력 -10%"
+  },
+  {
+   "Key": "Chip_RE_HeroDmg_15",
+   "Ko": "체력 -15%"
   },
   {
    "Key": "Chip_RE_L_Summon_AngelLam_1",
@@ -835,6 +867,10 @@
   {
    "Key": "Chip_RE_MinionAtk_12",
    "Ko": "미니언 공격력 +12%"
+  },
+  {
+   "Key": "Chip_RE_MinionAtk_15",
+   "Ko": "미니언 공격력 +15%"
   },
   {
    "Key": "Chip_RE_MinionAtk_25",
@@ -2173,6 +2209,10 @@
    "Ko": "도둑 늑대"
   },
   {
+   "Key": "EV_G_ChestAll_Name",
+   "Ko": "반짝이는 상자"
+  },
+  {
    "Key": "EV_G_Clover_Name",
    "Ko": "네잎클로버"
   },
@@ -2197,12 +2237,28 @@
    "Ko": "양털 보따리"
   },
   {
+   "Key": "EV_N_Altar_Name",
+   "Ko": "수상한 제단"
+  },
+  {
    "Key": "EV_N_BigMerchant_Name",
    "Ko": "상인 대목"
   },
   {
+   "Key": "EV_N_Cave_Name",
+   "Ko": "수상한 동굴"
+  },
+  {
+   "Key": "EV_N_Chest_Name",
+   "Ko": "상자 세 개"
+  },
+  {
    "Key": "EV_N_Harvest_Name",
    "Ko": "양털 수확"
+  },
+  {
+   "Key": "EV_N_HurtSheep_Name",
+   "Ko": "다친 양"
   },
   {
    "Key": "EV_N_Merchant_Name",
@@ -2217,12 +2273,24 @@
    "Ko": "모닥불"
   },
   {
+   "Key": "EV_N_Smith_Name",
+   "Ko": "떠돌이 대장장이"
+  },
+  {
    "Key": "EV_N_Stone_Name",
    "Ko": "오래된 비석"
   },
   {
    "Key": "EV_N_Summon_Name",
    "Ko": "길 잃은 양"
+  },
+  {
+   "Key": "EV_N_Train_Name",
+   "Ko": "승급 훈련소"
+  },
+  {
+   "Key": "EV_N_Wheel_Name",
+   "Ko": "광대의 돌림판"
   },
   {
    "Key": "EV_S_Depart_Name",
@@ -2341,6 +2409,10 @@
    "Ko": "밤사이 도둑 늑대가 창고를 털어 갔습니다."
   },
   {
+   "Key": "Log_EV_G_ChestAll",
+   "Ko": "반짝이는 상자 세 개를 발견했습니다!"
+  },
+  {
    "Key": "Log_EV_G_Clover",
    "Ko": "네잎클로버를 찾았습니다! 행운이 따릅니다."
   },
@@ -2365,12 +2437,28 @@
    "Ko": "땅속에 묻힌 양털 보따리를 찾았습니다!"
   },
   {
+   "Key": "Log_EV_N_Altar",
+   "Ko": "이끼 낀 오래된 제단을 발견했습니다."
+  },
+  {
    "Key": "Log_EV_N_BigMerchant",
    "Ko": "늑대 두목이 쓰러지자 상인들이 몰려왔습니다."
   },
   {
+   "Key": "Log_EV_N_Cave",
+   "Ko": "숲속에서 수상한 동굴을 발견했습니다."
+  },
+  {
+   "Key": "Log_EV_N_Chest",
+   "Ko": "길가에 낡은 상자 세 개가 놓여 있습니다."
+  },
+  {
    "Key": "Log_EV_N_Harvest",
    "Ko": "양털을 깎아 시장에 팔았습니다."
+  },
+  {
+   "Key": "Log_EV_N_HurtSheep",
+   "Ko": "길가에 다친 양이 쓰러져 있습니다."
   },
   {
    "Key": "Log_EV_N_Merchant",
@@ -2385,12 +2473,24 @@
    "Ko": "모닥불 앞에서 푹 쉬었습니다."
   },
   {
+   "Key": "Log_EV_N_Smith",
+   "Ko": "망치를 멘 떠돌이 대장장이가 마을에 들렀습니다."
+  },
+  {
    "Key": "Log_EV_N_Stone",
    "Ko": "오래된 비석에서 새로운 힘이 느껴집니다."
   },
   {
    "Key": "Log_EV_N_Summon",
    "Ko": "길을 잃은 {Minion}이 마을에 합류했습니다."
+  },
+  {
+   "Key": "Log_EV_N_Train",
+   "Ko": "마을 어귀에 승급 훈련소가 문을 열었습니다."
+  },
+  {
+   "Key": "Log_EV_N_Wheel",
+   "Ko": "떠돌이 광대가 돌림판을 세웠습니다."
   },
   {
    "Key": "Log_EV_S_Depart",
@@ -2445,8 +2545,28 @@
    "Ko": "뱅뱅 양"
   },
   {
+   "Key": "Map_Amethyst_Name",
+   "Ko": "자수정 동굴"
+  },
+  {
+   "Key": "Map_CopperCanyon_Name",
+   "Ko": "구릿빛 광산 협곡"
+  },
+  {
+   "Key": "Map_EmberForge_Name",
+   "Ko": "잿불 용광로"
+  },
+  {
    "Key": "Map_FrostHill_Name",
    "Ko": "설원 라인"
+  },
+  {
+   "Key": "Map_Harvest_Name",
+   "Ko": "노을 풍차 들판"
+  },
+  {
+   "Key": "Map_IronKeep_Name",
+   "Ko": "검은 두건의 기계 요새"
   },
   {
    "Key": "Map_Meadow_Name",
@@ -2455,6 +2575,14 @@
   {
    "Key": "Map_ShadowForest_Name",
    "Ko": "숲 라인"
+  },
+  {
+   "Key": "Map_TideCove_Name",
+   "Ko": "조개빛 만"
+  },
+  {
+   "Key": "Map_VineRuins_Name",
+   "Ko": "덩굴문 유적"
   },
   {
    "Key": "Name_BE_Boss_Roar",
@@ -4009,6 +4137,318 @@
    "Ko": "일반 상자 광고"
   },
   {
+   "Key": "OG_Altar_Blood_1_Label",
+   "Ko": "공격력"
+  },
+  {
+   "Key": "OG_Altar_Blood_1_Text",
+   "Ko": "제단이 붉게 빛났습니다. 대장의 힘이 솟구칩니다!"
+  },
+  {
+   "Key": "OG_Altar_Wood_1_Label",
+   "Ko": "미니언 공격력"
+  },
+  {
+   "Key": "OG_Altar_Wood_1_Text",
+   "Ko": "제단이 나무를 삼키자 양들의 눈빛이 날카로워졌습니다!"
+  },
+  {
+   "Key": "OG_Cave_Plain_1_Label",
+   "Ko": "양털 보따리"
+  },
+  {
+   "Key": "OG_Cave_Plain_1_Text",
+   "Ko": "동굴 깊은 곳에서 양털 보따리를 찾았습니다!"
+  },
+  {
+   "Key": "OG_Cave_Plain_2_Label",
+   "Ko": "보급 상자"
+  },
+  {
+   "Key": "OG_Cave_Plain_2_Text",
+   "Ko": "동굴 벽 틈에 숨겨진 왕국의 보급 상자를 찾았습니다!"
+  },
+  {
+   "Key": "OG_Cave_Plain_3_Label",
+   "Ko": "늑대 기습"
+  },
+  {
+   "Key": "OG_Cave_Plain_3_Text",
+   "Ko": "어둠 속에 숨어 있던 늑대에게 물렸습니다!"
+  },
+  {
+   "Key": "OG_Cave_Torch_1_Label",
+   "Ko": "양털 보따리"
+  },
+  {
+   "Key": "OG_Cave_Torch_1_Text",
+   "Ko": "횃불 아래 양털 보따리가 반짝입니다!"
+  },
+  {
+   "Key": "OG_Cave_Torch_2_Label",
+   "Ko": "보급 상자"
+  },
+  {
+   "Key": "OG_Cave_Torch_2_Text",
+   "Ko": "횃불 덕분에 숨겨진 보급 상자를 찾았습니다!"
+  },
+  {
+   "Key": "OG_Cave_Torch_3_Label",
+   "Ko": "늑대 기습"
+  },
+  {
+   "Key": "OG_Cave_Torch_3_Text",
+   "Ko": "횃불을 들었는데도 늑대가 덤벼들었습니다!"
+  },
+  {
+   "Key": "OG_ChestAll_1_Label",
+   "Ko": "양털"
+  },
+  {
+   "Key": "OG_ChestAll_1_Text",
+   "Ko": "상자 안에 양털이 넘치도록 들어 있습니다!"
+  },
+  {
+   "Key": "OG_ChestAll_2_Label",
+   "Ko": "보급품"
+  },
+  {
+   "Key": "OG_ChestAll_2_Text",
+   "Ko": "왕국의 보급품이 들어 있었습니다!"
+  },
+  {
+   "Key": "OG_ChestAll_3_Label",
+   "Ko": "용사"
+  },
+  {
+   "Key": "OG_ChestAll_3_Text",
+   "Ko": "상자 안에서 이름난 용사 {Minion}이 나타났습니다!"
+  },
+  {
+   "Key": "OG_ChestAll_4_Label",
+   "Ko": "잔칫상"
+  },
+  {
+   "Key": "OG_ChestAll_4_Text",
+   "Ko": "잔칫상이 들어 있었습니다! 모두 기운을 되찾았습니다."
+  },
+  {
+   "Key": "OG_ChestAll_5_Label",
+   "Ko": "클로버"
+  },
+  {
+   "Key": "OG_ChestAll_5_Text",
+   "Ko": "네잎클로버 화분이 들어 있었습니다!"
+  },
+  {
+   "Key": "OG_Chest_1_Label",
+   "Ko": "양털"
+  },
+  {
+   "Key": "OG_Chest_1_Text",
+   "Ko": "상자 안에 양털이 가득합니다!"
+  },
+  {
+   "Key": "OG_Chest_2_Label",
+   "Ko": "약초"
+  },
+  {
+   "Key": "OG_Chest_2_Text",
+   "Ko": "상자 안에 약초 꾸러미가 들어 있었습니다."
+  },
+  {
+   "Key": "OG_Chest_3_Label",
+   "Ko": "널빤지"
+  },
+  {
+   "Key": "OG_Chest_3_Text",
+   "Ko": "상자 안에 튼튼한 널빤지가 들어 있었습니다."
+  },
+  {
+   "Key": "OG_Chest_4_Label",
+   "Ko": "동료"
+  },
+  {
+   "Key": "OG_Chest_4_Text",
+   "Ko": "상자 안에서 졸던 {Minion}이 깨어나 합류했습니다!"
+  },
+  {
+   "Key": "OG_Chest_5_Label",
+   "Ko": "비법서"
+  },
+  {
+   "Key": "OG_Chest_5_Text",
+   "Ko": "상자 안에 오래된 비법서가 들어 있었습니다!"
+  },
+  {
+   "Key": "OG_Chest_6_Label",
+   "Ko": "늑대"
+  },
+  {
+   "Key": "OG_Chest_6_Text",
+   "Ko": "가짜 상자였습니다! 숨어 있던 늑대가 튀어나왔습니다."
+  },
+  {
+   "Key": "OG_Hurt_Heal_1_Label",
+   "Ko": "동료 합류"
+  },
+  {
+   "Key": "OG_Hurt_Heal_1_Text",
+   "Ko": "기운을 차린 {Minion}이 은혜를 갚겠다며 합류했습니다!"
+  },
+  {
+   "Key": "OG_Hurt_Heal_2_Label",
+   "Ko": "고마움"
+  },
+  {
+   "Key": "OG_Hurt_Heal_2_Text",
+   "Ko": "기운을 차린 양이 고맙다며 양털을 조금 두고 떠났습니다."
+  },
+  {
+   "Key": "OG_Hurt_Leave_1_Label",
+   "Ko": "동료 합류"
+  },
+  {
+   "Key": "OG_Hurt_Leave_1_Text",
+   "Ko": "아침에 보니 {Minion}이 마을까지 따라왔습니다!"
+  },
+  {
+   "Key": "OG_Hurt_Leave_2_Label",
+   "Ko": "떠남"
+  },
+  {
+   "Key": "OG_Hurt_Leave_2_Text",
+   "Ko": "아침에 가 보니 양은 떠나고 없었습니다."
+  },
+  {
+   "Key": "OG_Smith_Fix_1_Label",
+   "Ko": "수리"
+  },
+  {
+   "Key": "OG_Smith_Fix_1_Text",
+   "Ko": "대장장이가 울타리를 말끔히 고쳐 주었습니다!"
+  },
+  {
+   "Key": "OG_Smith_Fix_2_Label",
+   "Ko": "실패"
+  },
+  {
+   "Key": "OG_Smith_Fix_2_Text",
+   "Ko": "망치질이 영 서툴렀습니다… 울타리는 그대로입니다."
+  },
+  {
+   "Key": "OG_Smith_Reinforce_1_Label",
+   "Ko": "보강"
+  },
+  {
+   "Key": "OG_Smith_Reinforce_1_Text",
+   "Ko": "울타리가 몰라보게 튼튼해졌습니다! 이번 모험 내내 든든합니다."
+  },
+  {
+   "Key": "OG_Smith_Reinforce_2_Label",
+   "Ko": "실패"
+  },
+  {
+   "Key": "OG_Smith_Reinforce_2_Text",
+   "Ko": "보강하다 그만 망치가 부러졌습니다… 달라진 게 없습니다."
+  },
+  {
+   "Key": "OG_Train_Hard_1_Label",
+   "Ko": "승급"
+  },
+  {
+   "Key": "OG_Train_Hard_1_Text",
+   "Ko": "혹독한 훈련 끝에 {Minion}이 한 단계 강해졌습니다!"
+  },
+  {
+   "Key": "OG_Train_Hard_2_Label",
+   "Ko": "실패"
+  },
+  {
+   "Key": "OG_Train_Hard_2_Text",
+   "Ko": "교관이 너무 엄했나 봐요. 양이 도망쳐 버렸습니다."
+  },
+  {
+   "Key": "OG_Train_Light_1_Label",
+   "Ko": "승급"
+  },
+  {
+   "Key": "OG_Train_Light_1_Text",
+   "Ko": "{Minion}이 훈련을 견뎌 내고 한 단계 강해졌습니다!"
+  },
+  {
+   "Key": "OG_Train_Light_2_Label",
+   "Ko": "실패"
+  },
+  {
+   "Key": "OG_Train_Light_2_Text",
+   "Ko": "훈련이 너무 힘들었나 봐요. 아무것도 늘지 않았습니다."
+  },
+  {
+   "Key": "OG_Wheel_1_Label",
+   "Ko": "양털 대박"
+  },
+  {
+   "Key": "OG_Wheel_1_Text",
+   "Ko": "대박! 양털이 쏟아집니다!"
+  },
+  {
+   "Key": "OG_Wheel_2_Label",
+   "Ko": "양털"
+  },
+  {
+   "Key": "OG_Wheel_2_Text",
+   "Ko": "양털 한 줌을 받았습니다."
+  },
+  {
+   "Key": "OG_Wheel_3_Label",
+   "Ko": "회복"
+  },
+  {
+   "Key": "OG_Wheel_3_Text",
+   "Ko": "광대가 따뜻한 수프를 끓여 주었습니다."
+  },
+  {
+   "Key": "OG_Wheel_4_Label",
+   "Ko": "공격력 업"
+  },
+  {
+   "Key": "OG_Wheel_4_Text",
+   "Ko": "광대의 응원에 힘이 납니다!"
+  },
+  {
+   "Key": "OG_Wheel_5_Label",
+   "Ko": "수리"
+  },
+  {
+   "Key": "OG_Wheel_5_Text",
+   "Ko": "광대가 울타리를 고쳐 주었습니다."
+  },
+  {
+   "Key": "OG_Wheel_6_Label",
+   "Ko": "동료"
+  },
+  {
+   "Key": "OG_Wheel_6_Text",
+   "Ko": "광대 일행이던 {Minion}이 합류했습니다!"
+  },
+  {
+   "Key": "OG_Wheel_7_Label",
+   "Ko": "보급품"
+  },
+  {
+   "Key": "OG_Wheel_7_Text",
+   "Ko": "대박! 광대가 숨겨 둔 보급품을 내주었습니다!"
+  },
+  {
+   "Key": "OG_Wheel_8_Label",
+   "Ko": "꽝"
+  },
+  {
+   "Key": "OG_Wheel_8_Text",
+   "Ko": "꽝! 광대가 깔깔 웃습니다."
+  },
+  {
    "Key": "PS_BlackHoodClockwork_Desc",
    "Ko": "14초마다 갑옷 늑대 두 마리를 부릅니다."
   },
@@ -4153,8 +4593,16 @@
    "Ko": "공격력 -10% 2일"
   },
   {
+   "Key": "RE_Atk_10_2d_Name",
+   "Ko": "공격력 +10% 2일"
+  },
+  {
    "Key": "RE_Atk_10_Name",
    "Ko": "공격력 +10%"
+  },
+  {
+   "Key": "RE_Atk_15_Name",
+   "Ko": "공격력 +15%"
   },
   {
    "Key": "RE_Atk_20_Name",
@@ -4193,8 +4641,24 @@
    "Ko": "양털 -30%"
   },
   {
+   "Key": "RE_Coin_100_Name",
+   "Ko": "양털 +100"
+  },
+  {
+   "Key": "RE_Coin_150_Name",
+   "Ko": "양털 +150"
+  },
+  {
    "Key": "RE_Coin_200_Name",
    "Ko": "양털 +200"
+  },
+  {
+   "Key": "RE_Coin_30_Name",
+   "Ko": "양털 +30"
+  },
+  {
+   "Key": "RE_Coin_350_Name",
+   "Ko": "양털 +350"
   },
   {
    "Key": "RE_Coin_60_Name",
@@ -4223,6 +4687,10 @@
   {
    "Key": "RE_HeroDmg_10_Name",
    "Ko": "체력 -10%"
+  },
+  {
+   "Key": "RE_HeroDmg_15_Name",
+   "Ko": "체력 -15%"
   },
   {
    "Key": "RE_L_Summon_AngelLam_1_Name",
@@ -4465,6 +4933,10 @@
    "Ko": "미니언 공격력 +12%"
   },
   {
+   "Key": "RE_MinionAtk_15_Name",
+   "Ko": "미니언 공격력 +15%"
+  },
+  {
    "Key": "RE_MinionAtk_25_Name",
    "Ko": "미니언 공격력 +25%"
   },
@@ -4487,6 +4959,38 @@
   {
    "Key": "RE_Repair_50_Name",
    "Ko": "울타리 50% 수리"
+  },
+  {
+   "Key": "RE_Scene_Altar_Name",
+   "Ko": "수상한 제단"
+  },
+  {
+   "Key": "RE_Scene_Cave_Name",
+   "Ko": "수상한 동굴"
+  },
+  {
+   "Key": "RE_Scene_ChestAll_Name",
+   "Ko": "반짝이는 상자 세 개"
+  },
+  {
+   "Key": "RE_Scene_Chest_Name",
+   "Ko": "상자 세 개"
+  },
+  {
+   "Key": "RE_Scene_HurtSheep_Name",
+   "Ko": "다친 양"
+  },
+  {
+   "Key": "RE_Scene_Smith_Name",
+   "Ko": "떠돌이 대장장이"
+  },
+  {
+   "Key": "RE_Scene_Train_Name",
+   "Ko": "승급 훈련소"
+  },
+  {
+   "Key": "RE_Scene_Wheel_Name",
+   "Ko": "광대의 돌림판"
   },
   {
    "Key": "RE_Shop_Big_Name",
@@ -4555,6 +5059,154 @@
   {
    "Key": "Ring_Name",
    "Ko": "반지"
+  },
+  {
+   "Key": "SC_Altar_1_Text",
+   "Ko": "피를 바친다"
+  },
+  {
+   "Key": "SC_Altar_2_Text",
+   "Ko": "울타리 나무를 바친다"
+  },
+  {
+   "Key": "SC_Altar_Desc",
+   "Ko": "이끼 낀 제단이 속삭입니다. “무언가를 바치면 힘을 주마.”"
+  },
+  {
+   "Key": "SC_Altar_Name",
+   "Ko": "수상한 제단"
+  },
+  {
+   "Key": "SC_Altar_Title",
+   "Ko": "수상한 제단"
+  },
+  {
+   "Key": "SC_Cave_1_Text",
+   "Ko": "그냥 들어간다"
+  },
+  {
+   "Key": "SC_Cave_2_Text",
+   "Ko": "횃불을 들고 들어간다"
+  },
+  {
+   "Key": "SC_Cave_Desc",
+   "Ko": "숲속에 어두운 동굴이 입을 벌리고 있습니다. 안쪽에서 무언가 반짝입니다."
+  },
+  {
+   "Key": "SC_Cave_Name",
+   "Ko": "수상한 동굴"
+  },
+  {
+   "Key": "SC_Cave_Title",
+   "Ko": "수상한 동굴"
+  },
+  {
+   "Key": "SC_ChestAll_1_Text",
+   "Ko": "상자 열기"
+  },
+  {
+   "Key": "SC_ChestAll_Desc",
+   "Ko": "이번 상자는 모두 진짜입니다! 하나를 골라 열어 보세요."
+  },
+  {
+   "Key": "SC_ChestAll_Name",
+   "Ko": "반짝이는 상자 세 개"
+  },
+  {
+   "Key": "SC_ChestAll_Title",
+   "Ko": "반짝이는 상자 세 개"
+  },
+  {
+   "Key": "SC_Chest_1_Text",
+   "Ko": "상자 열기"
+  },
+  {
+   "Key": "SC_Chest_Desc",
+   "Ko": "낡은 상자 세 개가 놓여 있습니다. 하나에는 늑대가 숨어 있다는 소문이…"
+  },
+  {
+   "Key": "SC_Chest_Name",
+   "Ko": "상자 세 개"
+  },
+  {
+   "Key": "SC_Chest_Title",
+   "Ko": "상자 세 개"
+  },
+  {
+   "Key": "SC_HurtSheep_1_Text",
+   "Ko": "양털로 치료해 준다"
+  },
+  {
+   "Key": "SC_HurtSheep_2_Text",
+   "Ko": "모닥불 곁에 두고 간다"
+  },
+  {
+   "Key": "SC_HurtSheep_Desc",
+   "Ko": "길가에 다친 양 한 마리가 쓰러져 떨고 있습니다."
+  },
+  {
+   "Key": "SC_HurtSheep_Name",
+   "Ko": "다친 양"
+  },
+  {
+   "Key": "SC_HurtSheep_Title",
+   "Ko": "다친 양"
+  },
+  {
+   "Key": "SC_Smith_1_Text",
+   "Ko": "울타리 수리를 맡긴다"
+  },
+  {
+   "Key": "SC_Smith_2_Text",
+   "Ko": "울타리 보강을 맡긴다"
+  },
+  {
+   "Key": "SC_Smith_Desc",
+   "Ko": "“양털을 조금 주면 울타리를 손봐 주지. 오늘 망치질이 잘 될지는 나도 모르겠지만!”"
+  },
+  {
+   "Key": "SC_Smith_Name",
+   "Ko": "떠돌이 대장장이"
+  },
+  {
+   "Key": "SC_Smith_Title",
+   "Ko": "떠돌이 대장장이"
+  },
+  {
+   "Key": "SC_Train_1_Text",
+   "Ko": "가볍게 훈련시킨다"
+  },
+  {
+   "Key": "SC_Train_2_Text",
+   "Ko": "제대로 훈련시킨다"
+  },
+  {
+   "Key": "SC_Train_Desc",
+   "Ko": "교관 양이 손짓합니다. “가장 약한 양을 단련해 줄게!”"
+  },
+  {
+   "Key": "SC_Train_Name",
+   "Ko": "승급 훈련소"
+  },
+  {
+   "Key": "SC_Train_Title",
+   "Ko": "승급 훈련소"
+  },
+  {
+   "Key": "SC_Wheel_1_Text",
+   "Ko": "돌림판 돌리기"
+  },
+  {
+   "Key": "SC_Wheel_Desc",
+   "Ko": "떠돌이 광대가 돌림판을 세웠습니다. “한 번은 공짜!”"
+  },
+  {
+   "Key": "SC_Wheel_Name",
+   "Ko": "광대의 돌림판"
+  },
+  {
+   "Key": "SC_Wheel_Title",
+   "Ko": "광대의 돌림판"
   },
   {
    "Key": "SH_Big_Name",
@@ -4665,6 +5317,62 @@
    "Ko": "그림자 숲"
   },
   {
+   "Key": "S_04_Desc",
+   "Ko": "노을 풍차 들판에서 늑대의 습격을 막아내세요."
+  },
+  {
+   "Key": "S_04_Name",
+   "Ko": "노을 풍차 들판"
+  },
+  {
+   "Key": "S_05_Desc",
+   "Ko": "조개빛 만에서 늑대의 습격을 막아내세요."
+  },
+  {
+   "Key": "S_05_Name",
+   "Ko": "조개빛 만"
+  },
+  {
+   "Key": "S_06_Desc",
+   "Ko": "구릿빛 광산 협곡에서 늑대의 습격을 막아내세요."
+  },
+  {
+   "Key": "S_06_Name",
+   "Ko": "구릿빛 광산 협곡"
+  },
+  {
+   "Key": "S_07_Desc",
+   "Ko": "자수정 동굴에서 늑대의 습격을 막아내세요."
+  },
+  {
+   "Key": "S_07_Name",
+   "Ko": "자수정 동굴"
+  },
+  {
+   "Key": "S_08_Desc",
+   "Ko": "덩굴문 유적에서 늑대의 습격을 막아내세요."
+  },
+  {
+   "Key": "S_08_Name",
+   "Ko": "덩굴문 유적"
+  },
+  {
+   "Key": "S_09_Desc",
+   "Ko": "잿불 용광로에서 늑대의 습격을 막아내세요."
+  },
+  {
+   "Key": "S_09_Name",
+   "Ko": "잿불 용광로"
+  },
+  {
+   "Key": "S_10_Desc",
+   "Ko": "검은 두건의 기계 요새에서 늑대의 습격을 막아내세요."
+  },
+  {
+   "Key": "S_10_Name",
+   "Ko": "검은 두건의 기계 요새"
+  },
+  {
    "Key": "TL_BarricadeHP_Desc",
    "Ko": "바리케이드 최대 내구도 +3%"
   },
@@ -4751,90 +5459,6 @@
   {
    "Key": "Weapon_Name",
    "Ko": "무기"
-  },
-  {
-   "Key": "S_04_Name",
-   "Ko": "노을 풍차 들판"
-  },
-  {
-   "Key": "Map_Harvest_Name",
-   "Ko": "노을 풍차 들판"
-  },
-  {
-   "Key": "S_04_Desc",
-   "Ko": "노을 풍차 들판에서 늑대의 습격을 막아내세요."
-  },
-  {
-   "Key": "S_05_Name",
-   "Ko": "조개빛 만"
-  },
-  {
-   "Key": "Map_TideCove_Name",
-   "Ko": "조개빛 만"
-  },
-  {
-   "Key": "S_05_Desc",
-   "Ko": "조개빛 만에서 늑대의 습격을 막아내세요."
-  },
-  {
-   "Key": "S_06_Name",
-   "Ko": "구릿빛 광산 협곡"
-  },
-  {
-   "Key": "Map_CopperCanyon_Name",
-   "Ko": "구릿빛 광산 협곡"
-  },
-  {
-   "Key": "S_06_Desc",
-   "Ko": "구릿빛 광산 협곡에서 늑대의 습격을 막아내세요."
-  },
-  {
-   "Key": "S_07_Name",
-   "Ko": "자수정 동굴"
-  },
-  {
-   "Key": "Map_Amethyst_Name",
-   "Ko": "자수정 동굴"
-  },
-  {
-   "Key": "S_07_Desc",
-   "Ko": "자수정 동굴에서 늑대의 습격을 막아내세요."
-  },
-  {
-   "Key": "S_08_Name",
-   "Ko": "덩굴문 유적"
-  },
-  {
-   "Key": "Map_VineRuins_Name",
-   "Ko": "덩굴문 유적"
-  },
-  {
-   "Key": "S_08_Desc",
-   "Ko": "덩굴문 유적에서 늑대의 습격을 막아내세요."
-  },
-  {
-   "Key": "S_09_Name",
-   "Ko": "잿불 용광로"
-  },
-  {
-   "Key": "Map_EmberForge_Name",
-   "Ko": "잿불 용광로"
-  },
-  {
-   "Key": "S_09_Desc",
-   "Ko": "잿불 용광로에서 늑대의 습격을 막아내세요."
-  },
-  {
-   "Key": "S_10_Name",
-   "Ko": "검은 두건의 기계 요새"
-  },
-  {
-   "Key": "Map_IronKeep_Name",
-   "Ko": "검은 두건의 기계 요새"
-  },
-  {
-   "Key": "S_10_Desc",
-   "Ko": "검은 두건의 기계 요새에서 늑대의 습격을 막아내세요."
   }
  ]
 }

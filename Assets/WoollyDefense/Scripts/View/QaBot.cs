@@ -202,6 +202,60 @@ namespace WoollyDefense.View
             Issue("로비 안내 팝업이 12번 넘게 이어서 뜸");
         }
 
+        /// <summary>
+        /// 만남 이벤트 (v1.0) — 화면 버튼을 눌러 진행. 고르기는 AutoPlayer.PickScene 과 같은 규칙,
+        /// 결과 연출 뒤 '확인', 광고로 한 번 더 하기는 닫는다. shotTag 가 있으면 단계마다 찍는다.
+        /// </summary>
+        IEnumerator SceneByTap(RunController rc, string shotTag)
+        {
+            var sp = rc.Scene;
+            string want = sp.Stage == SceneStage.Choosing ? (sp.IsWheel ? "SceneSpin" : sp.IsBlind ? "Box_0" : "SceneOption_1")
+                : sp.Stage == SceneStage.Revealed ? "SceneConfirm" : "SceneClose";
+            float until = Time.realtimeSinceStartup + (sp.IsWheel ? 8f : 5f);
+            while (Time.realtimeSinceStartup < until && rc.Scene == sp && !FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).Any(r => r.name == want && r.gameObject.activeInHierarchy))
+                yield return null;
+            if (rc.Scene != sp) yield break;
+            yield return Wait(0.3f);
+            if (shotTag != null) { Shot($"{shotTag}_scene_{sp.Scene.Key}_{sp.Stage}"); yield return Settle(); }
+            switch (sp.Stage)
+            {
+                case SceneStage.Choosing:
+                {
+                    int i = AutoPlayer.PickScene(rc);
+                    int coin = rc.S.Coin;
+                    bool firstTry = sp.Tries == 0;
+                    if (i < 0) yield return TapNamed("SceneSkip");
+                    else if (sp.IsBlind) yield return TapNamed("Box_" + System.Array.IndexOf(sp.Opened, false));
+                    else if (sp.IsWheel) yield return TapNamed("SceneSpin");
+                    else yield return TapNamed("SceneOption_" + sp.Options[i].Row.OptionNo);
+                    if (i < 0) { Expect(rc.Scene == null, "만남 이벤트 지나가기"); break; }
+                    Expect(rc.Scene == sp && sp.Stage == SceneStage.Revealed && sp.Outcome != null, "만남 이벤트 — 누르면 결과가 정해짐");
+                    if (firstTry && sp.Options[i].Row.CostType == "RunCoin")
+                        Expect(rc.S.Coin == coin - sp.Options[i].Cost, "만남 이벤트 비용 양털 차감");
+                    break;
+                }
+                case SceneStage.Revealed:
+                {
+                    var o = sp.Outcome;
+                    yield return TapNamed("SceneConfirm", 0.5f);
+                    Expect(rc.Scene != sp || sp.Stage == SceneStage.Retry, "만남 이벤트 확인 → 결과 적용 (" + o.Key + ")");
+                    Expect(rc.Log.Cards.Any(c => c.Text.Contains(SceneTextHead(o))), "만남 이벤트 결과 로그");
+                    break;
+                }
+                default:
+                    yield return TapNamed("SceneClose");
+                    Expect(rc.Scene == null, "만남 이벤트 닫기");
+                    break;
+            }
+        }
+
+        static string SceneTextHead(EventSceneOutcomeRow o)
+        {
+            // {Minion} 은 로그에서 실제 이름으로 바뀌므로 그 앞뒤 중 긴 쪽 앞 8글자로 찾는다
+            var part = DB.Text(o.TextKey, o.Key).Split(new[] { "{Minion}" }, System.StringSplitOptions.None).OrderByDescending(x => x.Length).First().Trim();
+            return part.Substring(0, Mathf.Min(8, part.Length));
+        }
+
         /// <summary>인게임 '다음날' — 처음에는 '눌러서 다음날로' (InGameScreen 코치 문구).</summary>
         IEnumerator TapNextDay() => Tap("다음날", contains: true, bottomFirst: true);
         IEnumerator TapNamed(string goName, float after = 0.45f)
@@ -381,6 +435,7 @@ namespace WoollyDefense.View
                 if (rc.Choice != null && rc.Choice.Group.Key == "CG_Boss") break;
                 if (rc.Choice != null) { var c = rc.Choice.Cards[0]; yield return Tap(DB.Text(c.NameKey, c.Key), after: 0.3f); if (rc.Choice != null) yield return Tap("선택 확정"); continue; }
                 if (rc.Shop != null) { yield return Tap("지나가기"); continue; }
+                if (rc.Scene != null) { yield return SceneByTap(rc, null); continue; }
                 if (rc.Overflow != null) { yield return Tap("판매하기"); continue; }
                 if (!shotBoss && rc.Battle != null && rc.Battle.IsBossWave && rc.Battle.Time > 20f) { shotBoss = true; Shot("fail_boss_reaching"); yield return Settle(); }
                 yield return null;
@@ -652,7 +707,7 @@ namespace WoollyDefense.View
             bool didSpeed = false, didPause = false, didInfo = false, didAcq = false, didStat = false, didReplace = false, didReroll = false;
             int choices = 0, shops = 0, revives = 0, overflows = 0, guard = 0;
             float t0 = Time.realtimeSinceStartup;
-            float frameSum = 0f, worstFrame = 0f; int frames = 0, bossShots = 0;
+            float frameSum = 0f, worstFrame = 0f; int frames = 0, bossShots = 0, sceneShots = 0;
             while (g.RC.Result == null && Time.realtimeSinceStartup - t0 < 900f && guard++ < 100000)
             {
                 var rc = g.RC;
@@ -720,6 +775,7 @@ namespace WoollyDefense.View
                     else yield return Tap("지나가기");
                     continue;
                 }
+                if (rc.Scene != null) { yield return SceneByTap(rc, sceneShots++ < 6 ? tag : null); continue; }
                 if (rc.Phase == RunPhase.Battle && rc.Battle != null)
                 {
                     var w = rc.Battle;
