@@ -24,10 +24,22 @@ if (-not (Test-Path $keytool)) {
     $cmd = Get-Command keytool -ErrorAction SilentlyContinue
     if ($cmd) { $keytool = $cmd.Source } else { throw "keytool 을 찾지 못했습니다 (Unity Android 모듈의 OpenJDK 필요): $keytool" }
 }
+$cert = Join-Path $releaseDir 'upload_certificate.pem'
 if (Test-Path $keystore) {
-    Write-Host "이미 업로드 키가 있습니다: $keystore" -ForegroundColor Yellow
-    Write-Host "새로 만들면 Play Console 에 등록된 키와 달라져 업로드가 거부됩니다. 지우지 말고 그대로 쓰세요."
-    exit 1
+    # 2026-12-01 패키지를 com.wkh.woollydefense 로 바꾸면서 KindHero 이름이 든 예전 키는 따로 옮겨 두고 새로 만든다
+    $oldOwner = if (Test-Path $cert) { (& $keytool -printcert -file $cert) -join "`n" } else { '' }
+    if ($oldOwner -match 'O=KindHero') {
+        $backup = Join-Path $releaseDir 'old_kindhero_key'
+        if (Test-Path (Join-Path $backup 'woollydefense-upload.jks')) { throw "예전 키 보관 폴더에 이미 키가 있습니다: $backup — 확인 후 다시 실행하세요." }
+        New-Item -ItemType Directory -Force $backup | Out-Null
+        Move-Item -LiteralPath $keystore, $cert -Destination $backup
+        Write-Host "예전 업로드 키(O=KindHero, 예전 앱 com.kindhero.woollydefense 용)를 옮겨 두었습니다: $backup" -ForegroundColor Yellow
+        Write-Host "  지우지 말고 비밀번호와 함께 보관하세요 (예전 앱에 다시 올릴 일이 생기면 필요)."
+    } else {
+        Write-Host "이미 업로드 키가 있습니다: $keystore" -ForegroundColor Yellow
+        Write-Host "새로 만들면 Play Console 에 등록된 키와 달라져 업로드가 거부됩니다. 지우지 말고 그대로 쓰세요."
+        exit 1
+    }
 }
 New-Item -ItemType Directory -Force $releaseDir | Out-Null
 
@@ -45,11 +57,10 @@ $env:WOOLLY_KS_PW = $pw
 try {
     & $keytool -genkeypair -v -storetype PKCS12 -keystore $keystore -alias $alias `
         -keyalg RSA -keysize 2048 -validity 10000 `
-        -dname 'CN=Woolly Defense, O=KindHero, C=KR' -storepass:env WOOLLY_KS_PW
+        -dname 'CN=Woolly Defense, O=WKH, C=KR' -storepass:env WOOLLY_KS_PW
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $keystore)) { throw "키를 만들지 못했습니다 (keytool 종료 코드 $LASTEXITCODE)" }
 
     # Play Console 이 업로드 인증서를 물을 때 쓰는 공개 인증서 (비밀 아님)
-    $cert = Join-Path $releaseDir 'upload_certificate.pem'
     & $keytool -exportcert -rfc -keystore $keystore -alias $alias -file $cert -storepass:env WOOLLY_KS_PW
 } finally {
     Remove-Item Env:WOOLLY_KS_PW -ErrorAction SilentlyContinue

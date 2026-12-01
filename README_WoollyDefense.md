@@ -14,7 +14,7 @@ Unity **6000.6.10f1 (2D URP)**, 세로 360 × 640 dp 기준.
 
 ## Android (모바일)
 - 빌드 대상은 **Android** 입니다. 이 PC 에서 처음 스크립트를 읽을 때 `Editor/AndroidSetup.cs` 가 한 번 설정을 적용하고 Android 로 전환합니다 (다시 하려면 메뉴 **WoollyDefense › Android › 설정 적용 · Android 로 전환**).
-- 설정: 패키지 `com.kindhero.woollydefense` (이미 다른 이름을 정했으면 유지) · 세로 고정 · IL2CPP · ARM64 · 최소 API 26 · 노치(안전 영역) 밖에는 그리지 않음 · 화면 꺼짐 방지 · 백그라운드로 갈 때 저장.
+- 설정: 패키지 `com.wkh.woollydefense` · 회사 이름 `WKH` (2026-12-01 `com.kindhero.woollydefense` 에서 변경 — 예전 값은 스크립트 로드 · 빌드 때 자동으로 바꿈) · 세로 고정 · IL2CPP · ARM64 · 최소 API 26 · 노치(안전 영역) 밖에는 그리지 않음 · 화면 꺼짐 방지 · 백그라운드로 갈 때 저장.
 - APK: 메뉴 **WoollyDefense › Android › APK 빌드** → `Builds/Android/WoollyDefense.apk` (디버그 키 서명, arm64, 목표 API 36). 배치: `-buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildApk` (첫 빌드 약 13분).
   필요한 모듈 **OpenJDK 17 · Android SDK & NDK Tools (NDK r27c · Build Tools 36 · Platforms 34/36/37 · CMake 3.22.1)** 은 2026-11-27 이 PC 에 설치함.
   Unity Hub 의 자동 설치가 Android SDK 약관 동의 단계에서 멈춰서, Hub 가 받아 둔 파일을 Hub 와 같은 위치(`Editor/Data/PlaybackEngines/AndroidPlayer`)에 풀어 넣었습니다. Hub 화면에는 이 모듈들이 '설치 안 됨'으로 보일 수 있으나 빌드에는 문제없습니다.

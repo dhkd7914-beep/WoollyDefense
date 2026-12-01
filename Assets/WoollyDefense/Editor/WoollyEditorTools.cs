@@ -84,7 +84,7 @@ namespace WoollyDefense.EditorTools
         {
             if (!File.Exists(ScenePath)) CreateMainScene();
             PlayerSettings.productName = "Woolly Defense";
-            PlayerSettings.companyName = "KindHero";
+            PlayerSettings.companyName = AndroidSetup.CompanyName;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 540;
             PlayerSettings.defaultScreenHeight = 960;

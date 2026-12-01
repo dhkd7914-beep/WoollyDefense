@@ -16,13 +16,62 @@ namespace WoollyDefense.EditorTools
     [InitializeOnLoad]
     public static class AndroidSetup
     {
-        public const string PackageName = "com.kindhero.woollydefense";
+        public const string PackageName = "com.wkh.woollydefense";
+        public const string CompanyName = "WKH";
+        // 2026-12-01 패키지 이름 · 회사 이름에서 kindhero 를 뺐다. 예전 Play Console 앱(com.kindhero.woollydefense)은 더 쓰지 않는다.
+        const string OldPackageName = "com.kindhero.woollydefense";
+        const string OldCompanyName = "KindHero";
         const string Marker = "Library/WoollyAndroidSetup.done";
 
         static AndroidSetup()
         {
+            EditorApplication.delayCall += () => MigrateIdentity(true);
             if (Application.isBatchMode || File.Exists(Marker)) return;
             EditorApplication.delayCall += AutoSwitchOnce;
+        }
+
+        /// <summary>예전 패키지 · 회사 이름(KindHero)이 남아 있으면 새 이름으로 바꾼다.
+        /// 켜 둔 에디터가 예전 값을 다시 저장해도 다음 스크립트 로드 · 빌드 때 바로잡힌다.</summary>
+        static void MigrateIdentity(bool save)
+        {
+            bool changed = false;
+            if (string.Equals(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android), OldPackageName, StringComparison.OrdinalIgnoreCase))
+            {
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageName);
+                changed = true;
+            }
+            if (PlayerSettings.companyName == OldCompanyName)
+            {
+                PlayerSettings.companyName = CompanyName;
+                CopyEditorSaves();
+                changed = true;
+            }
+            if (!changed) return;
+            if (save) AssetDatabase.SaveAssets();
+            Debug.Log($"[Android] 패키지 · 회사 이름 변경: {PackageName} · {CompanyName}");
+        }
+
+        /// <summary>PC · 에디터 저장 폴더는 회사 이름을 따른다 (AppData/LocalLow/회사/제품).
+        /// 회사 이름을 바꿔도 진행 상황이 이어지도록 예전 폴더의 저장 파일을 새 폴더로 복사한다 (예전 파일은 그대로 둠).</summary>
+        static void CopyEditorSaves()
+        {
+            if (Application.platform != RuntimePlatform.WindowsEditor) return;
+            try
+            {
+                var lowRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow");
+                var from = Path.Combine(lowRoot, OldCompanyName, PlayerSettings.productName);
+                var to = Path.Combine(lowRoot, CompanyName, PlayerSettings.productName);
+                foreach (var name in new[] { "woolly_profile.json", "woolly_run.json" })
+                {
+                    var src = Path.Combine(from, name);
+                    var dst = Path.Combine(to, name);
+                    if (!File.Exists(src) || File.Exists(dst)) continue;
+                    Directory.CreateDirectory(to);
+                    File.Copy(src, dst);
+                    Debug.Log($"[Android] 저장 파일 복사: {src} → {dst}");
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Android] 예전 저장 파일을 새 폴더로 복사하지 못했습니다: " + e.Message); }
         }
 
         static void AutoSwitchOnce()
@@ -62,7 +111,8 @@ namespace WoollyDefense.EditorTools
         public static void ApplySettings()
         {
             var android = NamedBuildTarget.Android;
-            if (PlayerSettings.companyName == "DefaultCompany") PlayerSettings.companyName = "KindHero";
+            MigrateIdentity(false);
+            if (PlayerSettings.companyName == "DefaultCompany") PlayerSettings.companyName = CompanyName;
             if (PlayerSettings.productName == "WollyDefence" || string.IsNullOrEmpty(PlayerSettings.productName)) PlayerSettings.productName = "Woolly Defense";
             // 아직 아무도 정하지 않은 패키지 이름(비어 있거나 Unity 가 회사 · 제품 이름으로 만든 기본값)만 바꾼다
             var id = PlayerSettings.GetApplicationIdentifier(android);
@@ -137,7 +187,9 @@ namespace WoollyDefense.EditorTools
         /// <summary>Builds/Android/WoollyDefense.aab — Google Play 업로드용 스토어 빌드.
         ///  · 개발용 치트를 뺀다 (WOOLLY_STORE 정의)
         ///  · 네이티브 디버그 기호(심볼 테이블)를 AAB 안에 넣는다 (Play Console 충돌 보고서 해석용)
-        ///  · versionCode 를 빌드 시각으로 올린다 (yyDDDHHmm, 예: 263331830) — 환경 변수 WOOLLY_VERSION_CODE 로 직접 줄 수도 있다
+        ///  · versionCode 는 1, 2, 3 … 순서로 올린다 — 다음 번호는 _Release/next_version_code.txt (없으면 1),
+        ///    빌드가 성공하면 +1 해 둔다. 환경 변수 WOOLLY_VERSION_CODE 로 직접 줄 수도 있다.
+        ///    (2026-11-30 첫 Play 업로드 때 빌드 시각 번호 263341608 대신 1부터 쓰기로 함)
         ///  · 업로드 키(KeystorePath)가 있으면 그 키로 서명한다. 비밀번호는 환경 변수 WOOLLY_KEYSTORE_PASS,
         ///    에디터에서는 Player Settings › Publishing Settings 에 입력해 둔 값. 키가 없으면 디버그 키로 서명(Play 업로드 불가) —
         ///    WOOLLY_REQUIRE_UPLOAD_KEY=1 이면 그때는 빌드하지 않는다.
@@ -156,6 +208,16 @@ namespace WoollyDefense.EditorTools
             }
         }
         public const string KeyAlias = "upload";
+
+        /// <summary>다음 스토어 빌드의 versionCode — 업로드 키와 같은 _Release 폴더 (저장소 밖, 확인용 복사본에서 빌드해도 같은 파일).</summary>
+        public static string VersionCodeFile =>
+            Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "_Release", "next_version_code.txt"));
+
+        static int NextVersionCode()
+        {
+            try { return File.Exists(VersionCodeFile) && int.TryParse(File.ReadAllText(VersionCodeFile).Trim(), out var n) && n > 0 ? n : 1; }
+            catch (Exception) { return 1; }
+        }
 
         static void Build(bool appBundle)
         {
@@ -178,9 +240,7 @@ namespace WoollyDefense.EditorTools
             {
                 if (!PrepareUploadKey(out signed)) { Finish(false); return; }
                 var vcEnv = Environment.GetEnvironmentVariable("WOOLLY_VERSION_CODE");
-                var now = DateTime.Now;
-                PlayerSettings.Android.bundleVersionCode = int.TryParse(vcEnv, out var v) && v > 0 ? v
-                    : int.Parse($"{now:yy}{now.DayOfYear:000}{now:HHmm}");
+                PlayerSettings.Android.bundleVersionCode = int.TryParse(vcEnv, out var v) && v > 0 ? v : NextVersionCode();
 #if UNITY_ANDROID
                 UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.SymbolTable;
                 UnityEditor.Android.UserBuildSettings.DebugSymbols.format = Unity.Android.Types.DebugSymbolFormat.IncludeInBundle;
@@ -217,6 +277,11 @@ namespace WoollyDefense.EditorTools
 #endif
             }
             bool ok = report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
+            if (ok && appBundle && signed && builtCode + 1 > NextVersionCode())
+            {
+                try { File.WriteAllText(VersionCodeFile, (builtCode + 1).ToString()); }
+                catch (Exception e) { Debug.LogWarning("[Android] 다음 versionCode 를 저장하지 못했습니다: " + e.Message); }
+            }
             Debug.Log("[Android] Build result: " + report.summary.result + " → " + opts.locationPathName +
                       $" (versionName {PlayerSettings.bundleVersion} · versionCode {builtCode}" +
                       (appBundle ? (signed ? " · 업로드 키 서명 · 스토어용" : " · 디버그 키 서명 · Play 업로드 불가") : "") + ")");
