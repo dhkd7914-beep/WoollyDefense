@@ -7,7 +7,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 
 // Offline cel compositor. All colours and silhouettes come from the approved transparent drawings.
-internal static class OriginalMotionBake
+internal static partial class OriginalMotionBake
 {
     struct P
     {
@@ -201,17 +201,23 @@ internal static class OriginalMotionBake
     }
     static Pixels Sheet(Pixels[] arts,Pixels released,P[] pins,bool enemy,bool camp,string family,int cell,double idleHeight,double floor)
     {
+        var wolf = WolfProfile.For(family);
+        if (wolf != null) family = "bite";
         var poses=Place(arts,pins,cell,idleHeight,floor,family);int cols=camp?8:12,rows=camp?1:enemy?3:6;
         int margin=camp?0:cell/4,stride=cell+2*margin;
-        var sheet=new Pixels(stride*cols,stride*rows);
+        int totalRows = rows + (wolf != null && enemy ? 1 : 0);
+        var sheet=new Pixels(stride*cols,stride*totalRows);
         for(int f=0;f<cols;f++)Draw(sheet,f,0,cell,poses[0],null,.004*cell*Breath[(int)Math.Round(f*11.0/(cols-1))],0,margin);
         if(camp)return sheet;
         for(int f=0;f<12;f++){
             if(f==0||f==11){CopyFrame(sheet,0,0,f,1,stride);continue;}
-            bool strike=f>=3&&f<=8;
-            var rig=AttackRig(poses[0],poses[1],strike,Action[f],Load[f],Settle[f],family,cell);
+            bool strike=f>=3&&f<=(wolf == null ? 8 : 7);
+            double travel = wolf == null ? Action[f] : wolf.AttackTravel(f);
+            double load = wolf == null ? Load[f] : Load[f] * wolf.Crouch;
+            var rig=AttackRig(poses[0],poses[1],strike,travel,load,Settle[f],family,cell);
             var drawing=poses[strike?1:0];
             if(strike&&released!=null&&f>=4)drawing.Ink=released;
+            if (strike && wolf != null) drawing.Ink = wolf.Bite(arts[1], f);
             Draw(sheet,f,1,cell,drawing,rig,0,0,margin);
             poses[1].Ink=arts[1];
         }
@@ -231,7 +237,17 @@ internal static class OriginalMotionBake
             double lift=!enemy && r==3 ? -cell*.025*Math.Sin(Math.PI*f/11) : 0;
             Draw(sheet,f,r,cell,p,rig,0,lift,margin);
         }
-        return FitSequence(sheet,cols,rows,cell,margin);
+        if (wolf != null && enemy)
+        {
+            var gait = new WolfStride(arts[0], wolf);
+            for (int f = 0; f < cols; f++)
+            {
+                poses[0].Ink = gait.Step((double)f / cols);
+                Draw(sheet, f, rows, cell, poses[0], null, 0, 0, margin);
+            }
+            poses[0].Ink = arts[0];
+        }
+        return FitSequence(sheet,cols,totalRows,cell,margin);
     }
     // The two approved bow drawings contain the nocked arrow and drawn string on a single cel.
     // Lift just those strokes, then ink the string in its released position at the same bow tips.

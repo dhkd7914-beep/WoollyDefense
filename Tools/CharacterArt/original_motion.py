@@ -72,7 +72,7 @@ def main():
                     compiler = Path(os.environ.get("WINDIR", "C:/Windows")) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
                     exe = work / "OriginalMotionBake.exe"
                     subprocess.run([compiler, "/nologo", "/optimize", "/r:System.Drawing.dll",
-                                    "/out:" + str(exe), TOOLS / "OriginalMotionBake.cs"], check=True)
+                                    "/out:" + str(exe), TOOLS / "OriginalMotionBake.cs", TOOLS / "WolfStride.cs"], check=True)
                     def render(key):
                         family, *coords = pins[key.split("_")[0]]
                         target = args.new_key or key

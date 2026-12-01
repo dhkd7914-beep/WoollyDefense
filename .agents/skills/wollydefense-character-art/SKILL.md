@@ -1,6 +1,6 @@
 ---
 name: wollydefense-character-art
-description: WoollyDefense(WollyDefense)의 미니언, 챔피언, 일반 늑대·엘리트·보스 원화와 Unity 전투·캠프 모션를 제작·수정·재출력한다. 기존 캐릭터의 외형 또는 PNG를 그대로 재현하거나, 신규 유닛을 같은 화풍으로 추가하거나, 원화풍의 절제된 대기·공격·복귀 자세를 만들 때 사용한다.
+description: WoollyDefense(WollyDefense)의 미니언, 챔피언, 일반 늑대·엘리트·보스 원화와 Unity 전투·캠프 모션을 제작·수정·재출력한다. 기존 외형을 재현하거나 같은 화풍으로 신규 유닛과 대기·공격·복귀 자세, 늑대의 네 발 보행을 만들 때 사용한다.
 ---
 
 # WollyDefense 캐릭터 아트
