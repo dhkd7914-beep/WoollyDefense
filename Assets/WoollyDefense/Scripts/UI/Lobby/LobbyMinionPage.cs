@@ -80,7 +80,7 @@ namespace WoollyDefense.UI
             LK.Txt(f, "<b>편성</b>", 15, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(12f, 6f, 60f, 22f);
             var hint = LK.Txt(f, swapping ? $"{DB.UnitName(_swapKey)}와(과) 바꿀 칸을 누르세요" : "영웅 1 + 램 5 · 런에서는 편성한 램만 소환됩니다",
                 10, swapping ? Pal.Hex("c0392b") : LK.BrownSoft, TextAnchor.MiddleLeft);
-            hint.rectTransform.At(54f, 8f, 210f, 18f);
+            hint.rectTransform.TopBand(8f, 18f, 54f, swapping ? 66f : 10f);
             hint.OneLine();
             if (swapping)
             {
@@ -95,25 +95,27 @@ namespace WoollyDefense.UI
             UIK.Hit(hav, () => L.ShowTab(LobbyScreen.Tab.Hero));
             LK.Txt(f, "영웅", 10, LK.BrownSoft, TextAnchor.MiddleCenter).rectTransform.At(10f, 98f, 56f, 14f);
             var div = UIK.Box(f, new Color(0f, 0f, 0f, 0.15f), 0f, "Div");
-            div.rectTransform.At(73f, 40f, 2f, 92f);
+            div.rectTransform.At(70f, 40f, 2f, 92f);
 
             var deck = Outgame.Deck;
+            var slots = UIK.Node("DeckSlots", f).TopBand(36f, 100f, 76f, 8f);
             for (int i = 0; i < Outgame.DeckSize; i++)
             {
-                float x = 82f + i * 52f;
-                var slot = UIK.Node("Slot" + i, f);
-                slot.At(x, 36f, 48f, 100f);
+                var slot = UIK.Node("Slot" + i, slots);
+                slot.anchorMin = new Vector2((float)i / Outgame.DeckSize, 0f);
+                slot.anchorMax = new Vector2((i + 1f) / Outgame.DeckSize, 1f);
+                slot.offsetMin = slot.offsetMax = Vector2.zero;
                 int idx = i;
                 string key = i < deck.Count ? deck[i] : null;
                 var ring = UIK.Box(slot, key != null ? GradeColor(key) : Pal.Hex("bfae95"), 24f, "Ring");
-                ring.rectTransform.AtTop(0f, 4f, 48f, 48f);
+                ring.rectTransform.AtTop(0f, 4f, 44f, 44f);
                 if (key != null)
                 {
-                    var av = LK.CircleAvatar(ring.transform, key, 42f, Pal.Hex("93d07e"), out _);
-                    av.AtCenter(0f, 0f, 42f, 42f);
-                    LK.Txt(slot, "Lv." + Outgame.MinionLevel(key), 10.5f, LK.Brown, TextAnchor.MiddleCenter).rectTransform.AtTop(0f, 54f, 48f, 14f);
+                    var av = LK.CircleAvatar(ring.transform, key, 38f, Pal.Hex("93d07e"), out _);
+                    av.AtCenter(0f, 0f, 38f, 38f);
+                    LK.Txt(slot, "Lv." + Outgame.MinionLevel(key), 10.5f, LK.Brown, TextAnchor.MiddleCenter).rectTransform.TopBand(51f, 14f);
                     var nm = LK.Txt(slot, DB.UnitName(key), 9, LK.BrownSoft, TextAnchor.MiddleCenter);
-                    nm.rectTransform.AtTop(0f, 68f, 50f, 13f);
+                    nm.rectTransform.TopBand(65f, 13f, 1f, 1f);
                     nm.OneLine();
                 }
                 if (swapping)
