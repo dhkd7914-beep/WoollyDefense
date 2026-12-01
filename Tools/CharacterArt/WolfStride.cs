@@ -1,5 +1,9 @@
 using System;
 using System.Linq;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 
 internal static partial class OriginalMotionBake
 {
@@ -33,14 +37,16 @@ internal static partial class OriginalMotionBake
     sealed class WolfProfile
     {
         public readonly LegDrawing[] Legs;
+        public readonly P[] Belly;
         public readonly double Reach, Lift, Stance, Crouch, HindPhase;
         readonly double _jawX, _jawY, _biteDepth, _strikeEntry;
 
         WolfProfile(double reach, double lift, double stance, double hindPhase, double crouch,
-                    double strikeEntry, double jawX, double jawY, double depth, params LegDrawing[] legs)
+                    double strikeEntry, double jawX, double jawY, double depth, string belly, params LegDrawing[] legs)
         {
             Reach=reach; Lift=lift; Stance=stance; HindPhase=hindPhase; Crouch=crouch;
             _strikeEntry=strikeEntry; _jawX=jawX; _jawY=jawY; _biteDepth=depth; Legs=legs;
+            Belly=belly.Split(' ').Select(Pair).ToArray();
         }
 
         public static WolfProfile For(string family)
@@ -48,19 +54,22 @@ internal static partial class OriginalMotionBake
             switch (family)
             {
                 case "wolf":
-                    return new WolfProfile(.058,.058,.60,.73,1.05,.65,.178,.619,.101,
+                    return new WolfProfile(.134,.084,.50,.54,1.05,.65,.178,.619,.101,
+                        "0,82 17,82 22,76 26,76 31,82 39,85 44,77 53,74 59,75 65,79 71,77 78,74 82,73 86,78 100,78",
                         new LegDrawing("28,78 26,85 22,94","12,78 25,76 34,78 36,87 31,100 11,100"),
                         new LegDrawing("56,78 58,86 56,93","51,76 62,76 65,87 64,98 50,98"),
                         new LegDrawing("49,73 48,85 44,96","38,78 47,71 56,74 57,83 53,94 51,100 35,100"),
                         new LegDrawing("71,70 77,84 77,95","62,70 76,67 80,74 83,86 90,100 65,100 68,83"));
                 case "swiftWolf":
-                    return new WolfProfile(.074,.078,.52,.53,.88,.80,.165,.538,.11,
+                    return new WolfProfile(.150,.105,.41,.46,.88,.80,.165,.538,.11,
+                        "0,72 18,71 22,77 25,72 28,78 31,73 37,80 40,72 43,74 47,71 52,67 57,66 62,71 69,74 73,70 78,74 84,77 100,77",
                         new LegDrawing("28,73 26,82 17,94","12,75 24,69 33,70 34,81 27,100 6,100"),
                         new LegDrawing("54,70 57,83 51,93","48,69 58,68 64,79 61,87 57,98 45,99"),
                         new LegDrawing("43,69 42,82 37,95","33,70 42,65 49,69 49,83 44,100 28,100"),
                         new LegDrawing("64,66 70,79 70,94","56,64 69,64 72,72 75,81 81,99 59,100 63,81"));
                 case "armoredWolf":
-                    return new WolfProfile(.047,.05,.67,.77,1.20,.54,.19,.584,.10,
+                    return new WolfProfile(.118,.065,.64,.76,1.20,.54,.19,.584,.10,
+                        "0,85 18,81 24,78 29,85 32,88 35,83 38,86 42,80 46,77 50,78 54,83 57,86 62,84 68,77 74,79 78,77 81,81 86,88 93,88 100,84",
                         new LegDrawing("28,80 26,86 22,93","12,78 27,77 33,79 36,86 30,100 10,100"),
                         new LegDrawing("58,80 60,86 58,91","52,78 65,78 67,88 62,98 51,98"),
                         new LegDrawing("49,78 48,85 44,95","36,81 47,76 56,77 57,84 54,93 51,100 34,100"),
@@ -116,51 +125,59 @@ internal static partial class OriginalMotionBake
 
     sealed class StrideLeg
     {
-        readonly Pixels _ink;
-        readonly P _root, _knee, _paw;
-        readonly double _upperLength, _lowerLength;
-        public StrideLeg(Pixels ink, LegDrawing points)
+        readonly LegDrawing _joints;
+        readonly bool _hind;
+        readonly Color _ink, _fur, _paw;
+
+        public StrideLeg(Pixels art, LegDrawing joints, bool hind)
         {
-            _ink=ink;
-            Func<P,P> pixel = p => new P(p.X*ink.W/100,p.Y*ink.H/100);
-            _root=pixel(points.Root); _knee=pixel(points.Knee); _paw=pixel(points.Paw);
-            _upperLength=(_knee-_root).Length; _lowerLength=(_paw-_knee).Length;
+            _joints=joints;
+            _hind=hind;
+            var colors=art.Data.Where(c=>(uint)c>>24>230)
+                .Select(c=>Color.FromArgb(c)).OrderBy(c=>3*c.R+6*c.G+c.B).ToArray();
+            _ink=Tone(colors,.08); _fur=Tone(colors,.56); _paw=Tone(colors,.85);
         }
 
-        public void Paint(Pixels target, P offset)
+        static Color Tone(Color[] colors,double q)
         {
-            P paw = _paw+offset, delta=paw-_root;
-            double dist=delta.Length, along=(dist*dist+_upperLength*_upperLength-_lowerLength*_lowerLength)/(2*dist);
-            P axis=delta*(1/dist);
-            double bend=Math.Sqrt(Math.Max(0,_upperLength*_upperLength-along*along));
-            P restAxis=_paw-_root, restKnee=_knee-_root;
-            double side=restAxis.X*restKnee.Y-restAxis.Y*restKnee.X>=0?1:-1;
-            P knee=_root+axis*along+new P(-axis.Y,axis.X)*(bend*side);
-            var upper = new Bone(_root,_root,Direction(knee-_root)-Direction(_knee-_root),0);
-            var lower = new Bone(_knee,knee,Direction(paw-knee)-Direction(_paw-_knee),0);
-            int left=Math.Max(0,(int)Math.Min(_root.X, Math.Min(paw.X,knee.X))-_ink.W/6);
-            int right=Math.Min(_ink.W,(int)Math.Max(_root.X,Math.Max(paw.X,knee.X))+_ink.W/6);
-            for (int y=0; y<_ink.H; y++)
+            var c=colors[(int)((colors.Length-1)*q)];
+            return Color.FromArgb(c.R,c.G,c.B);
+        }
+
+        static PointF At(P p,double x,double y) { return new PointF((float)(p.X+x),(float)(p.Y+y)); }
+
+        public void Paint(Graphics g,double sweep,double lift)
+        {
+            P hip=_joints.Root+new P(0,-10);
+            P toe=_joints.Paw+new P(sweep,3-lift);
+            // The foreleg folds at the elbow. The hind stifle points toward the
+            // muzzle while the hock projects back; they bend in opposite directions.
+            P knee=Lerp(hip,toe,.42)+new P(_hind ? -5.5 : 3.0,0);
+            knee.X+=.25*(_joints.Knee.X-Lerp(_joints.Root,_joints.Paw,.5).X);
+            P ankle=Lerp(hip,toe,.72)+new P(_hind ? 4.2+lift*.25 : .8,0);
+            double toeWidth=_hind?6.8:7.4;
+            using(var outline=new GraphicsPath())
+            using(var coat=new SolidBrush(_fur))
+            using(var pad=new SolidBrush(_paw))
+            using(var ink=new Pen(_ink,1.65f))
+            using(var crease=new Pen(_ink,.72f))
             {
-                double bendMix=Smooth01((y-knee.Y)/(_ink.H*.095)+.5);
-                double rootMix=Smooth01((y-_root.Y)/(_ink.H*.14));
-                double footMix=Smooth01((y-paw.Y)/(_ink.H*.070)+.77);
-                for (int x=left; x<right; x++)
-                {
-                    var at=new P(x,y);
-                    var src=Lerp(Unrotate(at,upper),Unrotate(at,lower),bendMix);
-                    src=Lerp(at,Lerp(src,at-offset,footMix),rootMix);
-                    int index=y*target.W+x;
-                    target.Data[index]=Over(_ink.Sample(src.X,src.Y),target.Data[index]);
-                }
+                outline.AddClosedCurve(new[]{
+                    At(hip,-6,-2),At(knee,-4.8,-.5),At(ankle,-3.2,-.4),
+                    At(toe,-3,-5.8),At(toe,-toeWidth,-3.7),At(toe,-toeWidth-.6,-1.0),
+                    At(toe,-toeWidth+.8,0),At(toe,3.8,0),At(toe,5.1,-1.5),
+                    At(ankle,3.8,1.0),At(knee,4.8,.6),At(hip,6.5,0)
+                },.36f);
+                g.FillPath(coat,outline);
+                var clip=g.Save();
+                g.SetClip(outline,CombineMode.Intersect);
+                g.FillEllipse(pad,(float)(toe.X-toeWidth-1),(float)(toe.Y-5.7),(float)(toeWidth+5),7.2f);
+                g.Restore(clip);
+                ink.LineJoin=LineJoin.Round;
+                g.DrawPath(ink,outline);
+                crease.StartCap=crease.EndCap=LineCap.Round;
+                g.DrawBezier(crease,At(toe,-3.0,-.65),At(toe,-3.5,-2.0),At(toe,-2.8,-2.8),At(toe,-2.1,-3.0));
             }
-        }
-
-        static double Direction(P v) { return Math.Atan2(v.Y,v.X); }
-        static P Unrotate(P p, Bone b)
-        {
-            P v=p-b.To;
-            return b.From+new P(b.Cos*v.X-b.Sin*v.Y,b.Sin*v.X+b.Cos*v.Y);
         }
     }
 
@@ -193,32 +210,75 @@ internal static partial class OriginalMotionBake
                 if(drawing.Data[at]==0)continue;
                 for(int i=layers.Length-1;i>=0;i--){
                     if(!profile.Legs[i].Contains((x+.5)*100/drawing.W,(y+.5)*100/drawing.H))continue;
-                    layers[i].Data[at]=drawing.Data[at];_body.Data[at]=0;break;
+                    layers[i].Data[at]=drawing.Data[at];break;
                 }
             }
-            _legs=layers.Select((layer,i)=>new StrideLeg(layer,profile.Legs[i])).ToArray();
+            _legs=layers.Select((layer,i)=>new StrideLeg(layer,profile.Legs[i],(i%2)==1)).ToArray();
+            // Preserve the ruff, belly and tail as one ink contour above all four
+            // moving legs. Cutting each old leg out of the fur leaves four notches.
+            int segment=1;
+            for(int x=0;x<_body.W;x++)
+            {
+                double u=(x+.5)*100/_body.W;
+                while(u>profile.Belly[segment].X)segment++;
+                P a=profile.Belly[segment-1],b=profile.Belly[segment];
+                double edge=(a.Y+(b.Y-a.Y)*(u-a.X)/(b.X-a.X))*_body.H*.01;
+                for(int y=Math.Max(0,(int)edge-(int)(_body.H*.016)-1);y<_body.H;y++)
+                {
+                    int index=y*_body.W+x;
+                    if(y+.5>edge) _body.Data[index]=0;
+                    else if(y+.5>edge-_body.H*.014 && ((uint)_body.Data[index]>>24)>200)
+                        _body.Data[index]=unchecked((int)0xff3b2532);
+                }
+            }
         }
 
         public Pixels Step(double phase)
         {
             var image=new Pixels(_body.W,_body.H);
             double[] offsets={.5,(_profile.HindPhase+.5)%1,0,_profile.HindPhase};
-            for(int i=0;i<_legs.Length;i++){
-                double t=(phase+offsets[i])%1;
-                bool planted=t<_profile.Stance;
-                double u=planted?t/_profile.Stance:(t-_profile.Stance)/(1-_profile.Stance);
-                double travel=planted?2*u-1:1-2*Smooth01(u);
-                double height=planted?0:Math.Sin(Math.PI*u)*Math.Sin(Math.PI*u);
-                _legs[i].Paint(image,new P(travel*_profile.Reach*_body.W,
-                    -height*_profile.Lift*_body.H));
+            using(var limbs=new Bitmap(image.W,image.H,PixelFormat.Format32bppPArgb))
+            {
+                using(var g=Graphics.FromImage(limbs))
+                {
+                    g.SmoothingMode=SmoothingMode.AntiAlias;
+                    g.ScaleTransform(image.W/100f,image.H/100f);
+                    for(int i=0;i<_legs.Length;i++)
+                    {
+                        double t=(phase+offsets[i])%1;
+                        bool planted=t<_profile.Stance;
+                        double u=planted?t/_profile.Stance:(t-_profile.Stance)/(1-_profile.Stance);
+                        double travel=planted?2*u-1:1-2*Smooth01(u);
+                        double lift=planted?0:Math.Pow(Math.Sin(Math.PI*u),2);
+                        _legs[i].Paint(g,travel*_profile.Reach*100,lift*_profile.Lift*100);
+                    }
+                }
+                var data=limbs.LockBits(new Rectangle(0,0,image.W,image.H),ImageLockMode.ReadOnly,PixelFormat.Format32bppPArgb);
+                Marshal.Copy(data.Scan0,image.Data,0,image.Data.Length);
+                limbs.UnlockBits(data);
             }
             for(int i=0;i<image.Data.Length;i++)image.Data[i]=Over(_body.Data[i],image.Data[i]);
             KeepConnectedInk(image);
-            return image;
+            var loaded=new Pixels(image.W,image.H);
+            // Load each shoulder and hip just after touchdown. Both ends of the
+            // torso move together on a trot, in sequence on the armored walk.
+            double shoulder=Load(phase), hip=Load(phase+_profile.HindPhase);
+            for (int x=0;x<image.W;x++)
+            {
+                double rear=Smooth01((x/(double)image.W-.36)/.40);
+                double drop=image.H*_profile.Lift*.58*(shoulder+(hip-shoulder)*rear);
+                for (int y=0;y<image.H;y++)
+                {
+                    double weight=Smooth01((.90-y/(double)image.H)/.20);
+                    loaded.Data[y*image.W+x]=image.Sample(x,y-drop*weight);
+                }
+            }
+            return loaded;
         }
 
-        // A drawn wolf is a single silhouette. Keep its anti-aliased edge and trim loose
-        // slivers of a neighbouring leg revealed by overlapping masks during a step.
+        static double Load(double phase) { return .5+.5*Math.Cos((phase-.10)*4*Math.PI); }
+
+        // Preserve the antialiased outer contour when a tuft meets a moving limb.
         static void KeepConnectedInk(Pixels image)
         {
             int count=image.Data.Length, width=image.W;
