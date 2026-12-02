@@ -2,6 +2,18 @@
 from copy import deepcopy
 
 
+# 14일 · 하루 3회 · 회당 10분 기준 제안값. 보스가 나오는 해당 웨이브에만 적용한다.
+# 각 값은 기존 일차별 적 체력·공격력의 백분율이다.
+PLC_BOSS_WAVE_PERCENT = {
+    (2, 15): (82, 84),
+    (3, 30): (87, 89),
+    **{(chapter, 25): (90, 88) for chapter in range(3, 11)},
+}
+
+# 30일 지역이 공유하는 11일차 이후 일반 웨이브. 5일 단위 보스전은 별도 편성이다.
+PLC_REINFORCEMENT_GROUPS = {f'WG_03_{day:02}' for day in range(11, 30) if day % 5 != 0}
+
+
 # The route runs from the den to the commander in 1.25 m grid cells.
 # Each corner is orthogonal and the barricade is on the final approach.
 REGIONS = [
@@ -101,6 +113,10 @@ def tune_campaign(name, rows):
                 for field, reduction in [('HpMag', 0.39), ('AtkMag', 0.38)]:
                     transition = 0.18 if chapter == 3 else -0.035 if chapter == 4 else 0
                     r[field] = round(r[field] * (1 - (reduction + transition) * ramp))
+            if (chapter, day) in PLC_BOSS_WAVE_PERCENT:
+                hp, attack = PLC_BOSS_WAVE_PERCENT[chapter, day]
+                r['HpMag'] = round(r['HpMag'] * hp / 100)
+                r['AtkMag'] = round(r['AtkMag'] * attack / 100)
             if chapter >= 4 and day in (8, 15):
                 r['WaveGroupKey'] = f'WG_{chapter:02}_{day:02}'
     elif name == 'Stage':
@@ -113,6 +129,9 @@ def tune_campaign(name, rows):
                 s['ClearReward'] = f'RW_S_{chapter:02}_Clear'
                 s['ClearAccountExp'] = 50 + (chapter - 3) * 5
     elif name == 'WaveGroup':
+        for r in rows:
+            if r['GroupKey'] in PLC_REINFORCEMENT_GROUPS and r['SpawnCount'] > 1:
+                r['SpawnInterval'] = round(r['SpawnInterval'] * 0.82, 2)
         originals = list(rows)
         for chapter, (vanguard, elite, _) in enumerate(CHAPTER_ENCOUNTERS, 4):
             for day in (8, 15):
