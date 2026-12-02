@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using WoollyDefense.Data;
@@ -40,9 +41,13 @@ namespace WoollyDefense.UI
         readonly RectTransform _content, _tabs;
         RectTransform _pageRoot, _avatarHolder;
         Text _stamina, _stTimer, _gem, _gold, _name, _title, _power;
+        UICounter _gemCount, _goldCount, _powerCount;
         string _avatarKey;
         Text _cmdLv;
         float _acc;
+        float _lastViewportHeight;
+        /// <summary>일일 · 주간 초기화를 마지막으로 확인한 날 — 로비를 켜 둔 채 자정이 지나면 Tick 이 다시 확인한다.</summary>
+        DateTime _day;
 
         public Tab CurrentTab => _tab;
 
@@ -50,6 +55,7 @@ namespace WoollyDefense.UI
         {
             Current = this;
             LobbyPopup.CloseAll();
+            _day = DateTime.Now.Date;
             Outgame.CheckDaily();
             Outgame.CheckWeekly();
             Outgame.TrackLogin();   // 일일 · 주간 미션 출석
@@ -81,19 +87,33 @@ namespace WoollyDefense.UI
 
         // ------------------------------------------------------------------ 런 이어 하기
 
-        /// <summary>앱이 꺼지기 전에 하던 런이 있으면 이어 할지 묻는다 (포기하면 그 일차로 정산).</summary>
-        public void OfferResume()
+        LobbyPopup _resume;
+
+        /// <summary>
+        /// 앱이 꺼지기 전에 하던 런이 있으면 이어 할지 묻는다 (포기하면 다 버틴 날까지로 정산).
+        /// 시작 버튼 (GameRoot.StartRun) 도 저장된 런이 남아 있으면 새 런으로 덮어쓰지 않고 이걸 다시 띄운다. 띄웠으면 (이미 떠 있어도) true.
+        /// </summary>
+        public bool OfferResume()
         {
+            if (_resume != null && _resume.IsOpen) return true;
             var sv = RunSave.Load();
-            if (sv == null) return;
+            if (sv == null) return false;
+            if (sv.IsFinished && sv.Finished != null) return GameRoot.I.ResumeRun(sv);
             var stageName = DB.Text(sv.Stage.NameKey, sv.Stage.Key);
+            // 다 버틴 날 (RunSave.ClearedDays) — 웨이브 직전 · 부활 대기 저장은 그날을 아직 못 버텼다
+            int cleared = sv.ClearedDays;
+            string hint = sv.SaveMode == RunSaveMode.BattleStart ? $"\n({sv.Day}일차 전투 직전)"
+                : sv.SaveMode == RunSaveMode.Revive ? $"\n({sv.Day}일차 부활 선택 중)" : "";
+            string msg = (cleared > 0 ? $"{stageName} {cleared}일차까지 버틴 모험이 있습니다." : $"{stageName} 진행 중인 모험이 있습니다.")
+                + hint + "\n이어서 할까요?";
+            string settle = cleared > 0 ? $"{cleared}일차까지의 기록으로 정산하고 끝냅니다." : "아직 버틴 날이 없어 0일 기록으로 끝냅니다.";
             var p = LobbyPopup.Show("진행 중인 모험", 292f, 214f, pp =>
             {
-                var t = LK.Txt(pp.Body, $"{stageName} {sv.Day}일차까지 버틴 모험이 있습니다.\n이어서 할까요?", 12, LK.Brown);
+                var t = LK.Txt(pp.Body, msg, 12, LK.Brown);
                 t.rectTransform.Fill(16f, 34f, 16f, 70f);
                 var quit = UIK.Button(pp.Body, "포기하기", Pal.Gray, Pal.GrayDark, 16, () =>
                 {
-                    LK.Confirm("모험 포기", $"{sv.Day}일차까지의 기록으로 정산하고 끝냅니다.", "포기하기", Pal.Red, Pal.RedDark, () =>
+                    LK.Confirm("모험 포기", settle, "포기하기", Pal.Red, Pal.RedDark, () =>
                     {
                         pp.Close();
                         if (GameRoot.I.ResumeRun(sv) && GameRoot.I.Current is InGameScreen g) g.RC.GiveUp();
@@ -110,6 +130,10 @@ namespace WoollyDefense.UI
                 go.Rt.AtBottom(68f, 12f, 122f, 46f);
             }, dimClose: false);
             p.Live = false;
+            // 뒤로 가기로 닫으면 다른 모험을 시작해 이 런이 정산 없이 덮어써지므로 꼭 고르게 한다
+            p.OnBack = () => GameRoot.I.Toast("이어하기 또는 포기하기를 골라 주세요");
+            _resume = p;
+            return true;
         }
 
         // ------------------------------------------------------------------ 상단 바
@@ -121,7 +145,7 @@ namespace WoollyDefense.UI
             var bg = UIK.Box(top, LK.TopBarColor, 0f, "Bg");
             bg.rectTransform.Fill();
             bg.raycastTarget = true;
-            var line = UIK.Box(top, new Color(0f, 0f, 0f, 0.35f), 0f, "Line");
+            var line = UIK.Box(top, Pal.GoldDark, 0f, "Line");
             line.rectTransform.BottomBand(0f, 2f);
 
             var col = LK.Column(top);
@@ -131,10 +155,10 @@ namespace WoollyDefense.UI
             _avatarHolder.At(6f, 4f, 38f, 38f);
             // 프로필 = 지휘관 (v0.8) — 누르면 지휘관 정보 (레벨 · 경험치 · 레벨 효과)
             UIK.Hit(_avatarHolder, () => LobbyCommanderPopup.Show());
-            var cmd = UIK.Box(col, Pal.Hex("ffd84a"), 5f, "CmdLv");
+            var cmd = UIK.Box(col, Pal.Gold, 5f, "CmdLv");
             cmd.rectTransform.At(2f, 32f, 24f, 13f);
             cmd.raycastTarget = false;
-            _cmdLv = LK.Txt(cmd.transform, "", 9f, LK.Brown, TextAnchor.MiddleCenter, true);
+            _cmdLv = LK.Txt(cmd.transform, "", 9f, LK.Brown);
             _cmdLv.rectTransform.Fill();
 
             _name = LK.Txt(col, "", 9, LK.Lavender, TextAnchor.MiddleLeft);
@@ -155,11 +179,15 @@ namespace WoollyDefense.UI
             _stTimer.rectTransform.At(150f, 32f, 62f, 11f);
             _gem = Pill(col, "Gem", 216f, 62f, () => ShowTab(Tab.Shop));
             _gold = Pill(col, "Coin", 282f, 72f, () => ShowTab(Tab.Shop));
+            _gemCount = new UICounter(_gem, LK.Short);
+            _goldCount = new UICounter(_gold, LK.Short);
+            _powerCount = new UICounter(_power, LK.Num);
         }
 
         static Text Pill(RectTransform parent, string icon, float x, float w, Action onClick)
         {
             var p = UIK.Box(parent, LK.PillColor, 10f, "Pill");
+            UIK.Surface(p);
             p.rectTransform.At(x, 9f, w, 22f);
             var ic = UIK.Icon(p.transform, icon, 18f);
             ic.rectTransform.AtAnchor(0f, 0.5f, 11f, 0f, 19f, 19f);
@@ -168,7 +196,7 @@ namespace WoollyDefense.UI
             label.OneLine();
             var hit = UIK.Node("CurrencyHit", parent);
             hit.At(x, 1f, w, 44f);
-            UIK.Hit(hit, onClick);
+            UIK.Hit(hit, onClick, visual: p.rectTransform);
             return label;
         }
 
@@ -178,8 +206,8 @@ namespace WoollyDefense.UI
             _stamina.text = p.Stamina + "/" + Outgame.StaminaNaturalMax;
             int sec = Outgame.StaminaNextSeconds();
             _stTimer.text = sec > 0 ? $"+1  {sec / 60:00}:{sec % 60:00}" : "";
-            _gem.text = LK.Short(p.Gem);
-            _gold.text = LK.Short(p.Gold);
+            _gemCount.Set(p.Gem);
+            _goldCount.Set(p.Gold);
             if (_cmdLv != null) _cmdLv.text = p.AccountLevel.ToString();
             if (!full) return;
 
@@ -187,7 +215,7 @@ namespace WoollyDefense.UI
             if (h == null) return;
             _name.text = DB.UnitName(h.Key) + "  Lv." + h.Level;
             _title.text = Outgame.HeroTitle(h);
-            _power.text = LK.Num(Outgame.Power());
+            _powerCount.Set(Outgame.Power());
             if (_avatarKey != h.Key)
             {
                 _avatarKey = h.Key;
@@ -217,7 +245,7 @@ namespace WoollyDefense.UI
             var bg = UIK.Box(_tabs, LK.TabBarColor, 0f, "Bg");
             bg.rectTransform.Fill();
             bg.raycastTarget = true;
-            var line = UIK.Box(_tabs, Pal.Hex("4a3a30"), 0f, "Line");
+            var line = UIK.Box(_tabs, Pal.GoldDark, 0f, "Line");
             line.rectTransform.TopBand(0f, 2f);
 
             var col = LK.Column(_tabs);
@@ -227,29 +255,29 @@ namespace WoollyDefense.UI
             {
                 var tab = (Tab)i;
                 bool sel = tab == _tab;
-                float h = sel ? 74f : 61f;
-                var fill = UIK.Panel(col, sel ? Pal.Gold : LK.TabFace, sel ? Pal.Hex("7a4f10") : LK.TabLine, 12f, 2.5f, "Tab" + i);
+                float h = sel ? 70f : 58f;
+                var fill = UIK.Panel(col, sel ? Pal.Cream : LK.TabFace, sel ? Pal.GoldDark : LK.TabLine, 8f, 2f, "Tab" + i);
                 var rt = LK.Outer(fill);
                 rt.anchorMin = rt.anchorMax = Vector2.zero;
                 rt.pivot = Vector2.zero;
                 rt.anchoredPosition = new Vector2(x, sel ? 8f : 7f);
                 rt.sizeDelta = new Vector2(tabWidth, h);
-                TabIcon(fill.transform, tab, sel ? 14f : 6f);
-                var lbl = LK.Txt(fill.transform, TabNames[i], 11, Color.white, TextAnchor.MiddleCenter, true);
+                TabIcon(fill.transform, tab, sel ? 7f : 4f);
+                var lbl = LK.Txt(fill.transform, TabNames[i], 12, sel ? Pal.Ink : Pal.Cream, TextAnchor.MiddleCenter, !sel);
                 lbl.rectTransform.BottomBand(4f, 16f, 2f, 2f);
                 lbl.OneLine();
 
                 if (TabDot(tab)) LK.Dot(rt, -4f, -4f);
                 UIK.Hit(rt, () => OnTab(tab));
-                rt.gameObject.AddComponent<PressScale>();
                 x += tabWidth + gap;
             }
         }
 
         void TabIcon(Transform parent, Tab t, float y)
         {
-            var symbol = UIK.Icon(parent, "Tab" + t, 32f);
-            symbol.rectTransform.AtTop(0f, y, 32f, 32f);
+            float size = _tab == t ? 39f : 32f;
+            var symbol = UIK.Icon(parent, "Tab" + t, size);
+            symbol.rectTransform.AtTop(0f, y, size, size);
             if (t == Tab.Talent && !Outgame.LobbyTalentOpen)
             {
                 symbol.color = new Color(1f, 1f, 1f, 0.55f);
@@ -273,9 +301,16 @@ namespace WoollyDefense.UI
             ShowTab(t);
         }
 
+        internal void ChooseMinionSlot(string key)
+        {
+            ShowTab(Tab.Minion);
+            ((LobbyMinionPage)_pages[(int)Tab.Minion]).BeginSwap(key);
+        }
+
         public void ShowTab(Tab t)
         {
             if (t == Tab.Talent && !Outgame.LobbyTalentOpen) t = Tab.Adventure;
+            var direction = (int)t - (int)_tab;
             _tab = t;
             var page = _pages[(int)t];
             page.Scroll = null;
@@ -284,6 +319,8 @@ namespace WoollyDefense.UI
             RefreshTop(true);
             BuildTabs();
             RebuildPage(false);
+            if (direction != 0)
+                UIK.SlideIn(_pageRoot, Vector2.right * (Mathf.Sign(direction) * 20f), 0.19f);
         }
 
         // ------------------------------------------------------------------ 갱신
@@ -319,57 +356,61 @@ namespace WoollyDefense.UI
         void OfferUnlock()
         {
             var profile = Outgame.P;
-            bool Pending(string key, int level) => level > profile.GuideBaselineLevel && level <= profile.AccountLevel
-                && PlayerProfile.Get(profile.Counters, key) == 0;
-
-            if (Pending("Guide:Talent", Outgame.LobbyTalentFirstLevel) && Outgame.LobbyTalentOpen)
+            var keys = new System.Collections.Generic.List<string>();
+            var details = new System.Collections.Generic.List<string>();
+            Action visit = null;
+            void Add(string key, int level, string detail, Action open = null)
             {
-                Reveal("Guide:Talent", "특성", "TabTalent", "골드로 특성을 강화하면 다음 모험에도 효과가 이어집니다.", "특성 보기", () => ShowTab(Tab.Talent));
-                return;
+                if (level <= profile.GuideBaselineLevel || level > profile.AccountLevel || PlayerProfile.Get(profile.Counters, key) != 0) return;
+                keys.Add(key);
+                details.Add(detail);
+                if (visit == null) visit = open;
             }
+            if (Outgame.LobbyTalentOpen) Add("Guide:Talent", Outgame.LobbyTalentFirstLevel, "특성 · 골드로 영구 능력치 강화", () => ShowTab(Tab.Talent));
             foreach (var slot in Outgame.SlotOrder)
-            {
-                string key = "Guide:Slot:" + slot;
-                if (!Pending(key, Outgame.SlotUnlockLevel(slot))) continue;
-                string name = LK.SlotKo(slot);
-                Reveal(key, name + " 슬롯", LK.SlotIconName(slot), name + " 장비를 영웅에게 장착할 수 있습니다.", "장비 보기", () =>
+                Add("Guide:Slot:" + slot, Outgame.SlotUnlockLevel(slot), LK.SlotKo(slot) + " · 장비 장착 가능", () =>
                 {
                     ((LobbyHeroPage)_pages[(int)Tab.Hero]).SelectEquipment(slot);
                     ShowTab(Tab.Hero);
                 });
+            Add("Guide:Speed", DB.RuleInt("SpeedUnlockAccountLevel", 3), "전투 배속 · 전투 화면에서 ×2 전환");
+            int from = profile.CommanderLevelShownFrom;
+            if (keys.Count == 0)
+            {
+                if (from <= 0) return;
+                profile.CommanderLevelShownFrom = 0;
+                Outgame.Save();
+                if (from < profile.AccountLevel) LobbyCommanderPopup.ShowLevelUp(from, profile.AccountLevel);
                 return;
             }
-            if (Pending("Guide:Speed", DB.RuleInt("SpeedUnlockAccountLevel", 3)))
-                Reveal("Guide:Speed", "전투 배속", "Hourglass", "다음 전투에서 배속 버튼을 눌러 속도를 바꿔 보세요.", "확인", null);
-        }
-
-        void Reveal(string key, string feature, string icon, string tip, string action, Action visit)
-        {
-            var popup = LobbyPopup.Show("새 콘텐츠 해금", 292f, 256f, p =>
+            if (from > 0)
             {
-                var symbol = UIK.Icon(p.Body, "Lock", 48f);
-                symbol.rectTransform.AtTop(0f, 32f, 48f, 48f);
-                GameRoot.I.StartCoroutine(RevealIcon(symbol, icon));
-                LK.Txt(p.Body, feature, 21, LK.Brown, TextAnchor.MiddleCenter, true).rectTransform.AtTop(0f, 84f, 252f, 34f);
-                LK.Txt(p.Body, tip, 13, LK.Brown).rectTransform.AtTop(0f, 122f, 246f, 48f);
-                var button = UIK.Button(p.Body, action, Pal.Green, Pal.GreenDark, 16, () =>
+                var rewards = DB.AccountLevels.Values.Where(row => row.Level > from && row.Level <= profile.AccountLevel && !string.IsNullOrEmpty(row.RewardStat))
+                    .GroupBy(row => (row.RewardStat, row.RewardApply));
+                foreach (var group in rewards)
+                    details.Add(Outgame.AccountRewardText(new AccountLevelExpRow { RewardStat = group.Key.RewardStat,
+                        RewardApply = group.Key.RewardApply, RewardValue = group.Sum(row => row.RewardValue) }));
+            }
+            float height = 185f + 27f * details.Count;
+            var popup = LobbyPopup.Show("새 콘텐츠 해금", 306f, height, p =>
+            {
+                var heading = from > 0 ? $"지휘관 Lv.{from} → Lv.{profile.AccountLevel}" : $"지휘관 Lv.{profile.AccountLevel}";
+                LK.Txt(p.Body, heading, 18, LK.Brown).rectTransform.AtTop(0f, 35f, 276f, 30f);
+                var list = UIK.VScroll(p.Body, out var scroll, 2f, new RectOffset(8, 8, 0, 0));
+                scroll.GetComponent<RectTransform>().Fill(18f, 72f, 18f, 68f);
+                foreach (string detail in details) UIK.Layout(LK.Txt(list, detail, 13, LK.Brown, TextAnchor.MiddleLeft), 24f);
+                void Dismiss()
                 {
-                    PlayerProfile.Set(Outgame.P.Counters, key, 1);
+                    foreach (var key in keys) PlayerProfile.Set(profile.Counters, key, 1);
+                    profile.CommanderLevelShownFrom = 0;
                     Outgame.Save();
                     p.Close();
-                    visit?.Invoke();
-                });
-                button.Rt.AtBottom(0f, 16f, 180f, 48f);
+                }
+                p.OnBack = Dismiss;
+                UIK.Button(p.Body, "확인", Pal.Green, Pal.GreenDark, 15, Dismiss).Rt.AtBottom(visit == null ? 0f : -66f, 12f, 116f, 44f);
+                if (visit != null) UIK.Button(p.Body, "바로가기", Pal.Blue, Pal.BlueDark, 15, () => { Dismiss(); visit(); }).Rt.AtBottom(66f, 12f, 116f, 44f);
             }, dimClose: false);
             popup.Live = false;
-        }
-
-        static System.Collections.IEnumerator RevealIcon(Image symbol, string icon)
-        {
-            yield return new WaitForSecondsRealtime(0.32f);
-            if (symbol == null) yield break;
-            symbol.sprite = SpriteLib.Icon(icon);
-            UIK.Pop(symbol.rectTransform, 0.5f, 0.28f);
         }
 
         void OnChanged()
@@ -383,31 +424,79 @@ namespace WoollyDefense.UI
 
         public override void Tick(float dt)
         {
+            float height = GameRoot.I.CanvasHeight;
+            if (Mathf.Abs(height - _lastViewportHeight) > 0.1f)
+            {
+                _lastViewportHeight = height;
+                foreach (var popup in LobbyPopup.Opened)
+                    if (popup.IsOpen) popup.FitHeight(height);
+            }
+            _gemCount.Tick(dt);
+            _goldCount.Tick(dt);
+            _powerCount.Tick(dt);
             _acc += dt;
             if (_acc >= 1f)
             {
                 _acc = 0f;
+                int stamina = Outgame.P.Stamina;
                 Outgame.UpdateStamina();
+                // 자정이 지났으면 일일 · 주간 초기화 + 출석 (그 안에서 Commit), 아니면 자연 회복으로 스태미나가 바뀌었을 때
+                // Commit — 시작 버튼의 스태미나 색 · 상점 · 열린 팝업이 다시 그려진다
+                if (!CheckNewDay() && Outgame.P.Stamina != stamina) Outgame.Commit();
                 RefreshTop(false);
+                LobbyPopup.TickAll();
                 if (_tab == Tab.Adventure && LobbyPopup.Opened.Count == 0)
                 {
-                    // 정산 뒤 지휘관 레벨업 연출 (v0.8) → 그다음 새 콘텐츠 해금 안내
-                    var prof = Outgame.P;
-                    if (prof.CommanderLevelShownFrom > 0 && prof.CommanderLevelShownFrom < prof.AccountLevel)
-                    {
-                        int from = prof.CommanderLevelShownFrom;
-                        prof.CommanderLevelShownFrom = 0;
-                        Outgame.Save();
-                        LobbyCommanderPopup.ShowLevelUp(from, prof.AccountLevel);
-                    }
-                    else
-                    {
-                        if (prof.CommanderLevelShownFrom != 0) { prof.CommanderLevelShownFrom = 0; Outgame.Save(); }
-                        OfferUnlock();
-                    }
+                    OfferUnlock();
                 }
             }
             _pages[(int)_tab].Tick(dt);
+        }
+
+        /// <summary>
+        /// 로비를 켜 둔 채 (또는 백그라운드에 둔 채) 자정이 지났으면 일일 · 주간 초기화와 출석을 다시 하고 Commit 으로 화면을 새로 그린다
+        /// (출석 미션 · 일일 횟수 · 상점 품절 · 빨간 점). 바뀌었으면 true.
+        /// </summary>
+        bool CheckNewDay()
+        {
+            var today = DateTime.Now.Date;
+            if (today == _day) return false;
+            _day = today;
+            Outgame.CheckDaily();
+            Outgame.CheckWeekly();
+            Outgame.TrackLogin();
+            Outgame.Commit();
+            return true;
+        }
+
+        /// <summary>앱이 백그라운드에서 돌아왔을 때 (GameRoot.OnApplicationPause) — 다음 Tick 에서 바로 날짜 · 스태미나 · 남은 시간을 확인.</summary>
+        public void OnResume() => _acc = 1f;
+
+        // ------------------------------------------------------------------ 뒤로 가기
+
+        /// <summary>
+        /// Android 뒤로 가기 · ESC (GameRoot.Update) — 맨 위 하나만: 뽑기 결과 (뒤집는 중이면 한 번에 열기, 다 열렸으면 닫기)
+        /// 또는 맨 위 팝업 (LobbyPopup.Back — 꼭 골라야 하는 팝업은 무시하거나 정해 둔 동작). 아무것도 없으면 종료 확인.
+        /// </summary>
+        public void HandleBack()
+        {
+            if (Ads.Busy) return;   // 광고 · '불러오는 중' 화면이 맨 위
+            var top = LobbyPopup.Top;
+            if (LobbyGachaResult.Back(top != null && top.Root != null ? top.Root.GetSiblingIndex() : -1)) return;
+            if (top != null)
+            {
+                top.Back();
+                return;
+            }
+            LK.Confirm("게임 종료", "게임을 종료할까요?", "종료", Pal.Red, Pal.RedDark, () =>
+            {
+                Outgame.Save();
+#if UNITY_EDITOR
+                GameRoot.I.Toast("에디터에서는 종료하지 않습니다");
+#else
+                Application.Quit();
+#endif
+            });
         }
 
         public override void Dispose()
@@ -422,7 +511,7 @@ namespace WoollyDefense.UI
 
         public void OpenMenu()
         {
-            LobbyPopup.Show("메뉴", 300f, Outgame.LobbyDevCheats ? 540f : 278f, p =>
+            LobbyPopup.Show("메뉴", 300f, Outgame.LobbyDevCheats ? 574f : 312f, p =>
             {
                 // 설정 — 배경음 · 효과음 · 진동
                 SettingsRows.Build(p.Body, 30f, 240f, LK.Brown);
@@ -430,13 +519,19 @@ namespace WoollyDefense.UI
                 {
                     // 광고 동의를 다시 고를 수 있는 입구 (UMP — 유럽 등 규정상 필요한 지역에서만 보임)
                     var pb = UIK.Button(p.Body, "광고 · 개인정보 설정", Pal.Blue, Pal.BlueDark, 11, () => privacy.ShowPrivacyOptions(null), 8f);
-                    pb.Rt.AtTop(0f, 128f, 190f, 24f);
+                    pb.Rt.AtTop(0f, 162f, 190f, 24f);
                 }
-                else
+#if !WOOLLY_STORE
+                else if (!LobbyAdTestDevice.Build(p.Body, 160f))   // 광고 테스트 기기 ID (테스트 광고 빌드 · 등록된 기기에서만)
                 {
-                    var cap = LK.Txt(p.Body, "우편은 준비 중입니다 (서버 필요) · 미션은 모험 탭 왼쪽 위", 10, LK.BrownSoft);
-                    cap.rectTransform.TopBand(134f, 14f, 12f, 12f);
+                    // 개발 빌드 메모 — 스토어용 빌드(WOOLLY_STORE)에서는 보이지 않는다
+                    var cap = LK.Txt(p.Body, "[개발] 우편은 서버 연결 뒤 · 미션은 모험 탭 왼쪽 위", 10, LK.BrownSoft);
+                    cap.rectTransform.TopBand(168f, 14f, 12f, 12f);
+                    cap.OneLine();
                 }
+#else
+                else LobbyAdTestDevice.Build(p.Body, 160f);   // 광고 테스트 기기 ID (테스트 광고 빌드 · 등록된 기기에서만)
+#endif
 
                 var reset = UIK.Button(p.Body, "데이터 초기화", Pal.Red, Pal.RedDark, 15, () =>
                     LK.Confirm("데이터 초기화", "모든 진행 상황이 사라집니다.\n정말 초기화할까요?", "초기화", Pal.Red, Pal.RedDark, () =>
@@ -445,13 +540,13 @@ namespace WoollyDefense.UI
                         Outgame.ResetProfile();
                         GameRoot.I.Toast("데이터를 초기화했습니다");
                     }));
-                reset.Rt.AtTop(0f, 154f, 200f, 44f);
+                reset.Rt.AtTop(0f, 188f, 200f, 44f);
 
                 // 개발용 치트 — 눈에 띄게 따로 묶는다 (스토어용 빌드에서는 숨김)
                 if (Outgame.LobbyDevCheats)
                 {
                     var dev = UIK.Panel(p.Body, Pal.Hex("ffe2c2"), Pal.OrangeDark, 10f, 2f, "Dev");
-                    LK.Outer(dev).TopBand(210f, 250f, 12f, 12f);
+                    LK.Outer(dev).TopBand(244f, 250f, 12f, 12f);
                     var dt = LK.Txt(dev.transform, "개발용 치트 (테스트 전용)", 12, Pal.OrangeDark);
                     dt.rectTransform.TopBand(6f, 18f, 6f, 6f);
 

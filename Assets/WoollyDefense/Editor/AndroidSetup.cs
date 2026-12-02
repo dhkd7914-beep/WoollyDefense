@@ -142,7 +142,7 @@ namespace WoollyDefense.EditorTools
 
         const string IconDir = "Assets/WoollyDefense/Art/AppIcon/";
 
-        /// <summary>앱 아이콘 (Tools/make_app_icon.py 로 만든 그림) — 아직 아무도 정하지 않은 칸만 채운다.
+        /// <summary>보우램 앱 아이콘으로 아직 비어 있는 칸을 채운다.
         /// 기본 아이콘 1장 + Android 적응형 아이콘(배경 · 전경 432px). Android 8.0(API 26) 이상은 모두 적응형 아이콘을 쓴다.</summary>
         static void ApplyIcons()
         {
@@ -178,7 +178,7 @@ namespace WoollyDefense.EditorTools
         [MenuItem("WoollyDefense/Android/APK 빌드")]
         public static void BuildApkMenu() => BuildApk();
 
-        [MenuItem("WoollyDefense/Android/AAB 빌드 (Google Play 업로드용)")]
+        [MenuItem("WoollyDefense/Android/AAB 빌드 (내부 테스트)")]
         public static void BuildAabMenu() => BuildAab();
 
         /// <summary>Builds/Android/WoollyDefense.apk (디버그 키 서명). 배치: -buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildApk</summary>
@@ -196,6 +196,32 @@ namespace WoollyDefense.EditorTools
         /// 배치: -buildTarget Android -executeMethod WoollyDefense.EditorTools.AndroidSetup.BuildAab
         /// (Tools/스토어용_AAB_빌드.ps1 이 비밀번호를 묻고 이 명령을 부른다)</summary>
         public static void BuildAab() => Build(true);
+
+        [MenuItem("WoollyDefense/Android/AAB 빌드 (공개 출시)")]
+        public static void BuildPublicAab()
+        {
+            try
+            {
+                string dir = Path.Combine(Application.dataPath, "WoollyDefense", "Resources", "Data");
+                var rules = JsonUtility.FromJson<WoollyDefense.Data.GameRuleTable>(File.ReadAllText(Path.Combine(dir, "GameRule.json"))).rows;
+                var units = JsonUtility.FromJson<WoollyDefense.Data.AdPlacementTable>(File.ReadAllText(Path.Combine(dir, "AdPlacement.json"))).rows;
+                var mode = rules.FirstOrDefault(r => r.Key == "AdMobTestMode");
+                string appId = rules.FirstOrDefault(r => r.Key == "AdMobAppIdAndroid")?.StrValue ?? "";
+                string publisher = appId.Split('~')[0] + "/";
+                bool valid = mode != null && mode.IntValue == 0 && System.Text.RegularExpressions.Regex.IsMatch(appId, @"^ca-app-pub-\d{16}~\d{10}$")
+                    && !appId.StartsWith("ca-app-pub-3940256099942544~") && units != null && units.Length > 0
+                    && units.All(row => System.Text.RegularExpressions.Regex.IsMatch(row.AdUnitAndroid ?? "", @"^ca-app-pub-\d{16}/\d{10}$")
+                        && row.AdUnitAndroid.StartsWith(publisher, StringComparison.Ordinal));
+                if (!valid) throw new InvalidDataException("AdMobTestMode 0과 운영 게시자의 Android 앱·광고 단위 ID가 필요합니다.");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[Android] 공개 빌드 사전 점검 실패 · " + e.Message);
+                Finish(false);
+                return;
+            }
+            Build(true, true);
+        }
 
         /// <summary>업로드 키 — 저장소 밖(프로젝트 상위 폴더의 _Release). 환경 변수 WOOLLY_KEYSTORE 로 바꿀 수 있다.</summary>
         public static string KeystorePath
@@ -219,8 +245,31 @@ namespace WoollyDefense.EditorTools
             catch (Exception) { return 1; }
         }
 
-        static void Build(bool appBundle)
+        /// <summary>
+        /// 지금 빌드 대상이 Android 인지. 아래 #if UNITY_ANDROID 부분(네이티브 디버그 기호 · 적응형 아이콘)은 에디터의 빌드 대상이
+        /// Android 일 때만 컴파일되므로, PC 대상으로 열어 둔 에디터에서 빌드하면 조용히 빠진다 — 그래서 빌드하지 않고 멈춘다.
+        /// 에디터에서는 바로 전환할지 묻는다 (전환 = 스크립트 다시 컴파일, 끝나면 빌드 메뉴를 다시 눌러야 함).
+        /// </summary>
+        static bool EnsureAndroidTarget(string what)
         {
+            var active = EditorUserBuildSettings.activeBuildTarget;
+            if (active == BuildTarget.Android) return true;
+            Debug.LogError($"[Android] {what} 빌드 중단 — 지금 빌드 대상이 {active} 입니다. 이대로 빌드하면 Android 전용 설정(네이티브 디버그 기호 · 적응형 아이콘)이 빠집니다.\n" +
+                           "메뉴 WoollyDefense › Android › 설정 적용 · Android 로 전환 을 먼저 실행하고 (배치 빌드는 -buildTarget Android 를 붙여서), 전환이 끝난 뒤 다시 빌드하세요.");
+            if (!Application.isBatchMode &&
+                EditorUtility.DisplayDialog("빌드 대상이 Android 가 아님",
+                    $"지금 빌드 대상은 {active} 입니다. 이 상태로는 Android 전용 설정이 빠져서 빌드하지 않았습니다.\n\n" +
+                    $"지금 Android 로 전환할까요? 전환(스크립트 다시 컴파일)이 끝나면 {what} 빌드 메뉴를 다시 눌러 주세요.",
+                    "Android 로 전환", "취소"))
+                ApplyAndSwitch();
+            return false;
+        }
+
+        const string TestAdsWarning = "[Android] 내부 테스트 AAB는 테스트 광고 단위를 사용합니다. 공개 출시용은 공개 출시 빌드 메뉴를 사용하세요.";
+
+        static void Build(bool appBundle, bool production = false)
+        {
+            if (!EnsureAndroidTarget(appBundle ? "AAB" : "APK")) { Finish(false); return; }
             ApplySettings();
             if (!File.Exists(WoollyEditorTools.ScenePath)) WoollyEditorTools.CreateMainScene();
 
@@ -235,10 +284,13 @@ namespace WoollyDefense.EditorTools
             var symLevel = UnityEditor.Android.UserBuildSettings.DebugSymbols.level;
             var symFormat = UnityEditor.Android.UserBuildSettings.DebugSymbols.format;
 #endif
-            bool signed = false;
+            bool signed = false, testAds = false;
             if (appBundle)
             {
-                if (!PrepareUploadKey(out signed)) { Finish(false); return; }
+                if (!PrepareUploadKey(out signed) || (production && !signed)) { Finish(false); return; }
+                // 업로드 키로 서명한 스토어 AAB 인데 테스트 광고 모드 — 빌드는 막지 않는다 (지금은 내부 테스트에 일부러 테스트 광고로 올림)
+                testAds = !production;
+                if (testAds) Debug.LogWarning(TestAdsWarning);
                 var vcEnv = Environment.GetEnvironmentVariable("WOOLLY_VERSION_CODE");
                 PlayerSettings.Android.bundleVersionCode = int.TryParse(vcEnv, out var v) && v > 0 ? v : NextVersionCode();
 #if UNITY_ANDROID
@@ -252,11 +304,11 @@ namespace WoollyDefense.EditorTools
             var opts = new BuildPlayerOptions
             {
                 scenes = new[] { WoollyEditorTools.ScenePath },
-                locationPathName = Path.Combine(outDir, appBundle ? "WoollyDefense.aab" : "WoollyDefense.apk"),
+                locationPathName = Path.Combine(outDir, production ? "WoollyDefense-Public.aab" : appBundle ? "WoollyDefense.aab" : "WoollyDefense.apk"),
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
                 options = BuildOptions.None,
-                extraScriptingDefines = appBundle ? new[] { "WOOLLY_STORE" } : null,
+                extraScriptingDefines = production ? new[] { "WOOLLY_STORE" } : appBundle ? new[] { "WOOLLY_STORE", "WOOLLY_INTERNAL_AAB" } : null,
             };
             UnityEditor.Build.Reporting.BuildReport report;
             int builtCode = PlayerSettings.Android.bundleVersionCode;
@@ -284,7 +336,9 @@ namespace WoollyDefense.EditorTools
             }
             Debug.Log("[Android] Build result: " + report.summary.result + " → " + opts.locationPathName +
                       $" (versionName {PlayerSettings.bundleVersion} · versionCode {builtCode}" +
-                      (appBundle ? (signed ? " · 업로드 키 서명 · 스토어용" : " · 디버그 키 서명 · Play 업로드 불가") : "") + ")");
+                      (appBundle ? (signed ? " · 업로드 키 서명 · 스토어용" : " · 디버그 키 서명 · Play 업로드 불가") : "") +
+                      (testAds ? " · 테스트 광고 (AdMobTestMode)" : "") + ")");
+            if (testAds) Debug.LogWarning(TestAdsWarning);   // 긴 빌드 로그 끝에서도 보이게 한 번 더
             Finish(ok);
         }
 

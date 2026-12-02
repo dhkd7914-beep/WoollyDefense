@@ -72,12 +72,12 @@ python Tools/xlsx2json.py "D:\기획서\WoollyDefense_DataTable"
     시작하면 광고 동의(UMP) 갱신 → 필요하면 동의 창 → 초기화 (13세 이상 일반: 아동 대상 표시 없음 · 광고 등급 상한 T), 보상형 광고 미리 불러 두기(없으면 `AdLoadTimeoutSec` 8초까지 '불러오는 중'), 화면 위 고정 적응형 배너.
     광고 중에는 게임 소리를 멈춥니다. 유럽 등에서 필요하면 로비 메뉴에 '광고 · 개인정보 설정' 버튼이 생깁니다.
   - ID는 표에서: 앱 ID `Common.xlsx GameRule AdMobAppIdAndroid · AdMobAppIdIos` (에디터를 열 때 · Android/iOS 빌드 직전에 `Editor/AdMobSetup.cs` 가 플러그인 설정 `Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset` 에 넣음, 메뉴 **WoollyDefense › 광고 › AdMob 앱 ID 적용**),
-    광고 단위 `Shop.xlsx AdPlacement.AdUnitAndroid · AdUnitIos`. 지금은 전부 Google 공개 샘플 · 테스트 ID 이고 `GameRule AdMobTestMode = 1` 이라 표 값과 관계없이 테스트 광고만 나옵니다.
-  - **출시 전**: AdMob 계정에서 앱 · 광고 단위를 만들어 표의 ID 를 바꾸고, 출시 빌드만 `AdMobTestMode = 0`. 개발 중 실제 광고를 누르면 계정이 정지될 수 있습니다.
+    광고 단위 `Shop.xlsx AdPlacement.AdUnitAndroid · AdUnitIos`. Android에는 운영용 앱 ID와 광고 단위 10개가 등록되어 있습니다. iOS는 Google 샘플 ID를 사용합니다. 내부 테스트 AAB는 Google 테스트 광고 단위를 사용합니다.
+  - Android 공개 출시 빌드는 `AdMobTestMode = 0`과 운영 게시자 ID를 검사합니다. 개발용 설정값은 1입니다.
     Android 빌드 때 Gradle 이 play-services-ads 25.5.0 · UMP 4.0.0 을 받습니다 (AdMob 최소 API 24 · 목표 API 35 이상 — 지금 최소 26 · 목표 36).
     2026-11-27 첫 APK 확인: 매니페스트에 AdMob 앱 ID(테스트) · AdActivity · 광고 ID 권한, 실행 코드에 AdMob · UMP SDK 와 `WoollyDefense.AdMob` 포함. 휴대폰에서는 아직 실행해 보지 않음.
 - **상단 배너**: 배너 높이 + `GameRule BannerGapDp`(6dp) 만큼 화면 위를 비우고, 로비 UI · 인게임 UI · 전투 카메라가 모두 그 아래로 내려옵니다 (`GameRoot.SafeViewport`).
-  SDK 가 없으면 그 자리에 '광고 배너 자리 · 320×50' 을 그립니다. 빈 띠는 배너와 일시 정지 · 배속 버튼이 붙지 않게 하는 용도 (AdMob 실수 클릭 정책).
+  에디터·PC에서는 모의 배너를 표시합니다. 모바일에서 SDK가 등록되지 않으면 배너 영역을 비우고 보상형 광고 요청은 실패 처리합니다. 빈 띠는 배너와 일시 정지 · 배속 버튼이 붙지 않게 하는 용도 (AdMob 실수 클릭 정책).
 - **미션 UI**: 모험 탭 왼쪽 위 '미션' 버튼 (받을 수 있으면 빨간 점, 모험 탭에도 점). 일일 · 주간 · 업적 탭, 모두 받기.
   세는 곳: 로비 입장(출석) · 스테이지 시작 · 런 정산(생존 일수 · 처치 · 클리어 · 선택지 · 3단계 · 조합) · 뽑기 · 성장(레벨업 · 훈련 · 각성 · 장비 강화 · 미니언 · 특성) · 광고.
 - 인앱이 없으므로 '광고 제거' 상품도 없습니다 — 배너는 항상 보입니다 (`AdPlacement BN_Top` 의 `ShowInBattle` 을 끄면 전투 중에는 숨김).

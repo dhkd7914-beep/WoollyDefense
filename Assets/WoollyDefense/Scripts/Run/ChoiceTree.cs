@@ -72,6 +72,8 @@ namespace WoollyDefense.Run
             }
             if (c.RequireMinStar > 0 && MaxStar(s, c.RequireOnField) < c.RequireMinStar)
             { reason = (string.IsNullOrEmpty(c.RequireOnField) || c.RequireOnField == "Any" ? "미니언" : TagName(c.RequireOnField)) + $" {c.RequireMinStar}성 필요"; return false; }
+            if (L(c.EffectKeys).Any(k => DB.RunEffects.TryGetValue(k, out var e) && e.EffectType == "MinionStarUp") && !s.Board.CanStarUp)
+            { reason = "승급할 미니언 없음"; return false; }
             return true;
         }
 

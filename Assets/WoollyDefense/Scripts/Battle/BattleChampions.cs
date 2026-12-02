@@ -38,8 +38,10 @@ namespace WoollyDefense.Battle
                 spirit.Remaining -= dt;
                 if (spirit.Remaining <= 0f) { SoulSummons.RemoveAt(i); continue; }
                 var unit = spirit.Unit;
-                unit.AttackAnim = Mathf.Max(0f, unit.AttackAnim - dt);
+                unit.BasicMotion.Tick(dt);
                 unit.SkillAnim = Mathf.Max(0f, unit.SkillAnim - dt);
+                // 영혼도 보드 미니언과 같이 기술 쿨타임을 돌린다 (칸이 없으니 칸 막힘은 받지 않음)
+                TickMinionSkills(unit, dt, false);
                 unit.AtkTimer -= dt;
                 Enemy nearest = null;
                 float best = float.MaxValue;
@@ -50,17 +52,20 @@ namespace WoollyDefense.Battle
                     best = distance;
                     nearest = enemy;
                 }
-                if (nearest == null) continue;
+                if (nearest == null) { unit.BasicMotion.CancelAim(); continue; }
                 spirit.FacingLeft = nearest.Pos.x < unit.Pos.x;
                 if (best > 0.85f * 0.85f)
                 {
+                    unit.BasicMotion.CancelAim();
                     unit.Pos = Vector2.MoveTowards(unit.Pos, nearest.Pos, 2.8f * dt);
                     continue;
                 }
-                if (unit.AtkTimer > 0f) continue;
+                if (unit.AtkTimer > BasicAttackMotion.MaxWindup) continue;
+                float interval = 1f / Mathf.Max(0.05f, MinionAttackSpeedNow(unit));
+                if (!unit.AimBasicAttack(nearest.Pos, interval, dt)) continue;
                 FireBasic(MinionAttacker(unit), nearest, unit.Data.Def.ProjectileKey, 0);
-                unit.AtkTimer = 1f / Mathf.Max(0.05f, MinionAttackSpeedNow(unit));
-                unit.AttackAnim = 0.2f;
+                unit.AtkTimer = interval;
+                unit.BasicMotion.Strike(interval);
             }
         }
     }

@@ -11,6 +11,17 @@ namespace WoollyDefense.Run
         public float Time;
     }
 
+    /// <summary>만남 이벤트에서 고른 결과 한 줄 (RunState.SceneLocks · 런 저장).</summary>
+    [System.Serializable]
+    public class SceneLockEntry
+    {
+        public int Day;
+        public string SceneKey;
+        public int Option;
+        public int Box = -1;
+        public string OutcomeKey;
+    }
+
     public class RunMinion
     {
         public int Uid;
@@ -85,6 +96,9 @@ namespace WoollyDefense.Run
         public Rng Rng;
         /// <summary>런 시드 — 날마다 (시드, 일차)로 난수를 다시 정한다.</summary>
         public int Seed;
+        public string RunId = System.Guid.NewGuid().ToString("N");
+        public float RetryBossHealth = 1f;
+        public string WaveSummary;
 
         public int Day;
         public int TotalDays => Stage.TotalDays;
@@ -111,6 +125,13 @@ namespace WoollyDefense.Run
         /// <summary>이번 런 처치 지휘관 경험치 (v0.8) — 일반 · 정예 · 보스 처치 합.</summary>
         public int KillExp;
         public int CoinEarned;
+        /// <summary>
+        /// 만남 이벤트에서 이미 고른 결과 (그날 · 장면 · 버튼 · 결과). 앱을 껐다 이어 해 같은 날 같은 장면이 다시 열리면
+        /// 이 결과를 그대로 다시 보여 준다 — 나쁜 결과를 보고 앱을 꺼서 다른 버튼을 고르는 것을 막는다.
+        /// </summary>
+        public readonly List<SceneLockEntry> SceneLocks = new List<SceneLockEntry>();
+        /// <summary>이어 하기로 불러온 결과 중 아직 다시 보여 주지 않은 것 (한 번 쓰면 빠진다 — 진행 중인 판에서는 매번 새로 뽑는다).</summary>
+        public readonly List<SceneLockEntry> ReplaySceneLocks = new List<SceneLockEntry>();
 
         public readonly StatSheet Player = new StatSheet();
         public readonly Dictionary<string, StatSheet> TypeSheets = new Dictionary<string, StatSheet>();
@@ -210,6 +231,41 @@ namespace WoollyDefense.Run
         public float BarricadeBaseMax => DB.Units["90001_Barricade"].MaxHP * Stage.BarricadeHpMag / 10000f;
         public float BarricadeMax => Mathf.Max(1f, Player.Final(StatKind.BarricadeMaxHP, BarricadeBaseMax));
         public float RepairMul => 1f + Player.R(StatKind.BarricadeRepair);
+
+        public string StatPreview(RunEffectRow effect)
+        {
+            if (effect.EffectType != "StatMod" || !StatKindUtil.TryParse(effect.StatType, out var kind)) return null;
+            var change = new StatSheet();
+            change.Apply(kind, effect.ApplyType == "Rate", effect.Value);
+            float before, after;
+            string name, units = "";
+            if (kind == StatKind.MinionAttack || kind == StatKind.MinionAttackSpeed || kind == StatKind.MinionCriticalChance)
+            {
+                var unit = Board.All().FirstOrDefault(m => (effect.Target == "Minion" || m.Type.SkillTag == effect.Target)
+                    && (m.Def.TargetPriority != "Barricade" || kind == StatKind.MinionAttackSpeed));
+                if (unit == null) return null;
+                if (kind == StatKind.MinionAttack) { name = "공격력"; before = MinionAttack(unit); after = MinionAttack(unit, change); }
+                else if (kind == StatKind.MinionAttackSpeed) { name = "공속"; before = MinionAttackSpeed(unit); after = MinionAttackSpeed(unit, change); units = "회/초"; }
+                else { name = "치명타"; before = 100f * MinionCrit(unit); after = 100f * MinionCrit(unit, change); units = "%"; }
+                name = $"{unit.Name} ★{unit.Star} {name}";
+            }
+            else
+            {
+                var sheet = new StatSheet();
+                sheet.CopyFrom(Player);
+                sheet.AddFrom(change);
+                switch (kind)
+                {
+                    case StatKind.MaxHP: name = "영웅 최대 체력"; before = HeroMaxHp; after = Mathf.Max(1, sheet.Final(kind, HeroDef.MaxHP)); break;
+                    case StatKind.Attack: name = "영웅 공격력"; before = HeroAttack; after = sheet.Final(kind, HeroDef.Attack); break;
+                    case StatKind.Luck: name = "행운"; before = Luck / 100f; after = Mathf.Clamp(HeroDef.Luck + sheet.A(kind), 0f, 5000f) / 100f; units = "%"; break;
+                    case StatKind.AttackSpeed: name = "영웅 공속"; before = HeroAttackSpeed; after = HeroDef.AttackSpeed / 10000f * Mathf.Max(0.1f, 1 + sheet.R(kind)); units = "회/초"; break;
+                    case StatKind.BarricadeMaxHP: name = "울타리 내구도"; before = BarricadeMax; after = Mathf.Max(1f, sheet.Final(kind, BarricadeBaseMax)); break;
+                    default: return null;
+                }
+            }
+            return $"{name} {before:0.##} → {after:0.##}{units}";
+        }
 
         public float HeroAttack => Player.Final(StatKind.Attack, HeroDef.Attack);
         public float HeroDefence => Player.Final(StatKind.Defence, HeroDef.Defence);

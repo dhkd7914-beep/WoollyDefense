@@ -26,21 +26,22 @@ namespace WoollyDefense.View
 
         readonly Transform parent;
         readonly Material template;
-        readonly int order;
+        readonly int order, groundOrder;
         readonly Dictionary<string, Batch> batches = new Dictionary<string, Batch>();
         readonly List<Pulse> pulses = new List<Pulse>();
 
-        public ProjectileParticles(Transform parent, Material template, int order)
+        public ProjectileParticles(Transform parent, Material template, int order, int groundOrder)
         {
             this.parent = parent;
             this.template = template;
             this.order = order;
+            this.groundOrder = groundOrder;
         }
 
-        Batch Get(string key)
+        Batch Get(string key, Sprite frame = null)
         {
             if (batches.TryGetValue(key, out var batch)) return batch;
-            var sprite = key == "White" ? SpriteLib.White : SpriteLib.Fx(key) ?? SpriteLib.Fx("Glow");
+            var sprite = frame != null ? frame : SpriteLib.Fx(key) ?? SpriteLib.Fx("Glow");
             var go = new GameObject("Projectile particles " + key);
             go.transform.SetParent(parent, false);
             var ps = go.AddComponent<ParticleSystem>();
@@ -51,10 +52,20 @@ namespace WoollyDefense.View
             main.startSize3D = true;
             var emission = ps.emission;
             emission.enabled = false;
+            if (frame != null)
+            {
+                var sheet = ps.textureSheetAnimation;
+                sheet.enabled = true;
+                sheet.mode = ParticleSystemAnimationMode.Grid;
+                sheet.numTilesX = sprite.texture.width / Mathf.RoundToInt(frame.rect.width);
+                sheet.numTilesY = 1;
+                sheet.frameOverTime = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0f, 1f, 1f));
+            }
             ps.Pause(false);
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.maxParticleSize = 1f;
-            renderer.sortingOrder = order + (key == "ShotWake" ? -1 : key == "White" ? 3 : 0);
+            renderer.sortingOrder = key == "Dust" || key == "PJ_Shockwave" || key == "SelectRing" ? groundOrder :
+                order + (key == "ShotWake" ? -1 : key == "Beam" ? 3 : frame != null ? 1 : 0);
             var mat = new Material(template) { mainTexture = sprite.texture };
             renderer.sharedMaterial = mat;
             batch = new Batch { System = ps, Material = mat, Size = sprite.rect.size / sprite.pixelsPerUnit };
@@ -62,7 +73,7 @@ namespace WoollyDefense.View
             return batch;
         }
 
-        static void Add(Batch batch, Vector2 pos, Vector2 size, float angle, Color color)
+        static void Add(Batch batch, Vector2 pos, Vector2 size, float angle, Color color, float phase = 0f)
         {
             if (batch.Count == batch.Buffer.Length)
             {
@@ -73,7 +84,7 @@ namespace WoollyDefense.View
             batch.Buffer[batch.Count++] = new ParticleSystem.Particle
             {
                 position = pos, startSize3D = new Vector3(size.x, size.y, 1f),
-                rotation = -angle, startColor = color, startLifetime = 1f, remainingLifetime = 1f
+                rotation = -angle, startColor = color, startLifetime = 1f, remainingLifetime = 1f - phase
             };
         }
 
@@ -92,12 +103,22 @@ namespace WoollyDefense.View
                 Color = tint ?? Color.white, Angle = angle, Age = -delay });
         }
 
+        public void Cast(string key, Vector2 position, float duration, float scale, Vector2 velocity, float angle = 0f)
+        {
+            var frames = SpriteLib.CastFrames(key);
+            if (frames == null || frames.Length == 0) return;
+            var batch = Get(key, frames[0]);
+            pulses.Add(new Pulse { Batch = batch, Position = position, Velocity = velocity,
+                From = batch.Size * scale, To = batch.Size * scale, Duration = duration,
+                Color = Color.white, Angle = angle });
+        }
+
         public void Beam(Vector2 a, Vector2 b, Color color, float duration, float width)
         {
             var delta = b - a;
             float length = delta.magnitude;
             if (length < 0.05f) return;
-            pulses.Add(new Pulse { Batch = Get("White"), Position = (a + b) * 0.5f,
+            pulses.Add(new Pulse { Batch = Get("Beam"), Position = (a + b) * 0.5f,
                 From = new Vector2(length, width), To = new Vector2(length, width * 0.15f),
                 Angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, Color = color, Duration = duration });
         }
@@ -116,9 +137,9 @@ namespace WoollyDefense.View
                 {
                     float t = pulse.Age / pulse.Duration;
                     var color = pulse.Color;
-                    color.a *= Mathf.Clamp01((1f - t) * 2.5f);
+                    color.a *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.48f, 1f, t));
                     Add(pulse.Batch, pulse.Position + pulse.Velocity * pulse.Age,
-                        Vector2.Lerp(pulse.From, pulse.To, t * (2f - t)), pulse.Angle, color);
+                        Vector2.Lerp(pulse.From, pulse.To, t * (2f - t)), pulse.Angle, color, t);
                 }
                 pulse.Age += dt;
                 pulses[i] = pulse;

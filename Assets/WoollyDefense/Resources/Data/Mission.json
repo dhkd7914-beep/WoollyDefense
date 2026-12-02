@@ -65,7 +65,7 @@
    "Type": "Daily",
    "Order": 7,
    "Counter": "DailyMissionClear",
-   "Target": 6,
+   "Target": 5,
    "RewardKey": "Gem",
    "RewardValue": 30,
    "NameKey": "Name_MS_D_All"

@@ -26,6 +26,9 @@ namespace WoollyDefense.UI
 
         public override Color Bg => Pal.Hex("526e48");
 
+        /// <summary>다른 탭에 다녀오면 '편성하기' 교체 상태(안내 문구 · 취소 버튼)는 풀어 둔다.</summary>
+        public override void OnShow() => _swapKey = null;
+
         public static Color GradeColor(string unitKey) => Pal.Grade(GradeUtil.Parse(DB.LamGrade(unitKey)));
         public static string GradeKo(string unitKey) => GradeUtil.Ko(DB.LamGrade(unitKey));
 
@@ -63,7 +66,7 @@ namespace WoollyDefense.UI
             }
 
             var note = LK.Row(content, 34f);
-            var nt = LK.Txt(note, "램은 상점의 '램 모집'에서 얻어요. 같은 램을 다시 얻으면 레벨업 재료가 됩니다.", 10, Pal.Hex("d6f0c8"));
+            var nt = UIK.BodyLabel(note, "램은 상점의 '램 모집'에서 얻어요. 같은 램을 다시 얻으면 레벨업 재료가 됩니다.", 11, Pal.Cream);
             nt.rectTransform.Fill(6f, 0f, 6f, 0f);
         }
 
@@ -78,8 +81,8 @@ namespace WoollyDefense.UI
 
             bool swapping = _swapKey != null;
             LK.Txt(f, "<b>편성</b>", 15, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(12f, 6f, 60f, 22f);
-            var hint = LK.Txt(f, swapping ? $"{DB.UnitName(_swapKey)}와(과) 바꿀 칸을 누르세요" : "영웅 1 + 램 5 · 런에서는 편성한 램만 소환됩니다",
-                10, swapping ? Pal.Hex("c0392b") : LK.BrownSoft, TextAnchor.MiddleLeft);
+            var hint = UIK.BodyLabel(f, swapping ? $"{DB.UnitName(_swapKey)} · 교체할 칸을 누르세요" : "모험에서는 편성한 램 5종을 소환합니다",
+                11, swapping ? Pal.RedDark : LK.Brown, TextAnchor.MiddleLeft);
             hint.rectTransform.TopBand(8f, 18f, 54f, swapping ? 66f : 10f);
             hint.OneLine();
             if (swapping)
@@ -130,18 +133,17 @@ namespace WoollyDefense.UI
                     {
                         string k = _swapKey;
                         _swapKey = null;
-                        if (Outgame.SetDeckSlot(idx, k)) { Sound.Play("Coin"); GameRoot.I.Toast($"{DB.UnitName(k)} 편성!"); }
+                        if (Outgame.SetDeckSlot(idx, k)) { Sound.Play("Coin"); GameRoot.I.Toast($"{DB.UnitName(k)} 편성!", icon: SpriteLib.Portrait(k)); }
                         else L.RebuildPage();
                         return;
                     }
                     if (key != null) LobbyLamPopup.Show(key, BeginSwap);
                 });
-                slot.gameObject.AddComponent<PressScale>();
             }
         }
 
         /// <summary>램 정보 팝업의 '편성하기' — 편성 칸을 고르는 상태로.</summary>
-        void BeginSwap(string unitKey)
+        internal void BeginSwap(string unitKey)
         {
             _swapKey = unitKey;
             L.RebuildPage(false);
@@ -154,38 +156,43 @@ namespace WoollyDefense.UI
             bool owned = Outgame.MinionOwned(key);
             int lv = Outgame.MinionLevel(key);
             var root = UIK.Node("Lam_" + key, parent);
-            var frame = LK.GradeFrame(root, owned ? GradeColor(key) : Pal.Hex("8d8378"), 10f);
-            frame.Fill();
+            var panel = UIK.Panel(root, owned ? Pal.CardCream : Pal.CardPlain,
+                owned ? GradeColor(key) : Pal.CardCreamLine, 8f, 1.5f, "Card");
+            LK.Outer(panel).Fill();
+            var frame = panel.rectTransform;
+            var portrait = UIK.Node("Portrait", frame).TopBand(2f, 64f, 3f, 3f);
+            portrait.gameObject.AddComponent<RectMask2D>();
+            var pic = UIK.Pic(portrait, SpriteLib.Portrait(key), "Face");
+            pic.rectTransform.AtCenter(0f, 0f, 82f, 82f);
+            if (!owned) pic.color = Pal.Hex("877c79");
 
-            var av = LK.Avatar(frame, key, 56f, owned ? Pal.Hex("e8f5dc") : Pal.Hex("6d6660"), Pal.Outline, out var pic);
-            av.AtTop(0f, 6f, 56f, 56f);
-            if (!owned) pic.color = new Color(0.18f, 0.16f, 0.17f, 1f);
-
-            var nm = LK.Txt(frame, DB.UnitName(key), 10, Color.white, TextAnchor.MiddleCenter, true);
-            nm.rectTransform.AtTop(0f, 64f, 74f, 15f);
+            var nm = UIK.Label(frame, DB.UnitName(key), 11, Pal.Ink);
+            nm.rectTransform.AtTop(0f, 65f, 70f, 16f);
             nm.OneLine();
 
             if (owned)
             {
-                LK.Badge(frame, "Lv." + lv, Pal.Hex("3a2f28"), 34f, 15f).AtAnchor(0f, 1f, 19f, -9f, 34f, 15f);
-                if (Outgame.InDeck(key)) LK.Badge(frame, "편성", Pal.GreenDark, 30f, 15f).AtAnchor(1f, 1f, -27f, -9f, 30f, 15f);
+                if (Outgame.InDeck(key))
+                    LK.Badge(frame, "편성", Pal.GreenDark, 28f, 14f).AtAnchor(1f, 1f, -15f, -8f, 28f, 14f);
                 bool max = Outgame.MinionMaxed(key);
                 long have = Outgame.Count(Outgame.MinionCardKey(key));
                 long need = Outgame.MinionLevelCost(key).Where(c => c.key == Outgame.MinionCardKey(key)).Select(c => c.n).FirstOrDefault();
-                bool enough = !max && need > 0 && have >= need;
-                LK.Bar(frame, max ? 1f : need > 0 ? (float)have / need : 1f, enough || max ? Pal.Green : Pal.Blue, Pal.Hex("3a2f28"), 9f)
-                  .AtTop(0f, 82f, 66f, 11f);
-                var t = LK.Txt(frame, max ? "MAX" : $"{have}/{need}", 9, enough ? EnoughGreen : Color.white, TextAnchor.MiddleCenter, true);
-                t.rectTransform.AtTop(0f, 93f, 70f, 13f);
-                if (Outgame.CanLevelUpMinion(key)) LK.Dot(frame, -4f, -4f);
+                bool ready = Outgame.CanLevelUpMinion(key);
+                var level = UIK.BodyLabel(frame, $"Lv.{lv}", 10, Pal.Ink, TextAnchor.MiddleLeft);
+                level.rectTransform.At(4f, 82f, 30f, 15f);
+                string progress = max ? "MAX" : (ready ? "▲ " : "") + $"{have}/{need}";
+                var count = UIK.BodyLabel(frame, progress, 10, ready ? Pal.GreenDark : LK.BrownSoft, TextAnchor.MiddleRight);
+                count.rectTransform.TopBand(82f, 15f, 33f, 4f);
+                count.OneLine();
+                LK.Bar(frame, max ? 1f : need > 0 ? (float)have / need : 1f, ready || max ? Pal.Green : Pal.Blue, Pal.PanelDark, 5f)
+                  .AtTop(0f, 98f, 65f, 6f);
             }
             else
             {
-                UIK.Icon(frame, "Lock", 18f).rectTransform.AtTop(0f, 25f, 18f, 18f);
-                LK.Txt(frame, "미보유", 9.5f, Pal.Hex("e7dccd"), TextAnchor.MiddleCenter).rectTransform.AtTop(0f, 86f, 70f, 14f);
+                UIK.Icon(frame, "Lock", 13f).rectTransform.At(8f, 86f, 13f, 13f);
+                UIK.BodyLabel(frame, "미보유", 11f, LK.BrownSoft).rectTransform.At(21f, 83f, 42f, 18f);
             }
             UIK.Hit(root, () => LobbyLamPopup.Show(key, BeginSwap));
-            root.gameObject.AddComponent<PressScale>();
         }
     }
 }

@@ -250,7 +250,7 @@
    "Category": "Outgame",
    "IntValue": 0,
    "FloatValue": 0.0,
-   "StrValue": "ca-app-pub-3940256099942544~3347511713"
+   "StrValue": "ca-app-pub-6503521098000817~5667809275"
   },
   {
    "Key": "AdMobAppIdIos",
@@ -288,9 +288,23 @@
    "StrValue": ""
   },
   {
+   "Key": "AdMobTestDeviceIds",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
    "Key": "LuckyWheelFreePerDay",
    "Category": "Outgame",
    "IntValue": 1,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "RunTelemetryEndpoint",
+   "Category": "Outgame",
+   "IntValue": 0,
    "FloatValue": 0.0,
    "StrValue": ""
   }

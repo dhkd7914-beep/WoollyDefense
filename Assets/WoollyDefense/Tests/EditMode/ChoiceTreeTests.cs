@@ -57,6 +57,32 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
+        public void RerollRequiresAnAlternativeBeforeSpending()
+        {
+            var s = NewRun();
+            var rc = new RunController(s);
+            rc.ApplyEffect("RE_Choice_Normal", null);
+            s.FreeRerolls = 2;
+            var prompt = rc.Choice;
+            const string testPool = "Test_CurrentHandOnly";
+            DB.ChoicesByPool.Add(testPool, prompt.Cards.ToList());
+            try
+            {
+                prompt.Group = new ChoiceGroupRow { PoolKeys = new[] { testPool }, CardCount = prompt.Cards.Count };
+                prompt.AdRerollsLeft = 1;
+                var hand = prompt.Cards.ToArray();
+                Assert.IsFalse(rc.CanReroll);
+                rc.RerollChoice();
+                Assert.AreEqual(2, s.FreeRerolls);
+                s.FreeRerolls = 0;
+                rc.RerollChoice();
+                Assert.AreEqual(1, prompt.AdRerollsLeft);
+                CollectionAssert.AreEqual(hand, prompt.Cards);
+            }
+            finally { DB.ChoicesByPool.Remove(testPool); }
+        }
+
+        [Test]
         public void Table_TreeIsConsistent()
         {
             var errors = new List<string>();

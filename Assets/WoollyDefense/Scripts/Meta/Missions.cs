@@ -15,17 +15,26 @@ namespace WoollyDefense.Meta
 
         static List<KV> Store(string type) => type == Daily ? P.DailyCounts : type == Weekly ? P.WeeklyCounts : P.Counters;
 
-        /// <summary>이번 주 월요일 (yyyy-MM-dd) — 주간 미션 초기화 기준.</summary>
-        public static string WeekKeyOf(DateTime d) => d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7)).ToString("yyyy-MM-dd");
+        /// <summary>이번 주 월요일 0시.</summary>
+        static DateTime WeekStartOf(DateTime d) => d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7));
 
-        public static void CheckWeekly()
+        /// <summary>이번 주 월요일 (yyyy-MM-dd, 고정 형식 — DayKeyOf) — 주간 미션 초기화 기준.</summary>
+        public static string WeekKeyOf(DateTime d) => DayKeyOf(WeekStartOf(d));
+
+        /// <summary>새 주가 되었으면 주간 값을 비운다 — 저장된 주보다 '뒤의 주' 일 때만 (시계를 되돌려도 다시 초기화되지 않게). 비웠으면 true.</summary>
+        static bool RollWeekly()
         {
+            MigrateDateKeys();
             var wk = WeekKeyOf(DateTime.Now);
-            if (P.WeekKey == wk) return;
+            if (!IsLaterDayKey(wk, P.WeekKey)) return false;
             P.WeekKey = wk;
             P.WeeklyCounts.Clear();
+            _rolledOver = true;
             Save();
+            return true;
         }
+
+        public static void CheckWeekly() => RollWeekly();
 
         /// <summary>세는 값 올리기 — Login · PlayStage · ClearStage · SurviveDays · KillWolf · PickChoice · Tier3Skill · FusionSkill · WatchAd · GachaPull · Growth.</summary>
         public static void Track(string counter, long n = 1)
@@ -100,13 +109,20 @@ namespace WoollyDefense.Meta
         public static bool AnyMissionClaimable(string type = null) =>
             DB.Missions != null && DB.Missions.Any(m => (type == null || m.Type == type) && CanClaimMission(m));
 
-        /// <summary>다음 초기화까지 남은 시간 (일일 = 자정, 주간 = 다음 월요일 0시).</summary>
+        /// <summary>
+        /// 다음 초기화까지 남은 시간 (일일 = 자정, 주간 = 다음 월요일 0시). 시계를 되돌려 저장된 날 · 주가 아직 오지 않았으면
+        /// 그 날 · 주가 끝날 때까지 (그 전에는 초기화되지 않으므로).
+        /// </summary>
         public static TimeSpan MissionResetIn(string type)
         {
             var now = DateTime.Now;
-            if (type == Daily) return now.Date.AddDays(1) - now;
-            if (type == Weekly) return DateTime.Parse(WeekKeyOf(now)).AddDays(7) - now;
+            if (type == Daily) return NextReset(now.Date.AddDays(1), P?.DailyDate, 1) - now;
+            if (type == Weekly) return NextReset(WeekStartOf(now).AddDays(7), P?.WeekKey, 7) - now;
             return TimeSpan.Zero;
         }
+
+        static DateTime NextReset(DateTime byClock, string storedKey, int days) =>
+            P != null && P.DateKeyVer >= DateKeyVersion && TryParseDayKey(storedKey, out var d) && d.AddDays(days) > byClock
+                ? d.AddDays(days) : byClock;
     }
 }

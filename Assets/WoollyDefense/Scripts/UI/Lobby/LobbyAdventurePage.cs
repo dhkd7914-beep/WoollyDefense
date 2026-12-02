@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using WoollyDefense.Data;
@@ -24,9 +25,10 @@ namespace WoollyDefense.UI
         static int _noticeIdx;
         RectTransform _noticeRt, _noticeView;
         Text _noticeText;
-        readonly List<(Image image, string key)> _actors = new List<(Image, string)>();
+        readonly List<(Image image, Sprite[] frames)> _actors = new List<(Image, Sprite[])>();
         static int _nextDisplayIndex;
-        int _displayIndex, _idleFrame;
+        int _displayIndex;
+        string _shownStage;
         float _noticeX, _noticeTime, _idleTime;
 
         public override void OnShow()
@@ -44,7 +46,6 @@ namespace WoollyDefense.UI
         {
             _actors.Clear();
             _idleTime = 0f;
-            _idleFrame = 0;
             var stage = Outgame.LobbyStage;
             var save = Outgame.StageSave(stage.Key);
 
@@ -61,15 +62,22 @@ namespace WoollyDefense.UI
                 arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
                 arf.aspectRatio = bgSprite.rect.width / Mathf.Max(1f, bgSprite.rect.height);
             }
+            if (_shownStage != null && _shownStage != stage.Key)
+            {
+                var fade = UIK.Group(scene);
+                fade.alpha = 0f;
+                UIK.Run(UIK.Fade(fade, 1f, 0.28f));
+            }
+            _shownStage = stage.Key;
             var col = LK.Column(root);
-            var plaque = UIK.Panel(col, Pal.Hex("524854"), Pal.Outline, 8f, 1.5f, "StageSelector");
+            var plaque = UIK.Panel(col, Pal.Cream, Pal.GoldDark, 8f, 2f, "StageSelector");
             LK.Outer(plaque).AtTop(0f, 17f, 218f, 44f);
-            var title = LK.Txt(col, $"{stage.StageIndex}. {DB.Text(stage.NameKey)} <size=13>▼</size>", 23, Color.white, TextAnchor.MiddleCenter, true);
+            var title = LK.Txt(col, $"{stage.StageIndex}. {DB.Text(stage.NameKey)} <size=13>▼</size>", 22, Pal.Ink);
             title.rectTransform.AtTop(0f, 19f, 208f, 40f);
             title.OneLine();
             var titleHit = UIK.Node("TitleHit", col);
             titleHit.AtTop(0f, 17f, 218f, 44f);
-            UIK.Hit(titleHit, () => LobbyStagePopup.Show());
+            UIK.Hit(titleHit, () => LobbyStagePopup.Show(), visual: title.rectTransform);
 
             string best = $"최고 생존 일수: {LK.C(save.BestDay + "일", LK.GoldText)}";
             if (save.Cleared) best += "  ·  " + LK.C("클리어", LK.GreenLight);
@@ -98,7 +106,7 @@ namespace WoollyDefense.UI
             stage2.Fill(0f, 0f, 0f, 0f);
             var hero = Outgame.CurrentHero;
             GroundShadow(stage2, 0f, 1f, 59f);
-            AddActor(stage2, hero.Key, "Hero", 0f, 48f, 110f);
+            AddActor(stage2, hero.Key, "Hero", 0f, 48f, 110f, hero: true);
 
             Vector2[] spots = { new Vector2(-79f, 78f), new Vector2(77f, 89f), new Vector2(-95f, -5f), new Vector2(93f, 2f), new Vector2(-32f, 124f) };
             // 영웅 1 + 편성한 램 5 (v0.8)
@@ -141,7 +149,7 @@ namespace WoollyDefense.UI
 
             // 시작 버튼
             bool unlocked = Outgame.StageUnlocked(stage);
-            var start = UIK.Button(col, "", Pal.Gold, Pal.GoldDark, 26, () => OnStart(), 14f);
+            var start = UIK.Button(col, "", Pal.Green, Pal.GreenDark, 26, () => OnStart(), 14f);
             start.Rt.AtBottom(0f, 34f, 200f, 66f);
             var st = LK.Txt(start.Rt, Outgame.P.NextDayCoachSeen || PlayerProfile.Get(Outgame.P.Counters, "C:PlayStage") > 0 ? "시작" : "첫 모험 시작", 27, Color.white, TextAnchor.MiddleCenter, true);
             st.rectTransform.anchorMin = new Vector2(0f, 0.4f);
@@ -178,26 +186,23 @@ namespace WoollyDefense.UI
             shadow.rectTransform.AtCenter(x, y, width, width * 0.35f);
         }
 
-        RectTransform AddActor(RectTransform parent, string key, string name, float x, float y, float size)
+        RectTransform AddActor(RectTransform parent, string key, string name, float x, float y, float size, bool hero = false)
         {
-            var image = UIK.Pic(parent, SpriteLib.UnitPose(key, SpriteLib.Pose.Idle, _actors.Count % 4), name);
+            var frames = SpriteLib.CampIdleFrames(key, hero);
+            var image = UIK.Pic(parent, SpriteLib.SamplePose(frames, Mathf.Repeat(_actors.Count * 0.25f, 1f)), name);
             image.rectTransform.AtCenter(x, y, size, size);
-            _actors.Add((image, key));
+            _actors.Add((image, frames));
             return image.rectTransform;
         }
 
         public override void Tick(float dt)
         {
-            _idleTime = Mathf.Repeat(_idleTime + dt, 0.8f);
-            int frame = Mathf.Min(3, (int)(_idleTime * 5f));
-            if (frame != _idleFrame)
+            _idleTime = Mathf.Repeat(_idleTime + dt, SpriteLib.IdleSeconds);
+            for (int i = 0; i < _actors.Count; i++)
             {
-                _idleFrame = frame;
-                for (int i = 0; i < _actors.Count; i++)
-                {
-                    var actor = _actors[i];
-                    actor.image.sprite = SpriteLib.UnitPose(actor.key, SpriteLib.Pose.Idle, (frame + i) % 4);
-                }
+                var actor = _actors[i];
+                var sprite = SpriteLib.SamplePose(actor.frames, Mathf.Repeat(_idleTime / SpriteLib.IdleSeconds + i * 0.25f, 1f));
+                if (actor.image.sprite != sprite) actor.image.sprite = sprite;
             }
 
             _noticeTime += dt;
@@ -247,13 +252,12 @@ namespace WoollyDefense.UI
             }
             if (Outgame.ChestReady(stage))
             {
-                int day = next.Day;
-                var lines = Outgame.ClaimChest(stage);
-                if (lines != null) LK.ShowRewards("생존 상자", lines, $"{DB.Text(stage.NameKey)} {day}일 생존 보상");
+                var lines = Outgame.ClaimReadyChests(stage);
+                if (lines.Count > 0) LK.ShowRewards("생존 상자 모두 받기", lines, DB.Text(stage.NameKey));
                 return;
             }
             LK.ShowRewards("생존 상자", Outgame.LobbyRewardPreview(next.RewardKey),
-                           $"최고 생존 {next.Day}일 달성 시 받을 수 있어요 (현재 {Outgame.StageSave(stage.Key).BestDay}일)");
+                           $"최고 생존 {next.Day}일 달성 시 받을 수 있어요 (현재 {Outgame.StageSave(stage.Key).BestDay}일)", preview: true);
         }
     }
 
@@ -262,7 +266,7 @@ namespace WoollyDefense.UI
     {
         public static void Show()
         {
-            float h = Mathf.Min(GameRoot.I.CanvasHeight - 70f, 150f + DB.StageList.Count * 134f);
+            float h = 150f + DB.StageList.Count * 134f;
             LobbyPopup.Show("모험", 344f, h, p =>
             {
                 var view = UIK.VScroll(p.Body, out var sr, 10f, new RectOffset(8, 8, 4, 8));
@@ -319,6 +323,14 @@ namespace WoollyDefense.UI
             }
             var lt = LK.Txt(fill.transform, line, 11, lineColor, TextAnchor.MiddleLeft, true);
             lt.rectTransform.At(16f, 53f, 280f, 16f);
+            if (s.StageIndex >= 4)
+            {
+                var material = DB.RewardGroup(s.ClearReward).Where(x => x.ContentKey.StartsWith("EquipScroll_"))
+                    .OrderByDescending(x => x.Amount).FirstOrDefault();
+                if (material != null)
+                    LK.Txt(fill.transform, "집중 보상 · " + DB.ItemName(material.ContentKey), 10, LK.GoldText, TextAnchor.MiddleRight)
+                        .rectTransform.At(145f, 52f, 146f, 18f);
+            }
 
             // 생존 상자 — 받음 ✓ / 받을 수 있음 (빨간 점) / 아직 (흐림)
             if (DB.SurviveRewards.TryGetValue(s.Key, out var chests))

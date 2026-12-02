@@ -121,7 +121,11 @@ namespace WoollyDefense.UI
 
             UIButton b;
             int cd = p.CostType == "AD" ? Ads.CooldownLeft(p.AdPlacementKey) : 0;
-            if (soldOut)
+            if (!Outgame.CanBuy(p, out var capacity) && capacity.StartsWith("보유 한도"))
+            {
+                b = UIK.Button(f, "보유 한도", Pal.Gray, Pal.GrayDark, 12, () => GameRoot.I.Toast(capacity), 10f);
+            }
+            else if (soldOut)
             {
                 b = UIK.Button(f, "매진", Pal.Gray, Pal.GrayDark, 13, null, 10f);
                 b.SetEnabled(false);
@@ -158,7 +162,7 @@ namespace WoollyDefense.UI
         {
             if (!Outgame.CanBuy(p, out var reason))
             {
-                GameRoot.I.Toast(reason == "매진" ? "오늘은 더 구매할 수 없습니다" : "재화가 부족합니다");
+                GameRoot.I.Toast(reason == "매진" ? "오늘은 더 구매할 수 없습니다" : reason == "부족" ? "재화가 부족합니다" : reason);
                 return;
             }
             if (p.CostType == "AD")
@@ -174,7 +178,7 @@ namespace WoollyDefense.UI
             if (Outgame.Buy(p))
             {
                 Sound.Play("Coin");
-                GameRoot.I.Toast($"{LK.ItemName(p.RewardKey)} +{LK.Num(p.RewardValue)} 획득!");
+                GameRoot.I.Toast($"{LK.ItemName(p.RewardKey)} +{LK.Num(p.RewardValue)} 획득!", icon: LK.ItemSprite(p.RewardKey));
             }
         }
 
@@ -190,7 +194,7 @@ namespace WoollyDefense.UI
                 foreach (var gr in grades)
                     if (DB.GachaPool.TryGetValue(g.GroupKey + "|" + gr.GachaGrade, out var pool) && pool.Count > 0)
                         amounts.Add(pool[0].RewardValue.ToString());
-                s = "영웅 조각 " + string.Join(" / ", amounts) + "개 (3명 중 1명)";
+                s = string.Join(" · ", ShardHeroes(g, grades).Select(k => DB.UnitName(k)));
             }
             else if (g.GroupKey == "Lam_Box")
             {
@@ -330,6 +334,11 @@ namespace WoollyDefense.UI
 
         // ------------------------------------------------------------------ 확률 보기
 
+        static IEnumerable<string> ShardHeroes(GachaGroupRow g, List<GachaGradeRow> grades) =>
+            grades.SelectMany(gr => DB.GachaPool.TryGetValue(g.GroupKey + "|" + gr.GachaGrade, out var pool)
+                ? pool.Select(p => p.RewardKey) : Enumerable.Empty<string>())
+                .Where(k => k.StartsWith("HeroShard_")).Select(k => k.Substring(10)).Distinct();
+
         static string Rate(int v) => (v / 100f).ToString("0.##") + "%";
 
         public static void ShowRates(string group)
@@ -345,7 +354,7 @@ namespace WoollyDefense.UI
                 LK.Txt(p.Body, DB.Text(group + "_Name", group), 14, LK.Brown).rectTransform.TopBand(30f, 20f, 10f, 10f);
                 float y = 56f;
                 LK.Txt(p.Body, "등급", 9.5f, LK.BrownSoft).rectTransform.At(12f, y, 62f, 16f);
-                LK.Txt(p.Body, group == "Lam_Box" ? "등급" : "장비 중", 9.5f, LK.BrownSoft).rectTransform.At(78f, y, 58f, 16f);
+                LK.Txt(p.Body, group == "Hero_Shard" ? "조각 중" : group == "Lam_Box" ? "램 중" : "장비 중", 9.5f, LK.BrownSoft).rectTransform.At(78f, y, 58f, 16f);
                 LK.Txt(p.Body, "실제", 9.5f, LK.BrownSoft).rectTransform.At(136f, y, 58f, 16f);
                 LK.Txt(p.Body, "10회 마지막", 9.5f, LK.BrownSoft).rectTransform.At(194f, y, 66f, 16f);
                 LK.Txt(p.Body, "1종당", 9.5f, LK.BrownSoft).rectTransform.At(262f, y, 60f, 16f);
@@ -365,6 +374,11 @@ namespace WoollyDefense.UI
                     y += 26f;
                 }
                 var notes = new List<string>();
+                if (group == "Hero_Shard")
+                {
+                    notes.Add("· 모집 대상 " + string.Join(" · ", ShardHeroes(g, grades).Select(k => DB.UnitName(k))));
+                    notes.Add("· 모집 대상 외 영웅의 조각은 일일 상점에서 확인하세요.");
+                }
                 if (g.CardRate > 0) notes.Add($"· {Rate(g.CardRate)} 확률로 장비 대신 미니언 카드가 나옵니다 (등급 확률은 장비가 나올 때의 비율)");
                 if (!string.IsNullOrEmpty(g.TenPullMinGrade)) notes.Add($"· 10회 뽑기의 마지막 1회는 {GradeUtil.Ko(g.TenPullMinGrade)} 이상");
                 if (g.PityCount > 0) notes.Add($"· {g.PityCount}회 안에 {GradeUtil.Ko(g.PityGrade)} 확정 (천장)");
@@ -384,9 +398,10 @@ namespace WoollyDefense.UI
             LobbyPopup.Show("스태미나 충전", 310f, 300f, p =>
             {
                 Outgame.UpdateStamina();
-                int sec = Outgame.StaminaNextSeconds();
-                string cap = $"보유 {Outgame.P.Stamina} / {Outgame.StaminaNaturalMax}" + (sec > 0 ? $" · 다음 회복 {sec / 60:00}:{sec % 60:00}" : " · 가득 참");
-                LK.Txt(p.Body, cap, 12, LK.Brown).rectTransform.TopBand(30f, 18f, 10f, 10f);
+                var cap = LK.Txt(p.Body, StaminaCaption(), 12, LK.Brown);
+                cap.rectTransform.TopBand(30f, 18f, 10f, 10f);
+                // 열어 둔 동안 1초마다 '다음 회복' 갱신 (회복으로 값이 바뀌면 로비가 Commit → 이 팝업도 다시 만든다)
+                p.OnTick = () => { if (cap != null) cap.text = StaminaCaption(); };
                 LK.Txt(p.Body, $"{Outgame.StaminaInterval / 60}분마다 1씩 자연 회복됩니다", 9.5f, LK.BrownSoft).rectTransform.TopBand(50f, 14f, 10f, 10f);
                 var g = LK.Grid(p.Body, Mathf.Max(1, items.Count), new Vector2(104f, 140f), new Vector2(12f, 8f));
                 LK.RT(g).TopBand(72f, 140f, 8f, 8f);
@@ -394,6 +409,12 @@ namespace WoollyDefense.UI
                 var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 15, p.Close);
                 close.Rt.AtBottom(0f, 12f, 140f, 44f);
             });
+        }
+
+        static string StaminaCaption()
+        {
+            int sec = Outgame.StaminaNextSeconds();
+            return $"보유 {Outgame.P.Stamina} / {Outgame.StaminaNaturalMax}" + (sec > 0 ? $" · 다음 회복 {sec / 60:00}:{sec % 60:00}" : " · 가득 참");
         }
     }
 }

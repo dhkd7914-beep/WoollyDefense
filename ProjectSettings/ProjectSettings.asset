@@ -299,36 +299,55 @@ PlayerSettings:
   AndroidAppBundleSizeToValidate: 150
   AndroidReportGooglePlayAppDependencies: 1
   androidSymbolsSizeThreshold: 800
-  m_BuildTargetIcons: []
+  m_BuildTargetIcons:
+  - m_BuildTarget:
+    m_Icons:
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 05a89deefc8b468dac2e798461805490, type: 3}
+      m_Width: 128
+      m_Height: 128
+      m_Kind: 0
   m_BuildTargetPlatformIcons:
   - m_BuildTarget: Android
     m_Icons:
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 576d531176de456e9c37062d84d53cb8, type: 3}
+      - {fileID: 2800000, guid: 999c6c792c6f4691ac9a5a52afc66114, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 576d531176de456e9c37062d84d53cb8, type: 3}
+      - {fileID: 2800000, guid: 999c6c792c6f4691ac9a5a52afc66114, type: 3}
       m_Width: 324
       m_Height: 324
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 576d531176de456e9c37062d84d53cb8, type: 3}
+      - {fileID: 2800000, guid: 999c6c792c6f4691ac9a5a52afc66114, type: 3}
       m_Width: 216
       m_Height: 216
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 576d531176de456e9c37062d84d53cb8, type: 3}
+      - {fileID: 2800000, guid: 999c6c792c6f4691ac9a5a52afc66114, type: 3}
       m_Width: 162
       m_Height: 162
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 576d531176de456e9c37062d84d53cb8, type: 3}
+      - {fileID: 2800000, guid: 999c6c792c6f4691ac9a5a52afc66114, type: 3}
       m_Width: 108
       m_Height: 108
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 576d531176de456e9c37062d84d53cb8, type: 3}
+      - {fileID: 2800000, guid: 999c6c792c6f4691ac9a5a52afc66114, type: 3}
       m_Width: 81
       m_Height: 81
       m_Kind: 2

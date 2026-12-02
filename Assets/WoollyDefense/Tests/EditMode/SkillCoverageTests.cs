@@ -122,6 +122,21 @@ namespace WoollyDefense.Tests
             // 망치질 충격파의 기절은 수리할 때 바리케이드 앞 늑대에게만 걸린다 — 런 기술을 전부 넣으면
             // (선택지 트리 v0.5 의 조합 기술까지) 늑대가 바리케이드에 닿기 전에 쓰러지므로 성장 없는 목수 양으로 따로 확인
             RunWave(StunRun(), fired, events, buffs);
+            var attackCoverage = AttackCountRun();
+            attackCoverage.Loadout.EquipSkills.Add("PS_EQ_W01_3");
+            attackCoverage.RunSkills.Add("PS_Run_Explosion_1");
+            attackCoverage.RunSkills.Add("PS_Run_Explosion_2");
+            var training = new BattleWorld(attackCoverage);
+            training.SpawnEnemy(DB.Units["70001_Wolf"], 1000f, 0.01f, training.Map.BarricadeDist);
+            for (int frame = 0; frame < 3600 && !training.Ended; frame++)
+                training.Step(BattleWorld.FixedDt);
+            foreach (var skill in training.PlayerSkills)
+                if (skill.Activations > 0) fired.Add(skill.S.Key);
+            var guardRun = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault("10002_Shield"), 7);
+            var guardWorld = new BattleWorld(guardRun);
+            guardWorld.SpawnEnemy(DB.Units["70001_Wolf"], 1000f, 0.01f, guardWorld.Map.BarricadeDist);
+            for (int frame = 0; frame < 1800 && !guardWorld.Ended; frame++) guardWorld.Step(BattleWorld.FixedDt);
+            foreach (var evt in guardWorld.Events) events.Add(evt.Kind);
             RunWave(AttackCountRun(), fired, events, buffs);
             foreach (var run in LowChanceMinionRuns()) RunWave(run, fired, events, buffs);
 

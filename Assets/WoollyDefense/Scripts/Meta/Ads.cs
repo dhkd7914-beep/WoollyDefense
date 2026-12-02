@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using WoollyDefense.Data;
 
 namespace WoollyDefense.Meta
@@ -37,6 +38,25 @@ namespace WoollyDefense.Meta
         void ShowPrivacyOptions(Action done);
     }
 
+    /// <summary>
+    /// 광고 테스트 기기 — GameRule AdMobTestDeviceIds 에 넣은 폰은 실제 광고 단위여도 테스트 광고만 받는다
+    /// (내 폰에서 실제 광고를 보거나 누르면 AdMob 이 부정 트래픽으로 보고 계정을 막을 수 있음).
+    /// 이 기기의 ID 는 메뉴의 '광고 테스트 기기' 줄에서 보고 복사한다 (UI/Lobby/LobbyAdTestDevice).
+    /// </summary>
+    public interface IAdTestDevice
+    {
+        /// <summary>이 기기의 AdMob 테스트 기기 ID (Android: ANDROID_ID 의 MD5, 대문자 32자리). 알 수 없으면 null.</summary>
+        string ThisDeviceTestId { get; }
+    }
+
+    public sealed class UnavailableAdProvider : IAdProvider
+    {
+        public void ShowRewarded(string placementKey, Action<AdResult> done) => done?.Invoke(AdResult.Unavailable);
+        public void SetBanner(bool visible) { }
+        public float BannerHeightPx => 0f;
+        public bool DrawsBanner => true;
+    }
+
     /// <summary>바로 보상을 주는 광고 (EditMode 테스트 · QA 봇 · 자동 진행).</summary>
     public sealed class InstantAdProvider : IAdProvider
     {
@@ -58,12 +78,38 @@ namespace WoollyDefense.Meta
     {
         public static IAdProvider Provider = new InstantAdProvider();
         public const string BannerKey = "BN_Top";
+        public static bool TestUnits
+        {
+            get
+            {
+#if WOOLLY_INTERNAL_AAB
+                return true;
+#else
+                return DB.RuleInt("AdMobTestMode", 1) != 0;
+#endif
+            }
+        }
 
         /// <summary>
         /// 실제 광고 SDK 연결부를 만드는 함수. SDK 어셈블리(Scripts/AdMob, 패키지 com.google.ads.mobile 이 있을 때만 컴파일)가
         /// 기기(Android · iOS)에서 시작할 때 등록한다. null 이면 GameRoot 가 가짜 광고(SimulatedAdProvider)를 쓴다.
         /// </summary>
         public static Func<IAdProvider> NativeFactory;
+
+        public static IAdProvider CreateMobileProvider()
+        {
+            try
+            {
+                var provider = NativeFactory?.Invoke();
+                if (provider != null) return provider;
+                UnityEngine.Debug.LogError("[Ads] 모바일 광고 SDK가 등록되지 않았습니다.");
+            }
+            catch (Exception e)
+            {
+                UnityEngine.Debug.LogError("[Ads] 모바일 광고 SDK를 시작하지 못했습니다 · " + e.Message);
+            }
+            return new UnavailableAdProvider();
+        }
 
         /// <summary>광고 화면이 떠 있는 동안 (같은 버튼을 두 번 눌러 두 번 받지 않게).</summary>
         public static bool Busy { get; private set; }
@@ -83,7 +129,15 @@ namespace WoollyDefense.Meta
             if (r == null || r.CooldownSec <= 0 || Outgame.P == null) return 0;
             long last = PlayerProfile.Get(Outgame.P.AdLast, key);
             if (last <= 0) return 0;
-            return (int)Math.Max(0, last + r.CooldownSec - Outgame.Now());
+            long now = Outgame.Now();
+            if (last > now)
+            {
+                // 시계가 앞서 있을 때 본 광고 — 시계가 돌아온 뒤 몇 시간씩 막히지 않게 '지금 봤다' 로 고친다 (쿨타임은 지금부터 그대로)
+                last = now;
+                PlayerProfile.Set(Outgame.P.AdLast, key, now);
+                Outgame.Save();
+            }
+            return (int)Math.Max(0, last + r.CooldownSec - now);
         }
 
         /// <summary>이 위치의 광고를 지금 볼 수 있는지 (하루 제한 · 쿨타임). 안 되면 사용자에게 보일 이유.</summary>
@@ -112,8 +166,11 @@ namespace WoollyDefense.Meta
         {
             if (!CanShow(key, out var why)) { onFail?.Invoke(why); return; }
             Busy = true;
-            Provider.ShowRewarded(key, result =>
+            bool completed = false;
+            void Complete(AdResult result)
             {
+                if (completed) return;
+                completed = true;
                 Busy = false;
                 if (result != AdResult.Rewarded)
                 {
@@ -123,14 +180,21 @@ namespace WoollyDefense.Meta
                 Record(key);
                 onReward?.Invoke();
                 Outgame.Commit();
-            });
+            }
+            try { Provider.ShowRewarded(key, Complete); }
+            catch (Exception e)
+            {
+                if (completed) throw;
+                UnityEngine.Debug.LogWarning("[Ads] 광고 표시 실패 · " + e.Message);
+                Complete(AdResult.Unavailable);
+            }
         }
 
         static void Record(string key)
         {
+            Outgame.Track("WatchAd");
             PlayerProfile.Add(Outgame.P.DailyCounts, "AD:" + key, 1);
             PlayerProfile.Set(Outgame.P.AdLast, key, Outgame.Now());
-            Outgame.Track("WatchAd");
         }
 
         // ------------------------------------------------------------------ 배너
@@ -144,7 +208,7 @@ namespace WoollyDefense.Meta
 
         public static void UpdateBanner(bool inBattle)
         {
-            bool want = BannerWanted(inBattle);
+            bool want = BannerWanted(inBattle) && (!inBattle || !Provider.DrawsBanner || Provider.BannerHeightPx > 0f);
             Provider.SetBanner(want);
             if (want == BannerVisible) return;
             BannerVisible = want;
@@ -153,6 +217,28 @@ namespace WoollyDefense.Meta
 
         /// <summary>SDK 배너 높이가 바뀌었을 때 (적응형 배너 로드 등) SDK 연결부가 부른다.</summary>
         public static void NotifyBannerResized() => BannerChanged?.Invoke();
+
+        // ------------------------------------------------------------------ 테스트 기기
+
+        public const string TestDeviceRule = "AdMobTestDeviceIds";
+
+        /// <summary>GameRule AdMobTestDeviceIds 에 넣은 테스트 기기 ID (대문자, 중복 없음).</summary>
+        public static List<string> TestDeviceIds() => ParseDeviceIds(DB.RuleStr(TestDeviceRule, ""));
+
+        /// <summary>쉼표 · 세미콜론 · 공백 · 줄바꿈으로 나눈 ID 목록 — 따옴표는 떼고 대문자로 맞춘다.</summary>
+        public static List<string> ParseDeviceIds(string s)
+        {
+            var list = new List<string>();
+            if (string.IsNullOrEmpty(s)) return list;
+            foreach (var part in s.Split(new[] { ',', ';', ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string id = part.Trim().Trim('"', '\'').ToUpperInvariant();
+                if (id.Length > 0 && !list.Contains(id)) list.Add(id);
+            }
+            return list;
+        }
+
+        public static bool IsTestDevice(string id) => !string.IsNullOrEmpty(id) && TestDeviceIds().Contains(id.Trim().ToUpperInvariant());
 
         /// <summary>테스트 · 디버그용 — 상태 초기화.</summary>
         public static void ResetForTests(IAdProvider provider = null)

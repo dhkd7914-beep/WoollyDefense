@@ -83,8 +83,18 @@ namespace WoollyDefense.Run
             }
             Scene = sp;
             RefreshSceneOptions();
+            // 앱을 껐다 이어 한 날 — 그날 이 장면에서 이미 고른 결과가 있으면 같은 결과를 그대로 다시 보여 준다
+            var locked = S.ReplaySceneLocks.FirstOrDefault(l => l.Day == S.Day && l.SceneKey == sceneKey);
+            if (locked != null)
+            {
+                S.ReplaySceneLocks.Remove(locked);
+                if (PickScene(locked.Option, locked.Box, locked.OutcomeKey)) return;
+            }
             Raise();
         }
+
+        /// <summary>만남 이벤트 결과를 정할 때마다 (UI 가 그날 런 저장에 바로 적어 둔다).</summary>
+        public event System.Action<SceneLockEntry> SceneLockRecorded;
 
         static List<EventSceneOutcomeRow> SceneOutcomes(EventSceneOptionRow o) =>
             DB.EventSceneOutcomes.TryGetValue(o.OutcomeGroup ?? "", out var l) ? l : new List<EventSceneOutcomeRow>();
@@ -117,7 +127,7 @@ namespace WoollyDefense.Run
             switch (o.Require)
             {
                 case "HasMinion": if (S.Board.Count == 0) return "양이 없음"; break;
-                case "CanStarUp": if (!S.Board.All().Any(m => m.Star < 5)) return "올릴 양이 없음"; break;
+                case "CanStarUp": if (!S.Board.CanStarUp) return "올릴 양이 없음"; break;
                 case "HasEmptySlot": if (S.Board.FirstEmpty() < 0) return "빈칸 없음"; break;
             }
             return null;
@@ -157,7 +167,10 @@ namespace WoollyDefense.Run
         /// 버튼을 고른다 — 비용을 내고 결과를 정한다 (효과는 아직). Blind 는 연 상자 번호를 함께 준다.
         /// 연출이 끝나면 UI 가 <see cref="ConfirmScene"/> 을 부른다.
         /// </summary>
-        public bool PickScene(int option, int box = -1)
+        public bool PickScene(int option, int box = -1) => PickScene(option, box, null);
+
+        /// <param name="forcedOutcomeKey">이어 하기로 같은 장면을 다시 열 때 — 전에 나온 결과를 그대로 쓴다.</param>
+        bool PickScene(int option, int box, string forcedOutcomeKey)
         {
             var sp = Scene;
             if (sp == null || sp.Stage != SceneStage.Choosing || option < 0 || option >= sp.Options.Count) return false;
@@ -195,14 +208,34 @@ namespace WoollyDefense.Run
             {
                 sp.OutcomeIndex = box;
                 sp.Opened[box] = true;
-                sp.Outcome = sp.Slots[box];
+                sp.Outcome = SceneOutcomes(opt.Row).FirstOrDefault(o => o.Key == forcedOutcomeKey) ?? sp.Slots[box];
             }
             else
             {
                 var pool = sp.IsWheel ? sp.Slots : SceneOutcomes(opt.Row);
                 if (pool.Count == 0) { CloseScene(); return false; }
                 sp.Outcome = S.Rng.Weighted(pool, SceneWeight);
+                var forced = forcedOutcomeKey == null ? null : pool.FirstOrDefault(o => o.Key == forcedOutcomeKey);
+                if (forced != null) sp.Outcome = forced;
                 sp.OutcomeIndex = sp.IsWheel ? pool.IndexOf(sp.Outcome) : -1;
+            }
+            if (!retry && forcedOutcomeKey == null)
+            {
+                var entry = new SceneLockEntry { Day = S.Day, SceneKey = sp.Scene.Key, Option = option, Box = box, OutcomeKey = sp.Outcome.Key };
+                S.SceneLocks.RemoveAll(l => l.Day == entry.Day && l.SceneKey == entry.SceneKey);
+                S.SceneLocks.Add(entry);
+                SceneLockRecorded?.Invoke(entry);
+            }
+            if (retry && forcedOutcomeKey == null)
+            {
+                var receipt = Receipt("scene/" + sp.Scene.Key, true);
+                if (receipt != null)
+                {
+                    receipt.Option = option;
+                    receipt.Box = box;
+                    receipt.Outcome = sp.Outcome.Key;
+                    Meta.Outgame.Save();
+                }
             }
             sp.Tries++;
             sp.Stage = SceneStage.Revealed;
@@ -239,6 +272,12 @@ namespace WoollyDefense.Run
                 {
                     sp.Stage = SceneStage.Retry;
                     RefreshSceneOptionsFor(sp);
+                    var paid = Receipt("scene/" + sp.Scene.Key);
+                    if (paid != null)
+                    {
+                        OpenPaidRetry(sp);
+                        if (paid.Option >= 0 && PickScene(paid.Option, paid.Box, paid.Outcome)) return;
+                    }
                     Raise();
                 }
             });
@@ -257,12 +296,18 @@ namespace WoollyDefense.Run
         {
             var sp = Scene;
             if (sp == null || sp.Stage != SceneStage.Retry || !sp.CanRetry) return;
+            if (Receipt("scene/" + sp.Scene.Key, true) != null) Meta.Outgame.Save();
+            OpenPaidRetry(sp);
+            Raise();
+        }
+
+        void OpenPaidRetry(ScenePrompt sp)
+        {
             sp.AdRetriesLeft--;
             sp.Stage = SceneStage.Choosing;
             sp.Outcome = null;
             sp.OutcomeIndex = -1;
             RefreshSceneOptions();
-            Raise();
         }
 
         /// <summary>결과 창에 미리 보여 줄 효과 한 줄 — 양털은 오늘 받을 실제 양.</summary>

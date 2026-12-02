@@ -29,9 +29,23 @@ namespace WoollyDefense.UI
             var gc = Pal.Grade(g);
             string name = DB.Text(r.NameKey);
             p.SetRibbon($"{GradeUtil.Ko(g)} · {name}", gc, Color.Lerp(gc, Color.black, 0.35f));
-            var b = p.Body;
             var slot = Outgame.SlotOf(r);
             bool equipped = Outgame.IsEquipped(e);
+            var current = Outgame.Equipped(slot);
+            var changes = !equipped && current != null && Outgame.SlotUnlocked(slot) ? Compare(current, e) : null;
+            float comparisonHeight = changes == null ? 0f : 22f + changes.Count * 17f;
+            p.Resize(382f + comparisonHeight);
+            if (changes != null)
+            {
+                var comparison = UIK.Box(p.Body, Pal.Hex("efe2c4"), 8f, "Comparison");
+                comparison.rectTransform.AtBottom(0f, 52f, 282f, comparisonHeight);
+                LK.Txt(comparison.transform, "현재 장비 → 교체 후", 11, LK.BrownSoft, TextAnchor.MiddleLeft).rectTransform.TopBand(2f, 16f, 8f, 8f);
+                LK.Txt(comparison.transform, string.Join("\n", changes), 11, LK.Brown, TextAnchor.MiddleLeft).rectTransform.Fill(8f, 18f, 8f, 2f);
+            }
+            var content = UIK.VScroll(p.Body, out var scroll, 0f);
+            LK.RT(scroll).Fill(0f, 0f, 0f, 55f + comparisonHeight);
+            var b = UIK.Node("EquipmentDetails", content);
+            UIK.Layout(b, 322f);
 
             // 아이콘 + 등급 (색약 대응: 등급 이름 항상 표시)
             var tile = LK.EquipTile(b, e, 78f, null, false);
@@ -76,7 +90,7 @@ namespace WoollyDefense.UI
             if (nextRow != null)
             {
                 var ng = GradeUtil.Parse(nextRow.GradeType);
-                int keepLv = rule.KeepLevel ? Mathf.Min(e.Level, nextRow.MaxLevel) : 1;
+                int keepLv = Outgame.MergeLevel(e, Outgame.MergeMaterials(e), nextRow);
                 preview = $"다음 등급 {LK.C(GradeUtil.Ko(ng), LK.GradeInk(ng))}: {Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, Outgame.LobbyMainValue(nextRow, keepLv))}";
                 if (!string.IsNullOrEmpty(nextRow.EquipSkill)) preview += " · " + LK.StripTag(DB.Text(nextRow.DescKey));
                 preview += $"\n같은 장비 {rule.NeedSameCount}개를 모으면 다음 등급으로 머지됩니다";
@@ -99,7 +113,7 @@ namespace WoollyDefense.UI
             var en = UIK.Button(b, maxLv ? "최대 레벨" : "강화", Pal.Green, Pal.GreenDark, 17, () =>
             {
                 var ee = Outgame.EquipByUid(uid);
-                if (ee != null && Outgame.Enhance(ee)) GameRoot.I.Toast($"{Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, v)} → {Outgame.FormatStat(stat, apply, Outgame.EquipMainValue(ee))}");
+                if (ee != null && Outgame.Enhance(ee)) GameRoot.I.Toast($"{Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, v)} → {Outgame.FormatStat(stat, apply, Outgame.EquipMainValue(ee))}", icon: LK.ItemSprite(r.Key));
             });
             en.Rt.At(14f, 272f, 136f, 48f);
             en.SetEnabled(!maxLv && Outgame.CanEnhance(e));
@@ -109,13 +123,18 @@ namespace WoollyDefense.UI
             {
                 int have = Mathf.Min(rule.NeedSameCount, 1 + Outgame.MergeMaterials(e).Count);
                 var mcost = new List<(string key, long n)> { ("Gold", rule.GoldCost) };
-                mg = LK.CostButton(b, $"머지 {have}/{rule.NeedSameCount}", mcost, Pal.Orange, Pal.OrangeDark, () =>
+                string mergeLabel = have == rule.NeedSameCount ? $"{GradeUtil.Ko(nextRow.GradeType)} Lv.{Outgame.MergeLevel(e, Outgame.MergeMaterials(e), nextRow)} 획득" : $"머지 {have}/{rule.NeedSameCount}";
+                mg = LK.CostButton(b, mergeLabel, mcost, Pal.Orange, Pal.OrangeDark, () =>
                 {
                     var ee = Outgame.EquipByUid(uid);
                     if (ee == null) return;
                     string from = GradeUtil.Ko(Outgame.Row(ee).GradeType);
                     var res = Outgame.Merge(ee);
-                    if (res != null) GameRoot.I.Toast($"{DB.Text(Outgame.Row(res).NameKey)} {from} → {GradeUtil.Ko(Outgame.Row(res).GradeType)} 머지 완료!");
+                    if (res != null)
+                    {
+                        var result = Outgame.Row(res);
+                        LK.ShowGrowth("장비 머지", LK.ItemSprite(result.Key), DB.Text(result.NameKey), $"{from} → {GradeUtil.Ko(result.GradeType)} Lv.{res.Level}");
+                    }
                 }, 14f);
                 mg.SetEnabled(Outgame.CanMerge(e));
             }
@@ -129,32 +148,69 @@ namespace WoollyDefense.UI
             // 장착 · 해제
             if (equipped)
             {
-                var un = UIK.Button(b, "장착 해제", Pal.Gray, Pal.GrayDark, 13, () =>
+                var un = UIK.Button(p.Body, "장착 해제", Pal.Gray, Pal.GrayDark, 13, () =>
                 {
                     Outgame.Unequip(slot);
                     p.Close();
+                    GameRoot.I.Toast($"{name} 장착 해제", icon: LK.ItemSprite(r.Key));
                 }, 10f);
                 un.Rt.AtBottom(0f, 10f, 150f, 36f);
             }
             else if (!Outgame.SlotUnlocked(slot))
             {
-                var lk = UIK.Button(b, $"계정 Lv.{Outgame.SlotUnlockLevel(slot)}에 열림", Pal.Gray, Pal.GrayDark, 13, null, 10f);
+                var lk = UIK.Button(p.Body, $"계정 Lv.{Outgame.SlotUnlockLevel(slot)}에 열림", Pal.Gray, Pal.GrayDark, 13, null, 10f);
                 lk.Rt.AtBottom(0f, 10f, 200f, 36f);
                 lk.SetEnabled(false);
             }
             else
             {
                 bool swap = Outgame.Equipped(slot) != null;
-                var eq = UIK.Button(b, swap ? "교체" : "장착", Pal.Blue, Pal.BlueDark, 15, () =>
+                var eq = UIK.Button(p.Body, swap ? "교체" : "장착", Pal.Blue, Pal.BlueDark, 15, () =>
                 {
                     var ee = Outgame.EquipByUid(uid);
                     if (ee == null) return;
                     Outgame.Equip(ee);
                     p.Close();
-                    GameRoot.I.Toast($"{DB.Text(Outgame.Row(ee).NameKey)} 장착");
+                    GameRoot.I.Toast($"{DB.Text(Outgame.Row(ee).NameKey)} 장착", icon: LK.ItemSprite(r.Key));
                 }, 10f);
                 eq.Rt.AtBottom(0f, 10f, 180f, 38f);
             }
+        }
+
+        static List<string> Compare(EquipSave current, EquipSave next)
+        {
+            var lines = new List<string>();
+            Dictionary<(string stat, string apply), float> Values(EquipSave item)
+            {
+                var row = Outgame.Row(item);
+                var result = new Dictionary<(string, string), float>();
+                for (int i = 0; i < row.MainOptions.Length; i++)
+                {
+                    var key = (row.MainOptions[i], i < row.MainOptionApplyTypes.Length ? row.MainOptionApplyTypes[i] : "Add");
+                    result.TryGetValue(key, out float value);
+                    result[key] = value + Outgame.EquipMainValue(item, i);
+                }
+                return result;
+            }
+            int power = Outgame.Power(), nextPower = Outgame.PowerWithEquip(next);
+            if (power != nextPower) lines.Add($"전투력  {LK.Num(power)} → {LK.Num(nextPower)}");
+            var before = Values(current);
+            var after = Values(next);
+            foreach (var key in before.Keys.Union(after.Keys))
+            {
+                before.TryGetValue(key, out float oldValue);
+                after.TryGetValue(key, out float newValue);
+                if (!Mathf.Approximately(oldValue, newValue))
+                    lines.Add($"{Outgame.StatLabel(key.stat)}  {Outgame.FormatStat(key.stat, key.apply, oldValue)} → {Outgame.FormatStat(key.stat, key.apply, newValue)}");
+            }
+            string oldSkill = Outgame.Row(current).EquipSkill, newSkill = Outgame.Row(next).EquipSkill;
+            if (oldSkill != newSkill)
+            {
+                if (!string.IsNullOrEmpty(oldSkill) && DB.Skills.TryGetValue(oldSkill, out var removed)) lines.Add($"기술 해제 · {DB.Text(removed.NameKey)}");
+                if (!string.IsNullOrEmpty(newSkill) && DB.Skills.TryGetValue(newSkill, out var added)) lines.Add($"기술 획득 · {DB.Text(added.NameKey)}");
+            }
+            if (lines.Count == 0) lines.Add("능력치와 장비 기술 동일");
+            return lines;
         }
 
         // ------------------------------------------------------------------ 빈 슬롯 → 보관함에서 고르기
@@ -236,7 +292,8 @@ namespace WoollyDefense.UI
                 {
                     p.Close();
                     var done = Outgame.BulkMerge(false, out _);
-                    GameRoot.I.Toast(done.Count > 0 ? $"일괄 머지 {done.Count}회 완료!" : "골드가 부족해 머지하지 못했습니다");
+                    if (done.Count > 0) LK.ShowGrowth("일괄 머지", SpriteLib.Icon("Hammer"), $"{done.Count}회 머지 완료", ColorizeMergeLine(done[done.Count - 1]));
+                    else GameRoot.I.Toast("골드가 부족해 머지하지 못했습니다");
                 });
                 ok.Rt.AtBottom(70f, 12f, 124f, 46f);
             });

@@ -205,8 +205,7 @@ internal static partial class OriginalMotionBake
         if (wolf != null) family = "bite";
         var poses=Place(arts,pins,cell,idleHeight,floor,family);int cols=camp?8:12,rows=camp?1:enemy?3:6;
         int margin=camp?0:cell/4,stride=cell+2*margin;
-        int totalRows = rows + (wolf != null && enemy ? 1 : 0);
-        var sheet=new Pixels(stride*cols,stride*totalRows);
+        var sheet=new Pixels(stride*cols,stride*rows);
         for(int f=0;f<cols;f++)Draw(sheet,f,0,cell,poses[0],null,.004*cell*Breath[(int)Math.Round(f*11.0/(cols-1))],0,margin);
         if(camp)return sheet;
         for(int f=0;f<12;f++){
@@ -237,17 +236,7 @@ internal static partial class OriginalMotionBake
             double lift=!enemy && r==3 ? -cell*.025*Math.Sin(Math.PI*f/11) : 0;
             Draw(sheet,f,r,cell,p,rig,0,lift,margin);
         }
-        if (wolf != null && enemy)
-        {
-            var gait = new WolfStride(arts[0], wolf);
-            for (int f = 0; f < cols; f++)
-            {
-                poses[0].Ink = gait.Step((double)f / cols);
-                Draw(sheet, f, rows, cell, poses[0], null, 0, 0, margin);
-            }
-            poses[0].Ink = arts[0];
-        }
-        return FitSequence(sheet,cols,totalRows,cell,margin);
+        return FitSequence(sheet,cols,rows,cell,margin);
     }
     // The two approved bow drawings contain the nocked arrow and drawn string on a single cel.
     // Lift just those strokes, then ink the string in its released position at the same bow tips.
@@ -308,7 +297,8 @@ internal static partial class OriginalMotionBake
     {
         string key=a[0],family=a[1],root=a[2],outDir=a[3];bool enemy=a[4]=="Monster",hero=a[4]=="Hero";
         var pins=a.Skip(5).Take(8).Select(Pair).ToArray();
-        bool edited=a.Length>13;
+        bool edited=a.Skip(13).Contains("edited");
+        string template=(a.Skip(13).FirstOrDefault(p=>p.StartsWith("template=")) ?? "template="+key).Substring(9);
         if(pins.Length!=8)throw new InvalidDataException("Eight pose pins required: "+key);
         var master=new Pixels(Path.Combine(root,"KeyArt",key+".png"));int count=enemy?3:5,pitch=master.W/count;
         var t=Path.Combine(root,"Template",key);
@@ -330,7 +320,9 @@ internal static partial class OriginalMotionBake
         int oldCell=int.Parse(bounds[0].Split(',')[1])/(enemy?3:6);
         int[] idle=bounds[1].Split(',').Select(int.Parse).ToArray();
         double height=Clamp((double)idle[3]/oldCell*1.08,.48,.84),floor=Clamp((double)(idle[1]+idle[3])/oldCell,.84,.966);
-        Sheet(drawings,edited?null:Release(drawings[1],key),pins,enemy,false,family,160,height,floor).Save(Path.Combine(outDir,"UnitMotion",key+".png"));
+        var sheet=Sheet(drawings,edited?null:Release(drawings[1],key),pins,enemy,false,family,160,height,floor);
+        if(enemy) sheet=MonsterGait.Append(sheet,template);
+        sheet.Save(Path.Combine(outDir,"UnitMotion",key+".png"));
         if(hero)Sheet(drawings,null,pins,false,true,family,192,height,floor).Save(Path.Combine(outDir,"UnitMotion/Camp",key+".png"));
         int[] pr=File.ReadAllLines(Path.Combine(t,"Units.txt"))[1].Split(',').Select(int.Parse).ToArray();
         var portrait=new Pixels(520,520);var ink=drawings[0];double ps=Math.Min(Math.Min(pr[3]*1.06/ink.H,492.0/ink.W),490.0/ink.H);

@@ -32,6 +32,8 @@ namespace WoollyDefense.UI
         /// <summary>마지막에 멈춘 각도 — 팝업을 다시 만들어도 그 자리에서 시작.</summary>
         static float _angle;
         static bool _spinning;
+        /// <summary>지금 돌고 있는 SpinCo 번호 — 앞 코루틴이 늦게 끝나며 다음 회전의 _spinning 을 끄지 않게.</summary>
+        static int _spinId;
         static Sprite _disc;
 
         public static bool Spinning => _spinning;
@@ -57,6 +59,16 @@ namespace WoollyDefense.UI
             // 돌아가는 동안 Outgame.Changed 로 다시 만들지 않게 Live 를 끈다 (다 멈춘 뒤 직접 Rebuild)
             var p = LobbyPopup.Show("행운의 돌림판", 336f, 560f, Build, Pal.Purple, Pal.PurpleDark, dimClose: false);
             p.Live = false;
+            // 뒤로 가기 = 닫기 버튼 (돌아가는 동안은 닫기 버튼처럼 막는다)
+            p.OnBack = () => { if (!_spinning) p.Close(); };
+            // 켜 둔 채 자정이 지나면 오늘 횟수 · 무료 회전을 다시 그린다 (돌아가는 중이면 멈춘 뒤)
+            var day = System.DateTime.Now.Date;
+            p.OnTick = () =>
+            {
+                if (_spinning || System.DateTime.Now.Date == day) return;
+                day = System.DateTime.Now.Date;
+                p.Rebuild();
+            };
             return p;
         }
 
@@ -200,66 +212,102 @@ namespace WoollyDefense.UI
                 if (s != null) UIK.Run(SpinCo(p, wheel, lights, buttons, s));
                 return;
             }
-            LuckyWheel.SpinWithAd(s => UIK.Run(SpinCo(p, wheel, lights, buttons, s)), msg => GameRoot.I.Toast(msg));
+            LuckyWheel.SpinWithAd(s =>
+            {
+                // 광고를 보는 사이 팝업이 닫혔으면 (뒤로 가기 등) 돌림판 연출 없이 바로 지급
+                if (!p.IsOpen || wheel == null) { GrantWithoutSpin(s); return; }
+                UIK.Run(SpinCo(p, wheel, lights, buttons, s));
+            }, msg => GameRoot.I.Toast(msg));
+        }
+
+        /// <summary>돌림판이 없을 때 (팝업이 닫힘) — 받을 보상을 바로 지급하고 보상 팝업 (로비가 아니면 토스트).</summary>
+        static void GrantWithoutSpin(WheelSpin s)
+        {
+            if (LuckyWheel.ClaimPending()) Outgame.Commit();
+            if (s == null) return;
+            var lines = new List<RewardLine> { s.Reward };
+            lines.AddRange(s.Bonus);
+            if (LobbyScreen.Current != null && GameRoot.I != null && GameRoot.I.Current == LobbyScreen.Current)
+                LK.ShowRewards(s.Slot.IsJackpot ? "대박!" : "돌림판 보상", lines,
+                               s.Bonus.Count > 0 ? $"오늘 {s.SpunToday}번째 회전 — 누적 보상도 받았어요" : null);
+            else if (GameRoot.I != null)
+                GameRoot.I.Toast($"돌림판 보상 {LK.ItemName(s.Reward.Key)} x{LK.Short(s.Reward.Amount)}", icon: LK.ItemSprite(s.Reward.Key));
         }
 
         static IEnumerator SpinCo(LobbyPopup p, RectTransform wheel, List<Image> lights, List<UIButton> buttons, WheelSpin s)
         {
-            _spinning = true;
-            foreach (var b in buttons) b.SetEnabled(false);
-            int n = Mathf.Max(1, LuckyWheel.Slots().Count);
-            float step = 360f / n;
-            // z 각도(반시계 +)가 Index × step 이면 그 칸 가운데가 12시 바늘 아래 — 칸 안에서 조금 비껴 멈춘다
-            float target = s.Index * step + Random.Range(-0.32f, 0.32f) * step;
-            float start = _angle;
-            float total = 360f * Turns + Mathf.Repeat(start - target, 360f);
-            int lastTick = Mathf.FloorToInt((start + step * 0.5f) / step);
-            float t = 0f;
-            while (t < SpinSeconds)
+            // 늦게 온 광고 콜백 등으로 팝업 · 돌림판이 이미 없으면 지급만
+            if (p == null || !p.IsOpen || wheel == null)
             {
-                if (wheel == null)
-                {
-                    _angle = Mathf.Repeat(start - total, 360f);
-                    _spinning = false;
-                    if (LuckyWheel.ClaimPending()) Outgame.Commit();
-                    yield break;
-                }
-                t += Time.unscaledDeltaTime;
-                float k = Mathf.Clamp01(t / SpinSeconds);
-                _angle = start - total * (1f - Mathf.Pow(1f - k, 4f));
-                wheel.localEulerAngles = new Vector3(0f, 0f, _angle);
-                int tick = Mathf.FloorToInt((_angle + step * 0.5f) / step);
-                if (tick != lastTick)
-                {
-                    lastTick = tick;
-                    Sound.Play("Tick", 0.45f, 0.04f);
-                }
-                int phase = Mathf.FloorToInt(t * (k < 0.7f ? 10f : 5f)) % 2;
-                for (int i = 0; i < lights.Count; i++)
-                    if (lights[i] != null) lights[i].color = (i + phase) % 2 == 0 ? LightOn : LightOff;
-                yield return null;
+                GrantWithoutSpin(s);
+                yield break;
             }
-            _angle = Mathf.Repeat(start - total, 360f);
-            wheel.localEulerAngles = new Vector3(0f, 0f, _angle);
-            _spinning = false;
+            int id = ++_spinId;
+            _spinning = true;
+            bool paid = false;
+            try
+            {
+                foreach (var b in buttons) b.SetEnabled(false);
+                int n = Mathf.Max(1, LuckyWheel.Slots().Count);
+                float step = 360f / n;
+                // z 각도(반시계 +)가 Index × step 이면 그 칸 가운데가 12시 바늘 아래 — 칸 안에서 조금 비껴 멈춘다
+                float target = s.Index * step + Random.Range(-0.32f, 0.32f) * step;
+                float start = _angle;
+                float total = 360f * Turns + Mathf.Repeat(start - target, 360f);
+                int lastTick = Mathf.FloorToInt((start + step * 0.5f) / step);
+                float t = 0f;
+                while (t < SpinSeconds)
+                {
+                    if (wheel == null)
+                    {
+                        _angle = Mathf.Repeat(start - total, 360f);
+                        yield break;   // 지급은 finally
+                    }
+                    t += Time.unscaledDeltaTime;
+                    float k = Mathf.Clamp01(t / SpinSeconds);
+                    _angle = start - total * (1f - Mathf.Pow(1f - k, 4f));
+                    wheel.localEulerAngles = new Vector3(0f, 0f, _angle);
+                    int tick = Mathf.FloorToInt((_angle + step * 0.5f) / step);
+                    if (tick != lastTick)
+                    {
+                        lastTick = tick;
+                        if (k >= 0.72f) Sound.Play("Tick", 0.30f, 0.30f, 0f);
+                    }
+                    int phase = Mathf.FloorToInt(t * (k < 0.7f ? 10f : 5f)) % 2;
+                    for (int i = 0; i < lights.Count; i++)
+                        if (lights[i] != null) lights[i].color = (i + phase) % 2 == 0 ? LightOn : LightOff;
+                    yield return null;
+                }
+                _angle = Mathf.Repeat(start - total, 360f);
+                if (wheel == null) yield break;
+                wheel.localEulerAngles = new Vector3(0f, 0f, _angle);
+                _spinning = false;
 
-            bool jackpot = s.Slot.IsJackpot;
-            Sound.Play(jackpot ? "Legendary" : "Great");
-            if (jackpot) Haptics.Heavy(); else Haptics.Medium();
-            var face = wheel.Find("Slot_" + s.Index + "/Face");
-            if (face != null) UIK.Pop(face, 1.45f, 0.35f);
-            foreach (var l in lights) if (l != null) l.color = LightOn;
-            // 멈춘 뒤에 지급 — 위쪽 재화가 이때 오른다
-            if (LuckyWheel.ClaimPending()) Outgame.Commit();
-            yield return new WaitForSecondsRealtime(jackpot ? 0.8f : 0.5f);
-            if (!p.IsOpen) yield break;
+                bool jackpot = s.Slot.IsJackpot;
+                Sound.Play(jackpot ? "Legendary" : "Great");
+                if (jackpot) Haptics.Heavy(); else Haptics.Medium();
+                var face = wheel.Find("Slot_" + s.Index + "/Face");
+                if (face != null) UIK.Pop(face, 1.45f, 0.35f);
+                foreach (var l in lights) if (l != null) l.color = LightOn;
+                // 멈춘 뒤에 지급 — 위쪽 재화가 이때 오른다
+                paid = true;
+                if (LuckyWheel.ClaimPending()) Outgame.Commit();
+                yield return new WaitForSecondsRealtime(jackpot ? 0.8f : 0.5f);
+                if (!p.IsOpen) yield break;
 
-            var lines = new List<RewardLine> { s.Reward };
-            lines.AddRange(s.Bonus);
-            string cap = jackpot ? "대박 칸이 나왔어요!" : null;
-            if (s.Bonus.Count > 0) cap = (cap != null ? cap + " " : "") + $"오늘 {s.SpunToday}번째 회전 — 누적 보상도 받았어요";
-            p.Rebuild();
-            LK.ShowRewards(jackpot ? "대박!" : "돌림판 보상", lines, cap);
+                var lines = new List<RewardLine> { s.Reward };
+                lines.AddRange(s.Bonus);
+                string cap = jackpot ? "대박 칸이 나왔어요!" : null;
+                if (s.Bonus.Count > 0) cap = (cap != null ? cap + " " : "") + $"오늘 {s.SpunToday}번째 회전 — 누적 보상도 받았어요";
+                p.Rebuild();
+                LK.ShowRewards(jackpot ? "대박!" : "돌림판 보상", lines, cap);
+            }
+            finally
+            {
+                // 어느 길로 끝나도 (팝업 닫힘 · 오류) 회전 버튼이 막히지 않게 · 멈추기 전에 끝났으면 뽑힌 보상은 지금 지급
+                if (_spinId == id) _spinning = false;
+                if (!paid && LuckyWheel.ClaimPending()) Outgame.Commit();
+            }
         }
 
         /// <summary>칸마다 나올 확률 (Weight 비중) — 무료 · 광고 회전 모두 같다.</summary>

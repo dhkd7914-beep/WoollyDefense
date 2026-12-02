@@ -13,6 +13,7 @@ namespace WoollyDefense.View
 
         /// <summary>유닛 시안 520px 프레임 = 1.6m (발 밑 기준 피벗).</summary>
         public const float UnitFrameMeters = 1.6f;
+        public const float IdleSeconds = 2.8f;
 
         static Sprite Load(string path, Vector2 pivot, float ppu, Vector4 border = default)
         {
@@ -26,6 +27,8 @@ namespace WoollyDefense.View
                 return null;
             }
             tex.wrapMode = TextureWrapMode.Clamp;
+            if (path.StartsWith("Sprites/FX/", System.StringComparison.Ordinal))
+                tex.filterMode = FilterMode.Bilinear;
             s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, ppu, 0, SpriteMeshType.FullRect, border);
             s.name = path;
             Cache[key] = s;
@@ -33,37 +36,71 @@ namespace WoollyDefense.View
         }
 
         internal enum Pose { Idle, Attack, Skill, Summon, Victory, Defeat }
-        const int FrameCount = 4;
-        static readonly Dictionary<string, Sprite[]> UnitSheets = new Dictionary<string, Sprite[]>();
+        const int AllyPoseRows = 6, EnemyPoseRows = 3;
+        static readonly Dictionary<string, MotionSheet> UnitSheets = new Dictionary<string, MotionSheet>();
 
-        internal static Sprite UnitPose(string unitKey, Pose pose, int frame)
+        sealed class MotionSheet
         {
-            if (!UnitSheets.TryGetValue(unitKey, out var sprites))
+            public readonly Texture2D Texture;
+            readonly Sprite[][] _rows;
+            readonly int _size;
+
+            public MotionSheet(Texture2D texture, int rows)
             {
-                var sheet = Resources.Load<Texture2D>("Sprites/UnitMotion/" + unitKey);
-                int frameSize = sheet != null ? sheet.width / FrameCount : 0;
-                int rows = frameSize > 0 ? sheet.height / frameSize : 0;
-                if (sheet != null && sheet.width % FrameCount == 0 && (rows == 6 || rows == 3) &&
-                    sheet.height == frameSize * rows)
-                {
-                    int size = sheet.width / FrameCount;
-                    sprites = new Sprite[FrameCount * rows];
-                    for (int index = 0; index < sprites.Length; index++)
-                    {
-                        var rect = new Rect(index % FrameCount * size, (rows - 1 - index / FrameCount) * size, size, size);
-                        sprites[index] = Sprite.Create(sheet, rect, new Vector2(0.5f, 0.01f),
-                            size / UnitFrameMeters, 0, SpriteMeshType.FullRect);
-                    }
-                }
-                UnitSheets[unitKey] = sprites;
+                Texture = texture;
+                _size = texture.height / rows;
+                _rows = new Sprite[rows][];
             }
-            if (sprites == null) return Unit(unitKey);
-            // Wolves use three rows: movement, attack and defeat.
-            int row = sprites.Length == FrameCount * 3
-                ? (pose == Pose.Defeat ? 2 : pose == Pose.Attack ? 1 : 0)
-                : (int)pose;
-            return sprites[row * FrameCount + Mathf.Clamp(frame, 0, FrameCount - 1)];
+
+            public Sprite[] Row(int row)
+            {
+                if (row >= _rows.Length) return null;
+                if (_rows[row] != null) return _rows[row];
+                var frames = new Sprite[Texture.width / _size];
+                int y = (_rows.Length - 1 - row) * _size;
+                for (int i = 0; i < frames.Length; i++)
+                    frames[i] = Sprite.Create(Texture, new Rect(i * _size, y, _size, _size),
+                        new Vector2(0.5f, 0.01f), _size / UnitFrameMeters, 0, SpriteMeshType.FullRect);
+                return _rows[row] = frames;
+            }
         }
+
+        static Sprite[] PoseFrames(string key, int rows, int row)
+        {
+            if (!UnitSheets.TryGetValue(key, out var sheet) || (sheet != null && sheet.Texture == null))
+            {
+                var texture = Resources.Load<Texture2D>("Sprites/UnitMotion/" + key);
+                // Four-row enemy sheets append twelve walking cels after the defeat row.
+                if (rows == EnemyPoseRows && texture != null && texture.width * 4 == texture.height * 12)
+                    rows = 4;
+                int size = texture != null ? texture.height / rows : 0;
+                sheet = size > 0 && texture.height % rows == 0 && texture.width % size == 0
+                    ? new MotionSheet(texture, rows) : null;
+                UnitSheets[key] = sheet;
+            }
+            return sheet?.Row(row);
+        }
+
+        internal static Sprite SamplePose(Sprite[] frames, float phase) =>
+            frames[Mathf.Clamp((int)(phase * frames.Length), 0, frames.Length - 1)];
+
+        internal static Sprite UnitPose(string key, Pose pose, float phase)
+        {
+            var frames = PoseFrames(key, AllyPoseRows, (int)pose);
+            return frames != null ? SamplePose(frames, phase) : Unit(key);
+        }
+
+        internal static Sprite EnemyPose(string key, Pose pose, float phase)
+        {
+            int row = pose == Pose.Defeat ? 2 : pose == Pose.Attack ? 1 : 0;
+            var frames = PoseFrames(key, EnemyPoseRows, row);
+            return frames != null ? SamplePose(frames, phase) : Unit(key);
+        }
+
+        internal static Sprite[] EnemyWalkFrames(string key) => PoseFrames(key, EnemyPoseRows, 3);
+
+        internal static Sprite[] CampIdleFrames(string key, bool hero) =>
+            PoseFrames(hero ? "Camp/" + key : key, hero ? 1 : AllyPoseRows, 0) ?? new[] { Portrait(key) };
 
         public static Sprite Unit(string unitKey)
         {
@@ -83,15 +120,17 @@ namespace WoollyDefense.View
         }
 
         static readonly Dictionary<string, Sprite[]> CastSheets = new Dictionary<string, Sprite[]>();
+        const int CastFrameCount = 4;
 
         internal static Sprite[] CastFrames(string key)
         {
             if (CastSheets.TryGetValue(key, out var frames)) return frames;
             var texture = Resources.Load<Texture2D>("Sprites/FX/Cast_" + key);
-            if (texture != null && texture.width == texture.height * FrameCount)
+            if (texture != null && texture.width == texture.height * CastFrameCount)
             {
+                texture.filterMode = FilterMode.Bilinear;
                 int size = texture.height;
-                frames = new Sprite[FrameCount];
+                frames = new Sprite[CastFrameCount];
                 for (int i = 0; i < frames.Length; i++)
                     frames[i] = Sprite.Create(texture, new Rect(i * size, 0, size, size),
                         new Vector2(0.5f, 0.5f), size, 0, SpriteMeshType.FullRect);
@@ -153,6 +192,39 @@ namespace WoollyDefense.View
             s = Sprite.Create(t, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 200f, 0, SpriteMeshType.FullRect, new Vector4(b, b, b, b));
             Cache[key] = s;
             return s;
+        }
+
+        // One sliced plate for paint and one for paper. Only the quiet centre stretches.
+        public static Sprite PanelSurface(bool paper)
+        {
+            string key = paper ? "surface-paper" : "surface-paint";
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            const int edge = 8, size = 18;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = key, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                int u = Mathf.Min(x, size - 1 - x), v = Mathf.Min(y, size - 1 - y);
+                if (u + v < 3) continue;
+                int depth = Mathf.Min(u, v);
+                byte level = 242;
+                if (y == 0 || x == size - 1 || (u + v == 3 && y < size / 2)) level = 161;
+                else if (y == size - 1 || x == 0) level = 255;
+                else if (depth == 1 && (y == 1 || x == size - 2)) level = 206;
+                else if (paper && u == 3 && (v == 3 || v == 4)) level = 191;
+                else if (!paper && (u == 3 || u == 4) && v == 3) level = 255;
+                pixels[y * size + x] = new Color32(level, level, level, 255);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f,
+                100f, 0, SpriteMeshType.FullRect, Vector4.one * edge);
+            Cache[key] = sprite;
+            return sprite;
         }
 
         public static Sprite Circle(int radius = 64)

@@ -7,10 +7,48 @@ namespace WoollyDefense.Battle
 {
     public enum BattleOutcome { None, Cleared, Timeout, BossEscaped, HeroDead }
 
+    public struct BasicAttackMotion
+    {
+        public const float MaxWindup = 0.14f;
+        const float Contact = 4f / 12f;
+        bool _aiming;
+        float _windup, _recovery, _remaining;
+
+        public void Tick(float dt) => _remaining = Mathf.Max(0f, _remaining - dt);
+        public bool HasStruck => _remaining > 0f;
+        public void CancelAim() => _aiming = false;
+
+        public bool Ready(ref float cooldown, float interval, float dt)
+        {
+            if (!_aiming)
+            {
+                _windup = Mathf.Min(MaxWindup, interval * 0.33f);
+                if (cooldown > _windup) return false;
+                // A newly acquired target still gets an anticipation cel before contact.
+                cooldown = Mathf.Max(cooldown, _windup - dt);
+                _aiming = true;
+            }
+            return cooldown <= 0f;
+        }
+
+        public void Strike(float interval)
+        {
+            _aiming = false;
+            _remaining = _recovery = Mathf.Min(0.28f, interval * 0.64f);
+        }
+
+        public float Phase(float cooldown)
+        {
+            if (_aiming) return Contact * (1f - Mathf.Clamp01(cooldown / _windup));
+            if (_remaining > 0f) return Mathf.Lerp(Contact, 1f, 1f - _remaining / _recovery);
+            return -1f;
+        }
+    }
+
     public enum FxKind
     {
         Damage, Heal, Repair, Hit, Death, Spawn, Ability, BarricadeBuilt, BarricadeBroken,
-        SlotBlocked, Roar, Summon, Knockback, Cc, BossAppear, Shockwave, Explosion, Lightning, Ice, Coin, Text, MinionSkill,
+        CastWarning, SlotReleased, SlotBlocked, Roar, Summon, Knockback, Cc, BossAppear, Shockwave, Explosion, Lightning, Ice, Coin, Text, MinionSkill,
         /// <summary>플레이어 기술이 실제로 발동함 (Key = PassiveSkill.Key, Source = 주인).</summary>
         SkillProc,
         /// <summary>한 번의 광역 · 관통 공격이 여러 마리에 피해를 줌 (Value = 맞은 수, Radius &gt; 0 = 광역 · 0 = 관통).</summary>
@@ -104,7 +142,7 @@ namespace WoollyDefense.Battle
 
         public float AuraSlow;          // 서리 오라 (틱마다 갱신)
         public float HitFlash;          // 뷰용
-        public float AttackAnim;        // 뷰용
+        public BasicAttackMotion BasicMotion;
         public bool Retreating;         // 시간 초과 · 보스 처치로 후퇴
         public float RetreatT;          // 후퇴한 시간 (뷰 페이드용)
         public bool Counted;            // 처치 수 집계 여부
@@ -133,10 +171,24 @@ namespace WoollyDefense.Battle
         public int AttackCount;
         public readonly List<Buff> Buffs = new List<Buff>();
         public readonly List<SkillInst> Skills = new List<SkillInst>();
-        public float AttackAnim;        // 뷰용
+        public BasicAttackMotion BasicMotion;
         public float SkillAnim;
+        public Vector2 BasicAim;
         public float KillAttackBonus;
         public string Tag => Data.Type.SkillTag;
+
+        // 조준할 대상이 있을 때만 준비 자세를 보여 주고, 원래 공격 시각에 발사한다.
+        public bool AimBasicAttack(Vector2? target, float interval, float dt)
+        {
+            if (!target.HasValue)
+            {
+                BasicMotion.CancelAim();
+                AtkTimer = Mathf.Max(0f, AtkTimer);
+                return false;
+            }
+            BasicAim = target.Value;
+            return BasicMotion.Ready(ref AtkTimer, interval, dt);
+        }
     }
 
     public class HeroUnit
@@ -149,7 +201,9 @@ namespace WoollyDefense.Battle
         public HeroAbilityRow Ability;
         public HeroAbilityLevelRow AbilityLevel;
         public readonly List<SkillInst> Skills = new List<SkillInst>();
-        public float AttackAnim, AbilityAnim, HurtFlash;
+        public BasicAttackMotion BasicMotion;
+        public Vector2 BasicAim;
+        public float AbilityAnim, HurtFlash;
     }
 
     public class BarricadeUnit
@@ -187,6 +241,8 @@ namespace WoollyDefense.Battle
         public float Life;
         public float Scale = 1f;
         public bool Pierce;
+        /// <summary>관통 즉발 공격 (방패 강타 · 피의 단검 + 관통 기술) — 날아가지 않고 이 사거리(m) 안 직선 위 늑대를 바로 맞힘. 0 = 아님.</summary>
+        public float LineRange;
         public bool NoTriggers;         // 영웅 고유 능력(강타) 등 — 기본 공격 트리거를 발동하지 않음
         public bool IsBasic => Skill == null;
     }

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,10 +13,11 @@ namespace WoollyDefense.UI
     /// <summary>인게임 팝업 — 판정 · 선택지 · 칸 초과 · 결과 · 일시 정지 · 획득 선택지 · 미니언 정보 · 보스 등장.</summary>
     public partial class InGameScreen
     {
-        RectTransform _judge, _choice, _overflow, _result, _pause, _acquired, _minionInfo, _detail;
+        RectTransform _judge, _choice, _overflow, _result, _pause, _giveUpConfirm, _acquired, _minionInfo, _detail;
         UIButton _confirmChoice;
         Text _choiceHint, _replaceHint;
         RectTransform _selectedChoiceIcon;
+        ChoicePrompt _shownChoice;
         UIButton _confirmReplace;
         int _replaceSlot = -1;
         bool _skipJudge;
@@ -26,36 +28,54 @@ namespace WoollyDefense.UI
         {
             var root = UIK.Node(name, GameRoot.I.PopupLayer);
             root.Fill();
-            UIK.Dim(root, alpha);
+            var shade = UIK.Group(UIK.Dim(root, alpha));
+            shade.alpha = 0f;
+            UIK.Run(UIK.Fade(shade, 1f, 0.14f));
             return root;
         }
 
         static void Close(ref RectTransform rt)
         {
-            if (rt != null) Object.Destroy(rt.gameObject);
+            if (rt != null) LobbyKit.Kill(rt);
             rt = null;
         }
 
         void RefreshPrompts()
         {
+            // 끝난 만남 이벤트 창은 먼저 닫는다 — 결과가 선택지를 열면(동굴 대박 · 상자 · 돌림판) 아래의 선택지 분기가
+            // 일찍 return 해서 RefreshScene 까지 가지 못하고, 남은 창의 어두운 바탕이 화면 전체를 막았다.
+            if (RC.Scene == null && _scene != null) RefreshScene();
             // 판정
-            if (RC.Phase == RunPhase.Judging && RC.Judge != null && !_judgeShown) ShowJudge(RC.Judge);
+            if (RC.Phase == RunPhase.Judging && RC.Judge != null && !_judgeShown)
+            {
+                if (RC.S.Day == 1 && RC.Judge.Normal >= 0.9999f) { RC.ConfirmJudge(); return; }
+                ShowJudge(RC.Judge);
+            }
+            if (_judgeShown) return;
             // 선택지
             if (RC.Choice != null)
             {
+                if (ChoiceNeedsOpening) return;
                 var key = string.Join(",", RC.Choice.Cards.Select(c => c.Key)) + RC.Choice.AdRerollsLeft + RC.S.FreeRerolls;
-                if (key != _lastChoiceKey) { _lastChoiceKey = key; ShowChoice(); }
+                if (_shownChoice != RC.Choice || key != _lastChoiceKey) { _lastChoiceKey = key; ShowChoice(); }
             }
-            else if (_choice != null) { Close(ref _choice); _lastChoiceKey = null; }
-            // 만남 이벤트 (v1.0, InGameScenePopup.cs) — 판정 연출이 끝난 뒤에 띄운다
-            RefreshScene(_judgeShown);
+            else if (_choice != null) { Close(ref _choice); _shownChoice = null; _lastChoiceKey = null; }
+            // 만남 이벤트 (v1.0, InGameScenePopup.cs) — 기록 카드를 다 읽은 뒤에 띄운다
+            RefreshScene();
             // 칸 초과
             if (RC.Overflow != null)
             {
-                if (!RC.Overflow.ReplaceMode && !_overflowShown) ShowOverflow();
+                if (OverflowNeedsReview)
+                {
+                    Close(ref _overflow);
+                    _overflowShown = false;
+                    if (View.ReplaceMode) { View.ReplaceMode = false; SetReplaceBanner(false); }
+                }
+                else if (!RC.Overflow.ReplaceMode && !_overflowShown) ShowOverflow();
             }
             else
             {
+                _reviewedOverflow = null;
                 if (_overflow != null) Close(ref _overflow);
                 _overflowShown = false;
                 if (View != null && View.ReplaceMode) { View.ReplaceMode = false; SetReplaceBanner(false); }
@@ -69,88 +89,88 @@ namespace WoollyDefense.UI
         void ShowJudge(JudgePrompt jp)
         {
             _judgeShown = true;
-            _judge = Popup("Judge", 0.6f);
-            var rib = UIK.Ribbon(_judge, "오늘의 운명은?", Pal.Orange, Pal.OrangeDark);
-            rib.AtCenter(0f, 178f, 250f, 46f);
+            SetJournalOpen(true);
+            _judge = UIK.Node("Judge", _bottom);
+            _judge.BottomBand(BottomH + LogH + 2f, 88f);
+            var back = UIK.Box(_judge, Pal.PanelDark, 8f, "JudgeBand");
+            back.rectTransform.Fill(4, 0, 4, 0);
             var tiles = new RectTransform[3];
             var outlines = new Image[3];
-            string[] names = { "실패", "보통", "대성공" };
+            string[] names = { "실패", "성공", "대성공" };
             Color[] cols = { Pal.Red, Pal.Green, Pal.Gold };
             Color[] darks = { Pal.RedDark, Pal.GreenDark, Pal.GoldDark };
             float[] rates = { jp.Fail, jp.Normal, jp.Great };
             for (int i = 0; i < 3; i++)
             {
-                bool locked = i == 0 && jp.FailLocked;
+                bool locked = rates[i] <= 0f;
                 var o = UIK.Box(_judge, Pal.Outline, 12f, "Tile");
-                o.rectTransform.AtCenter((i - 1) * 112f, 92f, 98f, 98f);
+                o.rectTransform.AtCenter((i - 1) * 105f, 6f, 90f, 54f);
                 outlines[i] = o;
                 var band = UIK.Box(o.transform, locked ? Pal.GrayDark : darks[i], 10f, "Band");
                 band.rectTransform.Fill(3, 3, 3, 3);
                 var face = UIK.Box(o.transform, locked ? Pal.Gray : cols[i], 10f, "Face");
                 face.rectTransform.Fill(3, 3, 3, 8);
                 var t = UIK.Label(face.transform, names[i], 20, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 1.6f);
-                t.rectTransform.TopBand(14f, 30f);
-                var p = UIK.Label(face.transform, locked ? "잠김" : $"예시 {Mathf.RoundToInt(rates[i] * 100f)}%", 12, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
-                p.rectTransform.TopBand(52f, 22f);
+                t.rectTransform.TopBand(1f, 25f);
+                var p = UIK.Label(face.transform, locked ? "잠김" : $"{Mathf.RoundToInt(rates[i] * 100f)}%", 12, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
+                p.rectTransform.TopBand(25f, 18f);
                 if (locked)
                 {
                     var lk = UIK.Icon(o.transform, "Lock", 26f);
-                    lk.rectTransform.AtCenter(34f, 34f, 26f, 26f);
+                    lk.rectTransform.AtCenter(-28f, -10f, 12f, 12f);
                 }
                 tiles[i] = o.rectTransform;
             }
             var hint = UIK.Label(_judge, jp.FailLocked ? "연속 실패 방지 · 오늘은 실패가 나오지 않습니다" : "행운 스탯이 높을수록 대성공 확률 증가", 11, Color.white, TextAnchor.MiddleCenter, false);
-            hint.rectTransform.AtCenter(0f, 26f, 320f, 20f);
-            foreach (var t in tiles) UIK.Pop(t, 0.5f, 0.3f);
+            hint.rectTransform.AtBottom(0f, 1f, 320f, 16f);
             _skipJudge = false;
-            if (!JudgeStamp)
-            {
-                var skip = UIK.Button(_judge, "결과 보기", Pal.Gray, Pal.GrayDark, 13, () => _skipJudge = true);
-                skip.Rt.AtCenter(0f, -50f, 124f, 44f);
-            }
+            var skip = UIK.Node("Reveal", _judge);
+            skip.Fill();
+            if (DB.RuleInt("JudgeSkip", 1) != 0) UIK.Hit(skip, () => _skipJudge = true, false);
             UIK.Run(JudgeAnim(jp, tiles, outlines));
         }
 
-        /// <summary>GameRule JudgeSkip = 1 — 룰렛을 돌리지 않고 결과 칸에 바로 도장 (비교작처럼 운은 결과로 보여 주고 기다리게 하지 않음).</summary>
-        static bool JudgeStamp => DB.RuleInt("JudgeSkip", 0) == 1;
-
         IEnumerator JudgeAnim(JudgePrompt jp, RectTransform[] tiles, Image[] outlines)
         {
-            float sp = Speed;
             int target = (int)jp.Result;
-            bool stamp = JudgeStamp;
-            if (stamp)
+            var eligible = new List<int>();
+            if (jp.Fail > 0f) eligible.Add(0);
+            if (jp.Normal > 0f) eligible.Add(1);
+            if (jp.Great > 0f) eligible.Add(2);
+            int stop = eligible.IndexOf(target);
+            int count = eligible.Count;
+            int steps = count <= 1 ? 1 : count + 2;
+            var cursor = UIK.Icon(_judge, "Hoof", 23f);
+            cursor.name = "JudgeHoof";
+            cursor.rectTransform.AtCenter(0f, 0f, 23f, 23f);
+            cursor.raycastTarget = false;
+            Vector2 start = _judge.InverseTransformPoint(_mainBtn.Rt.TransformPoint(_mainBtn.Rt.rect.center));
+            cursor.rectTransform.anchoredPosition = start;
+            for (int step = 0; step < steps && !_skipJudge; step++)
             {
-                // 칸 세 개가 튀어나오는 동안만 잠깐 보여 주고 바로 결과
-                _skipJudge = true;
-                yield return new WaitForSecondsRealtime(0.15f / sp);
-            }
-            float t = 0f;
-            float spinEnd = 2.6f / sp;
-            int cur = 0;
-            float next = 0.35f / sp;
-            // 하이라이트가 타일을 돌며 점점 느려지다가 결과에서 멈춤 (결과는 이미 정해져 있음)
-            while (t < spinEnd && !_skipJudge)
-            {
-                if (_pause != null) { yield return null; continue; }   // 일시 정지 중에는 연출도 멈춤
-                t += Time.unscaledDeltaTime;
-                if (t >= next)
+                if (_judge == null || RC.Judge != jp) yield break;
+                int lit = count == 0 ? target : eligible[(stop + count * steps - steps + step + 1) % count];
+                Vector2 end = tiles[lit].anchoredPosition + new Vector2(-28f, 24f);
+                float duration = step == 0 ? 0.19f : Mathf.Lerp(0.10f, 0.22f, step / (float)(steps - 1));
+                for (float t = 0f; t < 1f && !_skipJudge;)
                 {
-                    cur = (cur + 1) % 3;
-                    if (cur == 0 && jp.FailLocked) cur = 1;
-                    Sound.Play("Tick", 0.5f, 0.02f, 0f);
-                    float k = t / spinEnd;
-                    next = t + Mathf.Lerp(0.07f, 0.32f, k * k) / sp;
+                    if (_judge == null || RC.Judge != jp) yield break;
+                    t = Mathf.Min(1f, t + PresentationDelta / duration);
+                    float arc = Mathf.Sin(Mathf.PI * t);
+                    cursor.rectTransform.anchoredPosition = Vector2.Lerp(start, end, Mathf.SmoothStep(0f, 1f, t)) + Vector2.up * (arc * 15f);
+                    cursor.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Sign(end.x - start.x) * 16f * arc);
+                    yield return null;
                 }
-                for (int i = 0; i < 3; i++)
+                if (_skipJudge) break;
+                for (int i = 0; i < tiles.Length; i++)
                 {
-                    if (outlines[i] == null) yield break;
-                    bool on = i == cur;
-                    outlines[i].color = on ? Pal.Hex("fff07a") : Pal.Outline;
-                    tiles[i].localScale = Vector3.one * (on ? 1.06f : 1f);
+                    outlines[i].color = i == lit ? Pal.Gold : Pal.Outline;
+                    tiles[i].localScale = Vector3.one * (i == lit ? 1.04f : 1f);
                 }
-                yield return null;
+                start = end;
             }
+            if (_judge == null || RC.Judge != jp) yield break;
+            cursor.gameObject.SetActive(false);
             for (int i = 0; i < 3; i++)
             {
                 if (outlines[i] == null) yield break;
@@ -158,41 +178,89 @@ namespace WoollyDefense.UI
                 tiles[i].localScale = Vector3.one * (i == target ? 1.18f : 0.92f);
                 if (i != target) UIK.Group(tiles[i]).alpha = 0.55f;
             }
-            var arrow = UIK.Icon(tiles[target], "ArrowDown", 28f);
-            arrow.rectTransform.AtCenter(0f, 72f, 28f, 28f);
-            arrow.color = Pal.Gold;
-            if (stamp)
+            string glyph = ResultIcon(jp.Result == JudgeResult.Fail ? LogBadge.Fail :
+                jp.Result == JudgeResult.Great ? LogBadge.Great : LogBadge.Normal);
+            var seal = UIK.Icon(tiles[target], jp.Result == JudgeResult.Great ? "Hoof" : glyph, 17f);
+            seal.rectTransform.AtCenter(-28f, -10f, 17f, 17f);
+            UIK.Pop(seal.rectTransform, 1.85f, 0.20f);
+            if (jp.Result == JudgeResult.Fail) UIK.Shake(tiles[target], 4f, 0.18f);
+            if (jp.Result == JudgeResult.Great)
             {
-                // 결과 도장 — 칸 위에 비스듬히 찍힘
-                string word = jp.Result == JudgeResult.Great ? "대성공!" : jp.Result == JudgeResult.Fail ? "실패…" : "보통";
-                var ink = jp.Result == JudgeResult.Great ? Pal.Gold : jp.Result == JudgeResult.Fail ? Pal.Red : Pal.Green;
-                // 칸 제목은 그대로 두고, 아래 확률 줄을 색 스티커로 덮어 찍는다 (글자가 겹쳐 보이지 않게)
-                var plate = UIK.Box(tiles[target], ink, 8f, "Stamp");
-                plate.rectTransform.AtCenter(0f, -24f, 104f, 34f);
-                plate.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 7f);
-                var mark = UIK.Label(plate.transform, word, jp.Result == JudgeResult.Normal ? 19 : 21, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 2f);
-                mark.rectTransform.Fill();
-                UIK.Pop(plate.rectTransform, 1.8f, 0.16f);
+                Haptics.Medium();
+                UIK.Run(RewardGlints(tiles[target], 30f));
             }
-            if (jp.Result == JudgeResult.Great) UIK.Flash(_flash, new Color(1f, 0.85f, 0.3f, 0.6f), 0.6f);
             Sound.Play(jp.Result == JudgeResult.Great ? "Great" : jp.Result == JudgeResult.Fail ? "Fail" : "Normal");
-            if (jp.Result == JudgeResult.Fail) Haptics.Medium();
-            // 도장은 보통이면 짧게, 대성공 · 실패는 읽을 만큼
-            yield return new WaitForSecondsRealtime((stamp ? (jp.Result == JudgeResult.Normal ? 0.45f : 0.7f) : 0.4f) / sp);
+            // 결과를 먼저 읽고, 같은 판정 아래에서 사건과 보상을 차례로 확인한다.
+            yield return ReadBeat(0.65f);
+            if (_judge == null || RC.Judge != jp) yield break;
+            bool hasEvent = RC.RevealJudgeEvent();
+            RebuildLog();
+            if (hasEvent)
+            {
+                _battleContext = RC.Log.Cards.Last();
+                if (_logOpen && !_journalDragging) UIK.Run(FlySealToJournal(seal.rectTransform, glyph));
+            }
+            yield return ReadBeat(0.22f);
+            if (_judge == null || RC.Result != null) yield break;
+            if (jp.Result == JudgeResult.Great)
+            {
+                seal.sprite = SpriteLib.Icon(glyph);
+                UIK.Pop(seal.rectTransform, 1.45f, 0.2f);
+            }
+            if (hasEvent) RC.ResolveJudgeEvent();
+            yield return ReadBeat(0.55f);
+            if (_judge == null) yield break;
             Close(ref _judge);
             _judgeShown = false;
-            RC.ConfirmJudge();
+            RefreshAll();
+        }
+
+        IEnumerator FlySealToJournal(RectTransform seal, string glyph)
+        {
+            var track = _judge;
+            var ink = UIK.Icon(track, glyph, 17f);
+            ink.rectTransform.AtCenter(0f, 0f, 17f, 17f);
+            Vector2 from = track.InverseTransformPoint(seal.position);
+            Vector2 to = track.InverseTransformPoint(_journal.TransformPoint(
+                new Vector2(_journal.rect.xMin + 18f, _journal.rect.yMax - 14f)));
+            for (float t = 0f; t < 1f;)
+            {
+                if (ink == null) yield break;
+                if (!_logOpen || _journalDragging) break;
+                t = Mathf.Min(1f, t + PresentationDelta / 0.26f);
+                ink.rectTransform.anchoredPosition = Vector2.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)) + Vector2.up * (12f * Mathf.Sin(Mathf.PI * t));
+                ink.color = Color.white.A(1f - t * t);
+                yield return null;
+            }
+            if (ink != null) Object.Destroy(ink.gameObject);
+        }
+
+        bool ReadingOrPaused => _giveUpConfirm != null || _pause != null || _acquired != null || _detail != null;
+        float PresentationDelta => !ReadingOrPaused && _minionInfo == null ? Time.unscaledDeltaTime : 0f;
+
+        IEnumerator ReadBeat(float seconds)
+        {
+            while (Root != null && seconds > 0f)
+            {
+                yield return null;
+                seconds -= PresentationDelta;
+            }
         }
 
         // ------------------------------------------------------------------ 선택지 (UI 기획서 p.20)
 
         void ShowChoice()
         {
+            bool reroll = _shownChoice == RC.Choice;
+            bool chest = !reroll && IsChest;
             Close(ref _choice);
             var cp = RC.Choice;
+            _shownChoice = cp;
             _selectedCard = -1;
             _choice = Popup("Choice");
             bool upper = cp.Upper;
+            var controls = UIK.Group(_choice);
+            controls.interactable = false;
             if (upper)
             {
                 // 대성공 · 보스 보상 — 영웅 뒤 금빛 후광 (컨셉 기획서 p.29)
@@ -217,15 +285,18 @@ namespace WoollyDefense.UI
             prompt.rectTransform.Fill(9f, 1f, 9f, 1f);
             prompt.OneLine();
 
-            for (int i = 0; i < cp.Cards.Count; i++) BuildChoiceCard(cp.Cards[i], i, upper);
+            var hand = new RewardCard[cp.Cards.Count];
+            for (int i = 0; i < hand.Length; i++) hand[i] = BuildChoiceCard(cp.Cards[i], i, upper);
 
             bool free = RC.NextRerollFree;
-            string rlabel = free ? $"무료 리롤 ({RC.S.FreeRerolls})" : cp.AdRerollsLeft > 0 ? "리롤 (광고)" : "리롤 없음";
+            bool available = RC.CanReroll;
+            string rlabel = !available && (free || cp.AdRerollsLeft > 0) ? "새 카드 없음" : free ? $"무료 리롤 ({RC.S.FreeRerolls})" : cp.AdRerollsLeft > 0 ? "리롤 (광고)" : "리롤 없음";
             var rr = UIK.Button(_choice, rlabel, free ? Pal.Blue : Pal.Gray, free ? Pal.BlueDark : Pal.GrayDark, 13, () =>
             {
                 // 특성 무료 리롤이 먼저, 없으면 광고 (AdPlacement AD_Reroll)
+                if (RC.Choice != cp || !RC.CanReroll) return;
                 if (RC.NextRerollFree) RC.RerollChoice();
-                else if (RC.CanReroll) Ads.ShowRewarded("AD_Reroll", () => RC.RerollChoice(), msg => GameRoot.I.Toast(msg));
+                else Ads.ShowRewarded("AD_Reroll", () => { if (RC.Choice == cp) RC.RerollChoice(); }, msg => GameRoot.I.Toast(msg));
             }, 10f);
             rr.Rt.AtCenter(-80f, -234f, 146f, 44f);
             _confirmChoice = UIK.Button(_choice, "선택 확정", Pal.Green, Pal.GreenDark, 15, () =>
@@ -237,17 +308,19 @@ namespace WoollyDefense.UI
                 var origin = GameRoot.I.Cam.ScreenToWorldPoint(screen);
                 RC.PickChoice(_selectedCard);
                 View.ChoiceApplied(selected, ChoiceIcon(selected), origin);
+                if (cp.Group.Key == "CG_Start" && RC.AwaitingBattleStart) AdvancePresentation();
             });
             _confirmChoice.Rt.AtCenter(80f, -234f, 146f, 44f);
             _confirmChoice.SetEnabled(false);
-            rr.SetEnabled(RC.CanReroll);
-            if (!free && cp.AdRerollsLeft > 0)
+            rr.SetEnabled(available);
+            if (available && !free && cp.AdRerollsLeft > 0)
             {
                 var pl = UIK.Icon(rr.Face.transform, "Play", 18f);
                 pl.rectTransform.At(8f, 7f, 18f, 18f);
             }
-            _choiceHint = UIK.Label(_choice, Outgame.P.ChoiceCoachSeen ? "" : "함께 싸울 카드를 한 장 고르세요", 10, new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, false);
-            _choiceHint.rectTransform.AtCenter(0f, -200f, 300f, 16f);
+            _choiceHint = UIK.BodyLabel(_choice, Outgame.P.ChoiceCoachSeen ? "" : "함께 싸울 카드를 한 장 고르세요", 12, Pal.Cream);
+            _choiceHint.rectTransform.AtCenter(0f, -200f, 312f, 30f);
+            UIK.Run(DealRewardHand(_choice, controls, cp, hand, rr, chest, reroll));
         }
 
         static System.Collections.IEnumerator SpinHalo(RectTransform rt)
@@ -262,24 +335,14 @@ namespace WoollyDefense.UI
             }
         }
 
-        string AttackPreview(ChoiceRow card)
+        string StatPreview(ChoiceRow card)
         {
             foreach (string key in card.EffectKeys)
-            {
-                if (!DB.RunEffects.TryGetValue(key, out var fx) || fx.StatType != "MinionAttack" || fx.ApplyType != "Rate") continue;
-                foreach (var unit in RC.S.Board.All())
-                {
-                    if ((fx.Target != "Minion" && unit.Type.SkillTag != fx.Target) || unit.Def.TargetPriority == "Barricade") continue;
-                    float current = RC.S.MinionAttack(unit);
-                    float future = unit.Def.Attack * RunState.StarMul(unit.Star)
-                        * Mathf.Max(0f, 1f + RC.S.MinionAtkBonus(unit) + fx.Value / 10000f);
-                    return $"{unit.Name} ★{unit.Star} 공격력  {current:0} → {future:0}";
-                }
-            }
+                if (DB.RunEffects.TryGetValue(key, out var fx) && RC.S.StatPreview(fx) is string preview) return preview;
             return null;
         }
 
-        void BuildChoiceCard(ChoiceRow c, int i, bool upper)
+        RewardCard BuildChoiceCard(ChoiceRow c, int i, bool upper)
         {
             var outer = UIK.Box(_choice, upper ? Pal.GoldDark : Pal.CardCreamLine, 12f, "Card");
             outer.raycastTarget = true;
@@ -299,27 +362,21 @@ namespace WoollyDefense.UI
             var tier = ChoiceTierLine(c);
             if (tier != null)
             {
-                var tl = UIK.Label(face.transform, tier, 9.5f, c.Category == "Fusion" ? Pal.PurpleDark : Pal.BlueDark, TextAnchor.UpperLeft);
-                tl.rectTransform.At(84f, 27f, 222f, 13f);
+                var tl = UIK.Label(face.transform, tier, 11f, c.Category == "Fusion" ? Pal.PurpleDark : Pal.BlueDark, TextAnchor.UpperLeft);
+                tl.rectTransform.At(84f, 27f, 222f, 15f);
                 tl.OneLine();
                 descY = 41f;
             }
-            var desc = UIK.Label(face.transform, DB.Text(c.DescKey, ""), 10.5f, Pal.InkSoft, TextAnchor.UpperLeft, false);
-            desc.rectTransform.At(84f, descY, 222f, 80f - descY);
-            desc.fontStyle = FontStyle.Bold;
+            string description = DB.Text(c.DescKey, "");
+            if (RC.Choice.Group.Key == "CG_Start") description = description.Replace(" + ", "\n");
+            var desc = UIK.BodyLabel(face.transform, description, 13f, Pal.Ink, TextAnchor.UpperLeft);
+            desc.rectTransform.At(84f, descY, 222f, 96f - descY);
             var (tagText, tagCol) = ChoiceTag(c, upper);
+            if (RC.ReplaceTargetName(c) != null) { tagText = "교체"; tagCol = Pal.Orange; }
             var tag = UIK.Panel(face.transform, tagCol, Pal.Outline, 7f, 1.5f, "Tag");
             ((RectTransform)tag.transform.parent).At(314f - 8f - Mathf.Max(52f, tagText.Length * 10f + 10f) - 3f, 7f, Mathf.Max(52f, tagText.Length * 10f + 10f), 18f);
-            var tt = UIK.Label(tag.transform, tagText, 9, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
+            var tt = UIK.BodyLabel(tag.transform, tagText, 10, Color.white);
             tt.rectTransform.Fill();
-            // 교체 · 선행 완료 · 다음 단계
-            var chain = ChoiceChainLine(c);
-            if (chain != null)
-            {
-                var r = UIK.Label(face.transform, chain, 9, Pal.InkSoft, TextAnchor.LowerLeft);
-                r.rectTransform.At(84f, 81f, 222f, 13f);
-                r.OneLine();
-            }
             if (upper)
             {
                 var up = UIK.Panel(face.transform, Pal.Red, Pal.Outline, 7f, 1.5f, "Upper");
@@ -335,14 +392,134 @@ namespace WoollyDefense.UI
                 _choiceHint.text = Outgame.P.ChoiceCoachSeen ? "" : "선택 확정을 눌러 데려가세요";
                 _selectedChoiceIcon = ic.rectTransform;
                 _selectedCard = idx;
-                var preview = AttackPreview(c);
-                if (preview != null) _choiceHint.text = preview;
+                var preview = StatPreview(c);
+                var replaced = RC.ReplaceTargetName(c);
+                _choiceHint.text = preview ?? ChoiceChainLine(c) ?? DB.Text(c.DescKey, "");
+                if (replaced != null) _choiceHint.text = "교체 · " + replaced + (preview == null ? "" : "\n" + preview);
                 foreach (Transform ch in _choice)
                     if (ch.name == "Card") ch.GetComponent<Image>().color = upper ? Pal.GoldDark : Pal.CardCreamLine;
                 outer.color = Pal.Green;
                 UIK.Pop(outer.rectTransform, 0.95f, 0.15f);
             });
-            UIK.Pop(outer.rectTransform, 0.7f, 0.25f, 0.06f * i);
+            return new RewardCard(outer.rectTransform, face.rectTransform, upper);
+        }
+
+        sealed class RewardCard
+        {
+            public readonly RectTransform Root, Face, Back;
+            public readonly Vector2 Slot;
+            public bool Revealed;
+
+            public RewardCard(RectTransform root, RectTransform face, bool upper)
+            {
+                Root = root;
+                Face = face;
+                Slot = root.anchoredPosition;
+                Back = UIK.Box(root, upper ? Pal.GoldDark : Pal.BlueDark, 10f, "CardBack").rectTransform;
+                Back.Fill(3f, 3f, 3f, 3f);
+                var border = UIK.Box(Back, upper ? Pal.Gold : Pal.CardCreamLine, 7f, "Stitch");
+                border.rectTransform.Fill(7f, 7f, 7f, 7f);
+                UIK.Box(border.transform, upper ? Pal.OrangeDark : Pal.PanelDark, 6f).rectTransform.Fill(2f, 2f, 2f, 2f);
+                var crest = UIK.Icon(Back, upper ? "CrownedHoof" : "Hoof", 38f);
+                crest.rectTransform.AtCenter(0f, 0f, 38f, 38f);
+                face.gameObject.SetActive(false);
+                root.localScale = Vector3.zero;
+            }
+        }
+
+        IEnumerator DealRewardHand(RectTransform popup, CanvasGroup controls, ChoicePrompt prompt, RewardCard[] hand, UIButton rerollButton, bool chest, bool reroll)
+        {
+            Vector2 origin = new Vector2(0f, -22f);
+            var prop = UIK.Icon(popup, chest ? "Chest" : "Card", 92f);
+            prop.name = "RewardSource";
+            prop.rectTransform.AtCenter(origin.x, origin.y, 92f, 92f);
+            bool fastForward = false;
+            rerollButton.Show(false);
+            _confirmChoice.Show(false);
+            _choiceHint.gameObject.SetActive(false);
+            var skip = UIK.Button(popup, "한 번에 보기", Pal.Gray, Pal.GrayDark, 13f, () => fastForward = true).Rt;
+            skip.name = "RevealHand";
+            skip.AtCenter(0f, -234f, 146f, 44f);
+            UIK.Group(skip).ignoreParentGroups = true;
+            float windup = reroll ? 0.10f : chest ? 0.36f : 0.20f;
+            float stagger = reroll ? 0.06f : 0.11f;
+            const float travel = 0.27f, flip = 0.22f;
+            float finish = windup + Mathf.Max(0, hand.Length - 1) * stagger + travel + flip;
+            bool opened = false;
+            if (chest) Sound.Play("WoodLock", 0.65f);
+            for (float time = 0f; ;)
+            {
+                if (popup == null || popup != _choice || RC.Choice != prompt || Root == null) yield break;
+                time = fastForward ? finish : Mathf.Min(finish, time + PresentationDelta);
+                float charge = Mathf.Clamp01(time / windup);
+                if (!opened && time >= windup)
+                {
+                    opened = true;
+                    if (chest) prop.sprite = SpriteLib.Icon("ChestOpen");
+                    Sound.Play(chest ? "Open" : "Reveal", 0.70f);
+                    if (chest || prompt.Upper) Haptics.Light();
+                    if (prompt.Upper && !fastForward) UIK.Run(RewardGlints(prop.rectTransform, 58f));
+                }
+                float lift = Mathf.Clamp01((time - windup) / travel);
+                float squash = Mathf.Sin(charge * Mathf.PI * 0.5f) * (1f - lift);
+                prop.rectTransform.localRotation = Quaternion.Euler(0f, 0f, opened ? 0f : Mathf.Sin(charge * 3f * Mathf.PI) * 9f * charge);
+                prop.rectTransform.localScale = new Vector3(1f + 0.12f * squash, 1f - 0.16f * squash + 0.22f * Mathf.Sin(lift * Mathf.PI), 1f);
+                prop.rectTransform.anchoredPosition = origin + Vector2.up * (lift * 28f);
+                prop.color = Color.white.A(1f - lift);
+                for (int i = 0; i < hand.Length; i++)
+                {
+                    var card = hand[i];
+                    float age = time - windup - i * stagger;
+                    if (age < 0f) continue;
+                    float deal = Mathf.Clamp01(age / travel);
+                    float turn = fastForward || time >= finish ? 1f : Mathf.Clamp01((age - travel) / flip);
+                    float arc = Mathf.Sin(deal * Mathf.PI);
+                    card.Root.anchoredPosition = Vector2.Lerp(origin, card.Slot, 1f - (1f - deal) * (1f - deal)) + Vector2.right * (arc * (i % 2 == 0 ? -24f : 24f));
+                    card.Root.localRotation = Quaternion.Euler(0f, 0f, (1f - deal) * (i % 2 == 0 ? 9f : -9f));
+                    float size = Mathf.Lerp(0.16f, 1f, deal);
+                    card.Root.localScale = new Vector3(size, size * Mathf.Max(0.025f, Mathf.Abs(Mathf.Cos(turn * Mathf.PI))), 1f);
+                    if (!card.Revealed && turn >= 0.5f)
+                    {
+                        card.Revealed = true;
+                        card.Back.gameObject.SetActive(false);
+                        card.Face.gameObject.SetActive(true);
+                        if (!fastForward && prompt.Upper && i == hand.Length - 1)
+                            Sound.Play("Bell", 0.40f);
+                    }
+                }
+                if (time >= finish) break;
+                yield return null;
+            }
+            Close(ref skip);
+            Object.Destroy(prop.gameObject);
+            rerollButton.Show(true);
+            _confirmChoice.Show(true);
+            _choiceHint.gameObject.SetActive(true);
+            controls.interactable = true;
+        }
+
+        IEnumerator RewardGlints(RectTransform parent, float radius)
+        {
+            var glints = new Image[4];
+            for (int i = 0; i < glints.Length; i++)
+            {
+                glints[i] = UIK.Box(parent, Pal.Gold, 0f, "Glint");
+                glints[i].rectTransform.AtCenter(0f, 0f, 5f, 5f);
+                glints[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            }
+            for (float t = 0f; t < 1f;)
+            {
+                if (parent == null) yield break;
+                t = Mathf.Min(1f, t + PresentationDelta / 0.34f);
+                for (int i = 0; i < glints.Length; i++)
+                {
+                    Vector2 dir = new Vector2(i % 2 == 0 ? -1 : 1, i < 2 ? 0.48f : -0.48f);
+                    glints[i].rectTransform.anchoredPosition = dir * (radius * Mathf.Lerp(0.55f, 1.15f, t));
+                    glints[i].color = Pal.Gold.A(1f - t);
+                }
+                yield return null;
+            }
+            foreach (var glint in glints) if (glint != null) Object.Destroy(glint.gameObject);
         }
 
         static (string, Color) ChoiceTag(ChoiceRow c, bool upper)
@@ -412,7 +589,8 @@ namespace WoollyDefense.UI
         {
             _overflowShown = true;
             Close(ref _overflow);
-            var m = RC.Overflow.NewMinion;
+            var prompt = RC.Overflow;
+            var m = prompt.NewMinion;
             _overflow = Popup("Overflow");
             var panel = UIK.Panel(_overflow, Pal.Cream, Pal.CardCreamLine, 14f, 3f);
             var prt = (RectTransform)panel.transform.parent;
@@ -427,6 +605,8 @@ namespace WoollyDefense.UI
             d.rectTransform.TopBand(142f, 36f, 14f, 14f);
             var rep = UIK.Button(panel.transform, "교체하기", Pal.Orange, Pal.OrangeDark, 15, () =>
             {
+                if (RC.Overflow != prompt || prompt.ReplaceMode) return;
+                SetJournalOpen(false);
                 RC.OverflowBeginReplace(true);
                 View.ReplaceMode = true;
                 Close(ref _overflow);
@@ -434,7 +614,7 @@ namespace WoollyDefense.UI
             });
             rep.Rt.AtBottom(-68f, 14f, 124f, 46f);
             int sell = DB.SellValue(m.Star);
-            var sl = UIK.Button(panel.transform, "판매하기", Pal.Green, Pal.GreenDark, 15, () => RC.OverflowSell());
+            var sl = UIK.Button(panel.transform, "판매하기", Pal.Green, Pal.GreenDark, 15, () => { if (RC.Overflow == prompt && !prompt.ReplaceMode) RC.OverflowSell(); });
             sl.Rt.AtBottom(68f, 14f, 124f, 46f);
             var st = UIK.Label(sl.Rt, $"양털 +{sell}", 9, Color.white, TextAnchor.LowerCenter, true, Pal.Outline);
             st.rectTransform.Fill(0, 0, 0, 7);
@@ -462,8 +642,9 @@ namespace WoollyDefense.UI
             _replaceHint.rectTransform.TopBand(4f, 36f, 48f, 4f);
             _confirmReplace = UIK.Button(b.transform, "교체 확정", Pal.Green, Pal.GreenDark, 13, () =>
             {
-                if (_replaceSlot < 0 || RC.Overflow == null) return;
+                if (_replaceSlot < 0 || RC.Overflow?.NewMinion != incoming || !RC.Overflow.ReplaceMode) return;
                 View.ReplaceMode = false;
+                SetJournalOpen(true);
                 RC.OverflowReplace(_replaceSlot);
                 SetReplaceBanner(false);
             });
@@ -472,6 +653,7 @@ namespace WoollyDefense.UI
             var cancel = UIK.Button(b.transform, "취소", Pal.Gray, Pal.GrayDark, 11, () =>
             {
                 View.ReplaceMode = false;
+                SetJournalOpen(true);
                 RC.OverflowBeginReplace(false);
                 SetReplaceBanner(false);
                 _overflowShown = false;
@@ -484,6 +666,8 @@ namespace WoollyDefense.UI
         }
 
         // ------------------------------------------------------------------ 보스 등장 (UI 기획서 p.23)
+
+        const float BossBannerDuration = 1.36f;
 
         void ShowBossBanner(string unitKey, string name)
         {
@@ -500,8 +684,8 @@ namespace WoollyDefense.UI
             dia.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
             var diaIn = UIK.Box(dia.transform, Pal.PurpleDark, 5f, "In");
             diaIn.rectTransform.Fill(3, 3, 3, 3);
-            var sk = UIK.Icon(root, "Skull", 30f);
-            sk.rectTransform.AtCenter(-118f, 0f, 30f, 30f);
+            var sk = UIK.Pic(root, SpriteLib.Portrait(unitKey) ?? SpriteLib.Icon("Skull"), "BossPortrait");
+            sk.rectTransform.AtCenter(-118f, 0f, 44f, 44f);
             var t1 = UIK.Label(root, $"BOSS WAVE · {RC.S.Day}일차", 12, Pal.Hex("ffd6d0"), TextAnchor.MiddleLeft, true, Pal.Outline);
             t1.rectTransform.AtCenter(10f, 14f, 200f, 18f);
             var t2 = UIK.Label(root, name, 22, Color.white, TextAnchor.MiddleLeft, true, Pal.Outline, 1.8f);
@@ -513,12 +697,14 @@ namespace WoollyDefense.UI
         {
             float e = 0f;
             var cg = UIK.Group(root);
-            while (e < 3f && root != null)
+            while (e < BossBannerDuration && root != null)
             {
+                if (ReadingOrPaused) { yield return null; continue; }
                 e += Time.unscaledDeltaTime;
-                float x = e < 0.3f ? Mathf.Lerp(-420f, 0f, e / 0.3f) : e > 2.8f ? Mathf.Lerp(0f, 420f, (e - 2.8f) / 0.2f) : 0f;
+                float exit = Mathf.Clamp01((e - (BossBannerDuration - 0.18f)) / 0.18f);
+                float x = e < 0.18f ? Mathf.Lerp(-420f, 0f, e / 0.18f) : 420f * exit;
                 root.anchoredPosition = new Vector2(x, 40f);
-                cg.alpha = e > 2.8f ? 1f - (e - 2.8f) / 0.2f : 1f;
+                cg.alpha = 1f - exit;
                 yield return null;
             }
             if (root != null) Object.Destroy(root.gameObject);
@@ -539,7 +725,7 @@ namespace WoollyDefense.UI
             Battle.MinionUnit mu = w?.Minions.FirstOrDefault(x => x.Slot == slot);
             float atk = mu != null ? w.MinionAttacker(mu).Atk : s.MinionAttack(m);
             float aspd = mu != null ? w.MinionAttackSpeedNow(mu) : s.MinionAttackSpeed(m);
-            float crit = s.MinionCrit(m);
+            float crit = mu != null ? w.MinionAttacker(mu).CritChance : s.MinionCrit(m);
             float range = m.Def.AttackRange / 10000f;
 
             var panel = UIK.Panel(_floatLayer, Pal.Cream, Pal.Outline, 12f, 2.5f, "MinionInfo");
@@ -548,14 +734,28 @@ namespace WoollyDefense.UI
             _minionInfo.pivot = new Vector2(0.5f, 0f);
             var linked = ChoiceTree.LinkedKeys();
             var skills = s.RunSkills.Where(k => DB.Skills.TryGetValue(k, out var sk) && sk.Owner == m.Type.SkillTag && !linked.Contains(k)).ToList();
-            float h = 150f + (skills.Count > 0 ? 24f * skills.Count + 6f : 0f);
+            var innate = m.Def.PassiveSkillList.Where(DB.Skills.ContainsKey).Select(k => DB.Skills[k])
+                .Where(sk => sk.OwnerType == "Minion").Select(sk => LobbyKit.CleanDesc(DB.Text(sk.DescKey)))
+                .Where(desc => !string.IsNullOrWhiteSpace(desc)).Distinct().ToArray();
+            float intrinsicHeight = 0f;
+            if (innate.Length > 0)
+            {
+                string description = "고유 · " + string.Join("\n", innate);
+                float multiplier = s.Loadout.SkillPower(m.Type.SkillTag);
+                if (multiplier > 1f) description += $"\n고유 기술 위력 +{(multiplier - 1f) * 100f:0}%";
+                var native = UIK.BodyLabel(panel.transform, description, 11, Pal.Ink, TextAnchor.UpperLeft);
+                native.rectTransform.At(8f, 52f, 214f, 22f);
+                intrinsicHeight = Mathf.Max(22f, Mathf.Ceil(native.preferredHeight) + 5f);
+                native.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, intrinsicHeight);
+            }
+            float h = 150f + intrinsicHeight + (skills.Count > 0 ? 24f * skills.Count + 6f : 0f);
             _minionInfo.sizeDelta = new Vector2(230f, h);
 
             var por = UIK.Pic(panel.transform, SpriteLib.Portrait(m.UnitKey));
             por.rectTransform.At(6f, 4f, 50f, 50f);
             var nm = UIK.Label(panel.transform, $"{m.Name}  <color=#c4902a>★{m.Star}</color>", 14, Pal.Ink, TextAnchor.MiddleLeft);
             nm.rectTransform.At(60f, 6f, 160f, 20f);
-            string atkType = m.Def.AttackType == "Melee" ? "근거리 단일" : m.Def.AttackType == "Area" ? "원거리 범위" : m.Def.AttackType == "Support" ? "보조 (회복)" : "원거리 단일";
+            string atkType = m.Type.SplashRadius > 0 ? (m.Def.AttackType == "Melee" ? "근거리 범위" : "원거리 범위") : m.Def.AttackType == "Melee" ? "근거리 단일" : m.Def.AttackType == "Area" ? "원거리 범위" : m.Def.AttackType == "Support" ? "보조 (회복)" : "원거리 단일";
             int need = MinionBoard.MergeNeeded(m.Star);
             string progress = need == 0 ? "최대 성급" : $"합성 {s.Board.SameCount(m)}/{need}";
             var sub = UIK.Label(panel.transform, $"{atkType} · {progress}", 10, Pal.InkSoft, TextAnchor.MiddleLeft, false);
@@ -572,7 +772,7 @@ namespace WoollyDefense.UI
             for (int i = 0; i < 4; i++)
             {
                 var cell = UIK.Box(panel.transform, Pal.Hex("efe2c4"), 7f, "Stat");
-                cell.rectTransform.At(6f + i * 54f, 58f, 50f, 40f);
+                cell.rectTransform.At(6f + i * 54f, 58f + intrinsicHeight, 50f, 40f);
                 var l = UIK.Label(cell.transform, labels[i], 8.5f, Pal.InkSoft, TextAnchor.UpperCenter, false);
                 l.rectTransform.Fill(0, 4, 0, 0);
                 var v = UIK.Label(cell.transform, vals[i], 12, Pal.Ink, TextAnchor.LowerCenter);
@@ -582,14 +782,14 @@ namespace WoollyDefense.UI
             s.Loadout.MinionLevelBonus.TryGetValue(m.Type.SkillTag, out var lvb);
             float bonus = s.MinionAtkBonus(m) - lvb;
             var f = UIK.Label(panel.transform, $"기본 {m.Def.Attack} × 성급 {RunState.StarMul(m.Star):0.#} × (1 + 레벨 {lvb * 100f:0}% + 미니언 공격력 {bonus * 100f:0}%)", 9, Pal.InkSoft, TextAnchor.MiddleLeft, false);
-            f.rectTransform.At(8f, 102f, 216f, 30f);
-            float y = 134f;
+            f.rectTransform.At(8f, 102f + intrinsicHeight, 216f, 30f);
+            float y = 134f + intrinsicHeight;
             foreach (var k in skills)
             {
                 var sk = DB.Skills[k];
                 var card = UIK.Box(panel.transform, Pal.Hex("cdeec2"), 6f, "Skill");
                 card.rectTransform.At(6f, y, 218f, 21f);
-                var st = UIK.Label(card.transform, $"{DB.Text(sk.NameKey)} — {DB.Text(sk.DescKey)}", 9, Pal.GreenDark, TextAnchor.MiddleLeft);
+                var st = UIK.BodyLabel(card.transform, $"{DB.Text(sk.NameKey)} — {DB.Text(sk.DescKey)}", 10, Pal.GreenDark, TextAnchor.MiddleLeft);
                 st.rectTransform.Fill(6, 0, 4, 0);
                 st.OneLine();
                 y += 24f;
@@ -641,15 +841,17 @@ namespace WoollyDefense.UI
 
         void Confirm(string msg, System.Action yes)
         {
-            RectTransform pop = null;
-            pop = Popup("Confirm", 0.6f);
+            if (_giveUpConfirm != null) return;
+            var pop = _giveUpConfirm = Popup("Confirm", 0.6f);
             var panel = UIK.Panel(pop, Pal.Cream, Pal.CardCreamLine, 14f, 3f);
-            ((RectTransform)panel.transform.parent).AtCenter(0f, 0f, 270f, 160f);
+            var panelRect = (RectTransform)panel.transform.parent;
+            panelRect.AtCenter(0f, 0f, 270f, 160f);
+            UIK.SlideIn(panelRect, Vector2.down * 10f, 0.16f);
             var t = UIK.Label(panel.transform, msg, 12, Pal.Ink, TextAnchor.MiddleCenter, false);
             t.rectTransform.TopBand(14f, 70f, 12f, 12f);
-            var no = UIK.Button(panel.transform, "취소", Pal.Gray, Pal.GrayDark, 14, () => Object.Destroy(pop.gameObject));
+            var no = UIK.Button(panel.transform, "취소", Pal.Gray, Pal.GrayDark, 14, () => Close(ref _giveUpConfirm));
             no.Rt.AtBottom(-62f, 14f, 110f, 42f);
-            var ok = UIK.Button(panel.transform, "확인", Pal.Red, Pal.RedDark, 14, () => { Object.Destroy(pop.gameObject); yes(); });
+            var ok = UIK.Button(panel.transform, "확인", Pal.Red, Pal.RedDark, 14, () => { Close(ref _giveUpConfirm); yes(); });
             ok.Rt.AtBottom(62f, 14f, 110f, 42f);
         }
 
@@ -657,11 +859,11 @@ namespace WoollyDefense.UI
         {
             Close(ref _acquired);
             _acquired = Popup("Acquired");
-            UIK.Hit(_acquired.GetChild(0) as RectTransform, () => Close(ref _acquired));
+            UIK.Hit(_acquired.GetChild(0) as RectTransform, () => Close(ref _acquired), false);
             var panel = UIK.Panel(_acquired, Pal.Cream, Pal.CardCreamLine, 14f, 3f);
             var prt = (RectTransform)panel.transform.parent;
             prt.AtCenter(0f, -6f, 320f, 460f);
-            var rib = UIK.Ribbon(_acquired, "기술 트리", Pal.Orange, Pal.OrangeDark, 220f);
+            var rib = UIK.Ribbon(_acquired, RC.Battle != null && !RC.Battle.Ended ? "기술 트리 · 일시정지" : "기술 트리", Pal.Orange, Pal.OrangeDark, 220f);
             rib.AtCenter(0f, 222f, 220f, 42f);
             var content = UIK.VScroll(panel.transform, out var sr, 6f, new RectOffset(10, 10, 30, 10));
             sr.GetComponent<RectTransform>().Fill(0, 0, 0, 56);
@@ -773,7 +975,7 @@ namespace WoollyDefense.UI
         {
             Close(ref _detail);
             _detail = Popup("Detail", 0.5f);
-            UIK.Hit(_detail.GetChild(0) as RectTransform, () => Close(ref _detail));
+            UIK.Hit(_detail.GetChild(0) as RectTransform, () => Close(ref _detail), false);
             var s = RC.S;
             var w = RC.Battle;
             string title, body;
@@ -781,7 +983,7 @@ namespace WoollyDefense.UI
             {
                 case "hp":
                     title = "영웅 체력";
-                    body = $"체력  {Mathf.CeilToInt(s.HeroHp)} / {Mathf.RoundToInt(s.HeroMaxHp)}\n방어력  {s.HeroDefence:0}\n받는 피해 감소  {(w != null ? w.HeroDtr : s.Player.R(StatKind.DamageTakenReduce)) * 100f:0}%\n울타리 내구도  {Mathf.CeilToInt(s.BarricadeHp)} / {Mathf.RoundToInt(s.BarricadeMax)}";
+                    body = $"체력  {Mathf.CeilToInt(s.HeroHp)} / {Mathf.RoundToInt(s.HeroMaxHp)}\n방어력  {s.HeroDefence:0}\n받는 피해 감소  {(w != null ? w.HeroDtr : s.Player.R(StatKind.DamageTakenReduce)) * 100f:0}%\n울타리 내구도  {Mathf.CeilToInt(w != null ? w.Barricades[0].Hp : s.BarricadeHp)} / {Mathf.RoundToInt(w != null ? w.Barricades[0].Max : s.BarricadeMax)}";
                     break;
                 case "atk":
                     title = "영웅 공격";
@@ -819,19 +1021,17 @@ namespace WoollyDefense.UI
             var hero = UIK.Pic(panel.transform, SpriteLib.Portrait(RC.S.HeroDef.Key));
             hero.rectTransform.AtTop(0f, 26f, 86f, 86f);
             hero.color = new Color(0.7f, 0.7f, 0.75f);
-            var t = UIK.Label(panel.transform, $"{RC.S.Day}일차 · {(RC.LastOutcome == Battle.BattleOutcome.Timeout ? "시간 초과" : RC.LastOutcome == Battle.BattleOutcome.BossEscaped ? "보스 이탈" : "영웅 체력 소진")}\n생존 {Mathf.Max(0, RC.S.Day - 1)}일 · 처치 {RC.S.Kills}마리", 13, Pal.Ink);
+            var t = UIK.Label(panel.transform, $"{RC.S.Day}일차 · {(OutcomeName(RC.LastOutcome))}\n생존 {Mathf.Max(0, RC.S.Day - 1)}일 · 처치 {RC.S.Kills}마리", 13, Pal.Ink);
             t.rectTransform.TopBand(116f, 40f);
             var rev = UIK.Button(panel.transform, "광고 보고 부활", Pal.Green, Pal.GreenDark, 15, () =>
                 Ads.ShowRewarded("AD_Revive", () =>
                 {
-                    Close(ref _result);
-                    _defeatShown = false;
-                    RC.Revive();
+                    AutoRevive();
                 }, msg => GameRoot.I.Toast(msg)));
             rev.Rt.AtTop(0f, 183f, 220f, 46f);
             var pl = UIK.Icon(rev.Face.transform, "Play", 20f);
             pl.rectTransform.At(10f, 8f, 20f, 20f);
-            var sub = UIK.Label(panel.transform, $"체력 {RC.ReviveHealthFraction:P0} · 울타리 {RC.ReviveWallFraction:P0} 회복 · 오늘 다시 도전", 9, Pal.InkSoft, TextAnchor.MiddleCenter, false);
+            var sub = UIK.Label(panel.transform, $"체력 {RC.ReviveHealthFraction:P0} · 울타리 {RC.ReviveWallFraction:P0} 회복{(RC.LastBossPercent >= 0 ? $" · 보스 체력 {Mathf.Max(5, RC.LastBossPercent)}%로 재도전" : " · 오늘 재도전")}", 9, Pal.InkSoft, TextAnchor.MiddleCenter, false);
             sub.rectTransform.TopBand(154f, 26f);
             var give = UIK.Button(panel.transform, "포기", Pal.Gray, Pal.GrayDark, 13, () =>
             {
@@ -839,6 +1039,9 @@ namespace WoollyDefense.UI
                 RC.DeclineRevive();
             });
             give.Rt.AtTop(0f, 232f, 120f, 34f);
+            UIK.FadeUp(t.rectTransform, 10f, 0.22f, 0.12f);
+            UIK.RevealActionAfter(rev.Rt, 0.42f);
+            UIK.RevealActionAfter(give.Rt, 0.42f);
             UIK.Pop(prt, 0.8f);
         }
 
@@ -852,10 +1055,12 @@ namespace WoollyDefense.UI
             var panel = UIK.Panel(_result, Pal.Cream, Pal.CardCreamLine, 14f, 3f);
             var prt = (RectTransform)panel.transform.parent;
             prt.AtCenter(0f, 0f, 300f, 440f);
-            var rib = r.Victory ? UIK.Ribbon(_result, "생존 성공!", Pal.Gold, Pal.GoldDark, 220f) : UIK.Ribbon(_result, r.GaveUp ? "포기" : "패배…", Pal.Gray, Pal.GrayDark, 200f);
+            bool finale = ExpeditionClear;
+            var rib = r.Victory ? UIK.Ribbon(_result, finale && st.FirstClear ? "원정 완주!" : "생존 성공!", Pal.Gold, Pal.GoldDark, 220f) : UIK.Ribbon(_result, r.GaveUp ? "포기" : "패배…", Pal.Gray, Pal.GrayDark, 200f);
             Sound.Play(r.Victory ? "Victory" : "Defeat");
             Sound.Bgm(null);
             rib.AtCenter(0f, 218f, 220f, 46f);
+            UIK.SlideIn(rib, Vector2.up * 12f, 0.22f);
             if (r.Victory)
             {
                 var halo = UIK.Pic(panel.transform, SpriteLib.Fx("Glow"));
@@ -867,42 +1072,106 @@ namespace WoollyDefense.UI
             if (!r.Victory) hero.color = new Color(0.7f, 0.7f, 0.75f);
             var days = UIK.Label(panel.transform, $"생존 {r.SurvivedDays}일 / {RC.S.TotalDays}일", 16, Pal.Ink);
             days.rectTransform.TopBand(114f, 24f);
-            var best = UIK.Label(panel.transform, st.NewBest ? $"<color=#e8a21a>최고 기록 갱신!</color> (이전 {st.PrevBest}일)" : $"최고 기록 {Outgame.StageSave(Stage.Key).BestDay}일 · 처치 {r.Kills}마리", 11, Pal.InkSoft, TextAnchor.MiddleCenter, false);
+            UIK.FadeUp(days.rectTransform, 12f, 0.24f, 0.12f);
+            var best = UIK.Label(panel.transform, st.NewBest ? $"<color=#e8a21a>최고 기록 갱신!</color> (이전 {st.PrevBest}일) · 처치 {r.Kills}마리" : $"최고 기록 {Outgame.StageSave(Stage.Key).BestDay}일 · 처치 {r.Kills}마리", 11, Pal.InkSoft, TextAnchor.MiddleCenter, false);
             best.rectTransform.TopBand(138f, 18f);
+            UIK.FadeUp(best.rectTransform, 10f, 0.20f, 0.23f);
 
+            string advice = finale ? (st.FirstClear ? $"{RC.TodayBoss()?.Name ?? "최종 보스"} 격파 · 전 챕터 완주" : "원정 재완주 · 이번 기록과 보상") : r.Victory ? "다음 모험에서 더 높은 챕터에 도전하세요" :
+                r.GaveUp ? "모험을 종료했습니다" : r.Cause == Battle.BattleOutcome.HeroDead ? "영웅 쓰러짐 · 체력과 울타리를 보강하세요" :
+                r.Cause == Battle.BattleOutcome.BossEscaped ? $"보스 이탈 · 잔여 체력 {r.BossHealthPercent}% · 단일 공격을 보강하세요" :
+                "시간 초과 · 무리를 처리할 광역 공격을 보강하세요";
+            UIK.Label(panel.transform, advice, 11, Pal.InkSoft).rectTransform.TopBand(158f, 24f);
             var box = UIK.Box(panel.transform, Pal.Hex("efe2c4"), 10f, "Rewards");
-            box.rectTransform.TopBand(162f, 206f, 14f, 14f);
+            box.rectTransform.TopBand(185f, 168f, 14f, 14f);
             var content = UIK.VScroll(box.transform, out var sr, 3f, new RectOffset(8, 8, 6, 6));
             sr.GetComponent<RectTransform>().Fill();
-            AddRewardRow(content, "Star", $"계정 경험치 +{st.AccountExp}" + (st.LevelUp ? $"  <color=#2f8a35>Lv.{Outgame.P.AccountLevel} 달성!</color>" : ""));
-            if (st.FirstClear) AddRewardRow(content, "Check", "<color=#c4902a>최초 클리어 보상</color>");
-            foreach (var line in st.Rewards)
+            var claimedChests = new System.Collections.Generic.List<RewardLine>();
+            UIButton doubleButton = null;
+            string BonusButtonTitle()
             {
-                bool dbl = st.Doubled && (line.Key == "Gold" || line.Key == "Gem");
-                AddRewardRow(content, IconOf(line.Key), $"{DB.ItemName(line.Key)} +{UIK.Num(dbl ? line.Amount * 2 : line.Amount)}" + (dbl ? "  <color=#c4902a>×2</color>" : !st.Doubled && (line.Key == "Gold" || line.Key == "Gem") ? $" → {UIK.Num(line.Amount * 2)} (2배 시)" : ""));
+                if (st.Doubled) return "추가 보상 수령 완료";
+                if (!Outgame.CanDoubleRunRewards(st)) return "재화 가득 참";
+                var limited = Outgame.TotalRewards(st.Rewards).Any(line =>
+                    (line.Key == "Gold" || line.Key == "Gem") && (line.Amount == 0 || Outgame.RunBonusAmount(line) < line.Amount));
+                return limited ? "추가 보상 받기" : "보상 2배";
             }
-            foreach (var d in st.NewChests) AddRewardRow(content, "Chest", $"{d}일 생존 상자 — 로비에서 받기");
-            if (!r.Victory && st.Rewards.Count == 0) AddRewardRow(content, "Coin", "<size=10>런 재화(양털)는 런이 끝나면 사라집니다</size>");
+            void DrawRows()
+            {
+                UIK.Clear(content);
+                AddRewardRow(content, "Star", $"계정 경험치 +{st.AccountExp}" + (st.LevelUp ? $"  <color=#2f8a35>Lv.{Outgame.P.AccountLevel} 달성!</color>" : ""));
+                if (st.FirstClear) AddRewardRow(content, "Check", "<color=#c4902a>최초 클리어 보상</color>");
+                foreach (var line in Outgame.TotalRewards(st.Rewards))
+                {
+                    long extra = Outgame.RunBonusAmount(line);
+                    string amount = line.Amount == 0 && (line.Key == "Gold" || line.Key == "Gem") ? "보유 한도 도달" : $"+{UIK.Num(line.Amount)}";
+                    if (st.BonusPaid.TryGetValue(line.Key, out var paid))
+                        amount = $"+{UIK.Num(line.Amount + paid)}  (광고 +{UIK.Num(paid)})";
+                    else if (!st.Doubled && extra > 0)
+                        amount += $"  (광고 시 +{UIK.Num(extra)} 추가)";
+                    AddRewardRow(content, IconOf(line.Key), $"{DB.ItemName(line.Key)} {amount}");
+                }
 
-            var ok = UIK.Button(panel.transform, "확인", r.Victory ? Pal.Gold : Pal.Green, r.Victory ? Pal.GoldDark : Pal.GreenDark, 17, () => GameRoot.I.ShowLobby());
+                if (doubleButton != null)
+                {
+                    doubleButton.SetEnabled(Outgame.CanDoubleRunRewards(st));
+                    doubleButton.SetText(BonusButtonTitle());
+                }
+                foreach (var line in claimedChests) AddRewardRow(content, IconOf(line.Key), $"상자 · {DB.ItemName(line.Key)} +{line.Amount}");
+                if (!r.Victory && st.Rewards.Count == 0) AddRewardRow(content, "Coin", "<size=10>런 재화(양털)는 런이 끝나면 사라집니다</size>");
+
+            }
+            DrawRows();
+            if (Outgame.ChestReady(Stage))
+            {
+                UIButton chests = null;
+                chests = UIK.Button(panel.transform, "생존 상자 모두 받기", Pal.Orange, Pal.OrangeDark, 13, () =>
+                {
+                    var claimed = Outgame.ClaimReadyChests(Stage);
+                    if (claimed.Count == 0) return;
+                    chests.SetEnabled(false);
+                    chests.SetText("생존 상자 수령 완료");
+                    claimedChests.AddRange(claimed);
+                    DrawRows();
+                });
+                chests.Rt.AtTop(0f, 355f, 200f, 30f);
+            }
+            float readTime = RepeatExpeditionClear ? 0f : 0.60f + Mathf.Min(6, content.childCount - 1) * 0.075f;
+            bool reviewDeck = !r.Victory && !r.GaveUp;
+            void LeaveResult()
+            {
+                GameRoot.I.ShowLobby();
+                if (reviewDeck && GameRoot.I.Current is LobbyScreen lobby) lobby.ShowTab(LobbyScreen.Tab.Minion);
+            }
+            var ok = UIK.Button(panel.transform, reviewDeck ? "편성 보기" : "확인", r.Victory ? Pal.Gold : Pal.Green, r.Victory ? Pal.GoldDark : Pal.GreenDark, 17, LeaveResult);
+            if (reviewDeck)
+                UIK.Button(panel.transform, "로비로", Pal.Gray, Pal.GrayDark, 12, () => GameRoot.I.ShowLobby()).Rt.AtTop(98f, 107f, 58f, 30f);
             if (Outgame.CanDoubleRunRewards(st))
             {
                 // 광고 보고 보상 2배 (컨셉 기획서 p.36 · AdPlacement AD_DoubleReward)
                 ok.Rt.AtBottom(70f, 14f, 124f, 48f);
-                var dbl = UIK.Button(panel.transform, "보상 2배", Pal.Blue, Pal.BlueDark, 15, () =>
+                doubleButton = UIK.Button(panel.transform, BonusButtonTitle(), Pal.Blue, Pal.BlueDark, 15, () =>
+                {
+                    if (!Outgame.CanDoubleRunRewards(st)) { DrawRows(); return; }
                     Ads.ShowRewarded("AD_DoubleReward", () =>
                     {
                         if (!Outgame.DoubleRunRewards(st)) return;
                         Sound.Play("Coin");
-                        GameRoot.I.Toast("재화 보상 2배!");
-                        ShowResult();
-                    }, msg => GameRoot.I.Toast(msg)));
-                dbl.Rt.name = "DoubleReward";
-                dbl.Rt.AtBottom(-70f, 14f, 124f, 48f);
-                var pl = UIK.Icon(dbl.Face.transform, "Play", 16f);
+                        GameRoot.I.Toast("추가 재화 보상을 받았습니다.");
+                        float scrollPosition = sr.verticalNormalizedPosition;
+                        DrawRows();
+                        Canvas.ForceUpdateCanvases();
+                        sr.verticalNormalizedPosition = scrollPosition;
+                    }, msg => GameRoot.I.Toast(msg));
+                });
+                UIK.RevealActionAfter(doubleButton.Rt, readTime);
+                doubleButton.Rt.name = "DoubleReward";
+                doubleButton.Rt.AtBottom(-70f, 14f, 124f, 48f);
+                var pl = UIK.Icon(doubleButton.Face.transform, "Play", 16f);
                 pl.rectTransform.At(7f, 8f, 16f, 16f);
             }
             else ok.Rt.AtBottom(0f, 14f, 170f, 48f);
+            UIK.RevealActionAfter(ok.Rt, readTime);
             UIK.Pop(prt, 0.8f);
         }
 
@@ -922,6 +1191,7 @@ namespace WoollyDefense.UI
         {
             var row = UIK.Node("Row", content);
             UIK.Layout(row, 24f);
+            UIK.FadeUp(row, 12f, 0.22f, 0.32f + Mathf.Min(6, row.GetSiblingIndex()) * 0.075f);
             var ic = UIK.Pic(row, SpriteLib.Icon(icon));
             ic.rectTransform.At(0f, 2f, 20f, 20f);
             var t = UIK.Label(row, text, 12, Pal.Ink, TextAnchor.MiddleLeft);

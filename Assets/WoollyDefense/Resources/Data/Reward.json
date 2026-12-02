@@ -863,6 +863,636 @@
    "ContentType": "Item",
    "ContentKey": "MinionCard_10602_PaladinLam",
    "Amount": 5
+  },
+  {
+   "Key": "RW_S_04_First_1",
+   "GroupKey": "RW_S_04_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 864
+  },
+  {
+   "Key": "RW_S_04_First_2",
+   "GroupKey": "RW_S_04_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 4860
+  },
+  {
+   "Key": "RW_S_04_First_3",
+   "GroupKey": "RW_S_04_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Premium",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_04_Clear_1",
+   "GroupKey": "RW_S_04_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 1620
+  },
+  {
+   "Key": "RW_S_04_Clear_2",
+   "GroupKey": "RW_S_04_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 32
+  },
+  {
+   "Key": "RW_S_04_Clear_3",
+   "GroupKey": "RW_S_04_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_04_Clear_4",
+   "GroupKey": "RW_S_04_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_04_Clear_5",
+   "GroupKey": "RW_S_04_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_04_Clear_6",
+   "GroupKey": "RW_S_04_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_04_Clear_7",
+   "GroupKey": "RW_S_04_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_05_First_1",
+   "GroupKey": "RW_S_05_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 928
+  },
+  {
+   "Key": "RW_S_05_First_2",
+   "GroupKey": "RW_S_05_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 5220
+  },
+  {
+   "Key": "RW_S_05_First_3",
+   "GroupKey": "RW_S_05_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Premium",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_05_Clear_1",
+   "GroupKey": "RW_S_05_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 1740
+  },
+  {
+   "Key": "RW_S_05_Clear_2",
+   "GroupKey": "RW_S_05_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 35
+  },
+  {
+   "Key": "RW_S_05_Clear_3",
+   "GroupKey": "RW_S_05_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_05_Clear_4",
+   "GroupKey": "RW_S_05_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_05_Clear_5",
+   "GroupKey": "RW_S_05_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_05_Clear_6",
+   "GroupKey": "RW_S_05_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 10
+  },
+  {
+   "Key": "RW_S_05_Clear_7",
+   "GroupKey": "RW_S_05_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_06_First_1",
+   "GroupKey": "RW_S_06_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 992
+  },
+  {
+   "Key": "RW_S_06_First_2",
+   "GroupKey": "RW_S_06_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 5580
+  },
+  {
+   "Key": "RW_S_06_First_3",
+   "GroupKey": "RW_S_06_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Premium",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_06_Clear_1",
+   "GroupKey": "RW_S_06_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 1860
+  },
+  {
+   "Key": "RW_S_06_Clear_2",
+   "GroupKey": "RW_S_06_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 37
+  },
+  {
+   "Key": "RW_S_06_Clear_3",
+   "GroupKey": "RW_S_06_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_06_Clear_4",
+   "GroupKey": "RW_S_06_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 11
+  },
+  {
+   "Key": "RW_S_06_Clear_5",
+   "GroupKey": "RW_S_06_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_06_Clear_6",
+   "GroupKey": "RW_S_06_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_06_Clear_7",
+   "GroupKey": "RW_S_06_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_07_First_1",
+   "GroupKey": "RW_S_07_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 1056
+  },
+  {
+   "Key": "RW_S_07_First_2",
+   "GroupKey": "RW_S_07_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 5940
+  },
+  {
+   "Key": "RW_S_07_First_3",
+   "GroupKey": "RW_S_07_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Premium",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_07_Clear_1",
+   "GroupKey": "RW_S_07_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 1980
+  },
+  {
+   "Key": "RW_S_07_Clear_2",
+   "GroupKey": "RW_S_07_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 40
+  },
+  {
+   "Key": "RW_S_07_Clear_3",
+   "GroupKey": "RW_S_07_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_07_Clear_4",
+   "GroupKey": "RW_S_07_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_07_Clear_5",
+   "GroupKey": "RW_S_07_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_07_Clear_6",
+   "GroupKey": "RW_S_07_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_07_Clear_7",
+   "GroupKey": "RW_S_07_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 12
+  },
+  {
+   "Key": "RW_S_08_First_1",
+   "GroupKey": "RW_S_08_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 1120
+  },
+  {
+   "Key": "RW_S_08_First_2",
+   "GroupKey": "RW_S_08_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 6300
+  },
+  {
+   "Key": "RW_S_08_First_3",
+   "GroupKey": "RW_S_08_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Premium",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_08_Clear_1",
+   "GroupKey": "RW_S_08_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 2100
+  },
+  {
+   "Key": "RW_S_08_Clear_2",
+   "GroupKey": "RW_S_08_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 42
+  },
+  {
+   "Key": "RW_S_08_Clear_3",
+   "GroupKey": "RW_S_08_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_08_Clear_4",
+   "GroupKey": "RW_S_08_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_08_Clear_5",
+   "GroupKey": "RW_S_08_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 13
+  },
+  {
+   "Key": "RW_S_08_Clear_6",
+   "GroupKey": "RW_S_08_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_08_Clear_7",
+   "GroupKey": "RW_S_08_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_09_First_1",
+   "GroupKey": "RW_S_09_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 1184
+  },
+  {
+   "Key": "RW_S_09_First_2",
+   "GroupKey": "RW_S_09_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 6660
+  },
+  {
+   "Key": "RW_S_09_First_3",
+   "GroupKey": "RW_S_09_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Premium",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_09_Clear_1",
+   "GroupKey": "RW_S_09_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 2220
+  },
+  {
+   "Key": "RW_S_09_Clear_2",
+   "GroupKey": "RW_S_09_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 44
+  },
+  {
+   "Key": "RW_S_09_Clear_3",
+   "GroupKey": "RW_S_09_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_09_Clear_4",
+   "GroupKey": "RW_S_09_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 14
+  },
+  {
+   "Key": "RW_S_09_Clear_5",
+   "GroupKey": "RW_S_09_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_09_Clear_6",
+   "GroupKey": "RW_S_09_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_09_Clear_7",
+   "GroupKey": "RW_S_09_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_10_First_1",
+   "GroupKey": "RW_S_10_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 1248
+  },
+  {
+   "Key": "RW_S_10_First_2",
+   "GroupKey": "RW_S_10_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 7020
+  },
+  {
+   "Key": "RW_S_10_First_3",
+   "GroupKey": "RW_S_10_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "ChestKey_Premium",
+   "Amount": 2
+  },
+  {
+   "Key": "RW_S_10_Clear_1",
+   "GroupKey": "RW_S_10_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gold",
+   "Amount": 2340
+  },
+  {
+   "Key": "RW_S_10_Clear_2",
+   "GroupKey": "RW_S_10_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Fund",
+   "ContentKey": "Gem",
+   "Amount": 47
+  },
+  {
+   "Key": "RW_S_10_Clear_3",
+   "GroupKey": "RW_S_10_Clear",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroScroll",
+   "Amount": 9
+  },
+  {
+   "Key": "RW_S_10_Clear_4",
+   "GroupKey": "RW_S_10_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_10_Clear_5",
+   "GroupKey": "RW_S_10_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_10_Clear_6",
+   "GroupKey": "RW_S_10_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 6
+  },
+  {
+   "Key": "RW_S_10_Clear_7",
+   "GroupKey": "RW_S_10_Clear",
+   "GrantType": "Random",
+   "Weight": 2500,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 15
   }
  ]
 }

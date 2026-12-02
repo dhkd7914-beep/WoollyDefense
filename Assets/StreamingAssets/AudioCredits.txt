@@ -1,0 +1,28 @@
+Woolly Defense – audio credits
+
+Original music and game cue arrangements for Woolly Defense.
+The sounds were cut, resampled, layered and mixed for mobile playback.
+
+Instrument recordings
+Versilian Studios Chamber Orchestra 2 Community Edition. Recorded by Sam Gossner
+and Simon Dalzell. Sample cutting by Elan Hickler / Soundemote.
+Cello spiccato, double bass pizzicato, timpani and marimba.
+https://github.com/sgossner/VSCO-2-CE
+Public domain dedication: https://creativecommons.org/publicdomain/zero/1.0/
+
+Harp, flute, solo violin, horn and bassoon selections from
+Tonejs-Instruments by nbrosowsky, sourced from VSCO.
+https://github.com/nbrosowsky/tonejs-instruments
+Sample license: Creative Commons Attribution 3.0 Unported.
+https://creativecommons.org/licenses/by/3.0/
+Modified for this game by downmixing, editing, transposing and sequencing.
+
+Sound effects
+Kenney – Impact Sounds, RPG Audio. CC0.
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/rpg-audio
+artisticdude – RPG Sound Pack. CC0.
+https://opengameart.org/content/rpg-sound-pack
+artisticdude – Battle Sound Effects, submitted by Ogrebane. CC0 option.
+https://opengameart.org/content/battle-sound-effects
+https://creativecommons.org/publicdomain/zero/1.0/

@@ -120,6 +120,37 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
+        public void PaidSecondChestSurvivesRestartBeforeAndAfterReveal()
+        {
+            Outgame.UseProfile(Outgame.NewProfile());
+            var run = new RunController(NewRun().S, true);
+            var entry = RunSave.Capture(run);
+            var chest = Open(run, "Chest");
+            int first = chest.Slots.FindIndex(o => o.Tone == "Bad");
+            run.PickScene(0, first);
+            run.ConfirmScene();
+            run.RetrySceneWithAd();
+            RunController Restore()
+            {
+                var re = new RunController(entry.CreateState(), true);
+                Open(re, "Chest");
+                re.PickScene(0, first);
+                re.ConfirmScene();
+                return re;
+            }
+            var afterAd = Restore();
+            Assert.AreEqual(SceneStage.Choosing, afterAd.Scene.Stage);
+            int second = afterAd.Scene.Opened.ToList().IndexOf(false);
+            Assert.IsTrue(afterAd.PickScene(0, second));
+            var key = afterAd.Scene.Outcome.Key;
+            var afterReveal = Restore();
+            Assert.AreEqual(SceneStage.Revealed, afterReveal.Scene.Stage);
+            Assert.AreEqual(second, afterReveal.Scene.OutcomeIndex);
+            Assert.AreEqual(key, afterReveal.Scene.Outcome.Key);
+            Assert.IsFalse(afterReveal.Scene.CanRetry);
+        }
+
+        [Test]
         public void Blind_TrapCountAndAdRetry()
         {
             var rc = NewRun();

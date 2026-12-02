@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 import zipfile
@@ -81,7 +82,9 @@ def main():
                     compiler = Path(os.environ.get("WINDIR", "C:/Windows")) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
                     exe = work / "OriginalMotionBake.exe"
                     subprocess.run([compiler, "/nologo", "/optimize", "/r:System.Drawing.dll",
-                                    "/out:" + str(exe), TOOLS / "OriginalMotionBake.cs", TOOLS / "WolfStride.cs"], check=True)
+                                    "/out:" + str(exe), TOOLS / "OriginalMotionBake.cs", TOOLS / "WolfStride.cs",
+                                    TOOLS / "MonsterGaits.cs", TOOLS / "PawWalk.cs",
+                                    TOOLS / "CommonWolfHindquarters.cs"], check=True)
                     def render(key):
                         family, *coords = pins[key.split("_")[0]]
                         target = args.new_key or key
@@ -92,10 +95,11 @@ def main():
                         (work / "KeyArt" / (target + ".png")).write_bytes(drawing)
                         edited = digest(drawing) != master_hashes[key]
                         subprocess.run([exe, target, family, work, out, roster[key], *coords,
-                                        *(["edited"] if edited else [])], check=True)
+                                        "template=" + key, *(["edited"] if edited else [])], check=True)
                     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
                         list(pool.map(render, units))
         for rel in files:
+            target = Path(rel)
             if args.action == "export":
                 source = SPRITES / rel
                 if digest(source.read_bytes()) != hashes[rel]:
@@ -110,6 +114,12 @@ def main():
             elif hashes or args.action != "bake":
                 if digest((out / rel).read_bytes()) != hashes[rel]:
                     raise ValueError("Revision mismatch: " + rel)
+            if target.parent == Path("UnitMotion") and roster[Path(rel).stem] == "Monster":
+                with (out / target).open("rb") as png:
+                    header = png.read(24)
+                width, height = struct.unpack(">II", header[16:24])
+                if width % 12 or height != 4 * (width // 12):
+                    raise ValueError(f"Expected 12 cels each for idle, attack, defeat and walk: {target}")
         print(f"{args.action}: {len(units)} characters, {len(files)} PNG files.")
 
 

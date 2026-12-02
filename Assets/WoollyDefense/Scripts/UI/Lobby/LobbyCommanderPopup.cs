@@ -57,9 +57,8 @@ namespace WoollyDefense.UI
             sum.rectTransform.At(16f, 116f, 304f, 30f);
 
             // ---- 레벨 목록
-            float listTop = 150f, listH = Mathf.Max(120f, p.H - listTop - 58f);
             var holder = UIK.Node("Levels", body);
-            holder.At(12f, listTop, 312f, listH);
+            holder.Fill(12f, 150f, 12f, 58f);
             UIK.Box(holder, Pal.Hex("5a4130"), 10f, "Bg").rectTransform.Fill();
             var content = UIK.VScroll(holder, out var sr, RowGap, new RectOffset(6, 6, 6, 6));
             LK.RT(sr).Fill();
@@ -80,6 +79,7 @@ namespace WoollyDefense.UI
             int activeCount = lv - 1, total = max - 1;
             LayoutRebuilder.ForceRebuildLayoutImmediate(content);
             float contentH = content.rect.height;
+            float listH = holder.rect.height;
             float pos = 1f;
             if (activeCount >= total) pos = 0f;
             else if (activeCount > 1 && contentH > listH)
@@ -127,6 +127,7 @@ namespace WoollyDefense.UI
                 more.Rt.AtBottom(64f, 12f, 116f, 44f);
             }, Pal.Gold, Pal.GoldDark, dimClose: false);
             p.Live = false;
+            p.OnBack = p.Close;   // 뒤로 가기 = 확인 (본 것은 이미 저장됨)
             Sound.Play("Great");
             return p;
         }

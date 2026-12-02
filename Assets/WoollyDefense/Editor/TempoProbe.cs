@@ -148,7 +148,7 @@ namespace WoollyDefense.EditorTools
                     var src = w.Projectiles[0].Src;
                     r.FirstHitter = src.Minion != null ? src.Minion.Data.UnitKey : src.IsHero ? "영웅" : "?";
                 }
-                foreach (var e in w.Enemies) if (e.InQueue && e.AttackAnim > 0f) leaked.Add(e.Id);
+                foreach (var e in w.Enemies) if (e.InQueue && e.BasicMotion.HasStruck) leaked.Add(e.Id);
                 foreach (var ev in w.Events)
                 {
                     if (ev.Kind == FxKind.Damage && ev.EntityId > 0 && ev.Value > 0f && r.FirstHit < 0f) r.FirstHit = w.Time;

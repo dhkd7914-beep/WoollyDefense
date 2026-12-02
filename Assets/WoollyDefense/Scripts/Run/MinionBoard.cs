@@ -37,6 +37,7 @@ namespace WoollyDefense.Run
         }
 
         public int Count => All().Count();
+        public bool CanStarUp => All().Any(m => m.Star < 5);
         public bool IsUsable(int slot) => System.Array.IndexOf(Order, slot) >= 0;
         public int Rank(int slot) => System.Array.IndexOf(Order, slot);
 

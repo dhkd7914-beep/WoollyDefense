@@ -82,6 +82,7 @@ namespace WoollyDefense.View
             {
                 if (!Ads.BannerVisible) return 0f;
                 float h = Ads.Provider.BannerHeightPx;
+                if (h <= 0f && Ads.Provider.DrawsBanner) return 0f;
                 if (h <= 0f) h = DB.RuleInt("BannerSimHeightDp", 50) * PxPerDp;
                 return h + DB.RuleInt("BannerGapDp", 6) * PxPerDp;
             }
@@ -143,18 +144,22 @@ namespace WoollyDefense.View
             if (I != null && I != this) { Destroy(gameObject); return; }
             I = this;
             Application.targetFrameRate = 60;
-            // 모바일: 전투 중 화면이 꺼지지 않게
-            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            // 모바일 화면 꺼짐 — 전투(인게임) 중에만 꺼지지 않게, 로비는 기기 설정대로 (Update 의 UpdateSleep)
             DB.Load();
             Outgame.Load();
             UIK.Init(this);
             SetupCamera();
             SetupCanvas();
             Sound.Init(gameObject);
-            // 광고 — 기기(Android · iOS)에 AdMob 연결부가 있으면 AdMob (동의 창 → 초기화), 없으면 가짜 광고 화면.
-            // QA 봇 · 자동 진행은 기다리지 않게 바로 보상
-            Ads.Provider = QaBot.Requested || AutoPilot.Requested ? new InstantAdProvider()
-                : Ads.NativeFactory?.Invoke() ?? new SimulatedAdProvider();
+            if (QaBot.Requested || AutoPilot.Requested) Ads.Provider = new InstantAdProvider();
+            else
+            {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+                Ads.Provider = Ads.CreateMobileProvider();
+#else
+                Ads.Provider = new SimulatedAdProvider();
+#endif
+            }
         }
 
         void Start()
@@ -297,11 +302,25 @@ namespace WoollyDefense.View
         void OnApplicationPause(bool paused)
         {
             if (paused) Outgame.Save();
+            // 돌아왔을 때 — 로비면 자정이 지났는지 · 스태미나 · 남은 시간을 바로 확인
+            else (_screen as LobbyScreen)?.OnResume();
+        }
+
+        int _sleep = int.MinValue;
+
+        /// <summary>전투(인게임) 화면에서만 화면이 꺼지지 않게 — 로비 · 메뉴는 기기 설정대로.</summary>
+        void UpdateSleep()
+        {
+            int want = _screen is InGameScreen ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
+            if (want == _sleep) return;
+            _sleep = want;
+            Screen.sleepTimeout = want;
         }
 
         float _lastAspect;
         void Update()
         {
+            if (DB.Loaded) RunTelemetry.Flush(this);
             Sound.Tick(Time.unscaledDeltaTime);
             Rect viewport = SafeViewport;
             float aspect = Screen.width * viewport.width / Mathf.Max(1f, Screen.height * viewport.height);
@@ -311,14 +330,16 @@ namespace WoollyDefense.View
                 _lastViewport = viewport;
                 var scaler = Canvas.GetComponent<CanvasScaler>();
                 scaler.referenceResolution = new Vector2(360f / viewport.width, 640f / viewport.height);
-                scaler.matchWidthOrHeight = aspect > 360f / 640f + 0.01f ? 1f : 0f;
+                scaler.matchWidthOrHeight = aspect > 360f / 640f ? 1f : 0f;
             }
             UpdateColumn();
             UpdateBanner();
             _screen?.Tick(Time.unscaledDeltaTime);
-            // 로비: ESC · 뒤로 가기로 열린 팝업 닫기
-            if (_screen is LobbyScreen && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
-                LobbyPopup.CloseAll();
+            UpdateSleep();
+            // 로비: ESC · Android 뒤로 가기 — 맨 위 팝업 하나만 (꼭 골라야 하는 팝업은 무시), 아무것도 없으면 종료 확인
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (_screen is LobbyScreen lobby && kb != null && kb.escapeKey.wasPressedThisFrame)
+                lobby.HandleBack();
         }
 
         // ------------------------------------------------------------------ 화면 전환
@@ -329,7 +350,12 @@ namespace WoollyDefense.View
         {
             _screen?.Dispose();
             UIK.Clear(PopupLayer);
+            if (_toast != null) LobbyKit.Kill(_toast);
+            _toast = null;
             _screen = next;
+            var screenFade = UIK.Group(next.Root);
+            screenFade.alpha = 0f;
+            UIK.Run(UIK.Fade(screenFade, 1f, 0.18f));
         }
 
         public void ShowLobby()
@@ -358,31 +384,59 @@ namespace WoollyDefense.View
         /// <summary>로비 시작 버튼 — 스태미나를 쓰고 1일차로 바로 입장 (로딩 최소화).</summary>
         public bool StartRun(StageRow stage)
         {
-            var loadout = Outgame.StartRun(stage);
+            // 저장된 런이 남아 있으면 새 런으로 덮어쓰지 않는다 (경험치 · 최고 일수 · 미션 정산이 사라짐) — 이어 하기 / 포기를 다시 묻는다
+            if (RunSave.Exists && _screen is LobbyScreen lobby && lobby.OfferResume()) return false;
+            var loadout = Outgame.StartRun(stage, InGameScreen.ForcedSeed ?? System.Environment.TickCount);
             if (loadout == null)
             {
-                Toast("스태미나가 부족합니다");
+                Toast(Outgame.P.Stamina < stage.StaminaCost ? "스태미나가 부족합니다" : "모험을 저장하지 못했습니다. 다시 시도해 주세요");
                 return false;
             }
             Cam.enabled = true;
             Sound.Bgm("Bgm_Battle");
             Ads.UpdateBanner(true);   // AdPlacement BN_Top.ShowInBattle
             UpdateColumn();
-            Swap(new InGameScreen(ScreenLayer, stage, loadout));
+            Swap(new InGameScreen(ScreenLayer, stage, loadout, Outgame.P.EntryCheckpoint));
             return true;
         }
 
         // ------------------------------------------------------------------ 토스트
 
-        public void Toast(string msg, float seconds = 1.6f)
+        RectTransform _toast;
+
+        public void Toast(string msg, float seconds = 1.6f, Sprite icon = null)
         {
             var box = UIK.Panel(ToastLayer, Pal.PanelDark.A(0.92f), Pal.Outline, 10f);
             var rt = (RectTransform)box.transform.parent;
-            rt.AtCenter(0f, 40f, 260f, 40f);
-            var t = UIK.Label(box.transform, msg, 13, Color.white);
-            t.rectTransform.Fill(8, 2, 8, 2);
-            UIK.Pop(rt, 0.8f, 0.18f);
-            UIK.After(seconds, () => { if (rt != null) Destroy(rt.gameObject); });
+            if (_toast != null) LobbyKit.Kill(_toast);
+            _toast = rt;
+            var group = UIK.Group(rt);
+            group.blocksRaycasts = false;
+            float width = Mathf.Min(292f, CanvasWidth - 16f);
+            float left = icon != null ? 44f : 12f;
+            var t = UIK.Label(box.transform, msg, 13, Color.white, icon != null ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter);
+            t.rectTransform.Fill(left, 5f, 12f, 5f);
+            float height = t.cachedTextGeneratorForLayout.GetPreferredHeight(msg,
+                t.GetGenerationSettings(new Vector2(width - left - 12f, 0f))) / t.pixelsPerUnit;
+            rt.AtTop(0f, 54f, width, Mathf.Max(40f, height + 14f));
+            if (icon != null)
+            {
+                var pic = UIK.Pic(box.transform, icon, "Item");
+                pic.rectTransform.AtAnchor(0f, 0.5f, 24f, 0f, 28f, 28f);
+                UIK.Pop(pic.rectTransform, 0.75f, 0.22f);
+            }
+            UIK.SlideIn(rt, Vector2.down * 8f, 0.16f);
+            UIK.Run(DismissToast(rt, group, Mathf.Max(seconds, Mathf.Min(3.2f, msg.Length * 0.055f))));
+        }
+
+        System.Collections.IEnumerator DismissToast(RectTransform rt, CanvasGroup group, float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            if (rt == null || rt != _toast) yield break;
+            yield return UIK.Fade(group, 0f, 0.16f);
+            if (rt == null || rt != _toast) yield break;
+            _toast = null;
+            LobbyKit.Kill(rt);
         }
     }
 }

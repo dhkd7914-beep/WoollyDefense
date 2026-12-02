@@ -12,7 +12,16 @@ namespace WoollyDefense.View
     {
         static AudioSource _bgm, _bgmFade;
         static readonly AudioSource[] _sfx = new AudioSource[12];
-        static int _next;
+        const int CombatVoices = 6;
+        const int BackgroundPriority = 180;
+        static readonly Dictionary<string, string[]> _takes = new Dictionary<string, string[]>
+        {
+            { "Hit", new[] { "Hit", "Hit_2", "Hit_3" } },
+            { "BowRelease", new[] { "BowRelease", "BowRelease_2", "BowRelease_3" } },
+            { "Slash", new[] { "Slash", "Slash_2", "Slash_3" } },
+            { "WolfDie", new[] { "WolfDie", "WolfDie_2", "WolfDie_3" } }
+        };
+        static readonly Dictionary<string, int> _nextTake = new Dictionary<string, int>();
         static readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         static readonly Dictionary<string, float> _last = new Dictionary<string, float>();
         static string _bgmName;
@@ -21,6 +30,23 @@ namespace WoollyDefense.View
 
         public static bool SfxOn => Outgame.P == null || !Outgame.P.SfxOff;
         public static bool BgmOn => Outgame.P == null || !Outgame.P.BgmOff;
+
+        /// <summary>
+        /// 플레이 시작마다 정적 상태를 비운다 — 에디터에서 Domain Reload 를 끈 채(Enter Play Mode Options) 다시 실행하면
+        /// 지난 판의 곡 이름(_bgmName) 때문에 로비 배경음이 안 나오고, 지난 판 시각(_last) 때문에 효과음이 그 시간만큼 막힌다.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            _bgm = null;
+            _bgmFade = null;
+            for (int i = 0; i < _sfx.Length; i++) _sfx[i] = null;
+            _nextTake.Clear();
+            _clips.Clear();
+            _last.Clear();
+            _bgmName = null;
+            _fadeT = 0f;
+        }
 
         public static void Init(GameObject host)
         {
@@ -37,6 +63,7 @@ namespace WoollyDefense.View
             s.playOnAwake = false;
             s.loop = loop;
             s.spatialBlend = 0f;
+            if (loop) s.priority = 32;
             return s;
         }
 
@@ -52,18 +79,60 @@ namespace WoollyDefense.View
         }
 
         /// <summary>효과음. minGap: 같은 소리를 다시 낼 수 있는 최소 간격(초, 실제 시간).</summary>
-        public static void Play(string name, float volume = 1f, float minGap = 0.05f, float pitchJitter = 0.04f)
+        public static void Play(string name, float volume = 1f, float minGap = 0.05f, float pitchJitter = 0.015f)
         {
-            if (!SfxOn || _bgm == null) return;
+            if (!SfxOn || _bgm == null || string.IsNullOrEmpty(name)) return;
             float now = Time.unscaledTime;
             if (_last.TryGetValue(name, out var t) && now - t < minGap) return;
-            var clip = Clip(name);
+            int priority = VoicePriority(name);
+            var s = FindVoice(priority);
+            if (s == null) return;
+            var clip = NextClip(name);
             if (clip == null) return;
             _last[name] = now;
-            var s = _sfx[_next];
-            _next = (_next + 1) % _sfx.Length;
+            s.priority = priority;
+            s.clip = clip;
+            s.volume = Mathf.Clamp01(volume);
             s.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
-            s.PlayOneShot(clip, Mathf.Clamp01(volume));
+            s.Play();
+        }
+
+        static AudioClip NextClip(string name)
+        {
+            if (!_takes.TryGetValue(name, out var takes)) return Clip(name);
+            _nextTake.TryGetValue(name, out int index);
+            _nextTake[name] = (index + 1) % takes.Length;
+            return Clip(takes[index]) ?? Clip(name);
+        }
+
+        static int VoicePriority(string name)
+        {
+            switch (name)
+            {
+                case "Hit": case "Slash": case "BowRelease": case "GunPop": case "WolfDie":
+                case "Arcane": case "Boom": case "Ice": case "Zap": case "FenceHit":
+                    return BackgroundPriority;
+                case "BossRoar": case "HeroAbility": case "FenceBreak": case "FinalKill":
+                case "Victory": case "Defeat": case "Legendary": case "Merge": case "Summon":
+                    return 60;
+                default: return 110;
+            }
+        }
+
+        static AudioSource FindVoice(int priority)
+        {
+            int limit = priority == BackgroundPriority ? CombatVoices : _sfx.Length;
+            AudioSource replace = null;
+            // Foreground cues use the reserved half first; a busy hit can be interrupted.
+            for (int i = 0; i < limit; i++)
+            {
+                int slot = priority == BackgroundPriority ? i : (i + CombatVoices) % _sfx.Length;
+                var voice = _sfx[slot];
+                if (!voice.isPlaying) return voice;
+                if (voice.priority > priority && (replace == null || voice.priority > replace.priority))
+                    replace = voice;
+            }
+            return replace;
         }
 
         /// <summary>배경음 바꾸기 (같은 곡이면 그대로, 바뀌면 짧게 교차 페이드).</summary>
@@ -82,6 +151,8 @@ namespace WoollyDefense.View
         public static void ApplySettings()
         {
             if (_bgm == null) return;
+            if (!SfxOn)
+                foreach (var source in _sfx) source.Stop();
             if (!BgmOn) { _bgm.Stop(); _bgmFade.Stop(); }
             else if (_bgm.clip != null && !_bgm.isPlaying) { _bgm.volume = BgmVolume; _bgm.Play(); }
         }
@@ -110,7 +181,11 @@ namespace WoollyDefense.View
         public static void Medium() => Pulse(30);
         public static void Heavy() => Pulse(60);
 
-        static float _last;
+        static float _last = -1f;
+
+        /// <summary>Domain Reload 를 끈 채 다시 실행해도 지난 판 시각이 남지 않게 (Sound.ResetStatics 와 같은 이유).</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => _last = -1f;
 
         static void Pulse(long ms)
         {

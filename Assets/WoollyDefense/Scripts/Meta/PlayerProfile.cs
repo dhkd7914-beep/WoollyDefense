@@ -38,6 +38,10 @@ namespace WoollyDefense.Meta
     public class PlayerProfile
     {
         public int Version = 1;
+        public List<Run.PromptReceipt> RunReceipts = new List<Run.PromptReceipt>();
+        public string LastSettledRun;
+        public WoollyDefense.Run.RunSave EntryCheckpoint;
+        public bool ReduceBattleEffects;
         public long Gold, Gem;
         public int Stamina;
         public long StaminaTick;
@@ -74,6 +78,11 @@ namespace WoollyDefense.Meta
         // v0.6 BM — 미션 (DailyCounts · WeeklyCounts · Counters 에 "C:세는값" · "MC:미션키"), 광고 마지막 시청 시각 (유닉스 초)
         public List<KV> WeeklyCounts = new List<KV>();
         public string WeekKey = "";
+        /// <summary>
+        /// DailyDate · WeekKey 형식 판 (1 = 고정 형식 yyyy-MM-dd, Outgame.DateKeyVersion). 0 = 예전 저장 — 기기 언어의 달력으로
+        /// 썼을 수 있어 (예: 태국 불기 2569) 한 번 다시 맞춘다. 예전 파일이 0 으로 읽히도록 초기값을 두지 않는다.
+        /// </summary>
+        public int DateKeyVer;
         public List<KV> Counters = new List<KV>();
         public List<KV> AdLast = new List<KV>();
         public bool SpeedX2;

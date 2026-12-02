@@ -13,11 +13,11 @@ namespace WoollyDefense.UI
     {
         public static readonly Color Brown = Pal.Hex("39303b");
         public static readonly Color BrownSoft = Pal.Hex("75636a");
-        public static readonly Color TopBarColor = Pal.Hex("454454");
-        public static readonly Color PillColor = Pal.Hex("33303c");
-        public static readonly Color TabBarColor = Pal.Hex("434452");
-        public static readonly Color TabFace = Pal.Hex("5e5867");
-        public static readonly Color TabLine = Pal.Hex("302a34");
+        public static readonly Color TopBarColor = Pal.Hex("524448");
+        public static readonly Color PillColor = Pal.Hex("41373d");
+        public static readonly Color TabBarColor = Pal.Hex("524341");
+        public static readonly Color TabFace = Pal.Hex("796459");
+        public static readonly Color TabLine = Pal.Outline;
         public static readonly Color GoldText = Pal.Hex("edcf89");
         public static readonly Color GreenText = Pal.Hex("2f9e3c");
         public static readonly Color GreenLight = Pal.Hex("a6c495");
@@ -285,6 +285,7 @@ namespace WoollyDefense.UI
             var band = UIK.Box(outer.transform, Color.Lerp(face, Color.black, 0.32f), Mathf.Max(2f, radius - 2f), "Band");
             band.rectTransform.Fill(2.5f, 2.5f, 2.5f, 2.5f);
             var f = UIK.Box(outer.transform, face, Mathf.Max(2f, radius - 2f), "Face");
+            UIK.Surface(f);
             f.rectTransform.Fill(2.5f, 2.5f, 2.5f, 5.5f);
             return outer.rectTransform;
         }
@@ -349,7 +350,6 @@ namespace WoollyDefense.UI
             if (onClick != null)
             {
                 UIK.Hit(fr, onClick);
-                fr.gameObject.AddComponent<PressScale>();
             }
             return fr;
         }
@@ -410,15 +410,16 @@ namespace WoollyDefense.UI
         }
 
         /// <summary>비용 줄 — 모자라는 항목은 lack 색. showOwned 면 재료는 "보유/필요".</summary>
-        public static RectTransform CostRow(Transform parent, IList<(string key, long n)> cost, float size, Color ok, Color lack, bool outline, bool showOwned = false)
+        public static RectTransform CostRow(Transform parent, IList<(string key, long n)> cost, float size, Color ok, Color lack, bool outline, bool showOwned = false, Action<string, long> onMissing = null)
         {
             var row = HRow(parent, 2f);
             for (int i = 0; i < cost.Count; i++)
             {
                 var c = cost[i];
                 if (i > 0) RowGap(row, 5f);
-                RowIcon(row, ItemSprite(c.key), Mathf.Round(size * 1.4f));
+                var icon = RowIcon(row, ItemSprite(c.key), Mathf.Round(size * 1.4f));
                 long have = Outgame.Count(c.key);
+                if (have < c.n && onMissing != null) UIK.Hit(icon.rectTransform, () => onMissing(c.key, c.n - have));
                 bool enough = have >= c.n;
                 bool fund = c.key == "Gold" || c.key == "Gem";
                 string s = showOwned && !fund ? Short(have) + "/" + Short(c.n) : Num(c.n);
@@ -429,7 +430,7 @@ namespace WoollyDefense.UI
 
         /// <summary>2줄 버튼 — 위: 이름, 아래: 아이콘 + 비용 (UI 기획서 p.06 비용 표시).</summary>
         public static UIButton CostButton(Transform parent, string title, IList<(string key, long n)> cost, Color face, Color band, Action onClick,
-                                          float titleSize = 13f, bool showOwned = false)
+                                          float titleSize = 13f, bool showOwned = false, Action<string, long> onMissing = null)
         {
             var b = UIK.Button(parent, "", face, band, titleSize, onClick, 11f);
             if (cost == null || cost.Count == 0)
@@ -447,7 +448,7 @@ namespace WoollyDefense.UI
             trt.offsetMax = new Vector2(-5f, -3f);
             t.OneLine();
             b.Label = t;
-            var row = CostRow(b.Rt, cost, Mathf.Round(titleSize * 0.85f), Color.white, RedLight, true, showOwned);
+            var row = CostRow(b.Rt, cost, Mathf.Round(titleSize * 0.85f), Color.white, RedLight, true, showOwned, onMissing);
             row.AtAnchor(0.5f, 0.3f, 0f, 1f, 0f, titleSize + 4f);
             return b;
         }
@@ -534,6 +535,28 @@ namespace WoollyDefense.UI
             return p;
         }
 
+        public static void ShowGrowth(string title, Sprite sprite, string name, string change)
+        {
+            var popup = LobbyPopup.Show(title, 294f, 248f, p =>
+            {
+                var icon = UIK.Pic(p.Body, sprite, "GrowthIcon");
+                icon.rectTransform.AtTop(0f, 32f, 72f, 72f);
+                UIK.Pop(icon.rectTransform, 0.62f, 0.28f, 0.06f);
+                var caption = Txt(p.Body, name, 18, Brown);
+                caption.rectTransform.TopBand(110f, 26f, 12f, 12f);
+                var detail = Txt(p.Body, change, 13, BrownSoft);
+                detail.rectTransform.TopBand(139f, 41f, 12f, 12f);
+                UIK.FadeUp(detail.rectTransform, 12f, 0.23f, 0.24f);
+                var ok = UIK.Button(p.Body, "확인", Pal.Gold, Pal.GoldDark, 16, p.Close);
+                ok.Rt.AtBottom(0f, 12f, 138f, 44f);
+                UIK.RevealActionAfter(ok.Rt, 0.5f);
+            }, Pal.Gold, Pal.GoldDark, dimClose: false);
+            popup.Live = false;
+            popup.OnBack = popup.Close;   // 뒤로 가기 = 확인 (이미 성장한 뒤라 닫기만)
+            Sound.Play("Great", 0.75f);
+            Haptics.Medium();
+        }
+
         public static LobbyPopup Message(string title, string msg)
         {
             var p = LobbyPopup.Show(title, 280f, 180f, pp =>
@@ -548,7 +571,7 @@ namespace WoollyDefense.UI
         }
 
         /// <summary>보상 목록 팝업 (생존 상자 등).</summary>
-        public static LobbyPopup ShowRewards(string title, IList<RewardLine> lines, string caption = null)
+        public static LobbyPopup ShowRewards(string title, IList<RewardLine> lines, string caption = null, bool preview = false)
         {
             int n = Mathf.Max(1, lines.Count);
             int cols = Mathf.Min(4, n);
@@ -564,13 +587,22 @@ namespace WoollyDefense.UI
                     c.rectTransform.TopBand(y, 18f, 10f, 10f);
                     y += capH;
                 }
-                var g = Grid(pp.Body, cols, new Vector2(64f, 88f), new Vector2(6f, 6f));
-                RT(g).TopBand(y, rows * 94f, 8f, 8f);
-                foreach (var l in lines) RewardTile(g.transform, l.Key, l.Amount);
+                var content = UIK.VScroll(pp.Body, out var scroll, 0f);
+                RT(scroll).Fill(8f, y, 8f, 64f);
+                var g = Grid(content, cols, new Vector2(64f, 88f), new Vector2(6f, 6f));
+                UIK.Layout(g, rows * 94f);
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    var l = lines[i];
+                    var tile = RewardTile(g.transform, l.Key, l.Amount);
+                    if (!preview) UIK.FadeUp(tile, 12f, 0.22f, 0.14f + Mathf.Min(i, 6) * 0.075f);
+                }
                 var ok = UIK.Button(pp.Body, "확인", Pal.Green, Pal.GreenDark, 17, pp.Close);
                 ok.Rt.AtBottom(0f, 12f, 150f, 48f);
-            }, Pal.Gold, Pal.GoldDark);
+                if (!preview) UIK.RevealActionAfter(ok.Rt, 0.42f + Mathf.Min(n - 1, 6) * 0.075f);
+            }, Pal.Gold, Pal.GoldDark, dimClose: preview);
             p.Live = false;
+            p.OnBack = p.Close;   // 뒤로 가기 = 확인 (보상은 이미 지급됨)
             return p;
         }
     }
@@ -586,37 +618,52 @@ namespace WoollyDefense.UI
         public RectTransform Root, Panel, Body;
         public bool Live = true;
         public Action OnClosed;
+        /// <summary>바깥(어두운 곳)을 누르거나 뒤로 가기로 닫히는 팝업인지 (Show 의 dimClose).</summary>
+        public bool Dismissable;
+        /// <summary>뒤로 가기 때 할 일 — 없으면 Dismissable 일 때만 닫고, 아니면 무시 (꼭 골라야 하는 팝업).</summary>
+        public Action OnBack;
+        /// <summary>로비에서 1초마다 (남은 시간 같은 글자 갱신용).</summary>
+        public Action OnTick;
         public float W, H;
+        float _requestedHeight, _heightMargin;
         RectTransform _ribbon;
         readonly Action<LobbyPopup> _build;
         bool _closed;
 
         LobbyPopup(Action<LobbyPopup> build) { _build = build; }
 
-        public static LobbyPopup Show(string title, float w, float h, Action<LobbyPopup> build, Color? ribbon = null, Color? ribbonDark = null, bool dimClose = true)
+        public static LobbyPopup Show(string title, float w, float h, Action<LobbyPopup> build, Color? ribbon = null, Color? ribbonDark = null, bool dimClose = true, float heightMargin = 70f)
         {
-            var p = new LobbyPopup(build);
+            var p = new LobbyPopup(build) { Dismissable = dimClose, _heightMargin = heightMargin };
             p.Root = UIK.Node("LobbyPopup", GameRoot.I.PopupLayer);
             p.Root.Fill();
-            UIK.Dim(p.Root, 0.74f, dimClose ? (Action)p.Close : null);
+            var shade = UIK.Group(UIK.Dim(p.Root, 0.74f, dimClose ? (Action)p.Close : null));
+            shade.alpha = 0f;
+            UIK.Run(UIK.Fade(shade, 1f, 0.16f));
             var fill = UIK.Panel(p.Root, Pal.Cream, Pal.CardCreamLine, 16f, 3f, "Panel");
             fill.raycastTarget = true;
             p.Panel = LobbyKit.Outer(fill);
             p.Body = fill.rectTransform;
             p.W = w;
+            p.Panel.AtCenter(0f, -8f, w, 0f);
             p.Resize(h);
             if (title != null) p.SetRibbon(title, ribbon ?? Pal.Orange, ribbonDark ?? Pal.OrangeDark);
             Opened.Add(p);
             p.Rebuild();
-            UIK.Pop(p.Panel, 0.85f, 0.2f);
+            UIK.SlideIn(p.Panel, Vector2.down * 14f, 0.2f);
             return p;
         }
 
         public void Resize(float h)
         {
-            float maxH = GameRoot.I != null ? GameRoot.I.CanvasHeight - 70f : 570f;
-            H = Mathf.Min(h, Mathf.Max(200f, maxH));
-            Panel.AtCenter(0f, -8f, W, H);
+            _requestedHeight = h;
+            FitHeight(GameRoot.I != null ? GameRoot.I.CanvasHeight : 640f);
+        }
+
+        internal void FitHeight(float viewportHeight)
+        {
+            H = Mathf.Min(_requestedHeight, Mathf.Max(200f, viewportHeight - _heightMargin));
+            Panel.sizeDelta = new Vector2(W, H);
         }
 
         public void SetRibbon(string title, Color face, Color dark)
@@ -640,8 +687,19 @@ namespace WoollyDefense.UI
             if (_closed) return;
             _closed = true;
             Opened.Remove(this);
-            if (Root != null) LobbyKit.Kill(Root);
+            if (Root != null)
+            {
+                var group = UIK.Group(Root);
+                group.interactable = false;
+                UIK.Run(CloseVisual(group));
+            }
             OnClosed?.Invoke();
+        }
+
+        static System.Collections.IEnumerator CloseVisual(CanvasGroup group)
+        {
+            yield return UIK.Fade(group, 0f, 0.12f);
+            if (group != null) LobbyKit.Kill(group);
         }
 
         public bool IsOpen => !_closed && Root != null;
@@ -659,6 +717,32 @@ namespace WoollyDefense.UI
         {
             foreach (var p in Opened.ToArray()) p.Close();
             Opened.Clear();
+        }
+
+        /// <summary>맨 위에 열린 팝업 (없으면 null).</summary>
+        public static LobbyPopup Top
+        {
+            get
+            {
+                for (int i = Opened.Count - 1; i >= 0; i--)
+                    if (Opened[i].IsOpen) return Opened[i];
+                return null;
+            }
+        }
+
+        /// <summary>뒤로 가기 (Android back · ESC) — OnBack 이 있으면 그것, 없으면 Dismissable 일 때만 닫는다.</summary>
+        public void Back()
+        {
+            if (!IsOpen) return;
+            if (OnBack != null) OnBack();
+            else if (Dismissable) Close();
+        }
+
+        /// <summary>1초마다 (로비 Tick) — 열린 팝업의 OnTick.</summary>
+        public static void TickAll()
+        {
+            foreach (var p in Opened.ToArray())
+                if (p.IsOpen) p.OnTick?.Invoke();
         }
     }
 }

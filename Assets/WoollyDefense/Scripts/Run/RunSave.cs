@@ -57,19 +57,40 @@ namespace WoollyDefense.Run
         }
     }
 
+    /// <summary>런 저장 시점 — 그 시점으로 이어 간다.</summary>
+    public enum RunSaveMode
+    {
+        /// <summary>하루가 끝나 '다음날'을 기다리는 중.</summary>
+        Ready = 0,
+        /// <summary>그날 판정 · 이벤트 · 선택지를 마치고 웨이브 시작 직전 (이어 하면 그 웨이브를 처음부터).</summary>
+        BattleStart = 1,
+        /// <summary>패배해서 부활 / 포기를 고르는 중 (이어 하면 바로 그 창).</summary>
+        Revive = 2,
+    }
+
     /// <summary>
-    /// 진행 중인 런 저장 (모바일에서 앱이 꺼져도 이어서 하기). 하루가 끝나 '다음날'을 기다리는 시점마다 저장하고,
-    /// 런이 끝나면 지운다. 전투 · 선택지 도중에 꺼지면 마지막으로 끝난 날 다음부터 이어 간다
-    /// (날마다 시드가 고정이라 같은 날을 다시 해도 판정 · 이벤트는 같다).
+    /// 진행 중인 런 저장 (모바일에서 앱이 꺼져도 이어서 하기). 하루가 끝나 '다음날'을 기다릴 때, 웨이브 시작 직전,
+    /// 패배해 부활을 고를 때 저장하고, 런이 끝나면 지운다. 판정 · 선택지 도중에 꺼지면 마지막 저장 시점부터 이어 가는데,
+    /// 날마다 시드가 고정이고 만남 이벤트 결과는 바로 적어 두므로 같은 날을 다시 해도 판정 · 이벤트 · 장면 결과가 같다.
     /// </summary>
     [Serializable]
     public class RunSave
     {
         public const int CurrentVersion = 1;
         public int Version = CurrentVersion;
-        public string StageKey;
+        public string StageKey, RunId, WaveSummary;
+        public Battle.BattleOutcome Outcome;
+        public bool IsFinished;
+        public RunResult Finished;
+        public float RetryBossHealth;
+        public bool WaveStartKnown;
+        public int WaveKills, WaveExp, BossPercent = -1;
+        public List<SavedMinion> WaveBuffs = new List<SavedMinion>();
         public int Seed, Day;
         public bool Started;
+        /// <summary>RunSaveMode (예전 저장은 0 = Ready).</summary>
+        public int Mode;
+        public List<SceneLockEntry> SceneLocks = new List<SceneLockEntry>();
         public float HeroHp, BarricadeHp;
         public int Coin, NoFailDays, FailStreak, FreeRerolls, Kills, KillExp, CoinEarned;
         public bool ReviveUsed;
@@ -85,21 +106,30 @@ namespace WoollyDefense.Run
         public string SavedAt;
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, "woolly_run.json");
-        public static bool Exists => Outgame.SaveEnabled && File.Exists(FilePath);
+        public static bool Exists => Outgame.SaveEnabled && (File.Exists(FilePath) || File.Exists(SafeFile.BackupPath(FilePath)) || !string.IsNullOrEmpty(Outgame.P?.EntryCheckpoint?.RunId));
 
         public StageRow Stage => DB.Stages.TryGetValue(StageKey ?? "", out var s) ? s : null;
+        public RunSaveMode SaveMode => (RunSaveMode)Mathf.Clamp(Mode, 0, 2);
+
+        /// <summary>
+        /// 지금까지 다 버틴 날 수 — '다음날'을 기다리던 저장이면 그날까지, 웨이브 직전 · 부활 대기 저장이면 전날까지.
+        /// (로비의 '이어하기 / 포기하기' 문구와 포기 정산이 같은 값을 쓴다.)
+        /// </summary>
+        public int ClearedDays => SaveMode == RunSaveMode.Ready ? (Started ? Day : 0) : Mathf.Max(0, Day - 1);
 
         // ------------------------------------------------------------------ 저장 · 읽기
 
-        public static RunSave Capture(RunController rc)
+        public static RunSave Capture(RunController rc, RunSaveMode mode = RunSaveMode.Ready)
         {
             var s = rc.S;
             var sv = new RunSave
             {
-                StageKey = s.Stage.Key, Seed = s.Seed, Day = s.Day, Started = rc.Started,
+                RunId = s.RunId, WaveSummary = s.WaveSummary, Outcome = rc.LastOutcome, IsFinished = rc.Result != null, Finished = rc.Result, RetryBossHealth = s.RetryBossHealth,
+                StageKey = s.Stage.Key, Seed = s.Seed, Day = s.Day, Started = rc.Started, Mode = (int)mode,
                 HeroHp = s.HeroHp, BarricadeHp = s.BarricadeHp, Coin = s.Coin,
-                NoFailDays = s.NoFailDays, FailStreak = s.FailStreak, FreeRerolls = s.FreeRerolls, Kills = s.Kills, CoinEarned = s.CoinEarned,
+                NoFailDays = s.NoFailDays, FailStreak = s.FailStreak, FreeRerolls = s.FreeRerolls, Kills = s.Kills, KillExp = s.KillExp, CoinEarned = s.CoinEarned,
                 ReviveUsed = s.ReviveUsed,
+                SceneLocks = s.SceneLocks.Select(l => new SceneLockEntry { Day = l.Day, SceneKey = l.SceneKey, Option = l.Option, Box = l.Box, OutcomeKey = l.OutcomeKey }).ToList(),
                 ExtraHp = s.Extras.Select(e => e.Hp).ToList(), ExtraMax = s.Extras.Select(e => e.Max).ToList(),
                 RunSkills = s.RunSkills.ToList(), AcquiredChoices = s.AcquiredChoices.ToList(),
                 ChoicePicks = s.ChoicePicks.Select(kv => new SavedCount { Key = kv.Key, Value = kv.Value }).ToList(),
@@ -124,42 +154,65 @@ namespace WoollyDefense.Run
                     Buffs = m.PendingBuffs.Select(b => new SavedBuff { Key = b.BuffKey, Time = b.Time }).ToList(),
                 });
             }
+            rc.CaptureWaveStart(sv);
             return sv;
         }
 
         /// <summary>지금 런을 저장한다 (Outgame.SaveEnabled 가 꺼져 있으면 아무것도 안 함).</summary>
-        public static void Write(RunController rc)
+        public static bool Write(RunController rc, RunSaveMode mode = RunSaveMode.Ready)
         {
-            if (!Outgame.SaveEnabled) return;
-            try { File.WriteAllText(FilePath, JsonUtility.ToJson(Capture(rc))); }
-            catch (Exception e) { Debug.LogWarning("[런 저장] 실패: " + e.Message); }
+            if (!Outgame.SaveEnabled) return true;
+            try { SafeFile.WriteAtomic(FilePath, JsonUtility.ToJson(Capture(rc, mode))); return true; }
+            catch (Exception e) { Debug.LogWarning("[런 저장] 실패: " + e.Message); return false; }
+        }
+
+        /// <summary>
+        /// 만남 이벤트 결과를 정한 즉시 — 지금 있는 런 저장에 그 결과만 덧붙인다 (나머지 상태는 마지막 저장 시점 그대로).
+        /// 앱을 껐다 이어 해 같은 날 같은 장면이 열리면 이 결과를 그대로 다시 보여 준다.
+        /// </summary>
+        public static void AddSceneLock(SceneLockEntry entry)
+        {
+            if (!Outgame.SaveEnabled || entry == null) return;
+            var sv = Load() ?? Outgame.P?.EntryCheckpoint;
+            if (sv == null) return;
+            sv.SceneLocks.RemoveAll(l => l.Day == entry.Day && l.SceneKey == entry.SceneKey);
+            sv.SceneLocks.Add(entry);
+            try { SafeFile.WriteAtomic(FilePath, JsonUtility.ToJson(sv)); }
+            catch (Exception e) { Debug.LogWarning("[런 저장] 장면 결과 저장 실패: " + e.Message); }
+        }
+
+        static RunSave Read(out string error)
+        {
+            var sv = SafeFile.Read(FilePath, t => JsonUtility.FromJson<RunSave>(t), out bool fromBackup, out error);
+            if (sv != null && fromBackup) Debug.LogWarning("[런 저장] 원본을 읽지 못해 바로 전 저장(.bak)으로 이어 갑니다: " + error);
+            return sv;
         }
 
         public static RunSave Load()
         {
             if (!Exists) return null;
-            try
+            var sv = Read(out var error);
+            var entry = Outgame.P?.EntryCheckpoint;
+            if (!string.IsNullOrEmpty(entry?.RunId) && (sv == null || sv.RunId != entry.RunId)) sv = entry;
+            if (sv != null && !string.IsNullOrEmpty(sv.RunId) && sv.RunId == Outgame.P?.LastSettledRun)
             {
-                var sv = JsonUtility.FromJson<RunSave>(File.ReadAllText(FilePath));
-                if (sv == null || sv.Version != CurrentVersion || sv.Stage == null || sv.Loadout == null || !DB.Units.ContainsKey(sv.Loadout.HeroKey ?? ""))
-                {
-                    Delete();
-                    return null;
-                }
-                return sv;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[런 저장] 읽기 실패, 지웁니다: " + e.Message);
                 Delete();
                 return null;
             }
+            if (sv == null || sv.Version != CurrentVersion || sv.Stage == null || sv.Loadout == null || !DB.Units.ContainsKey(sv.Loadout.HeroKey ?? ""))
+            {
+                if (error != null) Debug.LogWarning("[런 저장] 읽기 실패, 지웁니다: " + error);
+                Delete();
+                return null;
+            }
+            if (sv.SceneLocks == null) sv.SceneLocks = new List<SceneLockEntry>();
+            return sv;
         }
 
         public static void Delete()
         {
             if (!Outgame.SaveEnabled) return;
-            try { if (File.Exists(FilePath)) File.Delete(FilePath); } catch { /* 무시 */ }
+            SafeFile.DeleteWithBackup(FilePath);
         }
 
         // ------------------------------------------------------------------ 되살리기
@@ -167,7 +220,9 @@ namespace WoollyDefense.Run
         /// <summary>저장한 값으로 RunState 를 다시 만든다 (로드아웃도 저장 당시 그대로).</summary>
         public RunState CreateState()
         {
-            var s = new RunState(Stage, Loadout.ToLoadout(), Seed) { Day = Day };
+            var s = new RunState(Stage, Loadout.ToLoadout(), Seed) { Day = Day,
+                RunId = string.IsNullOrEmpty(RunId) ? StageKey + "-" + Seed.ToString() : RunId,
+                WaveSummary = WaveSummary, RetryBossHealth = RetryBossHealth > 0f ? RetryBossHealth : 1f };
             // 테이블이 바뀌어 없어진 기술 · 선택지는 버린다 (선택지 트리 v0.5 에서 키가 바뀐 예전 런 저장 대비)
             s.RunSkills.AddRange(RunSkills.Where(DB.Skills.ContainsKey));
             s.AcquiredChoices.AddRange(AcquiredChoices.Where(DB.Choices.ContainsKey));
@@ -197,6 +252,13 @@ namespace WoollyDefense.Run
             s.KillExp = KillExp;
             s.CoinEarned = CoinEarned;
             s.ReviveUsed = ReviveUsed;
+            if (SceneLocks != null)
+            {
+                // 오늘 이후 다시 열릴 수 있는 장면만 (지난 날 기록은 버린다)
+                var keep = SceneLocks.Where(l => l != null && l.Day >= Day && DB.EventScenes.ContainsKey(l.SceneKey ?? "")).ToList();
+                s.SceneLocks.AddRange(keep);
+                s.ReplaySceneLocks.AddRange(keep);
+            }
             return s;
         }
 

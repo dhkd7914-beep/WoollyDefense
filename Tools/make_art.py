@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Generate UI icons, deployment markers and combat effects. Unit and map paintings are authored PNGs."""
+"""Generate common UI icons and deployment markers. Combat sprites are authored PNGs."""
 import os, math, shutil
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -449,4 +449,3 @@ if __name__ == '__main__':
     fonts()
     slot_plate()
     icons()
-    fx_all()

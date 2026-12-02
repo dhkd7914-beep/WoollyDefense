@@ -20,7 +20,106 @@ namespace WoollyDefense.View
     /// </summary>
     public class QaBot : MonoBehaviour
     {
+#if WOOLLY_STORE
+        // 스토어 빌드에서는 켤 수 없다 (광고 없이 보상 · 프로필 초기화 · 재화 · 스테이지 치트가 들어 있음)
+        public static bool Requested => false;
+#else
         public static bool Requested => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-qa") >= 0;
+#endif
+
+        // ------------------------------------------------------------------ 개발자 저장 보호
+        // PC QA 빌드는 에디터와 같은 저장 폴더(LocalLow/WKH/Woolly Defense)를 쓰는데, QA 는 프로필을 초기화하고 치트로 재화 · 스테이지를 바꾼다.
+        // 이어 하기(ResumeCheck) · 저장 → 다시 읽기(SaveReload) 확인은 실제 저장 파일이 있어야 의미가 있어서 저장을 끄지 않고,
+        // 실행 전에 저장 파일을 옆 폴더(qa_save_backup)로 복사해 두었다가 끝날 때(정상 종료 · 창 닫기) 되돌린 뒤 저장을 끈다.
+        // 강제 종료로 되돌리지 못하면 백업 폴더가 남고, 다음 QA 실행은 그 백업(= QA 전 원본)을 덮어쓰지 않고 끝날 때 그것으로 되돌린다.
+        static readonly string[] SaveFiles = { "woolly_profile.json", "woolly_run.json" };
+        static string SaveBackupDir => Path.Combine(Application.persistentDataPath, "qa_save_backup");
+        static bool _savesBackedUp;
+        static string _backupNote;
+#if UNITY_EDITOR
+        static bool _saveWas = true;
+#endif
+
+        /// <summary>저장 파일과 안전 저장의 .bak · .tmp.</summary>
+        static IEnumerable<string> SaveFamily()
+        {
+            foreach (var name in SaveFiles)
+            {
+                var p = Path.Combine(Application.persistentDataPath, name);
+                yield return p;
+                yield return p + ".bak";
+                yield return p + ".tmp";
+            }
+        }
+
+        /// <summary>GameRoot 가 프로필을 읽고 쓰기 전(씬 로드 전)에 저장 파일을 백업한다.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void BackupSaves()
+        {
+            _savesBackedUp = false;
+            _backupNote = null;
+            if (!Requested) return;
+#if UNITY_EDITOR
+            _saveWas = Outgame.SaveEnabled;
+#endif
+            var dir = SaveBackupDir;
+            try
+            {
+                if (Directory.Exists(dir))
+                {
+                    _savesBackedUp = true;
+                    _backupNote = "지난 QA 실행이 되돌리지 못한 저장 백업이 남아 있어 덮어쓰지 않음 — 이번 실행이 끝날 때 이것으로 되돌림: " + dir;
+                }
+                else
+                {
+                    Directory.CreateDirectory(dir);
+                    int n = 0;
+                    foreach (var f in SaveFamily())
+                        if (File.Exists(f)) { File.Copy(f, Path.Combine(dir, Path.GetFileName(f)), true); n++; }
+                    File.WriteAllText(Path.Combine(dir, "README.txt"),
+                        "QA 봇 실행 전 저장 파일 백업. QA 가 끝나면 자동으로 되돌리고 이 폴더를 지운다.\n" +
+                        "이 폴더가 남아 있으면 QA 가 중간에 꺼진 것 — 다음 QA 실행이 끝날 때 되돌리거나, 안의 json 을 한 단계 위 폴더로 직접 옮기면 된다.\n",
+                        new UTF8Encoding(true));
+                    _savesBackedUp = true;
+                    _backupNote = $"저장 파일 {n}개 백업 → {dir}";
+                }
+            }
+            catch (System.Exception e)
+            {
+                // 백업을 못 하면 개발자 저장을 지키려고 저장을 끈다 (이어 하기 · 저장 다시 읽기 확인은 이슈로 남는다)
+                Outgame.SaveEnabled = false;
+                _backupNote = "저장 백업 실패 — 이번 QA 는 저장을 끄고 진행: " + e.Message;
+            }
+            Debug.Log("[QA] " + _backupNote);
+        }
+
+        /// <summary>QA 전 저장 파일로 되돌리고, 이 실행에서는 더 저장하지 않는다 (종료 · 일시 정지 때 저장이 되돌린 파일을 덮지 않게). 여러 번 불러도 한 번만.</summary>
+        void RestoreSaves()
+        {
+            if (!_savesBackedUp) return;
+            _savesBackedUp = false;
+            Outgame.SaveEnabled = false;
+            var dir = SaveBackupDir;
+            try
+            {
+                foreach (var f in SaveFamily())
+                {
+                    var src = Path.Combine(dir, Path.GetFileName(f));
+                    if (File.Exists(src)) File.Copy(src, f, true);
+                    else if (File.Exists(f)) File.Delete(f);   // QA 전에는 없던 파일 (QA 가 만든 런 저장 등)
+                }
+                Directory.Delete(dir, true);
+                Log("QA 전 저장 파일로 되돌림");
+            }
+            catch (System.Exception e) { Issue($"저장 되돌리기 실패 — {dir} 안의 json 을 한 단계 위 폴더로 직접 옮기세요: {e.Message}"); }
+        }
+
+        void OnApplicationQuit() => RestoreSaves();
+
+#if UNITY_EDITOR
+        // 에디터는 Domain Reload 를 끄고 쓰므로, 끈 저장을 플레이가 끝날 때 원래대로
+        void OnDestroy() => Outgame.SaveEnabled = _saveWas;
+#endif
 
         string _dir;
         int _n = 1;
@@ -147,10 +246,24 @@ namespace WoollyDefense.View
             return click;
         }
 
+        /// <summary>로비 팝업이 baseline 개보다 많아질 때까지 (결과 · 보상 팝업이 한 박자 늦게 뜬다) 최대 maxWait 초 기다린다.</summary>
+        IEnumerator WaitPopupAbove(int baseline, float maxWait = 1.5f)
+        {
+            float until = Time.unscaledTime + maxWait;
+            yield return null;
+            while (LobbyPopup.Opened.Count <= baseline && Time.unscaledTime < until) yield return null;
+            yield return Wait(0.2f);
+        }
+
         /// <summary>버튼(또는 글자)을 찾아 스크롤로 보이게 한 뒤 그 좌표를 탭.</summary>
         IEnumerator Tap(string text, bool contains = false, int nth = 0, bool required = true, bool bottomFirst = false, float after = 0.45f)
         {
             var rt = FindTarget(text, contains, nth, bottomFirst, out var b);
+            if (rt != null && !_clearingGuides && GuideCovers(rt))
+            {
+                yield return ClearGuidesBefore(text);
+                rt = FindTarget(text, contains, nth, bottomFirst, out b);   // 탭을 옮겼다 돌아오면 다시 그려졌을 수 있다
+            }
             if (rt == null)
             {
                 if (required) Issue($"버튼 못 찾음: '{text}'");
@@ -158,6 +271,9 @@ namespace WoollyDefense.View
                 yield break;
             }
             yield return ScrollIntoView(rt);
+            float waitUntil = Time.unscaledTime + 1.5f;
+            while (b != null && b.interactable && !b.IsInteractable() && Time.unscaledTime < waitUntil) yield return null;
+            if (rt == null) yield break;
             if (b != null && !b.interactable) Log($"비활성 버튼 탭: '{text}'");
             Log($"tap '{text}'");
             var hit = TapAt(CenterOf(rt), b != null ? b.gameObject : null, text);
@@ -176,10 +292,14 @@ namespace WoollyDefense.View
         /// 안내가 여러 개면 로비가 하나씩 띄우므로 더 안 뜰 때까지. shotTag 가 있으면 팝업마다 캡처.</summary>
         IEnumerator DismissGuides(string shotTag = null)
         {
+            int shown = 0;
             for (int i = 0; i < 12; i++)
             {
-                yield return Wait(0.7f);   // 로비 Tick 이 다음 안내를 띄울 시간
-                var open = LobbyPopup.Opened.FirstOrDefault(p => p.IsOpen);
+                // 로비 Tick 은 1초마다 다음 안내를 띄운다 — 1.3초 동안 아무것도 안 뜨면 끝
+                // (예전 0.7초는 짧아서, 끝났다고 본 직후 다음 안내가 떠 다음 탭 · 미션 버튼을 가렸다)
+                LobbyPopup open = null;
+                float until = Time.realtimeSinceStartup + 1.3f;
+                while (Time.realtimeSinceStartup < until && (open = LobbyPopup.Opened.LastOrDefault(p => p.IsOpen)) == null) yield return null;
                 if (open == null)
                 {
                     // '특성 보기' · '장비 보기' 는 다른 탭으로 옮겨 가고 남은 안내는 모험 탭에서 뜬다 — 모험 탭으로 돌아와 한 번 더 본다
@@ -191,15 +311,86 @@ namespace WoollyDefense.View
                     }
                     yield break;
                 }
-                if (shotTag != null) { Shot($"{shotTag}_{i + 1}"); yield return Settle(); }
-                var buttons = open.Body.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled).ToList();
-                string LabelOf(Button b) => Plain(b.GetComponentInChildren<Text>()?.text);
-                var pick = buttons.FirstOrDefault(b => LabelOf(b) == "확인") ?? buttons.LastOrDefault();
-                if (pick == null) { Issue("안내 팝업에 누를 버튼이 없음"); open.Close(); continue; }
-                Log($"안내 팝업 '{LabelOf(pick)}'");
-                TapAt(CenterOf((RectTransform)pick.transform), pick.gameObject, LabelOf(pick));
+                yield return Wait(0.3f);   // 팝업이 들어오는 연출
+                if (!open.IsOpen) continue;
+                string tag = shotTag != null ? $"{shotTag}_{++shown}" : null;
+                if (tag != null) { Shot(tag); yield return Settle(); }
+                yield return PressGuideButton(open, tag);
             }
             Issue("로비 안내 팝업이 12번 넘게 이어서 뜸");
+        }
+
+        static string LabelOf(Button b) => Plain(b.GetComponentInChildren<Text>()?.text);
+
+        static readonly string[] GuideTitles = { "새 콘텐츠 해금", "지휘관 레벨 업!" };
+        static readonly string[] TabLabels = { "상점", "영웅", "모험", "램", "특성" };   // LobbyScreen.Tab 순서
+        bool _clearingGuides;
+
+        /// <summary>지금 떠 있는 로비 안내 팝업 (새 콘텐츠 해금 · 지휘관 레벨업) 중 맨 위. 리본 제목으로 알아본다.</summary>
+        static LobbyPopup OpenGuide() => LobbyPopup.Opened.LastOrDefault(p => p.IsOpen && p.Panel != null &&
+            p.Panel.GetComponentsInChildren<Text>().Any(t => GuideTitles.Contains(Plain(t.text))));
+
+        /// <summary>로비에서 t 를 누르려는데 안내 팝업이 그 위를 덮고 있는지 (안내 팝업 안의 버튼 · 안내 위에 뜬 팝업은 아님).</summary>
+        static bool GuideCovers(Transform t)
+        {
+            if (t == null || !(GameRoot.I.Current is LobbyScreen)) return false;
+            var guide = OpenGuide();
+            if (guide == null || t.IsChildOf(guide.Root)) return false;
+            var layer = GameRoot.I.PopupLayer;
+            for (var p = t; p != null; p = p.parent)
+                if (p.parent == layer) return p.GetSiblingIndex() < guide.Root.GetSiblingIndex();
+            return true;   // 팝업 밖 (로비 화면 · 탭 바)
+        }
+
+        /// <summary>안내 팝업의 안내 버튼을 누른다. 새 콘텐츠 해금은 '상자 열기' → 0.5초 동안 잠겼다가 같은 버튼이
+        /// 안내 버튼('확인' · '특성 보기' · '장비 보기')으로 바뀌는 2단계. shot 이 있으면 상자를 연 모습도 찍는다.</summary>
+        IEnumerator PressGuideButton(LobbyPopup open, string shot)
+        {
+            for (int step = 0; step < 3 && open.IsOpen; step++)
+            {
+                var buttons = open.Body.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled).ToList();
+                var pick = buttons.FirstOrDefault(b => LabelOf(b) == "확인") ?? buttons.LastOrDefault();
+                if (pick == null) { Issue("안내 팝업에 누를 버튼이 없음"); open.Close(); yield break; }
+                float until = Time.realtimeSinceStartup + 2f;
+                while (pick != null && open.IsOpen && !pick.IsInteractable() && Time.realtimeSinceStartup < until) yield return null;
+                if (!open.IsOpen) yield break;
+                if (pick == null) continue;   // 다시 그려짐 — 버튼을 다시 찾는다
+                string label = LabelOf(pick);
+                if (!pick.IsInteractable()) { Issue($"안내 팝업 버튼 '{label}' 이 2초 넘게 잠겨 있음"); yield break; }
+                Log($"안내 팝업 '{label}'");
+                TapAt(CenterOf((RectTransform)pick.transform), pick.gameObject, label);
+                yield return Wait(0.25f);
+                if (label != "상자 열기") yield break;
+                if (shot != null)
+                {
+                    yield return Wait(0.4f);   // 상자가 열리고 기능 아이콘이 나오는 연출
+                    Shot(shot + "_open");
+                    yield return Settle();
+                }
+            }
+            if (open.IsOpen) Issue("안내 팝업이 안내 버튼을 눌러도 닫히지 않음");
+        }
+
+        /// <summary>로비 버튼을 누르기 전에 — 로비가 1초마다 띄우는 안내 팝업이 그 버튼을 덮고 있으면 사람처럼 안내 버튼으로 넘기고,
+        /// 안내 버튼이 다른 탭으로 옮겼으면 원래 탭으로 돌아온다 (안내 팝업 자체는 DismissGuides 의 Shot 으로 확인).</summary>
+        IEnumerator ClearGuidesBefore(string label)
+        {
+            _clearingGuides = true;
+            var lobby = LobbyScreen.Current;
+            var tab = lobby != null ? lobby.CurrentTab : LobbyScreen.Tab.Adventure;
+            LobbyPopup guide;
+            for (int i = 0; i < 6 && (guide = OpenGuide()) != null; i++)
+            {
+                Log($"'{label}' 을 덮은 안내 팝업을 먼저 넘김");
+                yield return Wait(0.3f);   // 팝업이 들어오는 연출
+                yield return PressGuideButton(guide, null);
+                yield return Wait(0.2f);
+            }
+            if (OpenGuide() != null) Issue($"'{label}' 을 덮은 안내 팝업이 닫히지 않음");
+            lobby = LobbyScreen.Current;
+            if (lobby != null && GameRoot.I.Current == lobby && lobby.CurrentTab != tab)
+                yield return Tap(TabLabels[(int)tab], bottomFirst: true);
+            _clearingGuides = false;
         }
 
         /// <summary>
@@ -256,11 +447,172 @@ namespace WoollyDefense.View
             return part.Substring(0, Mathf.Min(8, part.Length));
         }
 
-        /// <summary>인게임 '다음날' — 처음에는 '눌러서 다음날로' (InGameScreen 코치 문구).</summary>
-        IEnumerator TapNextDay() => Tap("다음날", contains: true, bottomFirst: true);
+        // ------------------------------------------------------------------ 인게임 연출 기다리기
+        // 웨이브 뒤 결과 기록 카드를 읽는 동안 아래 버튼이 잠기고, 선택지 카드는 한 장씩 날아와 뒤집히며, 마지막 보스 뒤에는
+        // 상자 연출 다음에 결과 창이 뜬다. 사람처럼 '누를 수 있게 될 때까지' 기다리되, 오래 걸리면 이슈로 남긴다 (실제 시간).
+        const float NextDayWait = 10f, ChoiceWait = 10f, ResultWait = 12f;
+        /// <summary>마지막 WaitNextDay 결과 — 켜진 '다음날' 버튼을 기다렸는지 (아니면 '눌렀는데 진행되지 않음' 판정을 하지 않는다),
+        /// 기다리는 사이 다른 단계로 바뀌었는지 (그러면 누르지 않는다).</summary>
+        bool _nextDayReady, _nextDayChanged;
+
+        static RectTransform FindNamed(string goName) =>
+            FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).FirstOrDefault(r => r.name == goName && r.gameObject.activeInHierarchy);
+
+        /// <summary>인게임 아래 큰 버튼 (다음날 · 전투 시작 · 상자 열기 · 선택하기 · 편성 정리).</summary>
+        static Button DayActionButton() => FindNamed("DayAction")?.GetComponent<Button>();
+
+        /// <summary>팝업 층(GameRoot.PopupLayer) 바로 아래의 켜진 팝업 (InGamePopups.Popup 이름: Choice · Result · Defeat …).</summary>
+        static Transform ActivePopup(string name)
+        {
+            var layer = GameRoot.I != null ? GameRoot.I.PopupLayer : null;
+            if (layer == null) return null;
+            for (int i = layer.childCount - 1; i >= 0; i--)
+            {
+                var c = layer.GetChild(i);
+                if (c.name == name && c.gameObject.activeInHierarchy) return c;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 인게임 '다음날' — 처음에는 '눌러서 다음날로' (InGameScreen 코치 문구).
+        /// 웨이브가 끝나면 결과 기록 카드를 읽는 동안(_resultReadTime · JournalBusy) 버튼이 잠겨 있으므로 켜질 때까지 기다렸다 누른다
+        /// (10초 넘으면 이슈). 기다리는 사이 다른 단계(선택지 · 상자 · 결과)로 바뀌면 누르지 않고 돌아간다.
+        /// </summary>
+        IEnumerator TapNextDay()
+        {
+            yield return WaitNextDay();
+            if (_nextDayChanged) yield break;
+            yield return Tap("다음날", contains: true, bottomFirst: true);
+        }
+
+        /// <summary>'다음날' 버튼이 켜질 때까지 (TapNextDay 참고). 결과는 _nextDayReady · _nextDayChanged.</summary>
+        IEnumerator WaitNextDay()
+        {
+            _nextDayReady = false;
+            _nextDayChanged = false;
+            var g = GameRoot.I.Current as InGameScreen;
+            float t0 = Time.realtimeSinceStartup;
+            yield return null;   // 못 누르고 바로 돌아가도 부르는 쪽 반복문이 한 프레임 안에서 계속 돌지 않게
+            while (true)
+            {
+                if (g != null && (g.RC.Result != null || g.HasPresentationAction || !g.RC.CanNextDay))
+                {
+                    _nextDayChanged = true;
+                    Log("다음날을 기다리는 사이 다른 단계로 바뀜");
+                    yield break;
+                }
+                var b = DayActionButton();
+                if (b != null && b.IsInteractable()) { _nextDayReady = true; break; }
+                if (Time.realtimeSinceStartup - t0 > NextDayWait)
+                {
+                    Issue($"'다음날' 버튼이 {NextDayWait:0}초 안에 켜지지 않음 (day {(g != null ? g.RC.S.Day : -1)})");
+                    break;
+                }
+                yield return null;
+            }
+            float waited = Time.realtimeSinceStartup - t0;
+            if (waited > 0.1f) Log($"다음날 버튼이 켜지기까지 {waited:0.0}초");
+        }
+
+        /// <summary>아래 큰 버튼으로 연출 단계 넘기기 (상자 열기 · 선택하기 · 편성 정리 · 전투 시작) — 기록을 읽는 동안 잠겨 있으면 켜질 때까지 (10초 넘으면 이슈).</summary>
+        IEnumerator TapDayAction(InGameScreen g)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            Button b;
+            while (g.HasPresentationAction && ((b = DayActionButton()) == null || !b.IsInteractable()))
+            {
+                if (Time.realtimeSinceStartup - t0 > NextDayWait)
+                {
+                    Issue($"아래 버튼('{(b != null ? LabelOf(b) : "없음")}')이 {NextDayWait:0}초 안에 켜지지 않음 (day {g.RC.S.Day})");
+                    break;
+                }
+                yield return null;
+            }
+            if (!g.HasPresentationAction) { yield return null; yield break; }
+            yield return TapNamed("DayAction");
+        }
+
+        /// <summary>
+        /// 선택지 창 — 기록을 읽는 동안에는 창이 늦게 뜨고, 뜬 뒤에도 카드가 한 장씩 날아와 뒤집히는 동안('한 번에 보기' RevealHand 가 있음)은
+        /// 카드 글자 · '선택 확정' · '리롤'이 아직 없거나 잠겨 있다. 카드를 누를 수 있을 때까지 기다린다 (10초 넘으면 이슈).
+        /// </summary>
+        IEnumerator WaitChoiceReady(RunController rc)
+        {
+            var cp = rc.Choice;
+            float t0 = Time.realtimeSinceStartup;
+            yield return null;
+            while (cp != null && rc.Choice == cp && !ChoiceReady())
+            {
+                if (Time.realtimeSinceStartup - t0 > ChoiceWait)
+                {
+                    Issue($"선택지 카드가 {ChoiceWait:0}초 안에 펼쳐지지 않음 ({cp.Group.Key}, day {rc.S.Day})");
+                    yield break;
+                }
+                yield return null;
+            }
+        }
+
+        /// <summary>선택지 창이 떠 있고, 펼치기 연출이 끝나('한 번에 보기'가 사라지고) 카드를 누를 수 있는지.</summary>
+        static bool ChoiceReady()
+        {
+            var popup = ActivePopup("Choice");
+            if (popup == null) return false;
+            var reveal = popup.Find("RevealHand");
+            if (reveal != null && reveal.gameObject.activeSelf) return false;
+            for (int i = 0; i < popup.childCount; i++)
+            {
+                var c = popup.GetChild(i);
+                if (c.name != "Card" || !c.gameObject.activeInHierarchy) continue;
+                var b = c.GetComponent<Button>();
+                return b != null && b.IsInteractable();
+            }
+            return false;
+        }
+
+        /// <summary>선택지 카드 한 장을 눌러 고르고 '선택 확정' — 카드가 다 펼쳐질 때까지 먼저 기다린다.</summary>
+        IEnumerator PickCardByTap(RunController rc, int index)
+        {
+            yield return WaitChoiceReady(rc);
+            if (rc.Choice == null) yield break;
+            var c = rc.Choice.Cards[Mathf.Clamp(index, 0, rc.Choice.Cards.Count - 1)];
+            yield return Tap(DB.Text(c.NameKey, c.Key), after: 0.3f);
+            if (rc.Choice != null) yield return Tap("선택 확정");
+        }
+
+        /// <summary>
+        /// 런 결과 창 — 마지막 보스를 잡으면 전장에 상자가 떨어져 열리는 연출 뒤에 뜨고, 버튼은 보상 줄을 읽을 시간이 지나야 켜진다.
+        /// '확인'('보상 2배'도 같은 때 켜짐)을 누를 수 있을 때까지 기다린다 (12초 넘으면 이슈).
+        /// </summary>
+        IEnumerator WaitResultReady(string tag)
+        {
+            float t0 = Time.realtimeSinceStartup;
+            yield return null;
+            while (!ResultReady())
+            {
+                if (Time.realtimeSinceStartup - t0 > ResultWait)
+                {
+                    Issue($"{tag}: 결과 창 '확인' 버튼이 {ResultWait:0}초 안에 켜지지 않음");
+                    yield break;
+                }
+                yield return null;
+            }
+            Log($"{tag}: 결과 창 준비까지 {Time.realtimeSinceStartup - t0:0.0}초");
+        }
+
+        static bool ResultReady()
+        {
+            var popup = ActivePopup("Result");
+            if (popup == null) return false;
+            foreach (var b in popup.GetComponentsInChildren<Button>())
+                if (LabelOf(b) == "확인") return b.IsInteractable();
+            return false;
+        }
+
         IEnumerator TapNamed(string goName, float after = 0.45f)
         {
-            var go = FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).FirstOrDefault(r => r.name == goName && r.gameObject.activeInHierarchy);
+            var go = FindNamed(goName);
+            if (go != null && !_clearingGuides && GuideCovers(go)) { yield return ClearGuidesBefore("#" + goName); go = FindNamed(goName); }
             if (go == null) { Issue("오브젝트 못 찾음: " + goName); yield break; }
             Log("tap #" + goName);
             TapAt(CenterOf(go), go.gameObject, goName);
@@ -270,7 +622,8 @@ namespace WoollyDefense.View
         /// <summary>이름으로 찾아 스크롤로 화면에 꺼낸 뒤 누른다 (상점 아래쪽 상품 등).</summary>
         IEnumerator TapNamedScroll(string goName, float after = 0.45f)
         {
-            var go = FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).FirstOrDefault(r => r.name == goName && r.gameObject.activeInHierarchy);
+            var go = FindNamed(goName);
+            if (go != null && !_clearingGuides && GuideCovers(go)) { yield return ClearGuidesBefore("#" + goName); go = FindNamed(goName); }
             if (go == null) { Issue("오브젝트 못 찾음: " + goName); yield break; }
             yield return ScrollIntoView(go);
             Log("tap #" + goName);
@@ -352,6 +705,13 @@ namespace WoollyDefense.View
             Directory.CreateDirectory(_dir);
             if (float.TryParse(Arg("-apspeed"), out var sp)) _speed = sp;
             var scenario = Arg("-qascenario") ?? "full";
+            if (_backupNote != null) Log(_backupNote);
+            if (!_savesBackedUp)
+            {
+                // 백업이 없으면 (백업 실패 · BackupSaves 가 불리지 않음) 개발자 저장을 지키려고 저장을 끈다
+                Outgame.SaveEnabled = false;
+                Issue("저장 백업 없이 진행 — 저장을 끔 (이어 하기 · 저장 다시 읽기 확인은 실패로 나옴)");
+            }
             yield return Wait(1.0f);
             Outgame.ResetProfile();
             GameRoot.I.ShowLobby();   // 지난 실행에서 남은 '이어 하기' 제안 등을 지우고 새 프로필로 다시 연다
@@ -370,6 +730,7 @@ namespace WoollyDefense.View
                 yield return SaveReload();
             }
 
+            RestoreSaves();   // 보고서에 되돌린 결과까지 남도록 먼저
             File.WriteAllText(Path.Combine(_dir, "qa_report.txt"),
                 $"ISSUES ({_issues.Count})\n" + string.Join("\n", _issues.Distinct()) + "\n\nLOG\n" + _log, new UTF8Encoding(true));
             Debug.Log($"[QA] done, issues {_issues.Count}");
@@ -413,12 +774,19 @@ namespace WoollyDefense.View
             yield return TapNextDay();
             // 1일차 — 선택 후 웨이브가 시간 초과로 끝날 때까지
             float t0 = Time.realtimeSinceStartup;
-            bool shotTimeout = false;
+            bool shotTimeout = false, fought = false;
             while (Time.realtimeSinceStartup - t0 < 120f)
             {
-                if (rc.Choice != null) { var c = rc.Choice.Cards[0]; yield return Tap(DB.Text(c.NameKey, c.Key), after: 0.3f); if (rc.Choice != null) yield return Tap("선택 확정"); continue; }
+                if (g.HasPresentationAction) { yield return TapDayAction(g); continue; }
+                if (rc.Choice != null) { yield return PickCardByTap(rc, 0); continue; }
+                if (rc.Battle != null) fought = true;
                 if (rc.Battle != null && rc.Battle.Ended && !shotTimeout) { shotTimeout = true; Shot("fail_timeover_hud"); yield return Settle(); }
-                if (rc.CanNextDay) break;
+                if (rc.CanNextDay)
+                {
+                    if (fought) break;
+                    yield return TapNextDay();   // 첫 '다음날'이 안 눌렸으면 다시 (1일차를 시작해야 시간 초과를 볼 수 있다)
+                    continue;
+                }
                 yield return null;
             }
             Shot("fail_timeout_log");
@@ -432,15 +800,25 @@ namespace WoollyDefense.View
             bool shotBoss = false;
             while (Time.realtimeSinceStartup - t0 < 150f && rc.Result == null)
             {
-                if (rc.Choice != null && rc.Choice.Group.Key == "CG_Boss") break;
-                if (rc.Choice != null) { var c = rc.Choice.Cards[0]; yield return Tap(DB.Text(c.NameKey, c.Key), after: 0.3f); if (rc.Choice != null) yield return Tap("선택 확정"); continue; }
+                if (!g.HasPresentationAction && rc.Choice != null && rc.Choice.Group.Key == "CG_Boss") break;
+                if (g.HasPresentationAction) { yield return TapDayAction(g); continue; }
+                if (rc.Choice != null) { yield return PickCardByTap(rc, 0); continue; }
                 if (rc.Shop != null) { yield return Tap("지나가기"); continue; }
                 if (rc.Scene != null) { yield return SceneByTap(rc, null); continue; }
                 if (rc.Overflow != null) { yield return Tap("판매하기"); continue; }
+                if (rc.CanNextDay)
+                {
+                    // 결과 기록을 읽는 동안 잠겨 있어 '다음날'이 안 눌렸으면 다시 (예전에는 여기서 그대로 멈춰 1일차에 머묾).
+                    // 보스 날(10일차)이 끝났는데 상위 선택지가 없으면 더 넘기지 않는다 — 아래 Expect 가 잡는다.
+                    if (rc.S.Day >= 10) break;
+                    yield return TapNextDay();
+                    continue;
+                }
                 if (!shotBoss && rc.Battle != null && rc.Battle.IsBossWave && rc.Battle.Time > 20f) { shotBoss = true; Shot("fail_boss_reaching"); yield return Settle(); }
                 yield return null;
             }
-            yield return Wait(0.6f);
+            if (rc.Choice != null) yield return WaitChoiceReady(rc);   // 상위 선택지 창은 기록을 읽은 뒤 뜨고 카드가 펼쳐진다
+            yield return Wait(0.3f);
             Shot("fail_boss_escaped_reward");
             yield return Settle();
             Expect(rc.Log.Cards.Any(c => c.Text.Contains("휩쓸고 물러났습니다")), "보스 놓침 로그");
@@ -580,12 +958,15 @@ namespace WoollyDefense.View
                 LobbyPopup.CloseAll();
             }
             else Issue("장비 지급 후 장착 가능한 장비가 없음");
+            int popupsBeforeMerge = LobbyPopup.Opened.Count;
             yield return Tap("일괄 머지", required: false);
-            yield return Wait(0.4f);
+            yield return WaitPopupAbove(popupsBeforeMerge);
             Shot("bulk_merge");
             yield return Settle();
             yield return Tap("확인", required: false);
             LobbyPopup.CloseAll();
+            yield return Wait(0.3f);
+            LobbyPopup.CloseAll();   // 결과 팝업이 한 박자 늦게 뜨는 경우
             yield return Tap("성장");
 
             // 램 (v0.8) — 편성 · 도감 → 램 정보 팝업 레벨업 → 편성 교체 → 지휘관 정보
@@ -682,8 +1063,12 @@ namespace WoollyDefense.View
             Shot("missions_daily");
             yield return Settle();
             long gemM = Outgame.P.Gem;
+            int popupsBeforeClaim = LobbyPopup.Opened.Count;
             yield return TapNamed("MissionClaimAll");
             Expect(Outgame.MissionClaimed(DB.Missions.First(m => m.Key == "MS_D_Login")) && Outgame.P.Gem > gemM, "미션 — 출석 보상 받기");
+            // 보상 팝업이 미션 창 위에 뜬다 — 닫고 나서 업적 탭으로
+            yield return WaitPopupAbove(popupsBeforeClaim);
+            if (LobbyPopup.Opened.Count > popupsBeforeClaim) { LobbyPopup.Top?.Back(); yield return Wait(0.3f); }
             yield return TapNamed("MissionTab_Achievement");
             Shot("missions_achievement");
             yield return Settle();
@@ -705,12 +1090,13 @@ namespace WoollyDefense.View
             bool injected = false;
             bool didResume = false;
             bool didSpeed = false, didPause = false, didInfo = false, didAcq = false, didStat = false, didReplace = false, didReroll = false;
-            int choices = 0, shops = 0, revives = 0, overflows = 0, guard = 0;
+            int choices = 0, shops = 0, revives = 0, overflows = 0, guard = 0, shopTries = 0;
             float t0 = Time.realtimeSinceStartup;
             float frameSum = 0f, worstFrame = 0f; int frames = 0, bossShots = 0, sceneShots = 0;
             while (g.RC.Result == null && Time.realtimeSinceStartup - t0 < 900f && guard++ < 100000)
             {
                 var rc = g.RC;
+                if (g.HasPresentationAction) { yield return TapDayAction(g); continue; }
                 if (rc.AwaitingRevive)
                 {
                     yield return Wait(0.6f);
@@ -723,7 +1109,8 @@ namespace WoollyDefense.View
                 if (rc.Phase == RunPhase.Judging) { yield return null; continue; }
                 if (rc.Choice != null)
                 {
-                    yield return Wait(0.5f);
+                    // 카드가 날아와 뒤집히는 연출이 끝나야 카드 · '선택 확정' · '리롤'을 누를 수 있다
+                    yield return WaitChoiceReady(rc);
                     if (rc.Choice == null) continue;
                     if (choices++ < 3 || rc.Choice.Upper) { Shot(tag + "_choice_" + rc.Choice.Group.Key); yield return Settle(); }
                     if (!didReroll && rc.CanReroll)
@@ -732,6 +1119,8 @@ namespace WoollyDefense.View
                         var before = string.Join(",", rc.Choice.Cards.Select(c => c.Key));
                         yield return Tap("리롤", contains: true);
                         Log("reroll " + before + " → " + string.Join(",", rc.Choice.Cards.Select(c => c.Key)));
+                        yield return WaitChoiceReady(rc);   // 리롤하면 카드를 다시 나눠 준다
+                        if (rc.Choice == null) continue;
                     }
                     var card = rc.Choice.Cards[AutoPlayer.PickChoice(rc.Choice)];
                     var name = DB.Text(card.NameKey, card.Key);
@@ -765,14 +1154,30 @@ namespace WoollyDefense.View
                 {
                     yield return Wait(0.5f);
                     if (shops++ < 2) { Shot(tag + "_shop"); yield return Settle(); }
-                    var o = rc.Shop.Offers.FirstOrDefault(x => rc.CanBuy(x) && !x.PayWithHp);
-                    if (o != null)
+                    var shop = rc.Shop;
+                    var o = shop.Offers.FirstOrDefault(x => rc.CanBuy(x) && !x.PayWithHp);
+                    if (o != null && shopTries < 3)
                     {
                         int coin = rc.S.Coin;
-                        yield return Tap(DB.Text(o.Effect != null ? o.Effect.Key + "_Name" : o.Row.EffectKey, o.Row.EffectKey));
+                        // 상인 버튼에 보이는 글자 그대로 (InGameScreen.BuildShopRow — ChipTextKey, 없으면 효과 이름)
+                        string label = DB.Text(o.Effect?.ChipTextKey, DB.Text(o.Row.EffectKey + "_Name", o.Row.EffectKey));
+                        // 상인 버튼은 0.24초 동안 눌리지 않고 떠오른다 — 못 찾으면 몇 번만 다시 (3번째도 못 찾으면 아래에서 이슈 + 지나가기)
+                        yield return Tap(label, required: false);
+                        if (rc.Shop == shop && rc.S.Coin == coin) { shopTries++; continue; }
                         Expect(rc.S.Coin == coin - o.Price || rc.Shop == null, "상인 구매로 양털 차감");
                     }
-                    else yield return Tap("지나가기");
+                    else
+                    {
+                        if (o != null && shopTries == 3) Issue($"상인 버튼을 눌러도 사지 못해 지나감: '{DB.Text(o.Effect?.ChipTextKey, o.Row.EffectKey)}'");
+                        yield return Tap("지나가기", required: shopTries >= 6);
+                        if (rc.Shop == shop && shopTries >= 8)
+                        {
+                            Issue("상인 창을 버튼으로 닫지 못해 직접 넘김");
+                            rc.SkipShop();
+                        }
+                        else if (rc.Shop == shop) { shopTries++; continue; }   // '지나가기'도 떠오르는 중 — 다시
+                    }
+                    shopTries = 0;
                     continue;
                 }
                 if (rc.Scene != null) { yield return SceneByTap(rc, sceneShots++ < 6 ? tag : null); continue; }
@@ -868,7 +1273,9 @@ namespace WoollyDefense.View
                 }
                 if (rc.CanNextDay)
                 {
-                    yield return Wait(0.35f);
+                    // 결과 기록 카드를 다 읽어 '다음날'이 켜질 때까지 (예전에는 잠긴 버튼을 한 번 누르고 '진행되지 않음' 이슈를 남겼다)
+                    yield return WaitNextDay();
+                    if (_nextDayChanged) continue;
                     if (rc.S.Day >= maxDays)
                     {
                         // 포기 — 설정 → 포기하기 → 확인 (UI 경로)
@@ -882,16 +1289,18 @@ namespace WoollyDefense.View
                     }
                     if (rc.S.Day == 2 || rc.S.Day == 5) { Shot(tag + "_log_d" + rc.S.Day); yield return Settle(); }
                     int d = rc.S.Day;
-                    yield return TapNextDay();
+                    yield return Tap("다음날", contains: true, bottomFirst: true);   // 위 WaitNextDay 로 이미 켜진 버튼
                     yield return Wait(0.2f);
-                    if (rc.Phase == RunPhase.Ready && rc.S.Day == d && rc.CanNextDay) Issue("다음날 버튼을 눌렀는데 진행되지 않음 (day " + d + ")");
+                    // 켜진 버튼을 눌렀는데도 그대로면 진짜 문제 (10초 동안 안 켜진 경우는 WaitNextDay 가 따로 이슈로 남김)
+                    if (_nextDayReady && rc.Phase == RunPhase.Ready && rc.S.Day == d && rc.CanNextDay) Issue("다음날 버튼을 눌렀는데 진행되지 않음 (day " + d + ")");
                     continue;
                 }
                 if (g.Speed != _speed && rc.Phase == RunPhase.Battle) g.SetSpeed(_speed);
                 yield return null;
             }
             if (g.RC.Result == null) { Issue($"{tag}: 런이 제한 시간 안에 끝나지 않음 (day {g.RC.S.Day}, phase {g.RC.Phase})"); yield break; }
-            yield return Wait(1.2f);
+            // 결과 창은 기록을 읽은 뒤 · 마지막 보스면 상자 연출 뒤에 뜨고, 버튼은 보상 줄을 읽을 시간 뒤에 켜진다
+            yield return WaitResultReady(tag);
             Shot(tag + "_result_" + (g.RC.Result.Victory ? "win" : "lose"));
             yield return Settle();
             if (frames > 0)
@@ -908,6 +1317,7 @@ namespace WoollyDefense.View
                 long add = g.Settlement.Rewards.Where(r => r.Key == "Gold" || r.Key == "Gem").Sum(r => r.Amount);
                 yield return TapNamed("DoubleReward");
                 Expect(Outgame.P.Gold + Outgame.P.Gem - gold0 - gem0 == add, $"보상 2배 (+{add})");
+                yield return WaitResultReady(tag + " 보상 2배 뒤");   // 2배를 받으면 결과 창을 다시 그린다 (버튼도 다시 읽을 시간 뒤에)
                 Shot(tag + "_result_doubled");
                 yield return Settle();
             }
@@ -952,10 +1362,12 @@ namespace WoollyDefense.View
             Shot("hero_shield_locked");
             yield return Settle();
             yield return Tap("해금", required: false, bottomFirst: true);   // 카드 모서리의 '해금' 표시가 아니라 아래 해금 버튼
+            if (LobbyPopup.Opened.Any(p => p.Body.Find("GrowthIcon") != null)) yield return Tap("확인");
             yield return Tap("방패 양", required: false);
             for (int i = 0; i < 19; i++) yield return Tap("레벨업", after: 0.2f);
             var sh = Outgame.GetHero("10002_Shield");
             if (Outgame.CanAwaken(sh)) yield return Tap($"{Outgame.NextAwaken(sh).Step}성 각성", required: false);
+            if (LobbyPopup.Opened.Any(p => p.Body.Find("GrowthIcon") != null)) yield return Tap("확인");
             Shot("hero_shield");
             yield return Settle();
             Log($"방패 양 Lv.{Outgame.GetHero("10002_Shield").Level} 각성 {Outgame.GetHero("10002_Shield").Awaken}");

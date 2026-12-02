@@ -21,8 +21,7 @@ namespace WoollyDefense.UI
         public static void Show(string tab = null)
         {
             if (tab != null) _tab = tab;
-            float h = GameRoot.I != null ? GameRoot.I.CanvasHeight - 90f : 560f;
-            LobbyPopup.Show("미션", 336f, h, Build);
+            LobbyPopup.Show("미션", 336f, float.PositiveInfinity, Build, heightMargin: 90f);
         }
 
         static void Build(LobbyPopup p)
@@ -37,14 +36,10 @@ namespace WoollyDefense.UI
                 b.Rt.AtTop((i - 1) * 100f, 30f, 94f, 34f);
                 if (Outgame.AnyMissionClaimable(t)) LK.Dot(b.Rt, -4f, -4f);
             }
-            // 초기화까지
-            string reset = "";
-            var left = Outgame.MissionResetIn(_tab);
-            if (_tab == Outgame.Daily) reset = $"초기화까지 {left.Hours:00}:{left.Minutes:00}";
-            else if (_tab == Outgame.Weekly) reset = $"초기화까지 {left.Days}일 {left.Hours}시간 (월요일 0시)";
-            else reset = "한 번만 받는 보상";
-            var rt = LK.Txt(p.Body, reset, 10, LK.BrownSoft);
+            // 초기화까지 — 열어 둔 동안 1초마다 갱신 (자정이 지나면 로비가 Commit → 이 팝업도 다시 만든다)
+            var rt = LK.Txt(p.Body, ResetText(), 10, LK.BrownSoft);
             rt.rectTransform.TopBand(68f, 14f, 10f, 10f);
+            p.OnTick = () => { if (rt != null) rt.text = ResetText(); };
 
             var view = UIK.Node("List", p.Body);
             view.Fill(10f, 86f, 10f, 64f);
@@ -60,13 +55,21 @@ namespace WoollyDefense.UI
                 var got = Outgame.ClaimAllMissions(_tab);
                 if (got.Count == 0) return;
                 Sound.Play("Coin");
-                GameRoot.I.Toast(string.Join(" · ", got.Select(kv => $"{LK.ItemName(kv.Key)} +{LK.Num(kv.Value)}")));
+                LK.ShowRewards("미션 보상", got.Select(kv => new RewardLine { Key = kv.Key, Amount = kv.Value }).ToList());
             });
             all.Rt.name = "MissionClaimAll";
             all.Rt.AtBottom(-72f, 12f, 132f, 44f);
             all.SetEnabled(Outgame.AnyMissionClaimable(_tab));
             var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 15, p.Close);
             close.Rt.AtBottom(72f, 12f, 132f, 44f);
+        }
+
+        static string ResetText()
+        {
+            var left = Outgame.MissionResetIn(_tab);
+            if (_tab == Outgame.Daily) return $"초기화까지 {left.Hours:00}:{left.Minutes:00}";
+            if (_tab == Outgame.Weekly) return $"초기화까지 {left.Days}일 {left.Hours}시간 (월요일 0시)";
+            return "한 번만 받는 보상";
         }
 
         static void Row(RectTransform content, MissionRow m)
@@ -106,7 +109,7 @@ namespace WoollyDefense.UI
                 {
                     if (!Outgame.ClaimMission(m)) return;
                     Sound.Play("Coin");
-                    GameRoot.I.Toast($"{LK.ItemName(m.RewardKey)} +{LK.Num(m.RewardValue)}");
+                    GameRoot.I.Toast($"{LK.ItemName(m.RewardKey)} +{LK.Num(m.RewardValue)}", icon: LK.ItemSprite(m.RewardKey));
                 }, 10f);
             }
             else

@@ -45,11 +45,24 @@ namespace WoollyDefense.Tests
             float t0 = Time.realtimeSinceStartup;
             while (g.RC.Phase != RunPhase.Battle && Time.realtimeSinceStartup - t0 < 20f)
             {
+                if (g.HasPresentationAction)
+                {
+                    if (g.RC.AwaitingBattleStart)
+                    {
+                        Assert.IsNull(g.RC.Battle, "전투 시작 입력 전까지 사건을 읽을 수 있어야 합니다");
+                        Assert.IsNotEmpty(g.RC.Log.Cards);
+                    }
+                    var next = g.Root.GetComponentsInChildren<Button>().First(b => b.name == "DayAction");
+                    if (next.interactable) next.onClick.Invoke();
+                    yield return null;
+                    continue;
+                }
                 if (g.RC.Choice != null)
                 {
                     var prompt = g.RC.Choice;
                     var buttons = GameRoot.I.PopupLayer.GetComponentsInChildren<Button>();
-                    var card = buttons.First(b => b.name == "Card");
+                    var card = buttons.FirstOrDefault(b => b.name == "Card");
+                    if (card == null || !card.IsInteractable()) { yield return null; continue; }
                     var confirm = buttons.First(b => b.GetComponentsInChildren<Text>().Any(label => label.text == "선택 확정"));
                     Assert.IsFalse(confirm.interactable);
                     card.onClick.Invoke();
@@ -78,5 +91,112 @@ namespace WoollyDefense.Tests
 
         [UnityTest]
         public IEnumerator MainScene_LobbyToBattle() => PlayScene("Assets/WoollyDefense/Scenes/Main.unity");
+
+        [UnityTest]
+        public IEnumerator BattleActorsAreVisibleBeforeTheFirstTick()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return Frames(2);
+            Outgame.UseProfile(Outgame.NewProfile());
+            var game = GameRoot.I;
+            Assert.IsTrue(game.StartRun(DB.Stages["S_01"]));
+            var screen = (InGameScreen)game.Current;
+            var hero = screen.View.Root.transform.Find("Hero").GetComponent<SpriteRenderer>();
+            var pose = hero.sprite;
+            var scale = hero.transform.localScale;
+            var order = hero.sortingOrder;
+            Assert.IsTrue(pose);
+            screen.Tick(0f);
+            Assert.AreSame(pose, hero.sprite);
+            Assert.AreEqual(scale, hero.transform.localScale);
+            Assert.AreEqual(order, hero.sortingOrder);
+
+            screen.RC.DebugSummon("10101_MeeLam", 1);
+            AssertFirstMinionVisible(screen);
+            Assert.IsTrue(game.ResumeRun(RunSave.Capture(screen.RC)));
+            AssertFirstMinionVisible((InGameScreen)game.Current);
+            game.ShowLobby();
+            yield return new ExitPlayMode();
+        }
+
+        static void AssertFirstMinionVisible(InGameScreen screen)
+        {
+            var minions = screen.View.Root.GetComponentsInChildren<SpriteRenderer>()
+                .Where(renderer => renderer.name == "Minion" && renderer.enabled).ToArray();
+            Assert.AreEqual(1, minions.Length);
+            Assert.IsTrue(minions[0].sprite);
+            Assert.AreEqual(0f, minions[0].sprite.rect.xMin);
+        }
+
+        [UnityTest]
+        public IEnumerator LobbyRewards_StayUntilConfirmed_AndCannotClaimAgainByClosing()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return Frames(10);
+            var lines = new[] { new RewardLine { Key = "Gold", Amount = 100 }, new RewardLine { Key = "Gem", Amount = 5 } };
+            long balance = Outgame.P.Gold;
+            var popup = LobbyKit.ShowRewards("미션 보상", lines);
+            var confirm = popup.Body.GetComponentInChildren<Button>();
+            Assert.IsFalse(confirm.IsInteractable());
+            confirm.onClick.Invoke();
+            Assert.IsTrue(popup.IsOpen);
+            float deadline = Time.realtimeSinceStartup + 3f;
+            while (!confirm.IsInteractable() && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.IsTrue(confirm.IsInteractable());
+            Assert.IsTrue(popup.IsOpen);
+            confirm.onClick.Invoke();
+            confirm.onClick.Invoke();
+            Assert.IsFalse(popup.IsOpen);
+            Assert.AreEqual(balance, Outgame.P.Gold);
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator FullBoard_AwaitsJournalReviewBeforeSelling()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return Frames(10);
+            Outgame.UseProfile(Outgame.NewProfile());
+            var game = GameRoot.I;
+            Assert.IsTrue(game.StartRun(DB.Stages["S_01"]));
+            var screen = (InGameScreen)game.Current;
+            var rc = screen.RC;
+            var action = screen.Root.GetComponentsInChildren<Button>().First(b => b.name == "DayAction");
+            string[] units = { "10201_SwordLam", "10102_BowLam", "20003_GunSheep", "10104_MedicLam" };
+            for (int i = 0; i < rc.S.Board.SlotCount; i++)
+                rc.DebugSummon(units[i % units.Length], 1 + i / units.Length);
+            rc.DebugSummon(units[0], 3);
+            Assert.IsNotNull(rc.Overflow);
+            action.onClick.Invoke();
+            action.onClick.Invoke();
+            Assert.IsNull(game.PopupLayer.Find("Overflow"));
+
+            float deadline = Time.realtimeSinceStartup + 15f;
+            while (!action.IsInteractable() && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.IsTrue(action.IsInteractable());
+            Assert.IsTrue(screen.Root.Find("Bottom/Log").gameObject.activeInHierarchy);
+            Assert.IsNull(game.PopupLayer.Find("Overflow"), "로그가 다 올라와도 입력 전에는 편성 화면을 열지 않습니다.");
+            action.onClick.Invoke();
+            var popup = game.PopupLayer.Find("Overflow");
+            Assert.IsNotNull(popup);
+            var sell = popup.GetComponentsInChildren<Button>().First(b =>
+                b.GetComponentsInChildren<Text>().Any(t => t.text == "판매하기"));
+            int expected = rc.S.Coin + DB.SellValue(rc.Overflow.NewMinion.Star);
+            sell.onClick.Invoke();
+            sell.onClick.Invoke();
+            Assert.IsNull(rc.Overflow);
+            Assert.AreEqual(expected, rc.S.Coin);
+            game.ShowLobby();
+            yield return new ExitPlayMode();
+        }
     }
 }

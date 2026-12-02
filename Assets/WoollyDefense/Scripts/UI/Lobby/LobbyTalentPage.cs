@@ -142,7 +142,6 @@ namespace WoollyDefense.UI
                 _sel = key;
                 L.RebuildPage();
             });
-            holder.gameObject.AddComponent<PressScale>();
         }
 
         void Detail(RectTransform root)
@@ -194,7 +193,7 @@ namespace WoollyDefense.UI
                     if (row != null && Outgame.UpgradeTalent(row))
                     {
                         int newLevel = Outgame.TalentLevel(key);
-                        GameRoot.I.Toast($"{name} Lv.{newLevel} · {Outgame.TalentEffectText(row, newLevel)}");
+                        GameRoot.I.Toast($"{name} Lv.{newLevel - 1} → {newLevel} · {Outgame.TalentEffectText(row, newLevel)}", icon: SpriteLib.Icon("TabTalent"));
                     }
                 }, 14f);
                 b.SetEnabled(Outgame.CanTalent(t));

@@ -17,15 +17,19 @@ namespace WoollyDefense.EditorTools
             0x51435f, 0x776282, 0x99869f, 0xc2adbd, 0xf9efda
         };
 
+        internal static bool IsCharacterArt(string path) =>
+            path.Contains("/UnitMotion/") ||
+            (path.Contains("/Units/") && !path.Contains("/90001_Barricade"));
+
         internal static void Apply(Texture2D texture, string path)
         {
-            // Authored allied portraits and animation sheets already have their final pixels.
-            if (path.Contains("/UnitMotion/") || path.Contains("/Units/1") ||
-                path.Contains("/Units/2") || path.Contains("/Units/7") || path.Contains("/Units/8") || path.EndsWith("/White.png", StringComparison.Ordinal)) return;
+            // Character ink and authored FX are complete before the Unity import.
+            if (IsCharacterArt(path) || path.Contains("/FX/") || path.Contains("/UI/Icon_Tab") ||
+                path.EndsWith("/White.png", StringComparison.Ordinal)) return;
 
             int width = texture.width, height = texture.height;
             bool terrain = path.Contains("/Art/Tiles/") || path.Contains("/Bg_");
-            bool effect = path.Contains("/FX/") || path.Contains("/Battle/Slot") ||
+            bool effect = path.Contains("/Battle/Slot") ||
                           path.EndsWith("/Shadow.png", StringComparison.Ordinal);
             int block = path.EndsWith("/PathEdges.png", StringComparison.Ordinal) ? 1 : path.Contains("/Units/") ? 8 : 4;
             block = Math.Min(block, Math.Max(1, Math.Min(width, height) / 12));

@@ -61,7 +61,7 @@ namespace WoollyDefense.UI
             var title = UIK.Label(body, sp.Title, 18f, Pal.Ink);
             title.rectTransform.TopBand(38f, 24f, 12f, 12f);
             title.OneLine();
-            var desc = UIK.Label(body, sp.Desc, 11.5f, Pal.InkSoft, TextAnchor.UpperCenter, false);
+            var desc = UIK.BodyLabel(body, sp.Desc, 12f, Pal.Ink, TextAnchor.UpperCenter);
             desc.rectTransform.TopBand(66f, 42f, 20f, 20f);
             desc.fontStyle = FontStyle.Bold;
 
@@ -261,7 +261,11 @@ namespace WoollyDefense.UI
                 _sceneWheelAngle = start - total * (1f - Mathf.Pow(1f - k, 4f));
                 wheel.localEulerAngles = new Vector3(0f, 0f, _sceneWheelAngle);
                 int tick = Mathf.FloorToInt((_sceneWheelAngle + step * 0.5f) / step);
-                if (tick != lastTick) { lastTick = tick; Sound.Play("Tick", 0.45f, 0.04f); }
+                if (tick != lastTick)
+                {
+                    lastTick = tick;
+                    if (k >= 0.72f) Sound.Play("Tick", 0.30f, 0.30f, 0f);
+                }
             }
             _sceneWheelAngle = Mathf.Repeat(start - total, 360f);
             yield return SceneReveal(sp, 0.25f);
@@ -292,7 +296,7 @@ namespace WoollyDefense.UI
             var lb = UIK.Label(p.transform, DB.Text(o.LabelKey, ""), 16f, ToneInk(o));
             lb.rectTransform.TopBand(54f, 20f, 10f, 10f);
             lb.OneLine();
-            var tx = UIK.Label(p.transform, SceneText(o), 11f, Pal.Ink, TextAnchor.UpperCenter, false);
+            var tx = UIK.BodyLabel(p.transform, SceneText(o), 11f, Pal.Ink, TextAnchor.UpperCenter);
             tx.rectTransform.TopBand(76f, 28f, 12f, 12f);
             tx.fontStyle = FontStyle.Bold;
             var fx = EffectLine(o);
@@ -309,7 +313,7 @@ namespace WoollyDefense.UI
         {
             var o = sp.Outcome;
             if (o == null) return;
-            var tx = UIK.Label(body, SceneText(o), 11.5f, ToneInk(o), TextAnchor.UpperCenter);
+            var tx = UIK.BodyLabel(body, SceneText(o), 11.5f, ToneInk(o), TextAnchor.UpperCenter);
             tx.rectTransform.TopBand(y, 30f, 16f, 16f);
             var fx = EffectLine(o);
             if (fx != null)
@@ -386,7 +390,6 @@ namespace WoollyDefense.UI
             // 두근두근 — 고른 버튼만 남기고 잠깐
             foreach (var b in _scene.GetComponentsInChildren<Button>(true))
                 if (!b.transform.name.EndsWith("_" + sp.Picked.Row.OptionNo)) UIK.Group(b).alpha = 0.35f;
-            Sound.Play("Tick", 0.6f);
             UIK.Run(SceneReveal(sp, 0.6f));
         }
 

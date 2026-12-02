@@ -16,7 +16,22 @@ namespace WoollyDefense.View
     /// </summary>
     public class AutoPilot : MonoBehaviour
     {
+#if WOOLLY_STORE
+        // 스토어 빌드에서는 켤 수 없다 (광고 없이 보상 · 프로필 초기화 · 재화 지급이 들어 있음)
+        public static bool Requested => false;
+#else
         public static bool Requested => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-autopilot") >= 0;
+#endif
+
+        /// <summary>
+        /// 자동 진행은 저장하지 않는다 — PC 빌드는 에디터와 같은 저장 폴더(LocalLow/WKH/Woolly Defense)를 써서,
+        /// 프로필 초기화 · 스태미나 지급이 개발자의 저장을 덮어쓴다. GameRoot 가 프로필을 읽기 전(씬 로드 전)에 끈다.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void DisableSaves()
+        {
+            if (Requested) Outgame.SaveEnabled = false;
+        }
 
         string _dir;
         int _n = 1;
@@ -63,6 +78,7 @@ namespace WoollyDefense.View
             if (int.TryParse(Arg("-apdays"), out var md)) _maxDays = md;
             var stageKey = Arg("-apstage") ?? "S_01";
 
+            Outgame.SaveEnabled = false;   // DisableSaves 와 같음 — 프로필을 건드리기 전에 한 번 더 확실히
             Outgame.ResetProfile();
             Outgame.Grant("Stamina", 60);
             Outgame.Commit();
@@ -87,6 +103,7 @@ namespace WoollyDefense.View
             {
                 guard += Time.unscaledDeltaTime;
                 var rc = g.RC;
+                if (g.HasPresentationAction) { g.AdvancePresentation(); yield return null; continue; }
                 if (rc.AwaitingRevive)
                 {
                     yield return Wait(0.8f);

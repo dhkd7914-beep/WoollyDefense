@@ -26,6 +26,87 @@ namespace WoollyDefense.Tests
         [TearDown]
         public void TearDown() => Ads.ResetForTests();
 
+        [Test]
+        public void DailyCompletionDoesNotRequireRewardedAds()
+        {
+            Outgame.TrackLogin();
+            Outgame.Track("PlayStage", 2);
+            Outgame.Track("KillWolf", 200);
+            Outgame.Track("PickChoice", 10);
+            Outgame.Track("Growth", 3);
+            Outgame.ClaimAllMissions(Outgame.Daily);
+            Assert.IsTrue(Outgame.MissionClaimed(M("MS_D_All")));
+            Assert.IsFalse(Outgame.MissionClaimed(M("MS_D_Ad")));
+        }
+
+        [TestCase("SP_S_GemStamina", 969, true)]
+        [TestCase("SP_S_GemStamina", 970, false)]
+        [TestCase("SP_S_GemStamina", 998, false)]
+        [TestCase("SP_S_GemStamina", 999, false)]
+        [TestCase("SP_S_AdStamina", 969, true)]
+        [TestCase("SP_S_AdStamina", 970, true)]
+        [TestCase("SP_S_AdStamina", 998, false)]
+        [TestCase("SP_S_AdStamina", 999, false)]
+        public void StaminaShopHonoursAvailableCapacity(string key, int stamina, bool allowed)
+        {
+            var offer = DB.ShopProducts.First(s => s.Key == key);
+            Outgame.P.Stamina = stamina;
+            long gems = Outgame.P.Gem, bought = Outgame.DailyCount(key), price = Outgame.ShopPrice(offer);
+            Assert.AreEqual(allowed, Outgame.CanBuy(offer, out _));
+            Assert.AreEqual(allowed, Outgame.Buy(offer));
+            Assert.AreEqual(stamina + (allowed ? offer.RewardValue : 0), Outgame.P.Stamina);
+            if (!allowed)
+            {
+                Assert.AreEqual(gems, Outgame.P.Gem);
+                Assert.AreEqual(bought, Outgame.DailyCount(key));
+                Assert.AreEqual(price, Outgame.ShopPrice(offer));
+            }
+        }
+
+        sealed class DeferredAd : IAdProvider
+        {
+            public Action<AdResult> Complete;
+            public void ShowRewarded(string placementKey, Action<AdResult> done) => Complete = done;
+            public void SetBanner(bool visible) { }
+            public float BannerHeightPx => 0f;
+            public bool DrawsBanner => false;
+        }
+
+        [Test]
+        public void RewardedCallbackAfterMidnight_CountsOnceOnRewardDay()
+        {
+            var ad = new DeferredAd();
+            Ads.ResetForTests(ad);
+            int rewards = 0;
+            Ads.ShowRewarded("AD_Wheel", () => rewards++);
+            Outgame.P.DailyDate = Outgame.DayKeyOf(DateTime.Now.AddDays(-1));
+            ad.Complete(AdResult.Rewarded);
+            ad.Complete(AdResult.Rewarded);
+            Assert.AreEqual(1, rewards);
+            Assert.AreEqual(1, Ads.ShownToday("AD_Wheel"));
+            Assert.AreEqual(1, Outgame.DailyCount("C:WatchAd"));
+            Assert.IsFalse(Ads.Busy);
+        }
+
+        [Test]
+        public void DoubleReward_LimitsCombinedCurrencyAndReportsAmountPaid()
+        {
+            var result = new RunSettlement();
+            result.Rewards.Add(new RewardLine { Key = "Gold", Amount = 5 });
+            result.Rewards.Add(new RewardLine { Key = "Gold", Amount = 8 });
+            result.Rewards.Add(new RewardLine { Key = "Gem", Amount = 20 });
+            Outgame.P.Gold = Outgame.P.Gem = Outgame.CurrencyCap;
+            Assert.IsFalse(Outgame.CanDoubleRunRewards(result));
+            Assert.IsFalse(Outgame.DoubleRunRewards(result));
+            Outgame.P.Gold -= 7;
+            Assert.AreEqual(7, Outgame.RunBonusAmount(Outgame.TotalRewards(result.Rewards).First(r => r.Key == "Gold")));
+            Assert.IsTrue(Outgame.DoubleRunRewards(result));
+            Assert.AreEqual(7, result.BonusPaid["Gold"]);
+            Assert.IsFalse(result.BonusPaid.ContainsKey("Gem"));
+            Assert.AreEqual(Outgame.CurrencyCap, Outgame.P.Gold);
+            Assert.IsFalse(Outgame.DoubleRunRewards(result));
+        }
+
         static MissionRow M(string key) => DB.Missions.First(m => m.Key == key);
 
         [Test]
@@ -60,7 +141,20 @@ namespace WoollyDefense.Tests
             {
                 Assert.IsNotNull(provider, "플러그인이 있는데 WoollyDefense.AdMob 이 컴파일되지 않음");
                 Assert.IsTrue(typeof(IAdProvider).IsAssignableFrom(provider) && typeof(IAdPrivacy).IsAssignableFrom(provider));
+                Assert.IsTrue(typeof(IAdTestDevice).IsAssignableFrom(provider), "AdMob 연결부가 테스트 기기 ID 를 알려 줘야 함");
             }
+        }
+
+        [Test]
+        public void AdMob_TestDeviceIds_RuleExists_AndParses()
+        {
+            Assert.IsTrue(DB.Rules.ContainsKey(Ads.TestDeviceRule), "GameRule AdMobTestDeviceIds 없음 (Common.xlsx)");
+            CollectionAssert.AreEqual(new[] { "33BE2250B43518CCDA7DE426D04EE231", "ABC" },
+                Ads.ParseDeviceIds(" \"33be2250b43518ccda7de426d04ee231\", abc;ABC\n"), "대문자 · 따옴표 떼기 · 중복 없음");
+            Assert.AreEqual(0, Ads.ParseDeviceIds("").Count);
+            Assert.IsFalse(Ads.IsTestDevice(null));
+            // 표가 비어 있으면 어떤 기기도 테스트 기기가 아니다 (출시 전 내 폰 ID 를 넣을 칸)
+            if (Ads.TestDeviceIds().Count == 0) Assert.IsFalse(Ads.IsTestDevice("33BE2250B43518CCDA7DE426D04EE231"));
         }
 
         [Test]

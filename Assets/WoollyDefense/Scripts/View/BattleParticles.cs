@@ -35,7 +35,9 @@ namespace WoollyDefense.View
                 sourceShape.enabled = false;
                 var shrink = ps.sizeOverLifetime;
                 shrink.enabled = true;
-                shrink.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0.08f));
+                shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                    new Keyframe(0f, 1f), new Keyframe(.45f, 1f), new Keyframe(.65f, .68f),
+                    new Keyframe(.78f, .68f), new Keyframe(1f, .18f)));
                 var sprite = SpriteLib.Fx(textureKey);
                 var material = new Material(spriteMaterial) { mainTexture = sprite.texture };
                 materials[(int)shape] = material;
@@ -66,7 +68,7 @@ namespace WoollyDefense.View
                     startLifetime = Range(0.22f, 0.46f),
                     startSize3D = new Vector3(width, shape == Shape.Spark ? width * 2.8f : width, 1f),
                     rotation = 90f - angle * Mathf.Rad2Deg,
-                    startColor = Color.Lerp(tint, Color.white, Range(0f, 0.42f))
+                    startColor = Color.Lerp(tint, new Color32(255, 237, 202, 255), i % 3 * .13f)
                 };
                 ps.Emit(particle, 1);
             }

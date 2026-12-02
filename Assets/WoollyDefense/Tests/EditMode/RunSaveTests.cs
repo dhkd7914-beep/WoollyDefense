@@ -104,6 +104,78 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
+        public void ReviveAfterJsonRestoresWaveStartCounters()
+        {
+            Outgame.UseProfile(Outgame.NewProfile());
+            var state = new RunState(DB.Stages["S_01"], Outgame.BuildLoadout(), 1002);
+            var rc = new RunController(state);
+            rc.Begin();
+            for (int guard = 0; !rc.AwaitingRevive && guard < 5000 && rc.Result == null; guard++)
+                AutoPlayer.Step(rc, false);
+            Assert.IsTrue(rc.AwaitingRevive);
+            var saved = JsonUtility.FromJson<RunSave>(JsonUtility.ToJson(RunSave.Capture(rc, RunSaveMode.Revive)));
+            var restored = new RunController(saved.CreateState());
+            restored.Resume(saved);
+            Assert.IsTrue(restored.AwaitingRevive);
+            rc.Revive();
+            restored.Revive();
+            Assert.Greater(rc.S.Kills, 0);
+            Assert.AreEqual(rc.S.Kills, restored.S.Kills);
+            Assert.AreEqual(rc.S.KillExp, restored.S.KillExp);
+            Assert.AreEqual(rc.S.RetryBossHealth, restored.S.RetryBossHealth);
+        }
+
+        [Test]
+        public void PaidRerollRestoresCardsAndAllowance()
+        {
+            Outgame.UseProfile(Outgame.NewProfile());
+            var stage = DB.Stages["S_01"];
+            var rc = new RunController(new RunState(stage, Outgame.BuildLoadout(), 123), true);
+            rc.Begin();
+            var entry = RunSave.Capture(rc);
+            void ReachPaidHand(RunController game)
+            {
+                for (int guard = 0; guard < 500 && (game.Choice == null || game.Choice.AdRerollsLeft == 0); guard++)
+                {
+                    if (game.AwaitingBattleStart) game.ConfirmBattleStart();
+                    else if (!AutoPlayer.Step(game)) break;
+                }
+            }
+            ReachPaidHand(rc);
+            Assert.IsNotNull(rc.Choice);
+            Assert.IsTrue(rc.CanReroll);
+            var previous = rc.Choice.Cards.Select(c => c.Key).ToArray();
+            rc.RerollChoice();
+            var cards = rc.Choice.Cards.Select(c => c.Key).ToArray();
+            Assert.IsNotEmpty(cards.Except(previous).ToList());
+            var restarted = new RunController(entry.CreateState(), true);
+            restarted.Resume(entry);
+            for (int guard = 0; guard < 500 && (restarted.Choice == null || restarted.Choice.Group.Key != rc.Choice.Group.Key || restarted.S.Day != rc.S.Day); guard++)
+            {
+                if (restarted.AwaitingBattleStart) restarted.ConfirmBattleStart();
+                else if (!AutoPlayer.Step(restarted)) break;
+            }
+            Assert.IsNotNull(restarted.Choice);
+            CollectionAssert.AreEqual(cards, restarted.Choice.Cards.Select(c => c.Key));
+            Assert.AreEqual(rc.Choice.AdRerollsLeft, restarted.Choice.AdRerollsLeft);
+        }
+
+        [Test]
+        public void StageChestBatchAndSettlementAreIdempotent()
+        {
+            Outgame.UseProfile(Outgame.NewProfile());
+            var stage = DB.Stages["S_01"];
+            var result = new RunResult { Victory = true, SurvivedDays = 10, Kills = 75, KillExp = 75 };
+            Outgame.Settle(stage, result, "same-run");
+            long gold = Outgame.Count("Gold");
+            Outgame.Settle(stage, result, "same-run");
+            Assert.AreEqual(gold, Outgame.Count("Gold"));
+            Assert.AreEqual(1, Outgame.StageSave(stage.Key).ClearCount);
+            Assert.IsNotEmpty(Outgame.ClaimReadyChests(stage));
+            Assert.IsEmpty(Outgame.ClaimReadyChests(stage));
+        }
+
+        [Test]
         public void Load_RejectsUnknownStage()
         {
             var sv = new RunSave { StageKey = "S_NOPE", Loadout = SavedLoadout.From(RunLoadout.CreateDefault()) };

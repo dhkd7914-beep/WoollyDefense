@@ -16,7 +16,8 @@ namespace WoollyDefense.UI
             Row(parent, top, width, ink, "배경음", () => !Outgame.P.BgmOff, on => Outgame.P.BgmOff = !on, "SettingBgm");
             Row(parent, top + RowH, width, ink, "효과음", () => !Outgame.P.SfxOff, on => Outgame.P.SfxOff = !on, "SettingSfx");
             Row(parent, top + RowH * 2, width, ink, "진동", () => !Outgame.P.VibrationOff, on => Outgame.P.VibrationOff = !on, "SettingVibration");
-            return RowH * 3;
+            Row(parent, top + RowH * 3, width, ink, "전투 연출 줄이기", () => Outgame.P.ReduceBattleEffects, on => Outgame.P.ReduceBattleEffects = on, "ReduceBattleEffects");
+            return RowH * 4;
         }
 
         static void Row(RectTransform parent, float y, float width, Color ink, string label, Func<bool> get, Action<bool> set, string name)

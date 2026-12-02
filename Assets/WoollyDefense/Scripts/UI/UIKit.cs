@@ -10,16 +10,17 @@ namespace WoollyDefense.UI
     /// <summary>UI 기획서 p.05 색 역할 — 같은 역할에는 항상 같은 색.</summary>
     public static class Pal
     {
-        public static Color HeroHealth(float fraction) => fraction <= 0.25f ? Red : new Color(0.48f, 0.78f, 0.27f);
-        public static readonly Color Outline = Hex("322d36");
-        public static readonly Color Ink = Hex("39303b");
+        public static Color HeroHealth(float fraction) => fraction <= 0.25f ? Red : HealthLeaf;
+        static readonly Color HealthLeaf = Hex("8aad64");
+        public static readonly Color Outline = Hex("38292f");
+        public static readonly Color Ink = Hex("403033");
         public static readonly Color InkSoft = Hex("675a60");
         public static readonly Color White = Color.white;
 
-        public static readonly Color Green = Hex("6d8268"), GreenDark = Hex("465949");
-        public static readonly Color Red = Hex("b45d63"), RedDark = Hex("763c4b");
-        public static readonly Color Orange = Hex("ad7852"), OrangeDark = Hex("74513e");
-        public static readonly Color Gold = Hex("dbb56a"), GoldDark = Hex("967242");
+        public static readonly Color Green = Hex("708746"), GreenDark = Hex("405439");
+        public static readonly Color Red = Hex("b75f5c"), RedDark = Hex("743d48");
+        public static readonly Color Orange = Hex("ac6950"), OrangeDark = Hex("724740");
+        public static readonly Color Gold = Hex("e6ba71"), GoldDark = Hex("92643e");
         public static readonly Color Blue = Hex("687e94"), BlueDark = Hex("47586e");
         public static readonly Color Gray = Hex("9a9193"), GrayDark = Hex("645e69");
         public static readonly Color Purple = Hex("897294"), PurpleDark = Hex("594a67");
@@ -30,9 +31,9 @@ namespace WoollyDefense.UI
         public static readonly Color CardGold = Hex("e8d3a2"), CardGoldLine = Hex("a78a53");
         public static readonly Color CardPlain = Hex("e1d8cc"), CardPlainLine = Hex("9d9090");
 
-        public static readonly Color PanelDark = Hex("393747");
-        public static readonly Color PanelDark2 = Hex("504958");
-        public static readonly Color Cream = Hex("f1e5ce");
+        public static readonly Color PanelDark = Hex("40343c");
+        public static readonly Color PanelDark2 = Hex("5e4d50");
+        public static readonly Color Cream = Hex("f4e6c9");
         public static readonly Color Dim = new Color(0f, 0f, 0f, 0.74f);
 
         // 장비 등급 색 (일반 회색 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 주황 · 신화 빨강)
@@ -90,6 +91,8 @@ namespace WoollyDefense.UI
         public void SetEnabled(bool on)
         {
             _enabled = on;
+            // 팝업이 닫혀 버튼이 이미 지워졌으면 (늦게 온 광고 콜백 등) 아무것도 하지 않는다
+            if (Btn == null) return;
             Btn.interactable = on;
             Apply();
         }
@@ -98,33 +101,111 @@ namespace WoollyDefense.UI
 
         void Apply()
         {
+            if (Face == null || Band == null) return;
             Face.color = _enabled ? _face : Color.Lerp(_face, Pal.Gray, 0.75f);
             Band.color = _enabled ? _band : Color.Lerp(_band, Pal.GrayDark, 0.75f);
             if (Label != null) Label.color = _enabled ? Color.white : new Color(1f, 1f, 1f, 0.6f);
         }
 
         public void SetText(string s) { if (Label != null) Label.text = s; }
-        public void Show(bool on) => Rt.gameObject.SetActive(on);
+        public void Show(bool on) { if (Rt != null) Rt.gameObject.SetActive(on); }
     }
 
     /// <summary>누르면 0.92배로 눌렸다가 돌아옴 (UI 기획서 p.06).</summary>
     public class PressScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
-        float _target = 1f;
+        float _depth;
+        bool _pressed;
+        Coroutine _motion;
+        public RectTransform Visual;
+        RectTransform _movingFace;
+        Vector2 _rest;
+
+        public void MoveFace(RectTransform face)
+        {
+            _movingFace = face;
+            _rest = face.anchoredPosition;
+        }
+
+        void OnDisable()
+        {
+            if (_motion != null) StopCoroutine(_motion);
+            if (_depth != 0f) ApplyDepth(0f);
+            _pressed = false;
+            _motion = null;
+        }
         public void OnPointerDown(PointerEventData e)
         {
             var s = GetComponent<Selectable>();
-            if (s != null && !s.interactable) return;   // 비활성 버튼은 소리 · 진동 없음 (UI 기획서 p.06)
-            _target = 0.92f;
+            if (e.button != PointerEventData.InputButton.Left || _pressed || (s != null && !s.IsInteractable())) return;
+            _pressed = true;
+            if (_motion == null) _motion = StartCoroutine(Animate());
             Sound.Play("Click", 0.55f);
             Haptics.Light();
         }
-        public void OnPointerUp(PointerEventData e) => _target = 1f;
-        public void OnPointerExit(PointerEventData e) => _target = 1f;
-        void Update()
+        public void OnPointerUp(PointerEventData e) => _pressed = false;
+        public void OnPointerExit(PointerEventData e) => _pressed = false;
+        IEnumerator Animate()
         {
-            float s = Mathf.MoveTowards(transform.localScale.x, _target, Time.unscaledDeltaTime / 0.15f * 0.5f);
-            transform.localScale = new Vector3(s, s, 1f);
+            do
+            {
+                ApplyDepth(Mathf.MoveTowards(_depth, _pressed ? 1f : 0f, Time.unscaledDeltaTime / (_pressed ? 0.07f : 0.11f)));
+                yield return null;
+            } while (_pressed || _depth > 0f);
+            _motion = null;
+        }
+
+        void ApplyDepth(float value)
+        {
+            _depth = value;
+            if (_movingFace != null)
+            {
+                _movingFace.anchoredPosition = _rest + Vector2.down * (3f * value);
+                return;
+            }
+            (Visual != null ? (Transform)Visual : transform).localScale = Vector3.one * (1f - 0.075f * value);
+        }
+    }
+
+    // 데이터가 연속 변경되면 현재 표시값에서 새 목표값으로 이어 간다.
+    public sealed class UICounter
+    {
+        readonly Text _label;
+        readonly Func<long, string> _format;
+        long _from, _shown, _goal;
+        bool _initialized;
+        float _elapsed;
+
+        public UICounter(Text label, Func<long, string> format)
+        {
+            _label = label;
+            _format = format;
+        }
+
+        public void Set(long value)
+        {
+            if (!_initialized)
+            {
+                _initialized = true;
+                _shown = _goal = value;
+                _label.text = _format(value);
+                return;
+            }
+            if (_goal == value) return;
+            _from = _shown;
+            _goal = value;
+            _elapsed = 0f;
+        }
+
+        public void Tick(float dt)
+        {
+            if (_shown == _goal) return;
+            _elapsed += dt;
+            float left = 1f - Mathf.Clamp01(_elapsed / 0.36f);
+            long next = left <= 0f ? _goal : (long)decimal.Round(_goal + ((decimal)_from - _goal) * (decimal)(left * left));
+            if (_shown == next) return;
+            _shown = next;
+            _label.text = _format(next);
         }
     }
 
@@ -132,6 +213,7 @@ namespace WoollyDefense.UI
     public static class UIK
     {
         public static Font Font, FontBold;
+        static Font _bodyFont;
         public static MonoBehaviour Runner;
 
         public static void Init(MonoBehaviour runner)
@@ -140,6 +222,7 @@ namespace WoollyDefense.UI
             Font = Resources.Load<Font>("Fonts/neodgm");
             FontBold = Font;
             if (Font == null) Font = FontBold = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _bodyFont = Resources.Load<Font>("Fonts/NanumSquareRoundB") ?? Font;
         }
 
         // ------------------------------------------------------------------ 노드 · 배치
@@ -227,7 +310,12 @@ namespace WoollyDefense.UI
 
         public static void Clear(Transform t)
         {
-            for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject);
+            for (int i = t.childCount - 1; i >= 0; i--)
+            {
+                var child = t.GetChild(i).gameObject;
+                child.SetActive(false);
+                UnityEngine.Object.Destroy(child);
+            }
         }
 
         // ------------------------------------------------------------------ 그래픽
@@ -252,8 +340,15 @@ namespace WoollyDefense.UI
         {
             var outer = Box(parent, line, radius, name);
             var inner = Box(outer.transform, fill, Mathf.Max(1f, radius - lineW), "Fill");
+            if (radius >= 6f) Surface(inner, true);
             inner.rectTransform.Fill(lineW, lineW, lineW, lineW);
             return inner;
+        }
+
+        public static void Surface(Image image, bool paper = false)
+        {
+            image.sprite = SpriteLib.PanelSurface(paper);
+            image.type = Image.Type.Sliced;
         }
 
         public static Image Icon(Transform parent, string icon, float size = 24f)
@@ -293,9 +388,18 @@ namespace WoollyDefense.UI
             {
                 var o = rt.gameObject.AddComponent<Outline>();
                 o.effectColor = outline.Value;
-                o.effectDistance = new Vector2(outlineW, -outlineW);
+                float stroke = Mathf.Min(outlineW, size < 15f ? 0.8f : 1.15f);
+                o.effectDistance = new Vector2(stroke, -stroke);
             }
             return t;
+        }
+
+        public static Text BodyLabel(Transform parent, string text, float size, Color color,
+                                     TextAnchor anchor = TextAnchor.MiddleCenter)
+        {
+            var label = Label(parent, text, size, color, anchor, false);
+            label.font = _bodyFont;
+            return label;
         }
 
         /// <summary>한 줄 유지 + 자동 축소 (최소 80%, GameRule TextAutoShrinkMin).</summary>
@@ -321,6 +425,7 @@ namespace WoollyDefense.UI
             b.Band = Box(outer.transform, band, radius - 2f, "Band");
             b.Band.rectTransform.Fill(2.5f, 2.5f, 2.5f, 2.5f);
             b.Face = Box(outer.transform, face, radius - 2f, "Face");
+            Surface(b.Face);
             b.Face.rectTransform.Fill(2f, 2f, 2f, 4f);
             if (!string.IsNullOrEmpty(text))
             {
@@ -331,14 +436,14 @@ namespace WoollyDefense.UI
             b.Btn = outer.gameObject.AddComponent<Button>();
             b.Btn.transition = Selectable.Transition.None;
             b.Btn.targetGraphic = outer;
-            if (onClick != null) b.Btn.onClick.AddListener(() => onClick());
+            if (onClick != null) b.Btn.onClick.AddListener(() => { if (b.Btn != null && b.Btn.isActiveAndEnabled && b.Btn.IsInteractable()) onClick(); });
             outer.gameObject.AddComponent<PressScale>();
             b.SetColors(face, band);
             return b;
         }
 
         /// <summary>투명한 클릭 영역.</summary>
-        public static Button Hit(RectTransform rt, Action onClick)
+        public static Button Hit(RectTransform rt, Action onClick, bool feedback = true, RectTransform visual = null)
         {
             var img = rt.GetComponent<Image>();
             if (img == null) { img = rt.gameObject.AddComponent<Image>(); img.color = new Color(0, 0, 0, 0); }
@@ -347,7 +452,13 @@ namespace WoollyDefense.UI
             if (b == null) b = rt.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.onClick.RemoveAllListeners();
-            if (onClick != null) b.onClick.AddListener(() => onClick());
+            if (onClick != null) b.onClick.AddListener(() => { if (b != null && b.isActiveAndEnabled && b.IsInteractable()) onClick(); });
+            if (feedback && onClick != null)
+            {
+                var press = rt.GetComponent<PressScale>();
+                if (press == null) press = rt.gameObject.AddComponent<PressScale>();
+                press.Visual = visual;
+            }
             return b;
         }
 
@@ -403,7 +514,7 @@ namespace WoollyDefense.UI
             var d = Box(parent, new Color(0, 0, 0, alpha), 0f, "Dim");
             d.raycastTarget = true;
             d.rectTransform.Fill();
-            if (onClick != null) Hit(d.rectTransform, onClick);
+            if (onClick != null) Hit(d.rectTransform, onClick, false);
             return d.rectTransform;
         }
 
@@ -414,6 +525,14 @@ namespace WoollyDefense.UI
             root.sizeDelta = new Vector2(w, h);
             var body = Panel(root, face, Pal.Outline, 8f, 2.5f, "Body");
             body.transform.parent.GetComponent<RectTransform>().Fill();
+            for (int side = 0; side < 2; side++)
+            {
+                var fold = Box(root, dark, 3f, "Fold");
+                fold.rectTransform.anchorMin = fold.rectTransform.anchorMax = new Vector2(side, 0.5f);
+                fold.rectTransform.sizeDelta = new Vector2(16f, h - 9f);
+                fold.rectTransform.anchoredPosition = new Vector2(side == 0 ? -2f : 2f, -4f);
+                fold.transform.SetAsFirstSibling();
+            }
             var lbl = Label(root, text, 19, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 1.6f);
             lbl.rectTransform.Fill(10, 0, 10, 2);
             lbl.OneLine();
@@ -423,6 +542,56 @@ namespace WoollyDefense.UI
         // ------------------------------------------------------------------ 애니메이션
 
         public static Coroutine Run(IEnumerator e) => Runner != null ? Runner.StartCoroutine(e) : null;
+
+        // 레이아웃 그룹이 위치를 관리하지 않는 화면·패널에만 사용한다.
+        public static void SlideIn(RectTransform rt, Vector2 offset, float duration)
+        {
+            Run(SlideInCo(rt, offset, duration));
+        }
+
+        static IEnumerator SlideInCo(RectTransform rt, Vector2 offset, float duration)
+        {
+            var group = Group(rt);
+            var end = rt.anchoredPosition;
+            for (float time = 0f; time < duration && rt != null; time += Time.unscaledDeltaTime)
+            {
+                float left = 1f - time / duration;
+                group.alpha = 1f - left * left;
+                rt.anchoredPosition = end + offset * (left * left);
+                yield return null;
+            }
+            if (rt == null) yield break;
+            group.alpha = 1f;
+            rt.anchoredPosition = end;
+        }
+
+        public static IEnumerator Fade(CanvasGroup group, float target, float duration)
+        {
+            float start = group.alpha;
+            for (float t = 0f; t < duration && group != null; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = Mathf.Lerp(start, target, t / duration);
+                yield return null;
+            }
+            if (group != null) group.alpha = target;
+        }
+
+        public static void RevealActionAfter(RectTransform rt, float seconds)
+        {
+            var group = Group(rt);
+            group.interactable = false;
+            group.alpha = 0f;
+            Run(RevealAction(group, seconds));
+        }
+
+        static IEnumerator RevealAction(CanvasGroup group, float seconds)
+        {
+            const float fadeTime = 0.14f;
+            if (seconds > fadeTime) yield return new WaitForSecondsRealtime(seconds - fadeTime);
+            if (group == null) yield break;
+            yield return Fade(group, 1f, Mathf.Min(fadeTime, seconds));
+            if (group != null) group.interactable = true;
+        }
 
         public static void Pop(Transform t, float from = 0.6f, float dur = 0.25f, float delay = 0f) => Run(PopCo(t, from, dur, delay));
 
@@ -470,7 +639,7 @@ namespace WoollyDefense.UI
             }
         }
 
-        public static void Shake(RectTransform rt, float amp = 6f, float dur = 0.3f) => Run(ShakeCo(rt, amp, dur));
+        public static void Shake(RectTransform rt, float amp = 6f, float dur = 0.3f) { if (!(View.GameRoot.I?.Current is InGameScreen) || Meta.Outgame.P?.ReduceBattleEffects != true) Run(ShakeCo(rt, amp, dur)); }
 
         static IEnumerator ShakeCo(RectTransform rt, float amp, float dur)
         {
@@ -487,7 +656,7 @@ namespace WoollyDefense.UI
             if (rt != null) rt.anchoredPosition = basePos;
         }
 
-        public static void Flash(Image img, Color c, float dur = 0.5f) => Run(FlashCo(img, c, dur));
+        public static void Flash(Image img, Color c, float dur = 0.5f) { if (!(View.GameRoot.I?.Current is InGameScreen) || Meta.Outgame.P?.ReduceBattleEffects != true) Run(FlashCo(img, c, dur)); }
 
         static IEnumerator FlashCo(Image img, Color c, float dur)
         {

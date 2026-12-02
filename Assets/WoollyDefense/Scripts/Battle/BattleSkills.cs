@@ -14,6 +14,33 @@ namespace WoollyDefense.Battle
         static readonly HashSet<string> PerMinionTriggers = new HashSet<string> { "Periodic", "OnAttack", "OnHit", "OnCrit", "AttackCount" };
         static readonly HashSet<string> EnemyTargets = new HashSet<string> { "FrontEnemy", "RandomEnemy", "AllEnemy", "NearEnemy", "HitTarget" };
         int _critDepth;
+        sealed class BossCast
+        {
+            public float Warning;
+            public Enemy Caster;
+            public System.Action Apply;
+        }
+        readonly List<BossCast> _bossCasts = new List<BossCast>();
+
+        void QueueBossCast(Enemy caster, Vector2 target, int slot, System.Action apply)
+        {
+            const float warning = 1.4f;
+            Emit(FxKind.CastWarning, caster.Pos, warning, caster.Id, slot >= 0 ? "봉쇄 준비" : "포효 준비");
+            Emit(FxKind.CastWarning, target, warning, slot, slot >= 0 ? "봉쇄 예고" : "아군 전체 경계");
+            _bossCasts.Add(new BossCast { Caster = caster, Warning = warning, Apply = apply });
+        }
+
+        void TickBossCasts(float dt)
+        {
+            for (int i = _bossCasts.Count - 1; i >= 0; i--)
+            {
+                var cast = _bossCasts[i];
+                cast.Warning -= dt;
+                if (!cast.Caster.Dead && cast.Warning > 0f) continue;
+                _bossCasts.RemoveAt(i);
+                if (!cast.Caster.Dead) cast.Apply();
+            }
+        }
 
         void BuildSkills()
         {
@@ -59,7 +86,8 @@ namespace WoollyDefense.Battle
             };
             si.Fx = s.EffectKeys.Where(DB.SkillEffects.ContainsKey).Select(k => DB.SkillEffects[k]).ToArray();
             if (!string.IsNullOrEmpty(s.ProjectileKey)) DB.Projectiles.TryGetValue(s.ProjectileKey, out si.Pj);
-            si.Timer = s.TriggerType == "Periodic" ? s.StartCooltime : 0f;
+            // 시작 쿨타임은 발동 조건과 상관없이 적용 (예: 활램 넉백 PS_BowLam1 은 웨이브 시작 5초 뒤부터)
+            si.Timer = Mathf.Max(0f, s.StartCooltime);
             return si;
         }
 
@@ -273,7 +301,7 @@ namespace WoollyDefense.Battle
             else if (si.HeroOwned) Hero.AbilityAnim = 0.45f;
             // 플레이어 기술이 실제로 발동 — 뷰가 이름 · 주인을 띄운다 (효과 · 피해는 위에서 이미 처리됨)
             if (si.Enemy == null && (si.Minion != null || si.HeroOwned))
-                Events.Add(new BattleEvent { Kind = FxKind.SkillProc, Pos = a.Pos, Key = si.S.Key, Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
+                Events.Add(new BattleEvent { Kind = FxKind.SkillProc, Pos = aim, Key = si.S.Key, Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
         }
 
         void LaunchSkill(SkillInst si, Attacker a, Enemy target, int index)
@@ -419,8 +447,14 @@ namespace WoollyDefense.Battle
                     foreach (var m in Minions)
                         if (best == null || (m.Pos - from).sqrMagnitude < (best.Pos - from).sqrMagnitude) best = m;
                     if (best == null) return;
-                    SlotBlock[best.Slot] = Mathf.Max(SlotBlock[best.Slot], fx.BuffTime > 0f ? fx.BuffTime : 6f);
-                    Emit(FxKind.SlotBlocked, best.Pos, SlotBlock[best.Slot], best.Slot);
+                    float duration = fx.BuffTime > 0f ? fx.BuffTime : 6f;
+                    void Apply()
+                    {
+                        SlotBlock[best.Slot] = Mathf.Max(SlotBlock[best.Slot], duration);
+                        Emit(FxKind.SlotBlocked, best.Pos, SlotBlock[best.Slot], best.Slot);
+                    }
+                    if (si.Enemy != null) QueueBossCast(si.Enemy, best.Pos, best.Slot, Apply);
+                    else Apply();
                     return;
                 }
                 case "Self" when si.Enemy != null:
@@ -433,8 +467,13 @@ namespace WoollyDefense.Battle
                 case "Self":
                 case "Barricade":
                     if (kind == BuffKind.Thorns) { ThornsRate = Mathf.Max(ThornsRate, bd.Value / 10000f); return; }
-                    AddPlayerBuff(bd, fx.BuffTime, si.S.Key);
-                    if (si.Enemy != null && si.TargetType == "AllMinion") Emit(FxKind.Roar, si.Enemy.Pos, fx.BuffTime, si.Enemy.Id, bd.Key);
+                    if (si.Enemy != null && si.TargetType == "AllMinion")
+                        QueueBossCast(si.Enemy, Hero.Pos, -1, () =>
+                        {
+                            AddPlayerBuff(bd, fx.BuffTime, si.S.Key);
+                            Emit(FxKind.Roar, si.Enemy.Pos, fx.BuffTime, si.Enemy.Id, bd.Key);
+                        });
+                    else AddPlayerBuff(bd, fx.BuffTime, si.S.Key);
                     return;
             }
             // 적 대상
@@ -493,11 +532,21 @@ namespace WoollyDefense.Battle
             var p = NewProjectile(def, a, t, null);
             if (pen > 0 && def.ProjectileHitType == "Single")
             {
-                // 관통 공격 (런 기술) — 직선으로 날아가며 1 + 관통 수만큼 맞힘
-                p.Move = "Direction";
                 p.Pierce = true;
                 p.PierceLeft = 1 + pen;
-                p.MaxDist = Mathf.Max(p.MaxDist, 12f);
+                if (p.Move == "Instant" || p.Move == "Fixed")
+                {
+                    // 날아가지 않는 근접 · 즉발 공격 (방패 강타 · 피의 단검) — 속도 0 투사체로 바꾸면 기어가며 사거리 밖 대열까지 맞히므로,
+                    // 즉발 그대로 두고 주인 사거리 안 직선 위 늑대를 1 + 관통 수만큼 바로 맞힌다 (ImpactLine)
+                    p.Move = "Instant";
+                    p.LineRange = a.IsHero ? HeroRange : a.Minion != null ? MinionRange(a.Minion) : 4f;
+                }
+                else
+                {
+                    // 관통 공격 (런 기술) — 직선으로 날아가며 1 + 관통 수만큼 맞힘
+                    p.Move = "Direction";
+                    p.MaxDist = Mathf.Max(p.MaxDist, 12f);
+                }
             }
             if (p.Move == "Fixed") { p.Pos = t.Pos; p.Delay = 0.05f; }
             if (!p.Pierce && p.Area <= 0f)
@@ -531,7 +580,8 @@ namespace WoollyDefense.Battle
                     switch (p.Move)
                     {
                         case "Instant":
-                            Impact(p, p.Target, p.Target != null ? p.Target.Pos : p.Pos);
+                            if (p.LineRange > 0f) ImpactLine(p);
+                            else Impact(p, p.Target, p.Target != null ? p.Target.Pos : p.Pos);
                             p.Done = true;
                             break;
                         case "Fixed":
@@ -610,9 +660,55 @@ namespace WoollyDefense.Battle
             Events.Add(new BattleEvent { Kind = FxKind.MultiHit, Pos = pos, Value = hits, Radius = radius, Key = skillKey, Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
         }
 
+        /// <summary>
+        /// 관통 즉발 공격 (FireBasic 이 즉발 · 고정 기본 공격에 관통을 붙인 경우) — 노린 늑대를 먼저 맞히고,
+        /// 주인 사거리 안에서 대상 쪽 직선(폭 0.45m) 위 늑대를 가까운 순서로 더 맞혀 모두 1 + 관통 수만큼.
+        /// </summary>
+        void ImpactLine(Projectile p)
+        {
+            const float halfWidth2 = 0.45f * 0.45f;
+            var lift = new Vector2(0f, 0.35f);
+            Vector2 center = p.Src.IsHero ? Hero.Pos : p.Src.Minion != null ? p.Src.Minion.Pos : p.Origin;
+            float range2 = p.LineRange * p.LineRange;
+            var line = new List<Enemy>();
+            foreach (var e in Enemies)
+            {
+                if (e == p.Target || !Targetable(e) || (e.Pos - center).sqrMagnitude > range2) continue;
+                Vector2 offset = e.Pos + lift - p.Origin;
+                float along = Vector2.Dot(offset, p.Dir);
+                if (along >= 0f && (offset - along * p.Dir).sqrMagnitude <= halfWidth2) line.Add(e);
+            }
+            // 가까운 순서 (같으면 Id 순 — 정렬 결과가 매번 같도록)
+            line.Sort((x, y) =>
+            {
+                int c = Vector2.Dot(x.Pos - p.Origin, p.Dir).CompareTo(Vector2.Dot(y.Pos - p.Origin, p.Dir));
+                return c != 0 ? c : x.Id.CompareTo(y.Id);
+            });
+            if (p.Target != null && Targetable(p.Target)) line.Insert(0, p.Target);
+            if (line.Count == 0)
+            {
+                // 노린 늑대가 그새 죽었고 직선 위에 다른 늑대도 없음 — 휘두르는 연출만 (피해 · 적중 기술 없음)
+                Impact(p, p.Target, p.Target != null ? p.Target.Pos : p.Pos);
+                return;
+            }
+            Vector2 last = p.Pos;
+            foreach (var e in line)
+            {
+                if (p.PierceLeft <= 0) break;
+                if (e.Dead) continue; // 앞선 타격의 연쇄 기술로 이미 쓰러짐
+                p.HitIds.Add(e.Id);
+                Impact(p, e, e.Pos);
+                p.PierceLeft--;
+                last = e.Pos;
+            }
+            EmitMultiHit(last, p.HitIds.Count, 0f, null, p.Src);
+        }
+
         void Impact(Projectile p, Enemy enemy, Vector2 pos)
         {
             Release(p);
+            // 맞기 직전에 살아 있었는지 — 같은 프레임에 먼저 쓰러진 늑대를 친 단일 공격은 적중 · 공격 기술을 발동하지 않는다
+            bool wasAlive = enemy != null && !enemy.Dead;
             Events.Add(new BattleEvent { Kind = FxKind.Hit, Pos = pos, Key = p.Def.Key, Radius = p.Area, Value = p.Scale, EntityId = enemy != null ? enemy.Id : 0,
                                          Source = BattleEvent.SourceOf(p.Src), SrcPos = p.Origin });
             if (p.Skill != null)
@@ -627,7 +723,7 @@ namespace WoollyDefense.Battle
                 foreach (var e in EnemiesInRadius(pos, p.Area)) if (DealDamage(e, raw, p.Src, true, false) > 0f) hits++;
                 EmitMultiHit(pos, hits, p.Area, null, p.Src);
             }
-            else if (enemy != null && !enemy.Dead)
+            else if (wasAlive)
             {
                 float before = enemy.Hp;
                 DealDamage(enemy, raw, p.Src, true, false);
@@ -641,7 +737,8 @@ namespace WoollyDefense.Battle
                             Source = 1, Key = "hero", Value = Run.HeroHp - hp });
                 }
             }
-            OnBasicImpact(p, enemy);
+            // 범위 공격은 주변 늑대를 맞혔을 수 있으니 그대로, 단일 공격은 산 늑대를 맞혔을 때만
+            if (p.Area > 0f || wasAlive) OnBasicImpact(p, enemy);
         }
     }
 }

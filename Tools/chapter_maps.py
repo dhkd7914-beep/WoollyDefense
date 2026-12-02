@@ -76,4 +76,79 @@ def extend_table(name, rows):
         elif name == 'Localization':
             result.extend([dict(Key=stage+'_Name', Ko=title), dict(Key=map_key+'_Name', Ko=title),
                            dict(Key=stage+'_Desc', Ko=title+'에서 늑대의 습격을 막아내세요.')])
-    return result
+    return tune_campaign(name, result)
+
+# Intermediate encounters foreshadow each region's final wave. Formation is the day-eight vanguard.
+CHAPTER_ENCOUNTERS = [
+    ('70003_ArmorWolf', '71003_BriarWolf', 'EquipScroll_Armor'),
+    ('70002_SwiftWolf', '71002_RimeWolf', 'EquipScroll_Ring'),
+    ('70003_ArmorWolf', '71004_CopperWolf', 'EquipScroll_Weapon'),
+    ('70002_SwiftWolf', '71005_DuskWolf', 'EquipScroll_Necklace'),
+    ('70001_Wolf', '71003_BriarWolf', 'EquipScroll_Armor'),
+    ('70002_SwiftWolf', '71006_EmberWolf', 'EquipScroll_Weapon'),
+    ('70003_ArmorWolf', '71004_CopperWolf', 'EquipScroll_Necklace'),
+]
+
+
+def tune_campaign(name, rows):
+    if name == 'StageDay':
+        for r in rows:
+            chapter = int(r['StageKey'][2:])
+            day = r['Day']
+            if chapter >= 3:
+                # Ease the transition to thirty days. Later maps retain their relative scaling.
+                ramp = min(1, max(0, (day - 3) / 20))
+                for field, reduction in [('HpMag', 0.39), ('AtkMag', 0.38)]:
+                    transition = 0.18 if chapter == 3 else -0.035 if chapter == 4 else 0
+                    r[field] = round(r[field] * (1 - (reduction + transition) * ramp))
+            if chapter >= 4 and day in (8, 15):
+                r['WaveGroupKey'] = f'WG_{chapter:02}_{day:02}'
+    elif name == 'Stage':
+        for s in rows:
+            chapter = s['StageIndex']
+            if chapter >= 3:
+                s['RecommendPower'] = 27000 + (chapter - 3) * 3200
+            if chapter >= 4:
+                s['FirstClearReward'] = f'RW_S_{chapter:02}_First'
+                s['ClearReward'] = f'RW_S_{chapter:02}_Clear'
+                s['ClearAccountExp'] = 50 + (chapter - 3) * 5
+    elif name == 'WaveGroup':
+        originals = list(rows)
+        for chapter, (vanguard, elite, _) in enumerate(CHAPTER_ENCOUNTERS, 4):
+            for day in (8, 15):
+                group = f'WG_03_{day:02}'
+                for old in (r for r in originals if r['GroupKey'] == group):
+                    r = deepcopy(old)
+                    r['GroupKey'] = f'WG_{chapter:02}_{day:02}'
+                    r['Key'] = old['Key'].replace(group, r['GroupKey'])
+                    if day == 8 and old['Key'].endswith('_1'):
+                        r.update(UnitKey=vanguard, SpawnCount=5+chapter//2,
+                                 SpawnInterval=1.0+(chapter % 3)*0.25, RushDist=12.0)
+                    if day == 15 and old['UnitKey'].startswith('71'):
+                        r.update(UnitKey=elite, SpawnTime=9+chapter%4, SpawnCount=1+chapter//7)
+                        r.pop('UnitVariants', None)
+                    if day == 15 and old['UnitKey'].startswith('8'):
+                        r.update(UnitKey=REGIONS[chapter-4][3], HpMag=5500, AtkMag=6200)
+                        r.pop('UnitVariants', None)
+                    rows.append(r)
+    elif name == 'Reward':
+        originals = list(rows)
+        for chapter, (_, _, focus) in enumerate(CHAPTER_ENCOUNTERS, 4):
+            for old in originals:
+                if old['GroupKey'] not in ('RW_S_03_Clear', 'RW_S_03_First'):
+                    continue
+                r = dict(old, Key=old['Key'].replace('S_03', f'S_{chapter:02}'),
+                         GroupKey=old['GroupKey'].replace('S_03', f'S_{chapter:02}'))
+                if r['ContentKey'] in ('Gold', 'Gem'):
+                    r['Amount'] = round(r['Amount'] * (1 + (chapter-3) * 0.08))
+                if r['ContentKey'] == focus:
+                    r['Amount'] += 2 + chapter-3
+                rows.append(r)
+    elif name == 'GameRule' and not any(r['Key'] == 'RunTelemetryEndpoint' for r in rows):
+        sample = next(r for r in rows if r['Key'] == 'AdMobAppIdAndroid')
+        rows.append(dict(sample, Key='RunTelemetryEndpoint', StrValue=''))
+    elif name == 'Mission':
+        for r in rows:
+            if r['Key'] == 'MS_D_All':
+                r['Target'] = 5
+    return rows

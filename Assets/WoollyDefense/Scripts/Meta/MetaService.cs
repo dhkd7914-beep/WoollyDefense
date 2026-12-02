@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -40,6 +41,7 @@ namespace WoollyDefense.Meta
         public int PrevLevel;
         /// <summary>'보상 2배'를 받았는지.</summary>
         public bool Doubled;
+        public readonly Dictionary<string, long> BonusPaid = new Dictionary<string, long>();
     }
 
     /// <summary>
@@ -50,35 +52,79 @@ namespace WoollyDefense.Meta
         public static PlayerProfile P { get; private set; }
         public static event Action Changed;
         public static string SavePath => Path.Combine(Application.persistentDataPath, "woolly_profile.json");
-        static readonly Rng Rnd = new Rng(Environment.TickCount);
+        // 시드는 Guid 로 — Environment.TickCount 로 같은 ms 에 만든 다른 난수 (LuckyWheel.Rnd 등) 와 같은 수열이 되지 않게
+        static readonly Rng Rnd = new Rng(Guid.NewGuid().GetHashCode());
         public static readonly EquipSlot[] SlotOrder = { EquipSlot.Weapon, EquipSlot.Armor, EquipSlot.Ring, EquipSlot.Necklace };
+
+        /// <summary>저장 파일을 읽었지만 깨진 원본을 옮기지도 못했을 때 — 이번 실행 동안 저장을 막아 새 계정으로 원본을 덮어쓰지 않는다.</summary>
+        static bool _saveBlocked;
 
         public static void Load()
         {
             DB.Load();
-            try
+            _saveBlocked = false;
+            // 원본 → .bak 순서로 읽는다 (SafeFile) — 쓰다가 꺼져 비었거나 잘린 원본이면 직전 저장(.bak)으로 되살린다
+            string bak = SafeFile.BackupPath(SavePath);
+            bool hadFile = File.Exists(SavePath) || File.Exists(bak);
+            var loaded = SafeFile.Read<PlayerProfile>(SavePath, ParseProfile, out bool fromBackup, out string error);
+            if (loaded != null)
             {
-                if (File.Exists(SavePath)) P = JsonUtility.FromJson<PlayerProfile>(File.ReadAllText(SavePath));
+                P = loaded;
+                if (fromBackup)
+                {
+                    Debug.LogWarning("저장 파일이 손상되어 직전 저장(.bak)에서 되살렸습니다: " + error);
+                    // 깨진 원본은 옆에 보관한다 — 다음 저장이 깨진 원본을 .bak 으로 밀어 넣어 좋은 백업을 덮지 않게
+                    if (SaveEnabled) SafeFile.Quarantine(SavePath);
+                }
             }
-            catch (Exception e) { Debug.LogWarning("저장 데이터를 읽지 못해 새로 시작합니다: " + e.Message); P = null; }
+            else if (hadFile)
+            {
+                // 원본 · .bak 모두 읽지 못함 — 지우지 않고 .broken-시각 으로 보관한 뒤 새 계정으로 시작한다
+                Debug.LogError("저장 파일과 백업(.bak)을 모두 읽지 못해 새 계정으로 시작합니다 (원본은 " + Path.GetFileName(SavePath) + ".broken-* 로 보관): " + error);
+                if (SaveEnabled)
+                {
+                    SafeFile.Quarantine(SavePath);
+                    SafeFile.Quarantine(bak);
+                }
+                if (SaveEnabled && File.Exists(SavePath))
+                {
+                    // 옮기지도 못함 (잠금 · 권한) — 이번 실행에서는 저장하지 않는다 (다음 실행에서 다시 읽어 본다)
+                    _saveBlocked = true;
+                    Debug.LogError("깨진 저장 파일을 옮기지 못해 이번 실행에서는 저장하지 않습니다: " + SavePath);
+                }
+                P = null;
+            }
             if (P == null) P = NewProfile();
             Normalize();
             UpdateStamina();
             CheckDaily();
-            // 돌림판이 멈추기 전에 꺼졌으면 그때 뽑힌 보상을 지금 준다
-            if (LuckyWheel.ClaimPending()) Save();
+            // 돌림판이 멈추기 전에 꺼졌으면 그때 뽑힌 보상을 지금 준다. .bak 에서 되살렸으면 원본을 다시 쓴다
+            if (LuckyWheel.ClaimPending() || fromBackup) Save();
+            _rolledOver = false;
+        }
+
+        /// <summary>
+        /// 저장 파일 내용 → 프로필. '{' 로 시작해 '}' 로 끝나지 않으면 (끝까지 쓰이지 않은 파일 · 0 으로 채워진 파일) null,
+        /// JSON 이 깨졌으면 JsonUtility 가 예외 — 둘 다 SafeFile.Read 가 '읽지 못함' 으로 처리한다.
+        /// </summary>
+        static PlayerProfile ParseProfile(string json)
+        {
+            string t = json.Trim();
+            if (t.Length < 2 || t[0] != '{' || t[t.Length - 1] != '}') return null;
+            return JsonUtility.FromJson<PlayerProfile>(t);
         }
 
         public static void UseProfile(PlayerProfile p) { DB.Load(); P = p; Normalize(); }
 
         public static PlayerProfile NewProfile()
         {
-            var p = new PlayerProfile { Gold = 1500, Gem = 300, Stamina = 30, StaminaTick = Now() };
+            var p = new PlayerProfile { Gold = 1500, Gem = 300, Stamina = 30, StaminaTick = Now(), DateKeyVer = DateKeyVersion };
             return p;
         }
 
         static void Normalize()
         {
+            if (string.IsNullOrEmpty(P.EntryCheckpoint?.RunId)) P.EntryCheckpoint = null;
             foreach (var entry in DB.RetiredMinions)
             {
                 var level = PlayerProfile.Get(P.MinionLevels, entry.oldUnit);
@@ -117,11 +163,15 @@ namespace WoollyDefense.Meta
         /// <summary>테스트에서 실제 저장 파일을 건드리지 않도록 끌 수 있다.</summary>
         public static bool SaveEnabled = true;
 
-        public static void Save()
+        public static void Save() => TrySave();
+
+        public static bool TrySave()
         {
-            if (!SaveEnabled) return;
-            try { File.WriteAllText(SavePath, JsonUtility.ToJson(P, true)); }
-            catch (Exception e) { Debug.LogWarning("저장 실패: " + e.Message); }
+            if (!SaveEnabled) return true;
+            if (_saveBlocked || P == null) return false;
+            // 임시 파일에 끝까지 쓴 뒤 바꿔 끼운다 (직전 저장은 .bak) — 쓰는 도중 꺼지거나 공간이 모자라도 원본이 반쯤 지워지지 않는다
+            try { SafeFile.WriteAtomic(SavePath, JsonUtility.ToJson(P, true)); return true; }
+            catch (Exception e) { Debug.LogWarning("저장 실패: " + e.Message); return false; }
         }
 
         public static void Commit()
@@ -134,6 +184,9 @@ namespace WoollyDefense.Meta
         {
             // 진행 중이던 런도 함께 버린다
             WoollyDefense.Run.RunSave.Delete();
+            // 원본 · .bak · .tmp 를 모두 지운다 — 나중에 원본을 못 읽어도 지운 계정이 .bak 에서 되살아나지 않게
+            if (SaveEnabled) SafeFile.DeleteWithBackup(SavePath);
+            _saveBlocked = false;
             P = NewProfile();
             Normalize();
             Commit();
@@ -156,20 +209,28 @@ namespace WoollyDefense.Meta
 
         public const long CurrencyCap = 900_000_000;
 
-        /// <summary>결과 화면 '보상 2배' (컨셉 기획서 p.36) — 이번 런의 재화(골드 · 보석) 보상을 한 번 더 준다. 프로토타입: 광고 없이 즉시.</summary>
+        static bool IsRunCurrency(string key) => key == "Gold" || key == "Gem";
+
+        public static long RunBonusAmount(RewardLine line) => IsRunCurrency(line.Key)
+            ? Math.Max(0, Math.Min(line.Amount, CurrencyCap - Count(line.Key))) : 0;
+
+        public static bool CanDoubleRunRewards(RunSettlement st) =>
+            st != null && !st.Doubled && st.Rewards.Any(r => RunBonusAmount(r) > 0);
+
         public static bool DoubleRunRewards(RunSettlement st)
         {
-            if (st == null || st.Doubled) return false;
-            bool any = false;
-            foreach (var r in st.Rewards)
-                if (r.Key == "Gold" || r.Key == "Gem") { Grant(r.Key, r.Amount); any = true; }
-            if (!any) return false;
+            if (!CanDoubleRunRewards(st)) return false;
+            foreach (var line in TotalRewards(st.Rewards))
+            {
+                long amount = RunBonusAmount(line);
+                if (amount <= 0) continue;
+                Grant(line.Key, amount);
+                st.BonusPaid[line.Key] = amount;
+            }
             st.Doubled = true;
             Commit();
             return true;
         }
-
-        public static bool CanDoubleRunRewards(RunSettlement st) => st != null && !st.Doubled && st.Rewards.Any(r => r.Key == "Gold" || r.Key == "Gem");
 
         public static void Grant(string key, long amount)
         {
@@ -219,7 +280,11 @@ namespace WoollyDefense.Meta
                 var pick = Rnd.Weighted(rnd, r => r.Weight);
                 lines.Add(new RewardLine { Key = pick.ContentKey, Amount = pick.Amount, Type = pick.ContentType });
             }
-            foreach (var l in lines) Grant(l.Key, l.Amount);
+            foreach (var line in lines)
+            {
+                if (IsRunCurrency(line.Key)) line.Amount = RunBonusAmount(line);
+                Grant(line.Key, line.Amount);
+            }
             return lines;
         }
 
@@ -232,6 +297,7 @@ namespace WoollyDefense.Meta
         {
             long now = Now();
             if (P.Stamina >= StaminaNaturalMax) { P.StaminaTick = now; return; }
+            ClampStaminaTick(now);
             long n = (now - P.StaminaTick) / StaminaInterval;
             if (n <= 0) return;
             int add = (int)Math.Min(n, StaminaNaturalMax - P.Stamina);
@@ -243,18 +309,87 @@ namespace WoollyDefense.Meta
         public static int StaminaNextSeconds()
         {
             if (P.Stamina >= StaminaNaturalMax) return 0;
-            return (int)Math.Max(0, StaminaInterval - (Now() - P.StaminaTick));
+            long now = Now();
+            ClampStaminaTick(now);
+            return (int)Math.Max(0, StaminaInterval - (now - P.StaminaTick));
+        }
+
+        /// <summary>
+        /// 저장된 충전 기준 시각이 지금보다 뒤면 (기기 시계가 앞서 있을 때 저장된 뒤 시계가 돌아옴) 지금으로 고치고 저장한다 —
+        /// 그대로 두면 그 시각이 올 때까지 충전이 멈춘다.
+        /// </summary>
+        static void ClampStaminaTick(long now)
+        {
+            if (P.StaminaTick <= now) return;
+            P.StaminaTick = now;
+            Save();
         }
 
         // ------------------------------------------------------------------ 일일 초기화
 
-        public static void CheckDaily()
+        /// <summary>DailyDate · WeekKey 형식 판 (PlayerProfile.DateKeyVer) — 1 = 고정 형식 (CultureInfo.InvariantCulture) yyyy-MM-dd.</summary>
+        public const int DateKeyVersion = 1;
+        const string DateKeyFormat = "yyyy-MM-dd";
+
+        /// <summary>지난 CheckDayRollover 뒤로 일일 · 주간 초기화가 있었는지 (다른 곳에서 먼저 초기화했어도 로비가 알 수 있게).</summary>
+        static bool _rolledOver;
+
+        /// <summary>날짜 키 yyyy-MM-dd — 기기 언어 · 달력과 상관없는 고정 형식이라 문자열 순서 = 날짜 순서.</summary>
+        public static string DayKeyOf(DateTime d) => d.ToString(DateKeyFormat, CultureInfo.InvariantCulture);
+
+        static bool TryParseDayKey(string key, out DateTime d) =>
+            DateTime.TryParseExact(key, DateKeyFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
+
+        /// <summary>
+        /// 지금 키가 저장된 키보다 '뒤의 날' 일 때만 true — 시계를 내일로 돌려 초기화 · 수령한 뒤 오늘로 되돌려도 다시 초기화되지 않는다
+        /// (저장된 날이 지나야 다음 초기화). 비었거나 읽을 수 없는 키는 첫 실행처럼 true.
+        /// </summary>
+        static bool IsLaterDayKey(string nowKey, string storedKey) =>
+            !TryParseDayKey(storedKey, out _) || string.CompareOrdinal(nowKey, storedKey) > 0;
+
+        /// <summary>
+        /// 예전 저장 (DateKeyVer 0) 의 키는 기기 언어의 달력으로 썼을 수 있어 (태국 불기 2569 등) 순서 비교를 믿을 수 없다 —
+        /// 예전처럼 '오늘 · 이번 주와 다르면' 한 번만 초기화되도록 비워 둔다.
+        /// </summary>
+        static void MigrateDateKeys()
         {
-            var today = DateTime.Now.ToString("yyyy-MM-dd");
-            if (P.DailyDate == today) return;
+            if (P.DateKeyVer >= DateKeyVersion) return;
+            var now = DateTime.Now;
+            if (P.DailyDate != DayKeyOf(now)) P.DailyDate = "";
+            if (P.WeekKey != WeekKeyOf(now)) P.WeekKey = "";
+            P.DateKeyVer = DateKeyVersion;
+        }
+
+        /// <summary>하루가 지났으면 일일 값 (일일 미션 · 상점 · 광고 횟수 · 돌림판) 을 비운다. 비웠으면 true.</summary>
+        static bool RollDaily()
+        {
+            MigrateDateKeys();
+            var today = DayKeyOf(DateTime.Now);
+            if (!IsLaterDayKey(today, P.DailyDate)) return false;
             P.DailyDate = today;
             P.DailyCounts.Clear();
+            _rolledOver = true;
             Save();
+            return true;
+        }
+
+        public static void CheckDaily() => RollDaily();
+
+        /// <summary>
+        /// 날짜가 바뀌었는지 확인한다 — 로비에서 1초마다 불러도 가볍다 (바뀌었을 때만 저장).
+        /// 일일 · 주간 초기화를 하고 오늘 출석 (미션 Login) 을 센다.
+        /// 지난 호출 뒤로 일일 · 주간 초기화가 한 번이라도 있었으면 (다른 곳에서 먼저 초기화했어도) true — 화면을 다시 그릴 때.
+        /// Changed 이벤트는 부르지 않는다 (부르는 쪽이 true 일 때 다시 그린다).
+        /// </summary>
+        public static bool CheckDayRollover()
+        {
+            if (P == null) return false;
+            RollDaily();
+            RollWeekly();
+            TrackLogin();
+            bool rolled = _rolledOver;
+            _rolledOver = false;
+            return rolled;
         }
 
         public static long DailyCount(string key) { CheckDaily(); return PlayerProfile.Get(P.DailyCounts, key); }
@@ -336,11 +471,21 @@ namespace WoollyDefense.Meta
 
         public static bool LevelUpHero(HeroSave h)
         {
-            if (!CanLevelUpHero(h)) return false;
+            h = h == null ? null : GetHero(h.Key);
+            if (h == null || !CanLevelUpHero(h)) return false;
+            CheckDaily();
+            CheckWeekly();
+            string before = JsonUtility.ToJson(P);
             Spend(HeroLevelCost(h));
             h.Level++;
-            Track("Growth");   // 일일 미션 · 성장
-            Commit();
+            Track("Growth");
+            if (!TrySave())
+            {
+                h.Level--;
+                JsonUtility.FromJsonOverwrite(before, P);
+                return false;
+            }
+            Changed?.Invoke();
             return true;
         }
 
@@ -507,6 +652,14 @@ namespace WoollyDefense.Meta
                            .OrderBy(x => x.Level).Take(rule.NeedSameCount - 1).ToList();
         }
 
+        public static int MergeLevel(EquipSave main, List<EquipSave> materials, EquipRow result)
+        {
+            if (!MergeRule(main).KeepLevel) return 1;
+            int level = main.Level;
+            foreach (var material in materials) level = Mathf.Max(level, material.Level);
+            return Mathf.Min(level, result.MaxLevel);
+        }
+
         public static bool CanMerge(EquipSave main)
         {
             var rule = MergeRule(main);
@@ -518,11 +671,12 @@ namespace WoollyDefense.Meta
         {
             if (!CanMerge(main)) return null;
             var rule = MergeRule(main);
-            foreach (var m in MergeMaterials(main)) P.Equips.Remove(m);
+            var materials = MergeMaterials(main);
+            var result = DB.EquipByFamilyGrade[Row(main).FamilyKey + "|" + rule.ToGrade];
+            main.Level = MergeLevel(main, materials, result);
+            foreach (var m in materials) P.Equips.Remove(m);
             P.Gold -= rule.GoldCost;
-            main.Key = DB.EquipByFamilyGrade[Row(main).FamilyKey + "|" + rule.ToGrade].Key;
-            if (!rule.KeepLevel) main.Level = 1;
-            main.Level = Mathf.Min(main.Level, Row(main).MaxLevel);
+            main.Key = result.Key;
             if (commit) Commit();
             return main;
         }
@@ -532,31 +686,38 @@ namespace WoollyDefense.Meta
         {
             var backup = preview ? JsonUtility.ToJson(P) : null;
             var log = new List<string>();
-            long goldBefore = P.Gold;
-            P.Gold = preview ? long.MaxValue / 4 : P.Gold;
-            long startGold = P.Gold;
-            bool merged = true;
-            while (merged)
+            goldNeeded = 0;
+            try
             {
-                merged = false;
-                foreach (var grade in Enum.GetValues(typeof(EquipGrade)).Cast<EquipGrade>())
+                // preview: 골드를 넉넉히 준 채 돌려 보고 finally 에서 진짜 프로필로 되돌린다 (도중에 예외가 나도 반드시)
+                if (preview) P.Gold = long.MaxValue / 4;
+                long startGold = P.Gold;
+                bool merged = true;
+                while (merged)
                 {
-                    var main = P.Equips.Where(x => !IsEquipped(x) && GradeUtil.Parse(Row(x).GradeType) == grade)
-                                       .GroupBy(x => x.Key).Where(g => g.Count() >= 3)
-                                       .Select(g => g.OrderByDescending(x => x.Level).First()).FirstOrDefault();
-                    if (main == null) continue;
-                    if (!CanMerge(main)) continue;
-                    var name = DB.Text(Row(main).NameKey);
-                    var from = GradeUtil.Ko(Row(main).GradeType);
-                    Merge(main, false);
-                    log.Add($"{name} {from} → {GradeUtil.Ko(Row(main).GradeType)}");
-                    merged = true;
-                    break;
+                    merged = false;
+                    foreach (var grade in Enum.GetValues(typeof(EquipGrade)).Cast<EquipGrade>())
+                    {
+                        var main = P.Equips.Where(x => !IsEquipped(x) && GradeUtil.Parse(Row(x).GradeType) == grade)
+                                           .GroupBy(x => x.Key).Where(g => g.Count() >= 3)
+                                           .Select(g => g.OrderByDescending(x => x.Level).First()).FirstOrDefault();
+                        if (main == null) continue;
+                        if (!CanMerge(main)) continue;
+                        var name = DB.Text(Row(main).NameKey);
+                        var from = GradeUtil.Ko(Row(main).GradeType);
+                        Merge(main, false);
+                        log.Add($"{name} {from} → {GradeUtil.Ko(Row(main).GradeType)}");
+                        merged = true;
+                        break;
+                    }
                 }
+                goldNeeded = startGold - P.Gold;
             }
-            goldNeeded = startGold - P.Gold;
-            if (preview) P = JsonUtility.FromJson<PlayerProfile>(backup);
-            else Commit();
+            finally
+            {
+                if (preview) P = JsonUtility.FromJson<PlayerProfile>(backup);
+            }
+            if (!preview) Commit();
             return log;
         }
 
@@ -609,22 +770,43 @@ namespace WoollyDefense.Meta
         public static bool CanStart(StageRow s) { UpdateStamina(); return StageUnlocked(s) && P.Stamina >= s.StaminaCost; }
 
         /// <summary>입장 — 스태미나 소모 (패배해도 환불 없음) 후 런 로드아웃을 만든다.</summary>
-        public static RunLoadout StartRun(StageRow s)
+        public static RunLoadout StartRun(StageRow s) => StartRun(s, null);
+
+        public static RunLoadout StartRun(StageRow s, int? entrySeed)
         {
             if (!CanStart(s)) return null;
+            var loadout = BuildLoadout();
+            CheckDaily();
+            CheckWeekly();
+            string before = entrySeed.HasValue ? JsonUtility.ToJson(P) : null;
+            if (entrySeed.HasValue)
+            {
+                var entry = new RunController(new RunState(s, loadout, entrySeed.Value));
+                entry.Begin();
+                P.EntryCheckpoint = RunSave.Capture(entry);
+            }
             P.Stamina -= s.StaminaCost;
             Track("PlayStage");
             if (P.Stamina < StaminaNaturalMax && P.StaminaTick == 0) P.StaminaTick = Now();
-            Commit();
-            return BuildLoadout();
+            if (!TrySave() && before != null)
+            {
+                P = JsonUtility.FromJson<PlayerProfile>(before);
+                Normalize();
+                return null;
+            }
+            Changed?.Invoke();
+            return loadout;
         }
 
-        public static RunLoadout BuildLoadout()
+        public static RunLoadout BuildLoadout() => BuildLoadout(CurrentHero, CurrentHero.Level);
+
+        public static int PowerWithEquip(EquipSave item) => Power(BuildLoadout(CurrentHero, CurrentHero.Level, item));
+
+        static RunLoadout BuildLoadout(HeroSave h, int level, EquipSave previewEquip = null)
         {
-            var h = CurrentHero;
-            var l = new RunLoadout { HeroKey = h.Key, HeroLevel = h.Level, AwakenStep = h.Awaken, AccountLevel = P.AccountLevel, SpeedUnlocked = SpeedUnlocked };
+            var l = new RunLoadout { HeroKey = h.Key, HeroLevel = level, AwakenStep = h.Awaken, AccountLevel = P.AccountLevel, SpeedUnlocked = SpeedUnlocked };
             var m = l.Meta;
-            if (DB.HeroLevels.TryGetValue(h.Level, out var hl))
+            if (DB.HeroLevels.TryGetValue(level, out var hl))
             {
                 m.Apply(StatKind.Attack, true, hl.ATKBonus);
                 m.Apply(StatKind.MaxHP, true, hl.MHPBonus);
@@ -640,7 +822,7 @@ namespace WoollyDefense.Meta
             foreach (var t in DB.HeroTrainings) m.Apply(t.StatType, t.ApplyType, t.ValuePerLevel * TrainLevel(h, t.Key));
             foreach (var s in SlotOrder)
             {
-                var e = Equipped(s);
+                var e = previewEquip != null && SlotOf(Row(previewEquip)) == s ? previewEquip : Equipped(s);
                 if (e == null || !SlotUnlocked(s)) continue;
                 var r = Row(e);
                 for (int i = 0; i < r.MainOptions.Length; i++)
@@ -677,14 +859,48 @@ namespace WoollyDefense.Meta
             float lamLv = 0f;
             foreach (var k in l.UnlockedMinions)
                 if (DB.MinionTypeOf(k) is MinionTypeRow mt && l.MinionLevelBonus.TryGetValue(mt.SkillTag, out var b)) lamLv += b;
-            float minion = l.Meta.R(StatKind.MinionAttack) * 2000f + lamLv * 400f;
-            return Mathf.RoundToInt(atk * 60f + hp * 3f + def * 40f + crit * 50f + minion);
+            float baseDps = 0f, withGearDps = 0f;
+            float speed = Mathf.Max(0.1f, 1f + l.Meta.R(StatKind.MinionAttackSpeed));
+            foreach (var key in l.UnlockedMinions)
+            {
+                if (!DB.Units.TryGetValue(key, out var unit)) continue;
+                float dps = unit.Attack * unit.AttackSpeed / 10000f;
+                float critBonus = unit.TargetPriority == "Barricade" ? 0f : Mathf.Max(0f, unit.CriticalDamage / 10000f - 1f);
+                float baseChance = Mathf.Clamp01(unit.CriticalChance / 10000f);
+                float gearChance = Mathf.Clamp01((unit.CriticalChance + l.Meta.A(StatKind.MinionCriticalChance)) / 10000f);
+                baseDps += dps * (1f + baseChance * critBonus);
+                withGearDps += dps * speed * (1f + gearChance * critBonus);
+            }
+            float tempoBonus = baseDps > 0f ? withGearDps / baseDps - 1f : 0f;
+            float minion = (l.Meta.R(StatKind.MinionAttack) + tempoBonus) * 2000f + lamLv * 400f;
+            float attackTempo = Mathf.Max(0.1f, 1f + l.Meta.R(StatKind.AttackSpeed));
+            float lamSkill = l.UnlockedMinions.Sum(key => DB.MinionTypeOf(key) is MinionTypeRow type &&
+                l.MinionSkillTier.TryGetValue(type.SkillTag, out int tier) ? tier * 36f : 0f);
+            return Mathf.RoundToInt(atk * 60f * attackTempo + hp * 3f + def * 40f + crit * 50f + minion + lamSkill);
         }
 
         /// <summary>런 종료 정산 — 지휘관 경험치(늑대 처치 + 클리어 보너스, v0.8) · 최고 기록 · 클리어 보상 · 생존 상자.</summary>
-        public static RunSettlement Settle(StageRow stage, RunResult r)
+        public static bool TrySettle(StageRow stage, RunResult result, string runId, out RunSettlement settlement)
         {
+            string before = JsonUtility.ToJson(P);
+            settlement = Settle(stage, result, runId);
+            if (TrySave())
+            {
+                Changed?.Invoke();
+                return true;
+            }
+            P = JsonUtility.FromJson<PlayerProfile>(before);
+            Normalize();
+            settlement = null;
+            return false;
+        }
+
+        public static RunSettlement Settle(StageRow stage, RunResult r, string runId = null)
+        {
+            CheckDaily();
+            CheckWeekly();
             var st = new RunSettlement { Result = r, StageKey = stage.Key };
+            if (runId != null && P.LastSettledRun == runId) return st;
             var ss = StageSave(stage.Key);
             st.PrevBest = ss.BestDay;
             int exp = r.KillExp + r.SurvivedDays * DB.RuleInt("AccountExpPerDay", 0) + (r.Victory ? stage.ClearAccountExp : 0);
@@ -715,7 +931,12 @@ namespace WoollyDefense.Meta
             if (DB.SurviveRewards.TryGetValue(stage.Key, out var chests))
                 foreach (var c in chests)
                     if (ss.BestDay >= c.Day && st.PrevBest < c.Day) st.NewChests.Add(c.Day);
-            Commit();
+            if (runId != null)
+            {
+                P.LastSettledRun = runId;
+                P.EntryCheckpoint = null;
+            }
+            if (runId == null) Commit();
             return st;
         }
 
@@ -730,6 +951,23 @@ namespace WoollyDefense.Meta
         {
             var c = NextChest(s);
             return c != null && StageSave(s.Key).BestDay >= c.Day;
+        }
+
+        public static List<RewardLine> TotalRewards(IEnumerable<RewardLine> lines) =>
+            lines.GroupBy(x => (x.Key, x.Type)).Select(g => new RewardLine { Key = g.Key.Key, Type = g.Key.Type, Amount = g.Sum(x => x.Amount) }).ToList();
+
+        public static List<RewardLine> ClaimReadyChests(StageRow s)
+        {
+            var rewards = new List<RewardLine>();
+            if (!ChestReady(s)) return rewards;
+            while (ChestReady(s))
+            {
+                var chest = NextChest(s);
+                StageSave(s.Key).ClaimedChests.Add(chest.Day);
+                rewards.AddRange(GrantReward(chest.RewardKey));
+            }
+            Commit();
+            return TotalRewards(rewards);
         }
 
         public static List<RewardLine> ClaimChest(StageRow s)
@@ -816,6 +1054,13 @@ namespace WoollyDefense.Meta
         public static bool CanBuy(ShopProductRow p, out string reason)
         {
             reason = "";
+            long limit = p.RewardKey == "Gold" || p.RewardKey == "Gem" ? CurrencyCap :
+                p.RewardKey == "Stamina" ? 999 : DB.Items.TryGetValue(p.RewardKey, out var item) ? item.MaxStack : 0;
+            if (limit > 0 && Count(p.RewardKey) > limit - p.RewardValue)
+            {
+                reason = "보유 한도까지 " + Math.Max(0, limit - Count(p.RewardKey)) + "개 남았습니다";
+                return false;
+            }
             if (p.LimitCount > 0 && DailyCount(p.Key) >= p.LimitCount) { reason = "매진"; return false; }
             if (p.CostType == "Fund" && Count(p.CostKey) < ShopPrice(p)) { reason = "부족"; return false; }
             return true;

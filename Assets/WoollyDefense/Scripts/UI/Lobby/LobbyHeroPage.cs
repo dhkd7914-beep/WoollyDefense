@@ -37,9 +37,12 @@ namespace WoollyDefense.UI
         {
             if (string.IsNullOrEmpty(_view) || Outgame.GetHero(_view) == null) _view = Outgame.P.SelectedHero;
 
-            var glow = UIK.Box(root, new Color(1f, 0.72f, 0.35f, 0.16f), 0f, "Glow");
-            glow.sprite = SpriteLib.Circle(64);
-            glow.rectTransform.AtTop(0f, _equipTab ? -40f : 40f, 420f, 420f);
+            if (_equipTab)
+            {
+                var glow = UIK.Pic(root, SpriteLib.Fx("Glow"), "Glow");
+                glow.color = new Color(1f, 0.82f, 0.58f, 0.09f);
+                glow.rectTransform.AtTop(0f, -40f, 360f, 360f);
+            }
 
             var col = LK.Column(root);
             SubTabs(col);
@@ -89,15 +92,29 @@ namespace WoollyDefense.UI
             string title = h.Unlocked ? $"{DB.UnitName(h.Key)} · {Outgame.HeroTitle(h)}" : DB.UnitName(h.Key);
             LK.Txt(titleRow, title, 17, Color.white, TextAnchor.MiddleCenter, true).rectTransform.Fill();
 
-            var picRow = LK.Row(content, 136f);
+            var picRow = LK.Row(content, 146f);
+            var shadow = UIK.Pic(picRow, SpriteLib.Fx("Glow"), "ContactShadow");
+            shadow.preserveAspect = false;
+            shadow.color = new Color(0.18f, 0.12f, 0.15f, 0.32f);
+            shadow.rectTransform.AtBottom(0f, 5f, 94f, 12f);
             var pic = UIK.Pic(picRow, SpriteLib.Portrait(h.Key), "Hero");
-            pic.rectTransform.AtTop(0f, -4f, 144f, 144f);
+            pic.rectTransform.AtCenter(0f, 12f, 174f, 174f);
             if (!h.Unlocked)
             {
                 pic.color = new Color(0.25f, 0.22f, 0.32f, 1f);
                 UIK.Icon(picRow, "Lock", 44f).rectTransform.AtTop(0f, 46f, 44f, 44f);
                 UnlockBox(content, h);
                 return;
+            }
+
+            if (h.Key != Outgame.P.SelectedHero)
+            {
+                var deploy = UIK.Button(picRow, "출전하기", Pal.Green, Pal.GreenDark, 13, () =>
+                {
+                    Outgame.SelectHero(h.Key);
+                    GameRoot.I.Toast($"{DB.UnitName(h.Key)} 출전", icon: SpriteLib.Portrait(h.Key));
+                });
+                deploy.Rt.AtBottom(100f, 4f, 84f, 36f);
             }
 
             // 전투력 + 레벨업 시 오르는 양
@@ -108,7 +125,7 @@ namespace WoollyDefense.UI
             pb.rectTransform.AtTop(0f, 2f, 270f, 36f);
             var prow = LK.HRow(pb.transform, 6f);
             LK.RowIcon(prow, SpriteLib.Icon("Sword"), 22f);
-            int power = Outgame.Power();
+            int power = Outgame.LobbyPowerIfLevel(h, h.Level);
             LK.RowText(prow, LK.Num(power), 21, Color.white, true);
             if (hasNext && h.Level < cap)
             {
@@ -130,13 +147,26 @@ namespace WoollyDefense.UI
             string key = h.Key;
             if (hasNext && h.Level < cap)
             {
-                var b = LK.CostButton(btnRow, "레벨업", Outgame.HeroLevelCost(h), Pal.Green, Pal.GreenDark, () =>
+                var cost = Outgame.HeroLevelCost(h);
+                var b = LK.CostButton(btnRow, "레벨업", cost, Pal.Green, Pal.GreenDark, () =>
                 {
                     var hh = Outgame.GetHero(key);
-                    if (hh != null && Outgame.LevelUpHero(hh)) GameRoot.I.Toast($"Lv.{hh.Level} · 전투력 {LK.Num(power)} → {LK.Num(Outgame.Power())}");
-                }, 15f, true);
+                    if (hh == null || !Outgame.CanLevelUpHero(hh)) return;
+                    if (Outgame.LevelUpHero(hh)) GameRoot.I.Toast($"Lv.{hh.Level - 1} → {hh.Level} · 전투력 {LK.Num(power)} → {LK.Num(Outgame.LobbyPowerIfLevel(hh, hh.Level))}", icon: SpriteLib.Portrait(key));
+                    else GameRoot.I.Toast("성장을 저장하지 못했습니다. 공간을 확인한 뒤 다시 시도해 주세요.");
+                }, 15f, true, ShowMaterialSource);
                 b.Rt.AtTop(0f, 2f, 210f, 54f);
                 b.SetEnabled(Outgame.CanLevelUpHero(h));
+                foreach (var material in cost)
+                {
+                    long missing = material.n - Outgame.Count(material.key);
+                    if (missing <= 0) continue;
+                    var row = LK.Row(content, 38f);
+                    var source = UIK.Button(row, $"{DB.ItemName(material.key)} {missing:N0} 부족 · 획득처", Pal.Blue, Pal.BlueDark, 12,
+                        () => ShowMaterialSource(material.key, missing));
+                    source.Rt.AtTop(0f, 0f, 230f, 36f);
+                    UIK.Pic(source.Face.transform, LK.ItemSprite(material.key)).rectTransform.At(8f, 5f, 22f, 22f);
+                }
             }
             else if (na != null)
             {
@@ -144,7 +174,7 @@ namespace WoollyDefense.UI
                 var b = LK.CostButton(btnRow, $"{na.Step}성 각성", cost, Pal.Orange, Pal.OrangeDark, () =>
                 {
                     var hh = Outgame.GetHero(key);
-                    if (hh != null && Outgame.Awaken(hh)) GameRoot.I.Toast($"{hh.Awaken}성 각성 완료! 레벨 상한이 올랐습니다");
+                    if (hh != null && Outgame.Awaken(hh)) LK.ShowGrowth("영웅 각성", SpriteLib.Portrait(key), DB.UnitName(key), $"{hh.Awaken - 1}성 → {hh.Awaken}성 · 레벨 상한 {cap} → {Outgame.HeroLevelCap(hh)}");
                 }, 15f, true);
                 b.Rt.AtTop(0f, 2f, 210f, 54f);
                 b.SetEnabled(Outgame.CanAwaken(h));
@@ -180,7 +210,7 @@ namespace WoollyDefense.UI
                 }
                 var at = LK.Txt(abp.transform, $"고유 능력 · {DB.Text(ab.Key + "_Name", "능력")}  <color=#7a4fb8>Lv.{abLv}</color>", 11, LK.GradePurple, TextAnchor.MiddleLeft);
                 at.rectTransform.TopBand(6f, 16f, 12f, 12f);
-                var ad = LK.Txt(abp.transform, LK.CleanDesc(DB.Text(ab.DescKey)), 10.5f, LK.Brown, TextAnchor.UpperLeft);
+                var ad = UIK.BodyLabel(abp.transform, LK.CleanDesc(DB.Text(ab.DescKey)), 11f, LK.Brown, TextAnchor.UpperLeft);
                 ad.rectTransform.Fill(12f, 24f, 12f, 34f);
                 var stat = LK.Txt(abp.transform, Line(cur) + (nxt != null ? $"\n<color=#8a6a4f>다음 각성 Lv.{abLv + 1}: {Line(nxt)}</color>" : "\n<color=#8a6a4f>최대 레벨</color>"), 9.5f, LK.Brown, TextAnchor.LowerLeft);
                 stat.rectTransform.Fill(12f, 58f, 12f, 5f);
@@ -195,11 +225,42 @@ namespace WoollyDefense.UI
             LK.Txt(note, "레벨업 · 훈련으로 영웅 기본 스탯이 영구적으로 오릅니다", 10, LK.Lavender).rectTransform.Fill();
         }
 
+        void ShowMaterialSource(string key, long missing)
+        {
+            LobbyPopup.Show("재료 획득처", 304f, 224f, p =>
+            {
+                LK.Txt(p.Body, $"{DB.ItemName(key)} · {missing:N0} 부족", 15, LK.Brown).rectTransform.TopBand(30f, 22f);
+                var stage = DB.StageList.Where(Outgame.StageUnlocked)
+                    .OrderByDescending(s => s.Key == Outgame.P.SelectedStage)
+                    .FirstOrDefault(s => DB.RewardGroup(s.ClearReward).Any(r => r.ContentKey == key && r.GrantType != "Random"));
+                if (stage != null)
+                {
+                    var amount = DB.RewardGroup(stage.ClearReward).Where(r => r.ContentKey == key && r.GrantType != "Random").Sum(r => r.Amount);
+                    UIK.Button(p.Body, $"{DB.Text(stage.NameKey)} 클리어 · {amount:N0}개", Pal.Green, Pal.GreenDark, 13, () =>
+                    {
+                        Outgame.P.SelectedStage = stage.Key;
+                        Outgame.Commit();
+                        p.Close();
+                        L.ShowTab(LobbyScreen.Tab.Adventure);
+                    }).Rt.AtTop(0f, 63f, 260f, 40f);
+                }
+                var product = DB.ShopProducts.FirstOrDefault(s => s.RewardKey == key && Outgame.CanBuy(s, out _));
+                if (product != null)
+                    UIK.Button(p.Body, $"상점 · {DB.Text(product.ProductNameKey)}", Pal.Blue, Pal.BlueDark, 13, () =>
+                    {
+                        p.Close();
+                        L.ShowTab(LobbyScreen.Tab.Shop);
+                    }).Rt.AtTop(0f, 111f, 260f, 40f);
+                UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 13, p.Close).Rt.AtBottom(0f, 12f, 110f, 36f);
+            });
+        }
+
         void HeroSwitcher(RectTransform content)
         {
             int n = DB.Heroes.Count;
             const int columns = 3;
-            var row = LK.Row(content, 74f * Mathf.CeilToInt(n / (float)columns));
+            const float rowHeight = 66f;
+            var row = LK.Row(content, rowHeight * Mathf.CeilToInt(n / (float)columns));
             for (int i = 0; i < n; i++)
             {
                 var hr = DB.Heroes[i];
@@ -209,15 +270,15 @@ namespace WoollyDefense.UI
                 bool view = _view == hr.Key;
                 var fill = UIK.Panel(row, view ? Pal.Hex("565566") : PanelDark, sel ? Pal.Gold : PanelDarkLine, 12f, sel ? 3f : 2.5f, "Hero");
                 var rt = LK.Outer(fill);
-                rt.AtTop((i % columns - (Mathf.Min(columns, n - i / columns * columns) - 1) * 0.5f) * 94f, 2f + 74f * (i / columns), 86f, 70f);
-                var av = LK.Avatar(fill.transform, hr.Key, 42f, Pal.Hex("6a5944"), hs.Unlocked ? Color.white : Pal.Gray, out var face);
-                av.AtTop(0f, 4f, 42f, 42f);
+                rt.AtTop((i % columns - (Mathf.Min(columns, n - i / columns * columns) - 1) * 0.5f) * 94f, 2f + rowHeight * (i / columns), 86f, 62f);
+                var av = LK.Avatar(fill.transform, hr.Key, 38f, Pal.Hex("6a5944"), hs.Unlocked ? Pal.CardCream : Pal.Gray, out var face);
+                av.AtTop(0f, 2f, 38f, 38f);
                 if (!hs.Unlocked)
                 {
                     face.color = new Color(0.4f, 0.4f, 0.45f, 1f);
                     UIK.Icon(av, "Lock", 18f).rectTransform.AtAnchor(1f, 0f, -4f, 6f, 18f, 18f);
                 }
-                var nm = LK.Txt(fill.transform, DB.UnitName(hr.Key), 10, hs.Unlocked ? Color.white : LK.Lavender, TextAnchor.MiddleCenter, true);
+                var nm = UIK.BodyLabel(fill.transform, DB.UnitName(hr.Key), 11, hs.Unlocked ? Pal.Cream : LK.Lavender);
                 nm.rectTransform.BottomBand(3f, 16f, 3f, 3f);
                 nm.OneLine();
                 if (sel)
@@ -225,20 +286,17 @@ namespace WoollyDefense.UI
                     var tag = LK.Badge(rt, "출전", Pal.Gold, 30f, 15f);
                     tag.AtAnchor(0f, 1f, 12f, -4f, 30f, 15f);
                 }
-                string action = !hs.Unlocked && Outgame.CanUnlockHero(hr.Key, out _) ? "해금" : hs.Unlocked && Outgame.CanLevelUpHero(hs) ? "성장" : "";
+                string action = !hs.Unlocked && Outgame.CanUnlockHero(hr.Key, out _) ? "해금" : hs.Unlocked && Outgame.CanAwaken(hs) ? "각성" : hs.Unlocked && Outgame.CanLevelUpHero(hs) ? "성장" : "";
                 if (action.Length > 0) LK.Badge(rt, action, Pal.GreenDark, 29f, 15f).AtAnchor(1f, 1f, -10f, -4f, 29f, 15f);
                 string key = hr.Key;
                 UIK.Hit(rt, () => OnHero(key));
-                rt.gameObject.AddComponent<PressScale>();
             }
         }
 
         void OnHero(string key)
         {
             _view = key;
-            var hs = Outgame.GetHero(key);
-            if (hs != null && hs.Unlocked && Outgame.P.SelectedHero != key) Outgame.SelectHero(key);
-            else L.RebuildPage();
+            L.RebuildPage();
         }
 
         void UnlockBox(RectTransform content, HeroSave h)
@@ -273,8 +331,7 @@ namespace WoollyDefense.UI
             {
                 if (Outgame.UnlockHero(key))
                 {
-                    Outgame.SelectHero(key);
-                    GameRoot.I.Toast($"{DB.UnitName(key)} 해금!");
+                    LK.ShowGrowth("영웅 해금", SpriteLib.Portrait(key), DB.UnitName(key), "영웅 상세에서 출전할 수 있습니다.");
                 }
             });
             b.Rt.AtBottom(0f, 8f, 150f, 44f);
@@ -336,7 +393,12 @@ namespace WoollyDefense.UI
                 b = LK.IconButton(card.transform, SpriteLib.Icon("Coin"), LK.Num(cost.GoldCost), LK.DarkBtn, LK.DarkBtnBand, () =>
                 {
                     var hh = Outgame.GetHero(key);
-                    if (hh != null) Outgame.Train(hh, t);
+                    if (hh == null || !Outgame.Train(hh, t)) return;
+                    int next = Outgame.TrainLevel(hh, t.Key);
+                    string before = Outgame.FormatStat(t.StatType, t.ApplyType, t.ValuePerLevel * lv);
+                    string after = Outgame.FormatStat(t.StatType, t.ApplyType, t.ValuePerLevel * next);
+                    GameRoot.I.Toast($"{Outgame.StatLabel(t.StatType)} {before} → {after}", icon: SpriteLib.Icon(TrainIcon(t.StatType)));
+                    Sound.Play("LevelUp", 0.6f, 0.25f);
                 }, 12f);
                 b.SetEnabled(can);
                 if (!can && reason == "골드 부족") b.Label.color = LK.RedLight;
@@ -372,7 +434,7 @@ namespace WoollyDefense.UI
             inv.rectTransform.At(14f, 212f, 160f, 26f);
             var bulk = UIK.Button(area, "일괄 머지", Pal.Green, Pal.GreenDark, 12, LobbyEquipPopup.ShowBulk, 9f);
             bulk.Rt.At(258f, 210f, 92f, 30f);
-            if (Outgame.LobbyMergeableKeys().Count > 0) LK.Dot(bulk.Rt, -3f, -3f);
+            if (Outgame.LobbyMergeableKeys(includeEquipped: false).Count > 0) LK.Dot(bulk.Rt, -3f, -3f);
 
             var panel = UIK.Panel(area, Pal.Hex("433d4b"), PanelDarkLine, 12f, 2.5f, "Inventory");
             LK.Outer(panel).Fill(8f, 246f, 8f, 6f);
@@ -445,7 +507,6 @@ namespace WoollyDefense.UI
                     if (Outgame.LobbySlotFillable(s)) LK.Dot(rt, -3f, -3f);
                     UIK.Hit(rt, () => LobbyEquipPopup.ShowPicker(s));
                 }
-                rt.gameObject.AddComponent<PressScale>();
             }
             if (_guideSlot == s)
             {

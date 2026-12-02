@@ -31,15 +31,7 @@ namespace WoollyDefense.Meta
             return r.MainOptionValues[i] * (1f + bonus);
         }
 
-        /// <summary>영웅 레벨을 잠시 바꿔 전투력을 계산 (레벨업 미리보기).</summary>
-        public static int LobbyPowerIfLevel(HeroSave h, int level)
-        {
-            int old = h.Level;
-            h.Level = level;
-            int p = Power();
-            h.Level = old;
-            return p;
-        }
+        public static int LobbyPowerIfLevel(HeroSave h, int level) => Power(BuildLoadout(h, level));
 
         /// <summary>장비를 모두 뺐을 때의 전투력 (장비 기여도 표시용).</summary>
         public static int LobbyPowerWithoutEquips()
@@ -57,17 +49,15 @@ namespace WoollyDefense.Meta
             return rule != null ? rule.NeedSameCount : 0;
         }
 
-        /// <summary>장착하지 않은 같은 장비가 머지 개수만큼 있고 골드도 충분한 장비 키.</summary>
-        public static List<string> LobbyMergeableKeys()
+        public static List<string> LobbyMergeableKeys(bool includeEquipped = true)
         {
             var list = new List<string>();
-            foreach (var g in P.Equips.Where(e => !IsEquipped(e)).GroupBy(e => e.Key))
+            var eligible = includeEquipped ? P.Equips.AsEnumerable() : P.Equips.Where(e => !IsEquipped(e));
+            foreach (var group in eligible.GroupBy(e => e.Key))
             {
-                var first = g.First();
-                var rule = MergeRule(first);
-                if (rule == null || g.Count() < rule.NeedSameCount || P.Gold < rule.GoldCost) continue;
-                if (!DB.EquipByFamilyGrade.ContainsKey(Row(first).FamilyKey + "|" + rule.ToGrade)) continue;
-                list.Add(g.Key);
+                var main = group.FirstOrDefault(IsEquipped) ?? group.First();
+                var rule = MergeRule(main);
+                if (rule != null && group.Count() >= rule.NeedSameCount && CanMerge(main)) list.Add(group.Key);
             }
             return list;
         }
@@ -85,8 +75,7 @@ namespace WoollyDefense.Meta
         {
             get
             {
-                var h = CurrentHero;
-                if (h != null && (CanLevelUpHero(h) || CanAwaken(h))) return true;
+                if (P.Heroes.Any(h => h.Unlocked && (CanLevelUpHero(h) || CanAwaken(h)))) return true;
                 return DB.Heroes.Any(x => CanUnlockHero(x.Key, out _));
             }
         }

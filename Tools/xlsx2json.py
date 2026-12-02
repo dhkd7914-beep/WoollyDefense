@@ -239,6 +239,7 @@ def main():
             print(f'{fn:<14} {name:<18} {len(data):>4} rows')
 
     loc.update({r['Key']: r['Ko'] for r in extend_table('Localization', [])})
+    loc['Name_MS_D_All'] = '일일 미션 5개 완료'
     if extra:
         raise ValueError(f'Missing base tables: {list(extra)}')
     if wave_variants:

@@ -889,6 +889,286 @@
    "Ko": "3일간 실패 없음"
   },
   {
+   "Key": "Chip_RE_Path_AngelLam_1",
+   "Ko": "천사램 공격 속도 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_AngelLam_2",
+   "Ko": "천사램 공격력 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_AngelLam_3",
+   "Ko": "천사램 공격력 +30%"
+  },
+  {
+   "Key": "Chip_RE_Path_AngelLam_3_Precision",
+   "Ko": "천사램 치명타 +16%p"
+  },
+  {
+   "Key": "Chip_RE_Path_AngelLam_4",
+   "Ko": "천사램 공격 속도 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_ArcLam_1",
+   "Ko": "아크램 공격력 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_ArcLam_2",
+   "Ko": "아크램 공격 속도 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_ArcLam_3",
+   "Ko": "아크램 공격 속도 +30%"
+  },
+  {
+   "Key": "Chip_RE_Path_ArcLam_3_Precision",
+   "Ko": "아크램 치명타 +16%p"
+  },
+  {
+   "Key": "Chip_RE_Path_ArcLam_4",
+   "Ko": "아크램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_BoomLam_1",
+   "Ko": "폭탄램 공격력 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_BoomLam_2",
+   "Ko": "폭탄램 공격 속도 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_BoomLam_3",
+   "Ko": "폭탄램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_BoomLam_4",
+   "Ko": "폭탄램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_DancerLam_1",
+   "Ko": "무희램 공격 속도 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_DancerLam_2",
+   "Ko": "무희램 공격력 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_DancerLam_3",
+   "Ko": "무희램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_DancerLam_4",
+   "Ko": "무희램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_DarkLam_1",
+   "Ko": "다크램 공격력 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_DarkLam_2",
+   "Ko": "다크램 공격 속도 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_DarkLam_3",
+   "Ko": "다크램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_DarkLam_4",
+   "Ko": "다크램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_DeliveryLam_1",
+   "Ko": "배달램 공격 속도 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_DeliveryLam_2",
+   "Ko": "배달램 공격력 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_DeliveryLam_3",
+   "Ko": "배달램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_DeliveryLam_4",
+   "Ko": "배달램 공격 속도 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_GoddessLam_1",
+   "Ko": "여신램 공격 속도 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_GoddessLam_2",
+   "Ko": "여신램 공격력 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_GoddessLam_3",
+   "Ko": "여신램 공격력 +30%"
+  },
+  {
+   "Key": "Chip_RE_Path_GoddessLam_3_Precision",
+   "Ko": "여신램 치명타 +16%p"
+  },
+  {
+   "Key": "Chip_RE_Path_GoddessLam_4",
+   "Ko": "여신램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_IdolLam_1",
+   "Ko": "아이돌 공격 속도 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_IdolLam_2",
+   "Ko": "아이돌 공격력 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_IdolLam_3",
+   "Ko": "아이돌 공격력 +30%"
+  },
+  {
+   "Key": "Chip_RE_Path_IdolLam_3_Precision",
+   "Ko": "아이돌 치명타 +16%p"
+  },
+  {
+   "Key": "Chip_RE_Path_IdolLam_4",
+   "Ko": "아이돌 공격 속도 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_MeeLam_1",
+   "Ko": "메에램 공격 속도 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_MeeLam_2",
+   "Ko": "메에램 공격력 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_MeeLam_3",
+   "Ko": "메에램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_MeeLam_4",
+   "Ko": "메에램 공격 속도 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_PaladinLam_1",
+   "Ko": "팔라램 공격 속도 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_PaladinLam_2",
+   "Ko": "팔라램 공격력 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_PaladinLam_3",
+   "Ko": "팔라램 공격력 +30%"
+  },
+  {
+   "Key": "Chip_RE_Path_PaladinLam_3_Precision",
+   "Ko": "팔라램 치명타 +16%p"
+  },
+  {
+   "Key": "Chip_RE_Path_PaladinLam_4",
+   "Ko": "팔라램 공격 속도 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_RobeLam_1",
+   "Ko": "로브램 공격력 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_RobeLam_2",
+   "Ko": "로브램 공격 속도 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_RobeLam_3",
+   "Ko": "로브램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_RobeLam_4",
+   "Ko": "로브램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_ShadowLam_1",
+   "Ko": "그림자램 공격력 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_ShadowLam_2",
+   "Ko": "그림자램 공격 속도 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_ShadowLam_3",
+   "Ko": "그림자램 공격 속도 +30%"
+  },
+  {
+   "Key": "Chip_RE_Path_ShadowLam_3_Precision",
+   "Ko": "그림자램 치명타 +16%p"
+  },
+  {
+   "Key": "Chip_RE_Path_ShadowLam_4",
+   "Ko": "그림자램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_SlingLam_1",
+   "Ko": "새총램 공격력 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_SlingLam_2",
+   "Ko": "새총램 공격 속도 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_SlingLam_3",
+   "Ko": "새총램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_SlingLam_4",
+   "Ko": "새총램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_TankLam_1",
+   "Ko": "탱크램 공격 속도 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_TankLam_2",
+   "Ko": "탱크램 공격력 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_TankLam_3",
+   "Ko": "탱크램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_TankLam_4",
+   "Ko": "탱크램 공격 속도 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_WindLam_1",
+   "Ko": "바람램 공격력 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_WindLam_2",
+   "Ko": "바람램 공격 속도 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_WindLam_3",
+   "Ko": "바람램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_WindLam_4",
+   "Ko": "바람램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Path_WitchLam_1",
+   "Ko": "마녀램 공격력 +15%"
+  },
+  {
+   "Key": "Chip_RE_Path_WitchLam_2",
+   "Ko": "마녀램 공격 속도 +22%"
+  },
+  {
+   "Key": "Chip_RE_Path_WitchLam_3",
+   "Ko": "마녀램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Chip_RE_Path_WitchLam_4",
+   "Ko": "마녀램 공격력 +28%"
+  },
+  {
    "Key": "Chip_RE_Repair_30",
    "Ko": "내구도 30% 수리"
   },
@@ -1455,6 +1735,286 @@
   {
    "Key": "Desc_CH_N_SU_Sword",
    "Ko": "1성 소드램 1마리 — 소드램 기술이 열림"
+  },
+  {
+   "Key": "Desc_CH_Path_AngelLam_1",
+   "Ko": "천사램의 공격 속도가 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_AngelLam_2",
+   "Ko": "천사램의 공격력이 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_AngelLam_3",
+   "Ko": "천사램의 공격력이 이번 모험 동안 30% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_AngelLam_3_Precision",
+   "Ko": "천사램 치명타 확률 +16%p. 다른 비기와 함께 선택할 수 없습니다."
+  },
+  {
+   "Key": "Desc_CH_Path_AngelLam_4",
+   "Ko": "천사램 공격 속도 +28% · 영웅 즉시 회복"
+  },
+  {
+   "Key": "Desc_CH_Path_ArcLam_1",
+   "Ko": "아크램의 공격력이 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_ArcLam_2",
+   "Ko": "아크램의 공격 속도가 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_ArcLam_3",
+   "Ko": "아크램의 공격 속도가 이번 모험 동안 30% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_ArcLam_3_Precision",
+   "Ko": "아크램 치명타 확률 +16%p. 다른 비기와 함께 선택할 수 없습니다."
+  },
+  {
+   "Key": "Desc_CH_Path_ArcLam_4",
+   "Ko": "아크램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_BoomLam_1",
+   "Ko": "폭탄램의 공격력이 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_BoomLam_2",
+   "Ko": "폭탄램의 공격 속도가 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_BoomLam_3",
+   "Ko": "폭탄램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_BoomLam_4",
+   "Ko": "폭탄램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_DancerLam_1",
+   "Ko": "무희램의 공격 속도가 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_DancerLam_2",
+   "Ko": "무희램의 공격력이 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_DancerLam_3",
+   "Ko": "무희램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_DancerLam_4",
+   "Ko": "무희램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_DarkLam_1",
+   "Ko": "다크램의 공격력이 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_DarkLam_2",
+   "Ko": "다크램의 공격 속도가 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_DarkLam_3",
+   "Ko": "다크램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_DarkLam_4",
+   "Ko": "다크램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_DeliveryLam_1",
+   "Ko": "배달램의 공격 속도가 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_DeliveryLam_2",
+   "Ko": "배달램의 공격력이 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_DeliveryLam_3",
+   "Ko": "배달램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_DeliveryLam_4",
+   "Ko": "배달램 공격 속도 +28% · 영웅 즉시 회복"
+  },
+  {
+   "Key": "Desc_CH_Path_GoddessLam_1",
+   "Ko": "여신램의 공격 속도가 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_GoddessLam_2",
+   "Ko": "여신램의 공격력이 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_GoddessLam_3",
+   "Ko": "여신램의 공격력이 이번 모험 동안 30% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_GoddessLam_3_Precision",
+   "Ko": "여신램 치명타 확률 +16%p. 다른 비기와 함께 선택할 수 없습니다."
+  },
+  {
+   "Key": "Desc_CH_Path_GoddessLam_4",
+   "Ko": "여신램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_IdolLam_1",
+   "Ko": "아이돌의 공격 속도가 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_IdolLam_2",
+   "Ko": "아이돌의 공격력이 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_IdolLam_3",
+   "Ko": "아이돌의 공격력이 이번 모험 동안 30% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_IdolLam_3_Precision",
+   "Ko": "아이돌 치명타 확률 +16%p. 다른 비기와 함께 선택할 수 없습니다."
+  },
+  {
+   "Key": "Desc_CH_Path_IdolLam_4",
+   "Ko": "아이돌 공격 속도 +28% · 영웅 즉시 회복"
+  },
+  {
+   "Key": "Desc_CH_Path_MeeLam_1",
+   "Ko": "메에램의 공격 속도가 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_MeeLam_2",
+   "Ko": "메에램의 공격력이 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_MeeLam_3",
+   "Ko": "메에램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_MeeLam_4",
+   "Ko": "메에램 공격 속도 +28% · 울타리 즉시 수리"
+  },
+  {
+   "Key": "Desc_CH_Path_PaladinLam_1",
+   "Ko": "팔라램의 공격 속도가 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_PaladinLam_2",
+   "Ko": "팔라램의 공격력이 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_PaladinLam_3",
+   "Ko": "팔라램의 공격력이 이번 모험 동안 30% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_PaladinLam_3_Precision",
+   "Ko": "팔라램 치명타 확률 +16%p. 다른 비기와 함께 선택할 수 없습니다."
+  },
+  {
+   "Key": "Desc_CH_Path_PaladinLam_4",
+   "Ko": "팔라램 공격 속도 +28% · 울타리 즉시 수리"
+  },
+  {
+   "Key": "Desc_CH_Path_RobeLam_1",
+   "Ko": "로브램의 공격력이 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_RobeLam_2",
+   "Ko": "로브램의 공격 속도가 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_RobeLam_3",
+   "Ko": "로브램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_RobeLam_4",
+   "Ko": "로브램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_ShadowLam_1",
+   "Ko": "그림자램의 공격력이 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_ShadowLam_2",
+   "Ko": "그림자램의 공격 속도가 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_ShadowLam_3",
+   "Ko": "그림자램의 공격 속도가 이번 모험 동안 30% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_ShadowLam_3_Precision",
+   "Ko": "그림자램 치명타 확률 +16%p. 다른 비기와 함께 선택할 수 없습니다."
+  },
+  {
+   "Key": "Desc_CH_Path_ShadowLam_4",
+   "Ko": "그림자램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_SlingLam_1",
+   "Ko": "새총램의 공격력이 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_SlingLam_2",
+   "Ko": "새총램의 공격 속도가 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_SlingLam_3",
+   "Ko": "새총램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_SlingLam_4",
+   "Ko": "새총램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_TankLam_1",
+   "Ko": "탱크램의 공격 속도가 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_TankLam_2",
+   "Ko": "탱크램의 공격력이 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_TankLam_3",
+   "Ko": "탱크램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_TankLam_4",
+   "Ko": "탱크램 공격 속도 +28% · 울타리 즉시 수리"
+  },
+  {
+   "Key": "Desc_CH_Path_WindLam_1",
+   "Ko": "바람램의 공격력이 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_WindLam_2",
+   "Ko": "바람램의 공격 속도가 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_WindLam_3",
+   "Ko": "바람램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_WindLam_4",
+   "Ko": "바람램 공격력 +28%"
+  },
+  {
+   "Key": "Desc_CH_Path_WitchLam_1",
+   "Ko": "마녀램의 공격력이 이번 모험 동안 15% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_WitchLam_2",
+   "Ko": "마녀램의 공격 속도가 이번 모험 동안 22% 증가합니다."
+  },
+  {
+   "Key": "Desc_CH_Path_WitchLam_3",
+   "Ko": "마녀램 치명타 확률 +12%p"
+  },
+  {
+   "Key": "Desc_CH_Path_WitchLam_4",
+   "Ko": "마녀램 공격력 +28%"
   },
   {
    "Key": "Desc_CH_S_Bow",
@@ -3089,6 +3649,286 @@
    "Ko": "소드램 합류"
   },
   {
+   "Key": "Name_CH_Path_AngelLam_1",
+   "Ko": "속공 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_AngelLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_AngelLam_3",
+   "Ko": "천사램의 비기"
+  },
+  {
+   "Key": "Name_CH_Path_AngelLam_3_Precision",
+   "Ko": "천사램의 정밀 타격"
+  },
+  {
+   "Key": "Name_CH_Path_AngelLam_4",
+   "Ko": "천사램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_ArcLam_1",
+   "Ko": "강타 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_ArcLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_ArcLam_3",
+   "Ko": "아크램의 비기"
+  },
+  {
+   "Key": "Name_CH_Path_ArcLam_3_Precision",
+   "Ko": "아크램의 정밀 타격"
+  },
+  {
+   "Key": "Name_CH_Path_ArcLam_4",
+   "Ko": "아크램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_BoomLam_1",
+   "Ko": "강타 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_BoomLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_BoomLam_3",
+   "Ko": "폭탄램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_BoomLam_4",
+   "Ko": "폭탄램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_DancerLam_1",
+   "Ko": "속공 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_DancerLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_DancerLam_3",
+   "Ko": "무희램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_DancerLam_4",
+   "Ko": "무희램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_DarkLam_1",
+   "Ko": "강타 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_DarkLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_DarkLam_3",
+   "Ko": "다크램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_DarkLam_4",
+   "Ko": "다크램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_DeliveryLam_1",
+   "Ko": "속공 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_DeliveryLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_DeliveryLam_3",
+   "Ko": "배달램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_DeliveryLam_4",
+   "Ko": "배달램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_GoddessLam_1",
+   "Ko": "속공 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_GoddessLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_GoddessLam_3",
+   "Ko": "여신램의 비기"
+  },
+  {
+   "Key": "Name_CH_Path_GoddessLam_3_Precision",
+   "Ko": "여신램의 정밀 타격"
+  },
+  {
+   "Key": "Name_CH_Path_GoddessLam_4",
+   "Ko": "여신램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_IdolLam_1",
+   "Ko": "속공 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_IdolLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_IdolLam_3",
+   "Ko": "아이돌의 비기"
+  },
+  {
+   "Key": "Name_CH_Path_IdolLam_3_Precision",
+   "Ko": "아이돌의 정밀 타격"
+  },
+  {
+   "Key": "Name_CH_Path_IdolLam_4",
+   "Ko": "아이돌의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_MeeLam_1",
+   "Ko": "속공 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_MeeLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_MeeLam_3",
+   "Ko": "메에램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_MeeLam_4",
+   "Ko": "메에램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_PaladinLam_1",
+   "Ko": "속공 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_PaladinLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_PaladinLam_3",
+   "Ko": "팔라램의 비기"
+  },
+  {
+   "Key": "Name_CH_Path_PaladinLam_3_Precision",
+   "Ko": "팔라램의 정밀 타격"
+  },
+  {
+   "Key": "Name_CH_Path_PaladinLam_4",
+   "Ko": "팔라램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_RobeLam_1",
+   "Ko": "강타 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_RobeLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_RobeLam_3",
+   "Ko": "로브램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_RobeLam_4",
+   "Ko": "로브램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_ShadowLam_1",
+   "Ko": "강타 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_ShadowLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_ShadowLam_3",
+   "Ko": "그림자램의 비기"
+  },
+  {
+   "Key": "Name_CH_Path_ShadowLam_3_Precision",
+   "Ko": "그림자램의 정밀 타격"
+  },
+  {
+   "Key": "Name_CH_Path_ShadowLam_4",
+   "Ko": "그림자램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_SlingLam_1",
+   "Ko": "강타 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_SlingLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_SlingLam_3",
+   "Ko": "새총램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_SlingLam_4",
+   "Ko": "새총램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_TankLam_1",
+   "Ko": "속공 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_TankLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_TankLam_3",
+   "Ko": "탱크램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_TankLam_4",
+   "Ko": "탱크램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_WindLam_1",
+   "Ko": "강타 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_WindLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_WindLam_3",
+   "Ko": "바람램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_WindLam_4",
+   "Ko": "바람램의 연계"
+  },
+  {
+   "Key": "Name_CH_Path_WitchLam_1",
+   "Ko": "강타 훈련"
+  },
+  {
+   "Key": "Name_CH_Path_WitchLam_2",
+   "Ko": "전열 숙련"
+  },
+  {
+   "Key": "Name_CH_Path_WitchLam_3",
+   "Ko": "마녀램의 조준"
+  },
+  {
+   "Key": "Name_CH_Path_WitchLam_4",
+   "Ko": "마녀램의 연계"
+  },
+  {
    "Key": "Name_CH_S_Bow",
    "Ko": "보우램 2마리"
   },
@@ -3650,7 +4490,7 @@
   },
   {
    "Key": "Name_MS_D_All",
-   "Ko": "일일 미션 모두 완료"
+   "Ko": "일일 미션 5개 완료"
   },
   {
    "Key": "Name_MS_D_Choice",

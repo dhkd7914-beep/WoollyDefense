@@ -78,9 +78,8 @@ namespace WoollyDefense.UI
 
             // ---- 레벨 성장 목록
             float bottomH = owned ? 118f : 92f;
-            float listTop = 176f, listH = Mathf.Max(90f, p.H - listTop - bottomH);
             var holder = UIK.Node("Levels", body);
-            holder.At(12f, listTop, 312f, listH);
+            holder.Fill(12f, 176f, 12f, bottomH);
             var listBg = UIK.Box(holder, Pal.Hex("5a4130"), 10f, "Bg");
             listBg.rectTransform.Fill();
             var content = UIK.VScroll(holder, out var sr, RowGap, new RectOffset(6, 6, 6, 6));
@@ -105,7 +104,7 @@ namespace WoollyDefense.UI
             int activeCount = owned ? Mathf.Max(0, lv - 1) : 0;
             int total = Mathf.Max(1, max - 1);
             LayoutRebuilder.ForceRebuildLayoutImmediate(content);
-            float contentH = content.rect.height, viewH = listH;
+            float contentH = content.rect.height, viewH = holder.rect.height;
             float pos = 1f;
             if (activeCount >= total) pos = 0f;
             else if (activeCount > 1 && contentH > viewH)
@@ -117,7 +116,10 @@ namespace WoollyDefense.UI
             if (popRow != null)
             {
                 UIK.Pop(popRow, 0.8f, 0.3f);
-                UIK.Flash(popRow.GetComponentInChildren<Image>(), Color.white, 0.35f);
+                // 줄 바탕(Face)을 깜빡이면 Flash 가 끝에 꺼 버려 바탕이 사라진다 — 위에 덮는 깜빡임 전용 이미지를 따로 둔다
+                var flash = UIK.Box(popRow, Color.white, 7f, "Flash");
+                flash.rectTransform.Fill();
+                UIK.Flash(flash, Color.white, 0.35f);
             }
 
             // ---- 아래: 재화 · 버튼
@@ -173,8 +175,15 @@ namespace WoollyDefense.UI
                 if (Outgame.P.Gold < gold) { GameRoot.I.Toast("골드가 부족합니다"); return; }
                 if (Outgame.LevelUpMinion(key))
                 {
-                    Sound.Play("Great");
-                    GameRoot.I.Toast($"{DB.UnitName(key)} Lv.{Outgame.MinionLevel(key)}! {Outgame.LamLevelText(key, Outgame.MinionLevel(key))}");
+                    int nextLevel = Outgame.MinionLevel(key);
+                    string change = $"Lv.{lv} → {nextLevel} · {Outgame.LamLevelText(key, nextLevel)}";
+                    if (Outgame.MinionSkillTier(key) > tier)
+                        LK.ShowGrowth("램 기술 강화", SpriteLib.Portrait(key), DB.UnitName(key), change);
+                    else
+                    {
+                        Sound.Play("LevelUp", 0.65f, 0.25f);
+                        GameRoot.I.Toast(change, icon: SpriteLib.Portrait(key));
+                    }
                 }
             });
             up.Rt.AtBottom(78f, 6f, 140f, 46f);

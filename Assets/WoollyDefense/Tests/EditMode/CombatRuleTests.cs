@@ -36,12 +36,12 @@ namespace WoollyDefense.Tests
             Assert.AreEqual(265, DB.T.StageDay.Length);
             // v0.7 — 모든 스테이지 1~3일차를 무리 출현 (무리마다 한 행) + 3일차 갑옷 늑대로 바꿔 154 → 175
             // + 새 지역 7곳의 30일 최종 보스 웨이브 (WG_03_30 4행씩) 175 → 203
-            Assert.AreEqual(203, DB.T.WaveGroup.Length);
+            Assert.AreEqual(252, DB.T.WaveGroup.Length); // 지역별 8 · 15일차 무리 포함
             // 선택지 트리 v0.5 — 미니언 계열 강화 · 보조 · 완성 · 조합 기술 15종, 기술 트리 카드 · 타입 소환 카드 추가
             // + 새 늑대 기술 (WolfRoster.json) 107 → 123 · 효과 131 → 143
             Assert.AreEqual(123, DB.T.PassiveSkill.Length);
             Assert.AreEqual(143, DB.T.SkillEffect.Length);
-            Assert.AreEqual(106, DB.T.Choice.Length);
+            Assert.AreEqual(176, DB.T.Choice.Length); // 21개 램 모두 조합 단계까지 지원
             Assert.AreEqual(60, DB.T.Equip.Length);
         }
 
@@ -129,6 +129,10 @@ namespace WoollyDefense.Tests
             shade.Run.HeroHp = 500f;
             shade.Hero.AtkTimer = 0f;
             shade.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(0, shade.Hero.AttackCount);
+            for (int frame = 0; frame < 12 && shade.Hero.AttackCount == 0; frame++)
+                shade.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(1, shade.Hero.AttackCount);
             Assert.AreEqual(3, pack.Count(e => e.Hp < e.MaxHp));
             float lost = pack.Sum(e => e.MaxHp - e.Hp);
             Assert.AreEqual(500f + lost * 0.15f, shade.Run.HeroHp, 0.01f);
@@ -387,6 +391,23 @@ namespace WoollyDefense.Tests
             Outgame.Equip(main);
             var lo = Outgame.BuildLoadout();
             Assert.AreEqual(14f, lo.Meta.A(StatKind.Attack), 1e-3, "고급 나무 검 공격력 +14");
+        }
+
+        [Test]
+        public void ManualMergeInheritsHighestConsumedLevelAndKeepsEquippedUid()
+        {
+            Outgame.UseProfile(Outgame.NewProfile());
+            Outgame.P.Gold = 100000;
+            var main = Outgame.AddEquip("EQ_W01_C");
+            Outgame.Equip(main);
+            Outgame.AddEquip(main.Key);
+            Outgame.AddEquip(main.Key).Level = 5;
+            var preview = Outgame.MergeLevel(main, Outgame.MergeMaterials(main), DB.Equips["EQ_W01_U"]);
+            var result = Outgame.Merge(main);
+            Assert.AreEqual(5, preview);
+            Assert.AreEqual(preview, result.Level);
+            Assert.AreEqual(main.Uid, Outgame.Equipped(EquipSlot.Weapon).Uid);
+            Assert.AreEqual(1, Outgame.P.Equips.Count);
         }
 
         [Test]

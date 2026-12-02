@@ -1,12 +1,17 @@
 ﻿# Google Play 업로드용 AAB 빌드 (업로드 키 서명 · 개발용 치트 제외 · 디버그 기호 포함 · versionCode 자동)
 #   실행:  powershell -ExecutionPolicy Bypass -File "D:\Project_1\WollyDefece\WollyDefence\Tools\스토어용_AAB_빌드.ps1"
 #
+# - 기본은 내부 테스트용입니다. 공개 출시 빌드는 -PublicRelease 옵션을 붙입니다.
 # - 먼저 Tools\업로드키_만들기.ps1 로 업로드 키를 만들어 둘 것.
 # - Unity 에디터가 이 프로젝트를 열고 있어도 되도록, 확인용 복사본(_BatchVerify)에 최신 파일을 맞춘 뒤 거기서 빌드한다.
 # - 비밀번호는 Windows 비밀번호 창으로 묻고, 빌드하는 Unity 프로세스에만 환경 변수로 넘긴다 (파일 · 로그에 남기지 않음).
 # - 결과: Builds\Android\WoollyDefense_store_<versionCode>.aab  (빌드에 10~20분)
 
+param([switch]$PublicRelease)
+
 $ErrorActionPreference = 'Stop'
+$buildMethod = if ($PublicRelease) { 'WoollyDefense.EditorTools.AndroidSetup.BuildPublicAab' } else { 'WoollyDefense.EditorTools.AndroidSetup.BuildAab' }
+$bundleFile = if ($PublicRelease) { 'WoollyDefense-Public.aab' } else { 'WoollyDefense.aab' }
 # 비밀번호는 Windows 비밀번호 창으로 받는다 (터미널에 따라 콘솔 입력이 안 되는 경우가 있어서)
 function Read-KeyPassword([string]$message) {
     $c = Get-Credential -UserName 'upload' -Message $message
@@ -48,9 +53,9 @@ $env:WOOLLY_KEYSTORE = $keystore
 $env:WOOLLY_KEYSTORE_PASS = $pass
 $env:WOOLLY_REQUIRE_UPLOAD_KEY = '1'
 try {
-    $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList @(
+    $p = Start-Process -FilePath $unity -WindowStyle Hidden -Wait -PassThru -ArgumentList @(
         '-batchmode', '-nographics', '-projectPath', "`"$mirror`"", '-buildTarget', 'Android',
-        '-executeMethod', 'WoollyDefense.EditorTools.AndroidSetup.BuildAab', '-logFile', "`"$log`"")
+        '-executeMethod', $buildMethod, '-logFile', "`"$log`"")
 } finally {
     Remove-Item Env:WOOLLY_KEYSTORE_PASS -ErrorAction SilentlyContinue
     Remove-Item Env:WOOLLY_REQUIRE_UPLOAD_KEY -ErrorAction SilentlyContinue
@@ -68,10 +73,11 @@ if ($p.ExitCode -ne 0 -or -not $result -or $result.Line -notmatch 'Succeeded') {
 
 # 3) 결과 복사 · 서명 확인
 $code = [regex]::Match($result.Line, 'versionCode (\d+)').Groups[1].Value
-$src = Join-Path $mirror 'Builds\Android\WoollyDefense.aab'
+$src = Join-Path (Join-Path $mirror 'Builds\Android') $bundleFile
 $outDir = Join-Path $project 'Builds\Android'
 New-Item -ItemType Directory -Force $outDir | Out-Null
-$dst = Join-Path $outDir "WoollyDefense_store_$code.aab"
+$outputName = if ($PublicRelease) { "WoollyDefense_public_$code.aab" } else { "WoollyDefense_store_$code.aab" }
+$dst = Join-Path $outDir $outputName
 Copy-Item $src $dst -Force
 $owner = (& $keytool -printcert -jarfile $dst 2>$null | Select-String 'CN=' | Select-Object -First 1).Line
 
@@ -80,4 +86,4 @@ Write-Host "완료" -ForegroundColor Green
 Write-Host "  AAB        : $dst  ($([math]::Round((Get-Item $dst).Length / 1MB, 1)) MB)"
 Write-Host "  versionCode: $code"
 Write-Host "  서명       : $owner"
-Write-Host "Play Console › 테스트 및 출시 › (내부 테스트 등) › 새 버전 만들기 에 이 파일을 올리세요."
+if ($PublicRelease) { Write-Host "공개 출시용 AAB" } else { Write-Host "내부 테스트용 AAB" }

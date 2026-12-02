@@ -37,8 +37,9 @@ namespace WoollyDefense.AdMob
     ///   불러 둔 지 50분이 넘은 광고는 만료됐을 수 있어 버리고 새로 불러온다.
     /// 배너: 화면 위 고정 적응형 배너. 높이가 정해지면 Ads.NotifyBannerResized → GameRoot 가 그만큼 화면을 내림.
     /// GameRule AdMobTestMode = 1 이면 표의 광고 단위 대신 Google 공개 테스트 광고 단위를 쓴다.
+    /// GameRule AdMobTestDeviceIds 에 넣은 폰은 실제 광고 단위여도 테스트 광고만 받는다 (내 폰에서 실제 광고를 누르지 않게).
     /// </summary>
-    public sealed class AdMobProvider : IAdProvider, IAdPrivacy
+    public sealed class AdMobProvider : IAdProvider, IAdPrivacy, IAdTestDevice
     {
 #if UNITY_IOS
         const string TestRewarded = "ca-app-pub-3940256099942544/1712485313", TestBanner = "ca-app-pub-3940256099942544/2435281174";
@@ -47,14 +48,14 @@ namespace WoollyDefense.AdMob
 #endif
         bool _initStarted, _ready, _consentBusy;
         float _lastConsentTry = -999f;
-        readonly List<Action> _onReady = new List<Action>();
+        Action _onReady;
         readonly Dictionary<string, RewardedAd> _loaded = new Dictionary<string, RewardedAd>();
         readonly Dictionary<string, DateTime> _loadedAt = new Dictionary<string, DateTime>();
         /// <summary>보상형 광고는 불러온 뒤 약 1시간이면 만료된다 — 그 전에 새로 불러온다.</summary>
         static readonly TimeSpan MaxAdAge = TimeSpan.FromMinutes(50);
         readonly Dictionary<string, List<Action<bool>>> _loading = new Dictionary<string, List<Action<bool>>>();
         BannerView _banner;
-        bool _bannerWanted, _bannerLoaded;
+        bool _bannerWanted, _bannerLoaded, _bannerNeedsRetry;
         float _bannerPx;
         RectTransform _overlay;
 
@@ -64,7 +65,7 @@ namespace WoollyDefense.AdMob
         /// <summary>배너가 아직 안 불러졌으면 0 — GameRoot 가 GameRule BannerSimHeightDp 로 자리를 잡아 두어 화면이 덜 흔들린다.</summary>
         public float BannerHeightPx => _bannerWanted && _bannerLoaded ? _bannerPx : 0f;
 
-        static bool TestMode => DB.RuleInt("AdMobTestMode", 1) != 0;
+        static bool TestMode => Ads.TestUnits;
 
         /// <summary>SDK 콜백은 다른 스레드에서 올 수 있어 Unity 메인 스레드로 넘긴다.</summary>
         static void Main(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
@@ -86,13 +87,22 @@ namespace WoollyDefense.AdMob
         void RequestConsentThenInit()
         {
             if (_initStarted || _consentBusy) return;
+            // 아래 콜백들은 Main() = MobileAdsEventExecutor 큐로 넘어간다. 큐를 비우는 실행기 오브젝트는
+            // MobileAds.* 를 처음 부를 때에야 생기는데, 첫 MobileAds 호출(InitSdk)이 바로 그 콜백 안에 있어서
+            // 먼저 만들어 두지 않으면 동의 콜백이 영영 실행되지 않는다 (광고 전부 '불러오지 못함').
+            MobileAdsEventExecutor.Initialize();
             _consentBusy = true;
             _lastConsentTry = Time.realtimeSinceStartup;
             var req = new ConsentRequestParameters { TagForUnderAgeOfConsent = DB.RuleInt("AdMobChildDirected", 0) != 0 };
             ConsentInformation.Update(req, err => Main(() =>
             {
                 if (err != null) Debug.LogWarning("[AdMob] 광고 동의 정보 갱신 실패: " + err.Message);
-                if (ConsentInformation.CanRequestAds()) InitSdk();   // 지난 실행에서 받은 동의
+                if (err != null)
+                {
+                    _consentBusy = false;
+                    if (ConsentInformation.CanRequestAds()) InitSdk();
+                    return;
+                }
                 ConsentForm.LoadAndShowConsentFormIfRequired(formErr => Main(() =>
                 {
                     _consentBusy = false;
@@ -118,7 +128,7 @@ namespace WoollyDefense.AdMob
         void WhenReady(Action a)
         {
             if (_ready) { a(); return; }
-            _onReady.Add(a);
+            _onReady = a;
             RetryInit(true);
         }
 
@@ -126,26 +136,42 @@ namespace WoollyDefense.AdMob
         {
             if (_initStarted) return;
             _initStarted = true;
+            var testDevices = Ads.TestDeviceIds();
             MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
                 // 대상 연령 13세 이상 일반 (2026-11-27 결정) — GameRule AdMobChildDirected = 1 이면 아동 대상 표시
-                TagForChildDirectedTreatment = DB.RuleInt("AdMobChildDirected", 0) != 0 ? TagForChildDirectedTreatment.True : TagForChildDirectedTreatment.Unspecified,
+                AgeRestrictedTreatment = DB.RuleInt("AdMobChildDirected", 0) != 0 ? AgeRestrictedTreatment.Child : AgeRestrictedTreatment.Unspecified,
                 MaxAdContentRating = Rating(DB.RuleStr("AdMobMaxRating", "T")),
+                // 광고 테스트 기기 (GameRule AdMobTestDeviceIds) — 이 폰들에는 실제 광고 단위여도 테스트 광고만
+                TestDeviceIds = testDevices,
             });
+            string me = ThisDeviceTestId;
+            Debug.Log($"[AdMob] 광고 테스트 기기 {testDevices.Count}대 등록 · 이 기기 ID {me ?? "(알 수 없음)"}" +
+                      (Ads.IsTestDevice(me) ? " — 등록됨, 테스트 광고만 받음" : " — 등록 안 됨"));
             MobileAds.Initialize(status => Main(() =>
             {
                 _ready = true;
                 Debug.Log("[AdMob] 초기화 완료" + (TestMode ? " — 테스트 광고 단위 (GameRule AdMobTestMode)" : ""));
-                if (_bannerWanted) EnsureBanner();
-                // 보상형 광고 미리 불러 두기 (테스트 모드면 단위가 하나)
-                var units = new HashSet<string>();
-                foreach (var r in DB.AdPlacements.Values)
-                    if (r.AdType == "Rewarded") { var u = Unit(r.Key, false); if (!string.IsNullOrEmpty(u) && units.Add(u)) Load(u, null); }
-                // 준비되기를 기다리던 광고 요청 (첫 실행이 오프라인이었다가 다시 시도한 경우)
-                var pending = _onReady.ToArray();
-                _onReady.Clear();
-                foreach (var a in pending) a();
+                PrepareAds();
+                var pending = _onReady;
+                _onReady = null;
+                pending?.Invoke();
             }));
+        }
+
+        bool CanLoad => _ready && !_consentBusy && ConsentInformation.CanRequestAds();
+
+        void PrepareAds()
+        {
+            if (!CanLoad) return;
+            if (_bannerWanted) EnsureBanner();
+            var units = new HashSet<string>();
+            foreach (var row in DB.AdPlacements.Values)
+            {
+                if (row.AdType != "Rewarded") continue;
+                var unit = Unit(row.Key, false);
+                if (!string.IsNullOrEmpty(unit) && units.Add(unit)) Load(unit, null);
+            }
         }
 
         static MaxAdContentRating Rating(string s)
@@ -164,7 +190,7 @@ namespace WoollyDefense.AdMob
         public void ShowRewarded(string placementKey, Action<AdResult> done)
         {
             string unit = Unit(placementKey, false);
-            if (string.IsNullOrEmpty(unit)) { done?.Invoke(AdResult.Unavailable); return; }
+            if (string.IsNullOrEmpty(unit) || (_ready && !CanLoad)) { done?.Invoke(AdResult.Unavailable); return; }
             if (_ready && TakeLoaded(unit, out var ready))
             {
                 Show(unit, ready, done);
@@ -177,6 +203,7 @@ namespace WoollyDefense.AdMob
             {
                 if (!waiting) return;
                 waiting = false;
+                _onReady = null;
                 Loading(false);
                 done?.Invoke(AdResult.Unavailable);
             });
@@ -210,33 +237,47 @@ namespace WoollyDefense.AdMob
 
         void Load(string unit, Action<bool> cb)
         {
+            if (!CanLoad) { cb?.Invoke(false); return; }
             if (_loaded.ContainsKey(unit)) { cb?.Invoke(true); return; }
             if (_loading.TryGetValue(unit, out var waiters)) { if (cb != null) waiters.Add(cb); return; }
             waiters = new List<Action<bool>>();
             if (cb != null) waiters.Add(cb);
             _loading[unit] = waiters;
-            RewardedAd.Load(unit, new AdRequest(), (RewardedAd ad, LoadAdError err) => Main(() =>
+            void Loaded(RewardedAd ad, string error)
             {
+                if (!_loading.TryGetValue(unit, out var current) || current != waiters)
+                { ad?.Destroy(); return; }
                 _loading.Remove(unit);
-                bool ok = err == null && ad != null;
+                bool ok = ad != null && error == null && CanLoad;
                 if (ok)
                 {
                     _loaded[unit] = ad;
                     _loadedAt[unit] = DateTime.UtcNow;
                 }
-                else Debug.LogWarning("[AdMob] 보상형 광고 불러오기 실패: " + err?.GetMessage());
-                foreach (var w in waiters) w(ok);
-            }));
+                else
+                {
+                    ad?.Destroy();
+                    Debug.LogWarning("[AdMob] 보상형 광고 불러오기 실패 · " + error);
+                }
+                foreach (var waiter in waiters) waiter(ok);
+            }
+            UIK.After(Mathf.Max(30f, DB.RuleFloat("AdLoadTimeoutSec", 8f)), () =>
+            {
+                if (_loading.TryGetValue(unit, out var current) && current == waiters) Loaded(null, "시간 초과");
+            });
+            try { RewardedAd.Load(unit, new AdRequest(), (ad, err) => Main(() => Loaded(ad, err?.GetMessage()))); }
+            catch (Exception e) { Loaded(null, e.Message); }
         }
 
         void Show(string unit, RewardedAd ad, Action<AdResult> done)
         {
             bool earned = false, failed = false, finished = false;
+            bool previousAudioPause = AudioListener.pause;
             void Finish()
             {
                 if (finished) return;
                 finished = true;
-                AudioListener.pause = false;
+                AudioListener.pause = previousAudioPause;
                 ad.Destroy();
                 done?.Invoke(earned ? AdResult.Rewarded : failed ? AdResult.Unavailable : AdResult.Closed);
                 Load(unit, null);   // 다음 광고 미리
@@ -250,7 +291,13 @@ namespace WoollyDefense.AdMob
                 Finish();
             });
             AudioListener.pause = true;   // 광고 소리와 겹치지 않게
-            ad.Show(reward => Main(() => earned = true));
+            try { ad.Show(reward => Main(() => earned = true)); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[AdMob] 광고 표시 실패 · " + e.Message);
+                failed = true;
+                Finish();
+            }
         }
 
         /// <summary>광고를 불러오는 동안 화면을 덮는 '불러오는 중' 표시.</summary>
@@ -280,7 +327,7 @@ namespace WoollyDefense.AdMob
                 if (visible) RetryInit(false);   // 첫 실행이 오프라인이었으면 화면을 옮길 때 다시 시도 (1분에 한 번까지)
                 return;
             }
-            if (visible)
+            if (visible && CanLoad)
             {
                 EnsureBanner();
                 if (_bannerLoaded) _banner.Show();
@@ -291,35 +338,125 @@ namespace WoollyDefense.AdMob
 
         void EnsureBanner()
         {
-            if (_banner != null) return;
+            if (!CanLoad) return;
+            if (_banner != null)
+            {
+                if (_bannerNeedsRetry)
+                {
+                    _bannerNeedsRetry = false;
+                    _banner.LoadAd(new AdRequest());
+                }
+                return;
+            }
             var size = AdSize.GetCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(MobileAds.Utils.GetDeviceSafeWidth());
-            _banner = new BannerView(Unit(Ads.BannerKey, true), size, AdPosition.Top);
+            var banner = _banner = new BannerView(Unit(Ads.BannerKey, true), size, AdPosition.Top);
+            _banner.Hide();
             _banner.OnBannerAdLoaded += () => Main(() =>
             {
-                if (_banner == null) return;
+                if (_banner != banner) return;
                 _bannerLoaded = true;
+                _bannerNeedsRetry = false;
                 _bannerPx = _banner.GetHeightInPixels();
                 if (_bannerWanted) _banner.Show(); else _banner.Hide();
                 Ads.NotifyBannerResized();
             });
             _banner.OnBannerAdLoadFailed += e => Main(() =>
             {
-                // 띠는 그대로 두고 (레이아웃이 흔들리지 않게) 30초 뒤 다시
+                if (_banner != banner) return;
+                _bannerLoaded = false;
+                _bannerPx = 0f;
+                _banner?.Hide();
+                Ads.NotifyBannerResized();
                 Debug.LogWarning("[AdMob] 배너 불러오기 실패: " + e?.GetMessage());
-                UIK.After(30f, () => { if (_banner != null) _banner.LoadAd(new AdRequest()); });
+                UIK.After(30f, () =>
+                {
+                    if (_banner != banner || _bannerLoaded || !CanLoad) return;
+                    _bannerNeedsRetry = true;
+                    if (_bannerWanted) EnsureBanner();
+                });
             });
             _banner.LoadAd(new AdRequest());
+        }
+
+        // ------------------------------------------------------------------ 테스트 기기
+
+        string _deviceTestId;
+        bool _deviceTestIdRead;
+
+        /// <summary>AdMob 이 이 기기를 부르는 테스트 ID — SDK 가 logcat 에 'setTestDeviceIds(...)' 로 찍는 값과 같다.</summary>
+        public string ThisDeviceTestId
+        {
+            get
+            {
+                if (!_deviceTestIdRead) { _deviceTestIdRead = true; _deviceTestId = ReadDeviceTestId(); }
+                return _deviceTestId;
+            }
+        }
+
+        /// <summary>
+        /// Android: ANDROID_ID 의 MD5 (대문자 32자리). ANDROID_ID 는 앱 서명 키마다 달라서
+        /// 개발용 APK 와 Play 로 설치한 게임의 ID 가 다르다 — Play 로 설치한 게임에서 읽은 ID 를 넣을 것.
+        /// iOS 는 SDK 가 Xcode 콘솔에 찍는 ID 를 쓴다 (앱에서 같은 값을 만들 수 없음).
+        /// </summary>
+        static string ReadDeviceTestId()
+        {
+#if UNITY_ANDROID
+            try
+            {
+                using (var resolver = UnityEngine.Android.AndroidApplication.currentContext.Call<AndroidJavaObject>("getContentResolver"))
+                using (var secure = new AndroidJavaClass("android.provider.Settings$Secure"))
+                {
+                    string androidId = secure.CallStatic<string>("getString", resolver, "android_id");
+                    if (string.IsNullOrEmpty(androidId)) return null;
+                    using (var md5 = new System.Security.Cryptography.MD5CryptoServiceProvider())
+                    {
+                        var hash = md5.ComputeHash(System.Text.Encoding.UTF8.GetBytes(androidId));
+                        var sb = new System.Text.StringBuilder(32);
+                        foreach (var b in hash) sb.Append(b.ToString("X2"));
+                        return sb.ToString();
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[AdMob] 테스트 기기 ID 를 읽지 못했습니다: " + e.Message);
+                return null;
+            }
+#else
+            return null;
+#endif
         }
 
         // ------------------------------------------------------------------ 개인정보 옵션 (UMP)
 
         public bool PrivacyOptionsRequired => ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 
-        public void ShowPrivacyOptions(Action done) => ConsentForm.ShowPrivacyOptionsForm(err => Main(() =>
+        public void ShowPrivacyOptions(Action done)
         {
-            if (err != null) Debug.LogWarning("[AdMob] 개인정보 옵션 창 실패: " + err.Message);
-            done?.Invoke();
-        }));
+            if (_consentBusy || Ads.Busy) { done?.Invoke(); return; }
+            _consentBusy = true;
+            _banner?.Hide();
+            ConsentForm.ShowPrivacyOptionsForm(err => Main(() =>
+            {
+                _consentBusy = false;
+                if (err != null) Debug.LogWarning("[AdMob] 개인정보 옵션 창 실패 · " + err.Message);
+                foreach (var ad in _loaded.Values) ad.Destroy();
+                _loaded.Clear();
+                _loadedAt.Clear();
+                _loading.Clear();
+                var oldBanner = _banner;
+                _banner = null;
+                oldBanner?.Destroy();
+                _bannerLoaded = _bannerNeedsRetry = false;
+                _bannerPx = 0f;
+                Ads.NotifyBannerResized();
+                if (ConsentInformation.CanRequestAds())
+                {
+                    if (_ready) PrepareAds(); else InitSdk();
+                }
+                done?.Invoke();
+            }));
+        }
     }
 }
 #endif

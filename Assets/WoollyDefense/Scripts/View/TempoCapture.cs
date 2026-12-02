@@ -28,7 +28,20 @@ namespace WoollyDefense.View
             return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
         }
 
+#if WOOLLY_STORE
+        // 스토어 빌드에서는 켤 수 없다 (프로필 초기화 · 영웅 해금 등 검증용 조작이 들어 있음)
+        public static bool Requested => false;
+#else
         public static bool Requested => Arg("-tempocap") != null;
+#endif
+
+        /// <summary>캡처는 저장하지 않는다 — PC 빌드는 에디터와 같은 저장 폴더를 써서 프로필 초기화가 개발자의 저장을 덮어쓴다.
+        /// GameRoot 가 프로필을 읽기 전(씬 로드 전)에 끈다.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void DisableSaves()
+        {
+            if (Requested) Outgame.SaveEnabled = false;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -82,6 +95,7 @@ namespace WoollyDefense.View
             BattleView.Trace = Mark;
 
             yield return Wait(1.0f);
+            Outgame.SaveEnabled = false;   // DisableSaves 와 같음 — 프로필을 건드리기 전에 한 번 더 확실히
             Outgame.ResetProfile();
             Outgame.Grant("Stamina", 60);
             if (!string.IsNullOrEmpty(hero))
@@ -110,6 +124,7 @@ namespace WoollyDefense.View
                 guard += Time.unscaledDeltaTime;
                 var rc = _g.RC;
                 if (rc.S.Day != lastDay) { lastDay = rc.S.Day; Mark("새 날"); }
+                if (_g.HasPresentationAction) { _g.AdvancePresentation(); yield return null; continue; }
                 if (rc.AwaitingRevive) { rc.DeclineRevive(); yield return null; continue; }
                 if (rc.Choice != null)
                 {

@@ -24,6 +24,30 @@ namespace WoollyDefense.UI
         class State
         {
             public bool Skip;
+            /// <summary>카드를 다 열어 확인 버튼이 나온 뒤.</summary>
+            public bool Done;
+        }
+
+        /// <summary>떠 있는 결과 화면 (뒤로 가기용 — 한 번에 하나만 뜬다).</summary>
+        static RectTransform _root;
+        static State _state;
+
+        /// <summary>
+        /// 뒤로 가기 (LobbyScreen.HandleBack) — 결과 화면이 떠 있고 aboveIndex (맨 위 LobbyPopup 의 순서) 보다 위에 있으면
+        /// 카드가 뒤집히는 중에는 나머지를 한 번에 열고, 다 열렸으면 '확인'처럼 닫는다. 처리했으면 true.
+        /// </summary>
+        public static bool Back(int aboveIndex)
+        {
+            if (_root == null || _state == null || !_root.gameObject.activeSelf) return false;
+            if (_root.GetSiblingIndex() < aboveIndex) return false;
+            if (!_state.Done) _state.Skip = true;
+            else
+            {
+                LK.Kill(_root);
+                _root = null;
+                _state = null;
+            }
+            return true;
         }
 
         public static void Show(GachaProductRow prod, List<GachaItem> items)
@@ -31,10 +55,12 @@ namespace WoollyDefense.UI
             var root = UIK.Node("GachaResult", GameRoot.I.PopupLayer);
             root.Fill();
             var st = new State();
+            _root = root;
+            _state = st;
             var dim = UIK.Box(root, new Color(0.09f, 0.06f, 0.04f, 0.95f), 0f, "Dim");
             dim.rectTransform.Fill();
             dim.raycastTarget = true;
-            UIK.Hit(dim.rectTransform, () => st.Skip = true);
+            UIK.Hit(dim.rectTransform, () => st.Skip = true, false);
             // 테두리가 딱딱한 원 대신 흐릿한 빛 (화면 전체를 덮는 노란 원처럼 보이던 문제)
             var glow = UIK.Box(root, new Color(1f, 0.8f, 0.4f, 0.22f), 0f, "Glow");
             glow.sprite = SpriteLib.Fx("Glow");
@@ -78,7 +104,33 @@ namespace WoollyDefense.UI
                 LK.Txt(inner, pity, 11, Pal.Hex("d9c3a0")).rectTransform.AtCenter(0f, bottom - 40f, 330f, 16f);
             }
 
+            var duplicates = items.Where(it => !it.IsNew && Outgame.CardUnit(it.Key) != null)
+                .GroupBy(it => it.Key).ToList();
             float byy = bottom - 104f;
+            if (duplicates.Count > 0)
+            {
+                var lines = new List<string>();
+                foreach (var group in duplicates)
+                {
+                    string unit = Outgame.CardUnit(group.Key);
+                    if (DB.MinionTypeOf(unit) == null) continue;
+                    long owned = Outgame.Count(group.Key);
+                    long need = Outgame.MinionLevelCost(unit).FirstOrDefault(x => x.key == group.Key).n;
+                    lines.Add($"{DB.UnitName(unit)} +{group.Sum(it => it.Amount)} · " + (need > 0 ? $"{owned}/{need}" : "최고 레벨"));
+                }
+                if (lines.Count > 0)
+                {
+                    var area = UIK.Box(inner, Pal.Hex("554735"), 6f).rectTransform;
+                    area.AtCenter(0f, byy - 4f, 296f, 60f);
+                    var list = UIK.VScroll(area, out var scroll, 1f, new RectOffset(6, 6, 2, 2));
+                    scroll.GetComponent<RectTransform>().Fill();
+                    foreach (var line in lines) UIK.Layout(LK.Txt(list, line, 12, Color.white), 18f);
+                    byy -= 73f;
+                    var ready = duplicates.Select(gp => Outgame.CardUnit(gp.Key)).FirstOrDefault(Outgame.CanLevelUpMinion);
+                    if (ready != null)
+                        UIK.Button(inner, "레벨업 보기", Pal.Green, Pal.GreenDark, 13, () => { LK.Kill(root); if (GameRoot.I.Current is LobbyScreen lobby) LobbyLamPopup.Show(ready, lobby.ChooseMinionSlot); }).Rt.AtCenter(0f, byy - 49f, 156f, 36f);
+                }
+            }
             var ok = UIK.Button(inner, "확인", Pal.Green, Pal.GreenDark, 19, () => LK.Kill(root));
             ok.Rt.AtCenter(-74f, byy, 134f, 52f);
 
@@ -176,7 +228,7 @@ namespace WoollyDefense.UI
                 var tile = LK.EquipTileRaw(front, er, 1, size, false, null);
                 tile.Fill();
                 if (it.IsNew) LK.Badge(tile, "NEW", Pal.Green, 34f, 16f).AtAnchor(1f, 1f, -8f, 0f, 34f, 16f);
-                label = GradeUtil.Ko(grade);
+                label = DB.Text(er.NameKey, er.Key);
                 return;
             }
             if (it.IsCard)
@@ -185,7 +237,7 @@ namespace WoollyDefense.UI
                 fr.Fill();
                 LK.Avatar(fr, LK.PortraitUnit(it.Key), size * 0.7f, Pal.Hex("c9efb5"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
                 LK.Txt(fr, "카드 x" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
-                label = "미니언 카드";
+                label = DB.UnitName(LK.PortraitUnit(it.Key));
                 labelColor = LK.GreenLight;
                 return;
             }
@@ -204,7 +256,7 @@ namespace WoollyDefense.UI
             {
                 LK.Avatar(f2, LK.PortraitUnit(it.Key), size * 0.7f, Pal.Hex("e9dcff"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
                 LK.Txt(f2, "조각 x" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
-                label = GradeUtil.Ko(grade) + " 조각";
+                label = DB.UnitName(LK.PortraitUnit(it.Key)) + " 조각";
             }
             else
             {
@@ -249,15 +301,18 @@ namespace WoollyDefense.UI
                 s.Root.localScale = Vector3.one;
                 if (s.Big)
                 {
+                    Sound.Play("Legendary", 0.75f, 0.3f);
+                    Haptics.Medium();
                     UIK.Pop(s.Root, 1.35f, 0.3f);
                     yield return Wait(0.6f, st);
                 }
                 else yield return Wait(0.1f, st);
             }
             if (after == null) yield break;
+            st.Done = true;
             skip.Show(false);
             after.gameObject.SetActive(true);
-            UIK.FadeUp(after, 10f, 0.25f);
+            UIK.RevealActionAfter(after, 0.35f);
         }
 
         static void Open(Slot s)

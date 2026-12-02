@@ -28,7 +28,17 @@ namespace WoollyDefense.EditorTools
             ti.mipmapEnabled = false;
             ti.alphaIsTransparency = true;
             ti.textureCompression = TextureImporterCompression.Uncompressed;
-            ti.filterMode = FilterMode.Point;
+            bool character = PixelArtImport.IsCharacterArt(assetPath);
+            ti.filterMode = character ? FilterMode.Bilinear : FilterMode.Point;
+            if (character)
+            {
+                var android = ti.GetPlatformTextureSettings("Android");
+                android.name = "Android";
+                android.overridden = true;
+                android.format = TextureImporterFormat.ASTC_6x6;
+                android.maxTextureSize = 2048;
+                ti.SetPlatformTextureSettings(android);
+            }
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.maxTextureSize = 2048;
         }
@@ -68,12 +78,26 @@ namespace WoollyDefense.EditorTools
             Debug.Log("[WoollyDefense] Main 씬 생성: " + ScenePath);
         }
 
+        /// <summary>프로필 · 진행 중인 런 저장 파일 (+ 안전 저장의 .bak · .tmp) 을 모두 지운다.
+        /// 플레이 중이면 메모리의 프로필도 새로 만들고 로비로 돌아간다 — 그렇지 않으면 다음 저장 때 예전 프로필 · 런이 다시 써진다.</summary>
         [MenuItem("WoollyDefense/저장 데이터 초기화")]
         public static void ResetSave()
         {
-            var p = Path.Combine(Application.persistentDataPath, "woolly_profile.json");
-            if (File.Exists(p)) File.Delete(p);
-            Debug.Log("[WoollyDefense] 저장 데이터 삭제: " + p);
+            if (EditorApplication.isPlaying && WoollyDefense.Meta.Outgame.P != null)
+            {
+                WoollyDefense.Meta.Outgame.ResetProfile();
+                if (GameRoot.I != null) GameRoot.I.ShowLobby();
+            }
+            foreach (var name in new[] { "woolly_profile.json", "woolly_run.json" })
+            {
+                var p = Path.Combine(Application.persistentDataPath, name);
+                foreach (var f in new[] { p, p + ".bak", p + ".tmp" })
+                {
+                    if (!File.Exists(f)) continue;
+                    File.Delete(f);
+                    Debug.Log("[WoollyDefense] 저장 데이터 삭제: " + f);
+                }
+            }
         }
 
         [MenuItem("WoollyDefense/저장 폴더 열기")]

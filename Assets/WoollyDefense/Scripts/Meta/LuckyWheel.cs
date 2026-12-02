@@ -30,8 +30,8 @@ namespace WoollyDefense.Meta
         public const string Daily = "LW_Daily";
         public const string AdKey = "AD_Wheel";
 
-        /// <summary>칸 뽑기 난수 — 테스트에서 시드를 바꿔 끼울 수 있다.</summary>
-        public static Rng Rnd = new Rng(Environment.TickCount);
+        /// <summary>칸 뽑기 난수 — 테스트에서 시드를 바꿔 끼울 수 있다. 시드는 Guid 로 (Outgame.Rnd 와 같은 ms 에 만들어져도 수열이 겹치지 않게).</summary>
+        public static Rng Rnd = new Rng(Guid.NewGuid().GetHashCode());
 
         static readonly List<LuckyWheelRow> NoSlots = new List<LuckyWheelRow>();
         static readonly List<LuckyWheelBonusRow> NoBonus = new List<LuckyWheelBonusRow>();
