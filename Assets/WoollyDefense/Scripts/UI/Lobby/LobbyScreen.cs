@@ -109,23 +109,24 @@ namespace WoollyDefense.UI
             string settle = cleared > 0 ? $"{cleared}일차까지의 기록으로 정산하고 끝냅니다." : "아직 버틴 날이 없어 0일 기록으로 끝냅니다.";
             var p = LobbyPopup.Show("진행 중인 모험", 292f, 214f, pp =>
             {
+                void Enter(bool giveUp)
+                {
+                    pp.Close();
+                    var game = GameRoot.I;
+                    game.Travel(sv.Stage, false, () =>
+                    {
+                        if (game.ResumeRun(sv) && giveUp && game.Current is InGameScreen g) g.RC.GiveUp();
+                    }, giveUp ? "모험 결과를 준비하는 중" : "저장한 모험으로 돌아가는 중");
+                }
                 var t = LK.Txt(pp.Body, msg, 12, LK.Brown);
                 t.rectTransform.Fill(16f, 34f, 16f, 70f);
                 var quit = UIK.Button(pp.Body, "포기하기", Pal.Gray, Pal.GrayDark, 16, () =>
                 {
-                    LK.Confirm("모험 포기", settle, "포기하기", Pal.Red, Pal.RedDark, () =>
-                    {
-                        pp.Close();
-                        if (GameRoot.I.ResumeRun(sv) && GameRoot.I.Current is InGameScreen g) g.RC.GiveUp();
-                    });
+                    LK.Confirm("모험 포기", settle, "포기하기", Pal.Red, Pal.RedDark, () => Enter(true));
                 });
                 quit.Rt.name = "ResumeGiveUp";
                 quit.Rt.AtBottom(-68f, 12f, 122f, 46f);
-                var go = UIK.Button(pp.Body, "이어하기", Pal.Green, Pal.GreenDark, 16, () =>
-                {
-                    pp.Close();
-                    GameRoot.I.ResumeRun(sv);
-                });
+                var go = UIK.Button(pp.Body, "이어하기", Pal.Green, Pal.GreenDark, 16, () => Enter(false));
                 go.Rt.name = "ResumeContinue";
                 go.Rt.AtBottom(68f, 12f, 122f, 46f);
             }, dimClose: false);

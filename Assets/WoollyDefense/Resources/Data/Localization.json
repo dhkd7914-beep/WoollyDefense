@@ -3061,6 +3061,10 @@
    "Ko": "선택지 트리 4단계 (조합) 카드"
   },
   {
+   "Key": "MS_A_Login10_Desc",
+   "Ko": "10일 동안 야영지를 방문하고 영웅 주문서 100장을 받으세요."
+  },
+  {
    "Key": "MS_A_Tier3_Desc",
    "Ko": "선택지 트리 3단계 (완성) 카드"
   },
@@ -3070,7 +3074,7 @@
   },
   {
    "Key": "MS_D_All_Desc",
-   "Ko": "위 일일 미션 6개 보상 받기"
+   "Ko": "일일 미션 5개의 보상을 받으세요."
   },
   {
    "Key": "MS_D_Choice_Desc",
@@ -4479,6 +4483,10 @@
   {
    "Key": "Name_MS_A_Level20",
    "Ko": "계정 Lv.20 달성"
+  },
+  {
+   "Key": "Name_MS_A_Login10",
+   "Ko": "누적 10일 출석"
   },
   {
    "Key": "Name_MS_A_Tier3",
@@ -6065,6 +6073,14 @@
    "Ko": "무료 골드"
   },
   {
+   "Key": "SP_D_GoldCrate_Desc",
+   "Ko": "하루 한 번 보석을 골드로 교환합니다."
+  },
+  {
+   "Key": "SP_D_GoldCrate_Name",
+   "Ko": "성장 골드 상자"
+  },
+  {
    "Key": "SP_D_HeroScroll_Desc",
    "Ko": "골드 소모처"
   },
@@ -6114,7 +6130,7 @@
   },
   {
    "Key": "SP_G_AdBig_Desc",
-   "Ko": "광고 1회당 보석 50 · 하루 2회 · 다시 보려면 30분 (AdPlacement.CooldownSec)"
+   "Ko": "광고 1회당 보석 350개 · 하루 2회 · 30분마다 이용 가능"
   },
   {
    "Key": "SP_G_AdBig_Name",
@@ -6122,7 +6138,7 @@
   },
   {
    "Key": "SP_G_AdSmall_Desc",
-   "Ko": "광고 1회당 보석 25 · 하루 4회"
+   "Ko": "광고 1회당 보석 200개 · 하루 1회"
   },
   {
    "Key": "SP_G_AdSmall_Name",
@@ -6130,7 +6146,7 @@
   },
   {
    "Key": "SP_S_AdStamina_Desc",
-   "Ko": "광고 1회당 스태미나 10 · 하루 3회"
+   "Ko": "광고 1회당 스태미나 12개 · 횟수 제한 없음"
   },
   {
    "Key": "SP_S_AdStamina_Name",

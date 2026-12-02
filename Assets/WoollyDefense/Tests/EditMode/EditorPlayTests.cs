@@ -24,19 +24,42 @@ namespace WoollyDefense.Tests
             for (int i = 0; i < n; i++) yield return null;
         }
 
+        static IEnumerator WaitForScreen()
+        {
+            float deadline = Time.realtimeSinceStartup + 20f;
+            while ((GameRoot.I == null || GameRoot.I.Current == null || GameRoot.I.IsLoading)
+                   && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.IsNotNull(GameRoot.I);
+            Assert.IsNotNull(GameRoot.I.Current);
+            Assert.IsFalse(GameRoot.I.IsLoading, "로딩 화면이 닫히지 않음");
+        }
+
         IEnumerator PlayScene(string scenePath)
         {
             Outgame.SaveEnabled = false;
             EditorSceneManager.OpenScene(scenePath);
             yield return new EnterPlayMode();
             Outgame.SaveEnabled = false;
-            yield return Frames(10);
+            yield return WaitForScreen();
             Assert.IsNotNull(GameRoot.I, "GameRoot 가 만들어지지 않음");
             Assert.IsInstanceOf<LobbyScreen>(GameRoot.I.Current, "로비가 열리지 않음");
 
             Outgame.UseProfile(Outgame.NewProfile());
-            Assert.IsTrue(GameRoot.I.StartRun(DB.Stages["S_01"]), "입장 실패");
-            yield return Frames(5);
+            var lobby = GameRoot.I.Current;
+            var start = lobby.Root.GetComponentsInChildren<Button>().First(b =>
+                b.GetComponentsInChildren<Text>().Any(t => t.text == "시작" || t.text == "첫 모험 시작"));
+            int stamina = Outgame.P.Stamina;
+            start.onClick.Invoke();
+            Assert.IsTrue(GameRoot.I.IsLoading);
+            var banner = Resources.Load<Texture2D>("Sprites/UI/Loading_Banner");
+            Assert.IsNotNull(banner, "로딩 배너 리소스 누락");
+            var art = GameRoot.I.UiRoot.Find("Loading/Camp/BannerArt").GetComponent<Graphic>();
+            Assert.AreSame(banner, art.mainTexture, "출정 화면에 스토어 원화 표시");
+            Assert.AreSame(lobby, GameRoot.I.Current);
+            Assert.IsFalse(start.IsInteractable());
+            start.onClick.Invoke();
+            yield return WaitForScreen();
+            Assert.AreEqual(stamina - DB.Stages["S_01"].StaminaCost, Outgame.P.Stamina, "연속 입력은 한 번만 입장");
             var g = GameRoot.I.Current as InGameScreen;
             Assert.IsNotNull(g, "인게임 화면이 아님");
             g.SetSpeed(8f);
@@ -99,7 +122,7 @@ namespace WoollyDefense.Tests
             EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
             yield return new EnterPlayMode();
             Outgame.SaveEnabled = false;
-            yield return Frames(2);
+            yield return WaitForScreen();
             Outgame.UseProfile(Outgame.NewProfile());
             var game = GameRoot.I;
             Assert.IsTrue(game.StartRun(DB.Stages["S_01"]));
@@ -138,7 +161,7 @@ namespace WoollyDefense.Tests
             EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
             yield return new EnterPlayMode();
             Outgame.SaveEnabled = false;
-            yield return Frames(10);
+            yield return WaitForScreen();
             var lines = new[] { new RewardLine { Key = "Gold", Amount = 100 }, new RewardLine { Key = "Gem", Amount = 5 } };
             long balance = Outgame.P.Gold;
             var popup = LobbyKit.ShowRewards("미션 보상", lines);
@@ -164,7 +187,7 @@ namespace WoollyDefense.Tests
             EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
             yield return new EnterPlayMode();
             Outgame.SaveEnabled = false;
-            yield return Frames(10);
+            yield return WaitForScreen();
             Outgame.UseProfile(Outgame.NewProfile());
             var game = GameRoot.I;
             Assert.IsTrue(game.StartRun(DB.Stages["S_01"]));

@@ -80,6 +80,9 @@ namespace WoollyDefense.View
             public bool Striding;
             public float Bob;
             public float DustT;
+            public Vector2 ImpactOffset;
+            public float ImpactTime = float.NegativeInfinity;
+            public Sprite[] HitFrames;
         }
 
         void UpdateControlMark(UnitV unit, ref SpriteRenderer marker, ref BuffKind? current, BuffKind? next)
@@ -453,6 +456,17 @@ namespace WoollyDefense.View
             }
         }
 
+        Vector2 AttackShift(float phase, Vector2 aim)
+        {
+            if (phase < 0f || _visibleOutcome != BattleOutcome.None || Meta.Outgame.P?.ReduceBattleEffects == true)
+                return Vector2.zero;
+            // The attack pose releases at frame 4 of 12, on the simulation's strike.
+            const float contact = 4f / 12f;
+            float recovery = Mathf.Clamp01((phase - contact) / (1f - contact));
+            float shift = phase < contact ? -0.12f * phase / contact : 0.29f * (1f - recovery) * (1f - recovery);
+            return aim.normalized * shift;
+        }
+
         void SyncHero(float dt)
         {
             var hero = W?.Hero;
@@ -462,10 +476,17 @@ namespace WoollyDefense.View
             _hero.sprite = CurrentPose(S.HeroDef.Key, phase, ab, Mathf.Max(0f, 0.35f - _motionTime), 0f);
             if (phase >= 0f && Mathf.Abs(hero.BasicAim.x - hero.Pos.x) > 0.02f)
                 _hero.flipX = hero.BasicAim.x > hero.Pos.x;
+            _hero.transform.position = S.Map.Hero + (phase >= 0f && ab <= 0f
+                ? AttackShift(phase, hero.BasicAim - hero.Pos) : Vector2.zero);
             _hero.transform.localScale = Vector3.one * s;
             _hero.sortingOrder = Order(S.Map.Hero.y);
             float hurt = W?.Hero.HurtFlash ?? 0f;
-            _hero.color = hurt > 0f ? new Color(1f, 0.55f, 0.55f) : Color.white;
+            if (hurt > 0f && _visibleOutcome == BattleOutcome.None && Meta.Outgame.P?.ReduceBattleEffects != true)
+            {
+                var frames = SpriteLib.HitFrames(S.HeroDef.Key);
+                if (frames != null) _hero.sprite = SpriteLib.SamplePose(frames, 1f - hurt / 0.15f);
+            }
+            _hero.color = hurt > 0f && Meta.Outgame.P?.ReduceBattleEffects == true ? new Color(1f, 0.55f, 0.55f) : Color.white;
             float ratio = Mathf.Clamp01(S.HeroHp / Mathf.Max(1f, S.HeroMaxHp));
             SetBar(_heroHpBg, _heroHpFill, S.Map.Hero + new Vector2(0f, -0.2f), 1.3f, 0.12f, ratio, WoollyDefense.UI.Pal.HeroHealth(ratio));
         }
@@ -523,7 +544,8 @@ namespace WoollyDefense.View
                 sv.Minion.transform.localScale = Vector3.one * sc;
                 sv.Landing = Mathf.Max(0f, sv.Landing - dt);
                 float lift = Mathf.Sin(Mathf.PI * sv.Landing / 0.28f) * 0.46f;
-                sv.Minion.transform.position = sv.Pos + Vector2.up * lift;
+                Vector2 shift = attackPhase >= 0f && skill <= 0f ? AttackShift(attackPhase, unit.BasicAim - sv.Pos) : Vector2.zero;
+                sv.Minion.transform.position = sv.Pos + Vector2.up * lift + shift;
                 sv.Minion.flipX = sv.HasAim ? sv.AimLeft : sv.Pos.x < 0f;
                 sv.Minion.sortingOrder = Order(sv.Pos.y);
             }
@@ -627,6 +649,7 @@ namespace WoollyDefense.View
                     {
                         uv = new UnitV { Go = new GameObject("Enemy" + e.Id), E = e, Bob = UnityEngine.Random.value * 6f };
                         uv.WalkFrames = SpriteLib.EnemyWalkFrames(e.Def.Key);
+                        uv.HitFrames = SpriteLib.HitFrames(e.Def.Key);
                         uv.LastWalkPos = e.Pos;
                         uv.LastWalkTime = W.Time + e.RetreatT;
                         uv.WalkPhase = Mathf.Repeat(e.Id * 0.381966f, 1f);
@@ -691,10 +714,15 @@ namespace WoollyDefense.View
                 uv.Body.sprite = uv.Striding && !attacking && !e.Stopped && e.KnockDur <= 0f
                     ? SpriteLib.SamplePose(uv.WalkFrames, uv.WalkPhase)
                     : SpriteLib.EnemyPose(e.Def.Key, attacking ? SpriteLib.Pose.Attack : SpriteLib.Pose.Idle, phase);
+                float hitPhase = (_viewTime - uv.ImpactTime) / 0.26f;
+                if (hitPhase < 1f && uv.HitFrames != null)
+                    uv.Body.sprite = SpriteLib.SamplePose(uv.HitFrames, hitPhase);
                 float baseScale = e.Def.Scale * (e.IsBoss ? 1.6f : 1f);
                 float hop = walking && uv.WalkFrames == null ? Mathf.Abs(Mathf.Sin(uv.Bob)) * (rushing ? 0.042f : 0.025f) : 0f;
                 uv.Go.transform.position = e.Pos;
-                uv.Body.transform.localPosition = new Vector3(0f, hop, 0f);
+                float recoil = Mathf.Clamp01(1f - (_viewTime - uv.ImpactTime) / 0.16f);
+                Vector2 offset = uv.ImpactOffset * (recoil * recoil);
+                uv.Body.transform.localPosition = offset + Vector2.up * hop;
                 uv.Body.transform.localScale = Vector3.one * baseScale;
                 // 가로로 걷는 구간에서는 걷는 쪽을 보게 뒤집는다 (후퇴 중엔 반대)
                 var heading = W.Map.Tangent(e.Dist) * (e.Retreating ? -1f : 1f);
@@ -733,7 +761,7 @@ namespace WoollyDefense.View
                     uv.GroundMark.transform.localPosition = (Vector3)(-heading * 0.38f + Vector2.up * 0.06f);
                     uv.GroundMark.transform.right = heading;
                 }
-                if (e.HitFlash > 0f) tint = Color.Lerp(tint, new Color32(255, 188, 171, 255), 0.8f);
+                if (e.HitFlash > 0f && (hitPhase >= 1f || uv.HitFrames == null)) tint = Color.Lerp(tint, new Color32(255, 188, 171, 255), 0.8f);
                 if (e.Retreating) tint.a = Mathf.Clamp01(1f - e.RetreatT * 0.6f);
                 uv.Body.color = tint;
                 float r = e.HpRatio;
@@ -753,7 +781,12 @@ namespace WoollyDefense.View
                 var uv = _dying[i];
                 uv.Dying -= dt;
                 float k = Mathf.Clamp01(uv.Dying / 0.35f);
-                uv.Body.sprite = SpriteLib.EnemyPose(uv.E.Def.Key, SpriteLib.Pose.Defeat, 1f - k);
+                float impactAge = _viewTime - uv.ImpactTime;
+                if (impactAge <= 0.35f)
+                    uv.Body.transform.localPosition = uv.ImpactOffset * k;
+                uv.Body.sprite = impactAge < 0.075f && uv.HitFrames != null
+                    ? SpriteLib.SamplePose(uv.HitFrames, impactAge / 0.26f)
+                    : SpriteLib.EnemyPose(uv.E.Def.Key, SpriteLib.Pose.Defeat, 1f - k);
                 uv.Body.color = new Color(1f, 1f, 1f, k);
                 uv.Body.transform.localScale *= 1f - dt * 1.5f;
                 uv.HpBg.enabled = uv.HpFill.enabled = false;
@@ -882,9 +915,16 @@ namespace WoollyDefense.View
                 switch (ev.Kind)
                 {
                     case FxKind.Damage:
+                        if (ev.Source > 0 && ev.Value > 0f && ev.Key != "burn" && Meta.Outgame.P?.ReduceBattleEffects != true &&
+                            _enemies.TryGetValue(ev.EntityId, out var struck))
+                        {
+                            var away = (struck.E.Pos - ev.SrcPos).normalized;
+                            struck.ImpactTime = _viewTime;
+                            struck.ImpactOffset = away * (ev.Crit ? 0.46f : 0.30f) * (struck.E.IsBoss ? 0.55f : 1f);
+                        }
                         if (featured) break;   // 큰 숫자 · 선 · 고리는 ShowFirstAction 이 그렸다
                         if (ev.Key == "hero") { Sound.Play("Hurt", 0.6f, 0.25f); Haptics.Light(); }
-                        else if (ev.Key != "burn") Sound.Play(ev.Crit ? "Crit" : "Hit", ev.Crit ? 0.65f : 0.42f, ev.Crit ? 0.17f : 0.12f);
+                        else if (ev.Key != "burn") Sound.Play(ev.Crit ? "Crit" : "Hit", ev.Crit ? 0.80f : 0.63f, ev.Crit ? 0.14f : 0.09f);
                         if (ev.Key == "hero") FloatText?.Invoke(ev.Pos, "-" + ev.Value, new Color(1f, 0.35f, 0.3f), 15f);
                         else if (ev.Key == "burn") FloatText?.Invoke(ev.Pos, ev.Value.ToString(), new Color(1f, 0.6f, 0.2f), 10f);
                         else if (!ev.Crit && ev.EntityId > 0) NormalDamage?.Invoke(ev.EntityId, ev.Pos, Mathf.RoundToInt(ev.Value));
@@ -1339,6 +1379,8 @@ namespace WoollyDefense.View
             sv.MergeFlash = 0.6f;
             sv.Pop = 0.35f;
             _shots.Play("PJ_ShieldBash", sv.Pos + new Vector2(0f, 0.6f), 0.45f, 0.4f, 2.6f, Vector2.zero, new Color(1f, 1f, 0.8f));
+            _shots.Play("SelectRing", sv.Pos, 0.52f, 0.5f, 1.35f, Vector2.zero,
+                RoleColor(result.Type.SkillTag), delay: 0.10f);
             FloatText?.Invoke(sv.Pos + new Vector2(0f, 1.9f), $"★{fromStar} → ★{toStar}", new Color(1f, 0.9f, 0.35f), 16f);
         }
 
@@ -1441,7 +1483,9 @@ namespace WoollyDefense.View
             if (opener && !promoted && unit?.Type.SkillTag == "BowLam")
             {
                 var direction = (to - from).normalized;
-                SpawnLine(to - direction * 0.55f, to, color, 0.15f, 0.05f);
+                SpawnLine(to - direction * 0.72f, to, color, 0.18f, 0.07f);
+                _shots.Play("SelectRing", sv.Pos, 0.24f, 0.55f, 0.98f, Vector2.zero, color);
+                Spawn("Hit", to, 0.18f, 0.5f, 1.15f, Vector2.zero, color);
             }
             else if (!roleEffect)
             {
@@ -1458,7 +1502,8 @@ namespace WoollyDefense.View
             FloatText?.Invoke(from + Vector2.up * 1.2f, label, color, promoted ? 16f : 14.5f);
             if (damage) FloatText?.Invoke(ev.Pos, Mathf.RoundToInt(ev.Value) + (ev.Crit ? "!" : ""), promoted ? new Color(1f, 0.85f, 0.3f) : Color.white, promoted ? 19f : 15f);
             else if (!rally) FloatText?.Invoke(ev.Pos + new Vector2(0.6f, 0.9f), "+" + Mathf.RoundToInt(ev.Value), new Color(0.45f, 1f, 0.5f), promoted ? 16f : 12f);
-            Sound.Play(promoted ? (repair || heal ? "Heal" : "Spotlight") : "Crit", promoted ? 0.75f : 0.5f, 0.1f);
+            Sound.Play(promoted ? (repair || heal ? "Heal" : "Spotlight") : ev.Crit ? "Crit" : "Hit",
+                promoted ? 0.75f : 0.72f, 0.1f);
             if (promoted) Haptics.Light();
             Trace?.Invoke(promoted ? $"승급 첫 행동 강조 ({who} → {(damage ? "늑대" : "울타리")})" : $"선제 타격 강조 ({who})");
             return true;
@@ -1592,7 +1637,7 @@ namespace WoollyDefense.View
         /// <summary>웨이브를 끝낸 마지막 처치 — 일반 처치와 다른 금빛 고리 · 별 · 문구 · 효과음. 다음 입력은 늦추지 않는다 (종료 대기 0.9초 안에서 끝남).</summary>
         void ShowFinalKill(BattleEvent ev)
         {
-            bool boss = W != null && W.IsBossWave;
+            bool boss = W?.Boss != null && ev.EntityId == W.Boss.Id;
             var p = ev.Pos + new Vector2(0f, 0.45f);
             _shots.Play("PJ_Shockwave", p, 0.5f, 0.6f, 4.4f, Vector2.zero, new Color(1f, 0.88f, 0.4f, 0.85f));
             Spawn("Glow", p, 0.45f, 0.9f, 3.2f, Vector2.zero, new Color(1f, 1f, 0.9f, 0.9f));
@@ -1601,7 +1646,10 @@ namespace WoollyDefense.View
                 float a = k / 8f * Mathf.PI * 2f;
                 SpawnSprite(SpriteLib.Icon("Star"), p, 0.55f, 0.32f, 0.12f, new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.8f + 0.6f) * 3.2f, new Color(1f, 0.9f, 0.4f), true);
             }
-            FloatText?.Invoke(p + new Vector2(0f, 1.3f), boss ? "보스 처치!" : "마지막 늑대!", new Color(1f, 0.88f, 0.4f), 16f);
+            string finisher = SourceName(ev.Source);
+            string label = boss ? "보스 처치!" : "마지막 늑대!";
+            if (boss && !string.IsNullOrEmpty(finisher)) label = $"{finisher} · 보스 처치!";
+            FloatText?.Invoke(p + new Vector2(0f, 1.3f), label, new Color(1f, 0.88f, 0.4f), 16f);
             Sound.Play("FinalKill", 0.9f, 0.3f);
             Haptics.Medium();
             Trace?.Invoke("마지막 처치");

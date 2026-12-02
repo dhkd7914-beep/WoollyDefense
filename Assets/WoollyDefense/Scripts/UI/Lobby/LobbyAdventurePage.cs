@@ -26,17 +26,8 @@ namespace WoollyDefense.UI
         RectTransform _noticeRt, _noticeView;
         Text _noticeText;
         readonly List<(Image image, Sprite[] frames)> _actors = new List<(Image, Sprite[])>();
-        static int _nextDisplayIndex;
-        int _displayIndex;
         string _shownStage;
         float _noticeX, _noticeTime, _idleTime;
-
-        public override void OnShow()
-        {
-            int count = DB.MinionTypes.Count;
-            _displayIndex = count == 0 ? 0 : _nextDisplayIndex % count;
-            _nextDisplayIndex = count == 0 ? 0 : (_displayIndex + 5) % count;
-        }
 
         public LobbyAdventurePage(LobbyScreen l) : base(l) { }
 
@@ -71,54 +62,36 @@ namespace WoollyDefense.UI
             _shownStage = stage.Key;
             var col = LK.Column(root);
             var plaque = UIK.Panel(col, Pal.Cream, Pal.GoldDark, 8f, 2f, "StageSelector");
-            LK.Outer(plaque).AtTop(0f, 17f, 218f, 44f);
-            var title = LK.Txt(col, $"{stage.StageIndex}. {DB.Text(stage.NameKey)} <size=13>▼</size>", 22, Pal.Ink);
-            title.rectTransform.AtTop(0f, 19f, 208f, 40f);
+            LK.Outer(plaque).AtTop(0f, 34f, 230f, 64f);
+            var title = LK.Txt(plaque.transform, $"{stage.StageIndex}. {DB.Text(stage.NameKey)} <size=13>▼</size>", 22, Pal.Ink);
+            title.rectTransform.TopBand(5f, 31f, 8f, 8f);
             title.OneLine();
             var titleHit = UIK.Node("TitleHit", col);
-            titleHit.AtTop(0f, 17f, 218f, 44f);
+            titleHit.AtTop(0f, 34f, 230f, 64f);
             UIK.Hit(titleHit, () => LobbyStagePopup.Show(), visual: title.rectTransform);
 
-            string best = $"최고 생존 일수: {LK.C(save.BestDay + "일", LK.GoldText)}";
-            if (save.Cleared) best += "  ·  " + LK.C("클리어", LK.GreenLight);
-            var bestT = LK.Txt(col, best, 12, Color.white, TextAnchor.MiddleCenter, true);
-            bestT.rectTransform.AtTop(0f, 59f, 280f, 26f);
+            string best = $"최고 생존 일수: {LK.C(save.BestDay + "일", LK.Brown)}";
+            if (save.Cleared) best += "  ·  " + LK.C("클리어", LK.GreenText);
+            var bestT = LK.Txt(plaque.transform, best, 11, LK.BrownSoft);
+            bestT.rectTransform.BottomBand(5f, 19f, 8f, 8f);
+            bestT.OneLine();
 
             // 햄버거 메뉴
             var menu = UIK.Button(col, "", LK.TabFace, LK.TabLine, 12, () => L.OpenMenu(), 9f);
-            menu.Rt.At(6f, 3f, 44f, 44f);
+            menu.Rt.At(10f, 12f, 46f, 46f);
             UIK.Icon(menu.Rt, "Menu", 20f).rectTransform.AtCenter(0f, 2f, 20f, 20f);
 
-            // 미션 (v0.6 BM — 보석 주요 통로) — 햄버거 메뉴 아래, 받을 수 있으면 빨간 점
+            // 지역 제목 양옆에 로비 바로가기를 둔다.
             var mission = UIK.Button(col, "", Pal.Gold, Pal.GoldDark, 12, () => LobbyMissionPopup.Show(), 9f);
             mission.Rt.name = "MissionButton";
-            mission.Rt.At(6f, 51f, 44f, 48f);
+            mission.Rt.At(10f, 104f, 52f, 56f);
             UIK.Icon(mission.Rt, "Check", 20f).rectTransform.AtCenter(0f, 7f, 20f, 20f);
             var ml = LK.Txt(mission.Rt, "미션", 10, Color.white, TextAnchor.MiddleCenter, true);
             ml.rectTransform.BottomBand(2f, 15f);
             if (Outgame.AnyMissionClaimable()) LK.Dot(mission.Rt, -3f, -3f);
-            // 행운의 돌림판 (v0.9) — 미션 아래, 무료 회전이 남으면 빨간 점
-            LobbyWheelPopup.LobbyButton(col)?.At(6f, 103f, 44f, 48f);
+            LobbyWheelPopup.LobbyButton(col)?.AtRight(10f, 132f, 52f, 56f);
 
-            // 영웅 + 미니언
-            var sceneCol = LK.Column(scene);
-            var stage2 = UIK.Node("Stage", sceneCol);
-            stage2.Fill(0f, 0f, 0f, 0f);
-            var hero = Outgame.CurrentHero;
-            GroundShadow(stage2, 0f, 1f, 59f);
-            AddActor(stage2, hero.Key, "Hero", 0f, 48f, 110f, hero: true);
-
-            Vector2[] spots = { new Vector2(-79f, 78f), new Vector2(77f, 89f), new Vector2(-95f, -5f), new Vector2(93f, 2f), new Vector2(-32f, 124f) };
-            // 영웅 1 + 편성한 램 5 (v0.8)
-            int si = 0;
-            foreach (var key in Outgame.Deck)
-            {
-                if (si >= spots.Length) break;
-                GroundShadow(stage2, spots[si].x, spots[si].y - 27f, 47f);
-                var m = AddActor(stage2, key, "Minion", spots[si].x, spots[si].y, 62f);
-                if (spots[si].x > 0f) m.localScale = new Vector3(-1f, 1f, 1f);
-                si++;
-            }
+            BuildFormation(LK.Column(scene));
 
             // 생존 상자 — 다음 받을 상자 · 받을 수 있으면 빨간 점
             var next = Outgame.NextChest(stage);
@@ -126,23 +99,24 @@ namespace WoollyDefense.UI
             var chest = UIK.Button(col, "", ready ? Pal.Green : Pal.Hex("314f4c"),
                 ready ? Pal.GreenDark : Pal.Outline, 12, () => OnChest(stage), 9f);
             chest.Rt.name = "Chest";
-            chest.Rt.AtBottom(0f, 110f, 184f, 46f);
+            chest.Rt.AtBottom(0f, 114f, 164f, 56f);
             var ci = UIK.Icon(chest.Rt, "Chest", 30f);
-            ci.rectTransform.At(8f, 8f, 30f, 30f);
+            ci.rectTransform.At(8f, 12f, 26f, 26f);
             var chestName = LK.Txt(chest.Rt, "생존 상자", 11, LK.GoldText, TextAnchor.MiddleLeft, true);
-            chestName.rectTransform.At(46f, 3f, 130f, 18f);
+            chestName.rectTransform.At(39f, 7f, 96f, 17f);
             string progress = next == null ? "모든 보상 수령 완료" : ready ? "보상 받기" : $"최고 기록 {save.BestDay}/{next.Day}일";
             var chestStatus = LK.Txt(chest.Rt, progress, 13, Color.white, TextAnchor.MiddleLeft, true);
-            chestStatus.rectTransform.At(46f, 20f, 130f, 22f);
+            chestStatus.rectTransform.At(39f, 24f, 96f, 18f);
+            chestStatus.OneLine();
             if (next != null)
             {
                 var track = UIK.Box(chest.Rt, Pal.Outline, 1f, "ChestProgress");
-                track.rectTransform.At(46f, 40f, 124f, 3f);
+                track.rectTransform.At(39f, 45f, 92f, 3f);
                 float fraction = Mathf.Clamp01((float)save.BestDay / Mathf.Max(1, next.Day));
                 if (fraction > 0f)
                 {
                     var fill = UIK.Box(track.transform, ready ? LK.GreenLight : LK.GoldText, 1f, "Fill");
-                    fill.rectTransform.At(0f, 0f, 124f * fraction, 3f);
+                    fill.rectTransform.At(0f, 0f, 92f * fraction, 3f);
                 }
             }
             if (ready) LK.Dot(chest.Rt, -3f, -3f);
@@ -150,7 +124,7 @@ namespace WoollyDefense.UI
             // 시작 버튼
             bool unlocked = Outgame.StageUnlocked(stage);
             var start = UIK.Button(col, "", Pal.Green, Pal.GreenDark, 26, () => OnStart(), 14f);
-            start.Rt.AtBottom(0f, 34f, 200f, 66f);
+            start.Rt.AtBottom(0f, 34f, 212f, 68f);
             var st = LK.Txt(start.Rt, Outgame.P.NextDayCoachSeen || PlayerProfile.Get(Outgame.P.Counters, "C:PlayStage") > 0 ? "시작" : "첫 모험 시작", 27, Color.white, TextAnchor.MiddleCenter, true);
             st.rectTransform.anchorMin = new Vector2(0f, 0.4f);
             st.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -180,19 +154,40 @@ namespace WoollyDefense.UI
             _noticeRt.anchoredPosition = new Vector2(_noticeX, 0f);
         }
 
-        static void GroundShadow(RectTransform parent, float x, float y, float width)
+        void BuildFormation(RectTransform parent)
         {
-            var shadow = UIK.Pic(parent, SpriteLib.Battle("Shadow", new Vector2(0.5f, 0.5f), 100f), "FootShadow");
-            shadow.rectTransform.AtCenter(x, y, width, width * 0.35f);
-        }
+            const float championSize = 86f;
+            const float minionSize = 62f;
+            const float minionSpacing = 49f;
+            const float edgeSpacing = 59f;
+            var deck = Outgame.Deck;
+            int championIndex = (deck.Count + 1) / 2;
+            float width = (championIndex > 0 ? edgeSpacing + (championIndex - 1) * minionSpacing : 0f)
+                + (deck.Count > championIndex ? edgeSpacing + (deck.Count - championIndex - 1) * minionSpacing : 0f);
+            var row = UIK.Node("Formation", parent);
+            row.AtAnchor(0.5f, 0.45f, 0f, 0f, width, 0f);
 
-        RectTransform AddActor(RectTransform parent, string key, string name, float x, float y, float size, bool hero = false)
-        {
-            var frames = SpriteLib.CampIdleFrames(key, hero);
-            var image = UIK.Pic(parent, SpriteLib.SamplePose(frames, Mathf.Repeat(_actors.Count * 0.25f, 1f)), name);
-            image.rectTransform.AtCenter(x, y, size, size);
-            _actors.Add((image, frames));
-            return image.rectTransform;
+            var actors = UIK.Node("Actors", row);
+            actors.Fill();
+            float x = -width * 0.5f;
+            for (int i = 0; i <= deck.Count; i++)
+            {
+                bool champion = i == championIndex;
+                var key = champion ? Outgame.CurrentHero.Key : deck[i < championIndex ? i : i - 1];
+                float size = champion ? championSize : minionSize;
+                var shadow = UIK.Pic(row, SpriteLib.Battle("Shadow", new Vector2(0.5f, 0.5f), 100f), "FootShadow");
+                float shadowWidth = size * 0.52f;
+                shadow.rectTransform.AtCenter(x, 0f, shadowWidth, shadowWidth * 0.35f);
+
+                var frames = SpriteLib.CampIdleFrames(key, champion);
+                var image = UIK.Pic(actors, SpriteLib.SamplePose(frames, Mathf.Repeat(i * 0.25f, 1f)), champion ? "Hero" : "Minion");
+                // Account for the standard transparent padding below the feet in each idle sheet.
+                float footPadding = champion ? 3f / 64f : 6f / 64f;
+                image.rectTransform.AtCenter(x, size * (0.5f - footPadding), size, size);
+                _actors.Add((image, frames));
+                x += champion || i + 1 == championIndex ? edgeSpacing : minionSpacing;
+            }
+            actors.SetAsLastSibling();
         }
 
         public override void Tick(float dt)
@@ -239,7 +234,8 @@ namespace WoollyDefense.UI
                 LobbyShopPage.ShowStaminaPopup();
                 return;
             }
-            GameRoot.I.StartRun(stage);
+            var game = GameRoot.I;
+            game.Travel(stage, false, () => game.StartRun(stage));
         }
 
         static void OnChest(StageRow stage)

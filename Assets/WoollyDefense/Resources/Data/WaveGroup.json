@@ -1980,7 +1980,7 @@
    "SpawnTime": 2.0,
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
-   "HpMag": 10000,
+   "HpMag": 23500,
    "AtkMag": 10000,
    "RushDist": 0.0
   },
@@ -2028,8 +2028,8 @@
    "SpawnTime": 2.0,
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
-   "HpMag": 10000,
-   "AtkMag": 10000,
+   "HpMag": 29000,
+   "AtkMag": 12800,
    "RushDist": 0.0
   },
   {
@@ -2076,8 +2076,8 @@
    "SpawnTime": 2.0,
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
-   "HpMag": 10000,
-   "AtkMag": 10000,
+   "HpMag": 12000,
+   "AtkMag": 8700,
    "RushDist": 0.0
   },
   {
@@ -2124,7 +2124,7 @@
    "SpawnTime": 2.0,
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
-   "HpMag": 10000,
+   "HpMag": 14100,
    "AtkMag": 10000,
    "RushDist": 0.0
   },
@@ -2172,8 +2172,8 @@
    "SpawnTime": 2.0,
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
-   "HpMag": 10000,
-   "AtkMag": 10000,
+   "HpMag": 7350,
+   "AtkMag": 7600,
    "RushDist": 0.0
   },
   {
@@ -2220,7 +2220,7 @@
    "SpawnTime": 2.0,
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
-   "HpMag": 10000,
+   "HpMag": 14500,
    "AtkMag": 10000,
    "RushDist": 0.0
   },
@@ -2268,9 +2268,9 @@
    "SpawnTime": 2.0,
    "SpawnInterval": 0.0,
    "SpawnCount": 1,
-   "HpMag": 10000,
-   "AtkMag": 10000,
-   "RushDist": 0.0
+   "HpMag": 7350,
+   "AtkMag": 9000,
+   "RushDist": 5.0
   },
   {
    "Key": "WG_10_30_2",
@@ -2349,7 +2349,7 @@
    "SpawnTime": 2,
    "SpawnInterval": 0,
    "SpawnCount": 1,
-   "HpMag": 5500,
+   "HpMag": 14500,
    "AtkMag": 6200,
    "RushDist": 0
   },
@@ -2426,7 +2426,7 @@
    "SpawnTime": 2,
    "SpawnInterval": 0,
    "SpawnCount": 1,
-   "HpMag": 5500,
+   "HpMag": 16400,
    "AtkMag": 6200,
    "RushDist": 0
   },
@@ -2503,7 +2503,7 @@
    "SpawnTime": 2,
    "SpawnInterval": 0,
    "SpawnCount": 1,
-   "HpMag": 5500,
+   "HpMag": 7400,
    "AtkMag": 6200,
    "RushDist": 0
   },
@@ -2580,7 +2580,7 @@
    "SpawnTime": 2,
    "SpawnInterval": 0,
    "SpawnCount": 1,
-   "HpMag": 5500,
+   "HpMag": 8600,
    "AtkMag": 6200,
    "RushDist": 0
   },
@@ -2657,7 +2657,7 @@
    "SpawnTime": 2,
    "SpawnInterval": 0,
    "SpawnCount": 1,
-   "HpMag": 5500,
+   "HpMag": 4450,
    "AtkMag": 6200,
    "RushDist": 0
   },
@@ -2734,7 +2734,7 @@
    "SpawnTime": 2,
    "SpawnInterval": 0,
    "SpawnCount": 1,
-   "HpMag": 5500,
+   "HpMag": 8800,
    "AtkMag": 6200,
    "RushDist": 0
   },
@@ -2811,7 +2811,7 @@
    "SpawnTime": 2,
    "SpawnInterval": 0,
    "SpawnCount": 1,
-   "HpMag": 5500,
+   "HpMag": 4600,
    "AtkMag": 6200,
    "RushDist": 0
   },

@@ -2,6 +2,18 @@
 from copy import deepcopy
 
 
+# Proposed encounter multipliers (10,000 = 1x). The same unit can appear in other regions.
+# Each tuple holds the day-15 HP, final HP and final attack magnitudes.
+REGIONAL_BOSS_MAG = {
+    '80006_OakCrown':       (14500, 23500, 10000),
+    '80008_StormMask':      (16400, 29000, 12800),
+    '80009_SiegeWolf':      (7400,  12000,  8700),
+    '80010_MoonOracle':     (8600,  14100, 10000),
+    '80012_PlagueWolf':     (4450,   7350,  7600),
+    '80011_MagmaWolf':      (8800,  14500, 10000),
+    '80014_BlackHoodRider': (4600,   7350,  9000),
+}
+
 # 14일 · 하루 3회 · 회당 10분 기준 제안값. 보스가 나오는 해당 웨이브에만 적용한다.
 # 각 값은 기존 일차별 적 체력·공격력의 백분율이다.
 PLC_BOSS_WAVE_PERCENT = {
@@ -82,7 +94,11 @@ def extend_table(name, rows):
                 copy = deepcopy(row)
                 copy.update(Key=row['Key'].replace('WG_03_30', final_group), GroupKey=final_group)
                 if row['UnitKey'].startswith('8'):
-                    copy['UnitKey'] = boss
+                    _, final_hp, final_attack = REGIONAL_BOSS_MAG[boss]
+                    copy.update(UnitKey=boss, HpMag=final_hp, AtkMag=final_attack)
+                    if boss == '80014_BlackHoodRider':
+                        # Close the long opening stretch of Iron Keep before slowing to normal speed.
+                        copy['RushDist'] = 5.0
                     copy.pop('UnitVariants', None)
                 result.append(copy)
         elif name == 'Localization':
@@ -147,7 +163,9 @@ def tune_campaign(name, rows):
                         r.update(UnitKey=elite, SpawnTime=9+chapter%4, SpawnCount=1+chapter//7)
                         r.pop('UnitVariants', None)
                     if day == 15 and old['UnitKey'].startswith('8'):
-                        r.update(UnitKey=REGIONS[chapter-4][3], HpMag=5500, AtkMag=6200)
+                        boss = REGIONS[chapter-4][3]
+                        preview_hp, _, _ = REGIONAL_BOSS_MAG[boss]
+                        r.update(UnitKey=boss, HpMag=preview_hp, AtkMag=6200)
                         r.pop('UnitVariants', None)
                     rows.append(r)
     elif name == 'Reward':

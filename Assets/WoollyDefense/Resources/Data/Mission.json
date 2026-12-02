@@ -239,6 +239,16 @@
    "RewardKey": "Gem",
    "RewardValue": 100,
    "NameKey": "Name_MS_A_Ad30"
+  },
+  {
+   "Key": "MS_A_Login10",
+   "Type": "Achievement",
+   "Order": 13,
+   "Counter": "Login",
+   "Target": 10,
+   "RewardKey": "HeroScroll",
+   "RewardValue": 100,
+   "NameKey": "Name_MS_A_Login10"
   }
  ]
 }

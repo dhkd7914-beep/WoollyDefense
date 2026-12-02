@@ -83,10 +83,14 @@ def slot_plate():
 
 # ---------------------------------------------------------------- icons (128px)
 def icon(name, draw_fn, size=128):
+    path = os.path.join(RES, 'Sprites', 'UI', 'Icon_' + name + '.png')
+    # Preserve authored icons when generating placeholder art.
+    if os.path.exists(path):
+        return
     im = canvas(size, size)
     d = ImageDraw.Draw(im)
     draw_fn(d, size)
-    finish(im, size, size, os.path.join(RES, 'Sprites', 'UI', 'Icon_' + name + '.png'))
+    finish(im, size, size, path)
 
 
 def star_pts(cx, cy, r0, r1, n=5, rot=-90):

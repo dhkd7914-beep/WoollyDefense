@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.EventSystems;
+using System.Collections;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
@@ -80,7 +81,7 @@ namespace WoollyDefense.View
         {
             get
             {
-                if (!Ads.BannerVisible) return 0f;
+                if (!_profileReady || !Ads.BannerVisible) return 0f;
                 float h = Ads.Provider.BannerHeightPx;
                 if (h <= 0f && Ads.Provider.DrawsBanner) return 0f;
                 if (h <= 0f) h = DB.RuleInt("BannerSimHeightDp", 50) * PxPerDp;
@@ -111,6 +112,7 @@ namespace WoollyDefense.View
             float w = Mathf.Min(UiRoot.rect.width * safe.width, MaxColumn);
             if (w <= 1f) w = 360f;
             if (Mathf.Abs(_safe.sizeDelta.x - w) > 0.1f) _safe.sizeDelta = new Vector2(w, 0f);
+            _loading?.Fit(safe);
             float side = Mathf.Max(0f, UiRoot.rect.width * safe.center.x - w / 2f);
             float right = Mathf.Max(0f, UiRoot.rect.width - side - w);
             if (_backL != null)
@@ -131,6 +133,10 @@ namespace WoollyDefense.View
         }
 
         ScreenBase _screen;
+        LoadingScreen _loading;
+        CanvasGroup _gameInput;
+        bool _profileReady;
+        public bool IsLoading => _loading != null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoBoot()
@@ -145,11 +151,13 @@ namespace WoollyDefense.View
             I = this;
             Application.targetFrameRate = 60;
             // 모바일 화면 꺼짐 — 전투(인게임) 중에만 꺼지지 않게, 로비는 기기 설정대로 (Update 의 UpdateSleep)
-            DB.Load();
-            Outgame.Load();
             UIK.Init(this);
             SetupCamera();
             SetupCanvas();
+        }
+
+        void SetupServices()
+        {
             Sound.Init(gameObject);
             if (QaBot.Requested || AutoPilot.Requested) Ads.Provider = new InstantAdProvider();
             else
@@ -162,11 +170,32 @@ namespace WoollyDefense.View
             }
         }
 
-        void Start()
+        IEnumerator Start()
         {
+            OpenLoading("양털 수비대", "마을 지도를 펼치는 중");
+            try
+            {
+                yield return null;
+                DB.Load();
+                _loading.SetStep("모험 기록을 읽는 중", 0.25f);
+                yield return null;
+                Outgame.Load();
+                _profileReady = true;
+                SetupServices();
+                _loading.SetStep("야영지를 준비하는 중", 0.5f);
+                yield return Sound.PrepareBgm("Bgm_Lobby", p => _loading.SetProgress(0.5f + 0.25f * p));
+                _loading.SetStep("야영지를 여는 중", 0.75f);
+                yield return null;
+                ShowLobby();
+                yield return RevealScreen();
+            }
+            finally
+            {
+                if (_screen != null) CloseLoading();
+                else _loading?.SetStep("게임을 열 수 없습니다. 앱을 다시 실행해 주세요.", 0f);
+            }
             if (AutoPilot.Requested) gameObject.AddComponent<AutoPilot>();
             if (QaBot.Requested) gameObject.AddComponent<QaBot>();
-            ShowLobby();
         }
 
         void SetupCamera()
@@ -231,6 +260,7 @@ namespace WoollyDefense.View
             _backR = UIK.Box(UiRoot, Color.black, 0f, "SideR").rectTransform;
             var safe = UIK.Node("Safe", UiRoot);
             _safe = safe;
+            _gameInput = UIK.Group(safe);
             safe.anchorMin = new Vector2(0.5f, 0f);
             safe.anchorMax = new Vector2(0.5f, 1f);
             safe.pivot = new Vector2(0.5f, 0.5f);
@@ -301,6 +331,7 @@ namespace WoollyDefense.View
         /// <summary>모바일은 백그라운드에서 종료 콜백 없이 꺼질 수 있으므로 나갈 때 아웃게임을 저장한다.</summary>
         void OnApplicationPause(bool paused)
         {
+            if (!_profileReady) return;
             if (paused) Outgame.Save();
             // 돌아왔을 때 — 로비면 자정이 지났는지 · 스태미나 · 남은 시간을 바로 확인
             else (_screen as LobbyScreen)?.OnResume();
@@ -320,7 +351,7 @@ namespace WoollyDefense.View
         float _lastAspect;
         void Update()
         {
-            if (DB.Loaded) RunTelemetry.Flush(this);
+            if (_profileReady) RunTelemetry.Flush(this);
             Sound.Tick(Time.unscaledDeltaTime);
             Rect viewport = SafeViewport;
             float aspect = Screen.width * viewport.width / Mathf.Max(1f, Screen.height * viewport.height);
@@ -334,6 +365,7 @@ namespace WoollyDefense.View
             }
             UpdateColumn();
             UpdateBanner();
+            if (IsLoading) return;
             _screen?.Tick(Time.unscaledDeltaTime);
             UpdateSleep();
             // 로비: ESC · Android 뒤로 가기 — 맨 위 팝업 하나만 (꼭 골라야 하는 팝업은 무시), 아무것도 없으면 종료 확인
@@ -345,6 +377,53 @@ namespace WoollyDefense.View
         // ------------------------------------------------------------------ 화면 전환
 
         public ScreenBase Current => _screen;
+
+        void OpenLoading(string title, string step)
+        {
+            _loading = new LoadingScreen(UiRoot, _safe, SafeViewport, title);
+            _loading.SetStep(step, 0f);
+            _gameInput.interactable = false;
+            _gameInput.blocksRaycasts = false;
+            EventSystem.current?.SetSelectedGameObject(null);
+        }
+
+        IEnumerator RevealScreen()
+        {
+            _loading.SetProgress(1f);
+            yield return UIK.Fade(_loading.Group, 0f, 0.16f);
+        }
+
+        void CloseLoading()
+        {
+            if (_loading == null) return;
+            _loading.Group.gameObject.SetActive(false);
+            Destroy(_loading.Group.gameObject);
+            _loading = null;
+            _gameInput.interactable = true;
+            _gameInput.blocksRaycasts = true;
+        }
+
+        internal void Travel(StageRow stage, bool toLobby, System.Action arrive, string step = null)
+        {
+            if (IsLoading) return;
+            OpenLoading(toLobby ? "야영지로 귀환" : DB.Text(stage.NameKey),
+                step ?? (toLobby ? "야영지로 돌아가는 중" : "수비대가 출정하는 중"));
+            StartCoroutine(LoadDestination(toLobby, arrive));
+        }
+
+        IEnumerator LoadDestination(bool toLobby, System.Action arrive)
+        {
+            try
+            {
+                yield return null;
+                yield return Sound.PrepareBgm(toLobby ? "Bgm_Lobby" : "Bgm_Battle", p => _loading.SetProgress(0.5f * p));
+                _loading.SetStep(toLobby ? "야영지를 여는 중" : "전장을 여는 중", 0.5f);
+                yield return null;
+                arrive();
+                yield return RevealScreen();
+            }
+            finally { CloseLoading(); }
+        }
 
         void Swap(ScreenBase next)
         {

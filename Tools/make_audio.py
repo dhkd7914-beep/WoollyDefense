@@ -17,16 +17,18 @@ def cues():
         speed = (1., .94, 1.055)[index]
         body = ("impactPunch_medium_000", "impactPunch_medium_002", "impactPunch_medium_004")[index]
         swing = ("swish_2", "swish_3", "swish_4")[index]
-        yield "Hit"+suffix, .44, cut(body, .17, fade=.032)
+        yield "Hit"+suffix, .50, mix((0, cut(body, .135, speed, fade=.040)),
+                                     (.005, .30*cut("dropLeather", .13, speed, fade=.033)))
         yield "BowRelease"+suffix, .47, mix((0, cut("Bow", .205, speed, fade=.050)),
-                                            (.008, .10*cut("cloth2", .082, 1.13)))
+                                            (.006, .24*cut("cloth2", .105, 1.13)),
+                                            (.025, .15*cut(swing, .105, speed, fade=.046)))
         yield "Slash"+suffix, .50, mix((0, cut(swing, .235, speed, fade=.049)),
                                        (.048, .17*cut("drawKnife2", .095, speed)))
         yield "WolfDie"+suffix, .35, mix((0, cut("dropLeather", .155, speed)),
                                          (.029, .48*cut("footstep_grass_001", .13, speed)))
 
     yield "Click", .27, cut("impactWood_light_001", .048, 1.26, fade=.012)
-    yield "Tick", .22, cut("metalLatch", .034, 1.09, fade=.011)
+    yield "Tick", .24, cut("impactWood_light_001", .055, 1.14, fade=.018)
     yield "Open", .40, cut("bookFlip1", .225, 1.18, fade=.05)
     yield "Close", .36, cut("bookClose", .151, .94, fade=.030)
     yield "Reveal", .43, mix((0, cut("cloth3", .18, 1.25, fade=.035)),
@@ -75,9 +77,13 @@ def cues():
                                 (.012, .65*tone("drum", 45, .50)))
 
     # Ordinary feedback is a material sound. A reward or resolution can carry one chord.
-    yield "Normal", .38, cut("bookClose", .119, 1.10)
-    yield "Fail", .39, cut("dropLeather", .214, .80, fade=.058)
-    yield "Great", .53, mix((0, cut("impactWood_light_001", .071)), (.012, chord("harp", (66,69), .47)))
+    yield "Normal", .44, mix((0, cut("bookClose", .13, 1.06)),
+                              (.008, .35*cut("impactWood_light_001", .090)))
+    yield "Fail", .43, mix((0, cut("dropLeather", .18, .85, fade=.052)),
+                            (.017, .40*cut("cloth3", .15, .92, fade=.058)))
+    yield "Great", .57, mix((0, cut("impactWood_medium_002", .135, 1.06)),
+                             (.021, .65*chord("harp", (62,66,69), .55)),
+                             (.038, .24*cut("impactBell_heavy_001", .50, fade=.18)))
     yield "LevelUp", .54, mix((0, .42*cut("cloth2", .14)), (.066, chord("harp", (62,66,73), .70)))
     yield "Legendary", .63, mix((0, .52*cut("cloth3", .23, reverse=True)),
                                 (.15, chord("harp", (57,64,69,73), 1.05)), (.153, .38*tone("horn", 57, .78)))
@@ -86,9 +92,9 @@ def cues():
     yield "Defeat", .46, mix((0, cut("bookClose", .20, .85)), (.014, .53*tone("bassoon", 50, .79, .30)))
 
 
-def bake_effects(tempo_only):
+def bake_effects(only=None):
     for name, peak, x in cues():
-        if tempo_only and name not in {"Creak","WoodLock","FinalKill","Spotlight"}:
+        if only is not None and name not in only:
             continue
         x = x - np.mean(x)
         x[:32] *= np.linspace(0, 1, 32)
@@ -106,9 +112,16 @@ if __name__ == "__main__":
     group.add_argument("--tempo", action="store_true")
     group.add_argument("--sfx", action="store_true")
     group.add_argument("--music", action="store_true")
+    group.add_argument("--polish", action="store_true", help="Bake the judge and first-strike sounds")
     args = parser.parse_args()
     if not args.music:
-        bake_effects(args.tempo)
-    if not (args.tempo or args.sfx):
+        only = None
+        if args.tempo:
+            only = {"Creak", "WoodLock", "FinalKill", "Spotlight"}
+        if args.polish:
+            only = {"Fail", "Normal", "Great", "Tick",
+                    "Hit", "Hit_2", "Hit_3", "BowRelease", "BowRelease_2", "BowRelease_3"}
+        bake_effects(only)
+    if not (args.tempo or args.sfx or args.polish):
         for scene in SCORES:
             make_score(scene)

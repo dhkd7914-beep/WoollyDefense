@@ -192,10 +192,13 @@ namespace WoollyDefense.UI
         static void Stat(Transform parent, int i, string icon, string label, string value)
         {
             var cell = UIK.Node("Stat" + i, parent);
-            cell.At(4f + i * 77f, 3f, 76f, 38f);
+            cell.anchorMin = new Vector2(i / 4f, 0f);
+            cell.anchorMax = new Vector2((i + 1) / 4f, 1f);
+            cell.offsetMin = new Vector2(2f, 1f);
+            cell.offsetMax = new Vector2(-2f, -1f);
             UIK.Icon(cell, icon, 15f).rectTransform.At(3f, 4f, 15f, 15f);
-            LK.Txt(cell, label, 9f, LK.BrownSoft, TextAnchor.MiddleLeft).rectTransform.At(20f, 3f, 56f, 16f);
-            LK.Txt(cell, "<b>" + value + "</b>", 13.5f, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(4f, 19f, 72f, 18f);
+            LK.Txt(cell, label, 9f, LK.BrownSoft, TextAnchor.MiddleLeft).rectTransform.TopBand(3f, 16f, 20f, 1f);
+            LK.Txt(cell, "<b>" + value + "</b>", 13.5f, LK.Brown, TextAnchor.MiddleLeft).rectTransform.TopBand(19f, 18f, 4f, 1f);
         }
 
         /// <summary>(i) 상세 정보 — 고유 기술 전체 설명 · 강화 단계.</summary>

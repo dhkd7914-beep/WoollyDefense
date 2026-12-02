@@ -158,17 +158,63 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
-        public void GemIncome_DailyPlayer_GetsPremiumTenPullWithinAWeek()
+        public void FortnightAdBudgetFundsGrowthAndEveryDrawGroup()
         {
-            long daily = DB.Missions.Where(m => m.Type == "Daily" && m.RewardKey == "Gem").Sum(m => (long)m.RewardValue);
-            long weekly = DB.Missions.Where(m => m.Type == "Weekly" && m.RewardKey == "Gem").Sum(m => (long)m.RewardValue);
-            long ads = DB.ShopProducts.Where(p => p.Tab == "Gem" && p.CostType == "AD" && p.RewardKey == "Gem").Sum(p => (long)p.RewardValue * p.LimitCount);
-            long clear = DB.RewardGroup("RW_S_02_Clear").Where(r => r.ContentKey == "Gem").Sum(r => r.Amount);
-            double perDay = daily + weekly / 7.0 + ads + 3 * clear;
-            int tenPull = DB.GachaProducts.First(g => g.Key == "Premium_10").CostValue;
-            UnityEngine.Debug.Log($"[BM] 하루 보석 ≈ {perDay:0} (일일 {daily} · 주간 {weekly}/7 · 광고 {ads} · 반복 클리어 3 × {clear}) → 고급 10회 {tenPull / perDay:0.0}일");
-            Assert.GreaterOrEqual(perDay, 400, "하루 보석이 너무 적음");
-            Assert.LessOrEqual(tenPull / perDay, 7.0, "고급 상자 10회까지 일주일이 넘음");
+            var big = DB.ShopProducts.Single(p => p.Key == "SP_G_AdBig");
+            var small = DB.ShopProducts.Single(p => p.Key == "SP_G_AdSmall");
+            var crate = DB.ShopProducts.Single(p => p.Key == "SP_D_GoldCrate");
+            var shards = DB.ShopProducts.Single(p => p.Key == "SP_D_Shard_Captain");
+            var scrolls = DB.ShopProducts.Single(p => p.Key == "SP_D_HeroScroll");
+            Outgame.P.Gem = Outgame.P.Gold = 0;
+
+            for (int day = 1; day <= 14; day++)
+            {
+                // 다음 접속은 쿨타임 이후. 자정 초기화와 구매 횟수는 실제 서비스 경로를 사용한다.
+                Outgame.P.DailyDate = "2000-01-01";
+                Outgame.TrackLogin();
+                foreach (var product in new[] { big, small, big })
+                {
+                    PlayerProfile.Set(Outgame.P.AdLast, product.AdPlacementKey, Outgame.Now() - 5 * 3600);
+                    Assert.IsTrue(Outgame.CanBuy(product, out _), product.Key);
+                    Ads.ShowRewarded(product.AdPlacementKey, () => Assert.IsTrue(Outgame.Buy(product)),
+                        reason => Assert.Fail(reason));
+                }
+                Assert.IsFalse(Outgame.CanBuy(big, out _));
+                Assert.IsFalse(Outgame.CanBuy(small, out _));
+                Assert.IsTrue(Outgame.Buy(crate));
+                Assert.IsTrue(Outgame.Buy(shards));
+                Assert.IsTrue(Outgame.Buy(scrolls));
+                Assert.IsTrue(Outgame.Buy(scrolls));
+            }
+
+            // 고급 장비 40회는 전설 이상 확정 구간. 나머지 세 모집도 각 10회 이용한다.
+            foreach (var key in new[] { "Premium_10", "Premium_10", "Premium_10", "Premium_10",
+                                        "Normal_10", "Hero_10", "Lam_10" })
+            {
+                var product = DB.GachaProducts.Single(p => p.Key == key);
+                Assert.IsTrue(Outgame.CanPull(product, out string pay), key);
+                Assert.AreEqual("Gem", pay);
+                Assert.AreEqual(10, Outgame.Pull(product).Count);
+            }
+            Assert.AreEqual(42, ((InstantAdProvider)Ads.Provider).Shown);
+            Assert.IsTrue(Outgame.ClaimMission(M("MS_A_Login10")));
+            Assert.IsFalse(Outgame.ClaimMission(M("MS_A_Login10")));
+        }
+
+        [Test]
+        public void StaminaAdCanFundRepeatEntryAfterDailyShopLimits()
+        {
+            var product = DB.ShopProducts.Single(p => p.Key == "SP_S_AdStamina");
+            int cost = DB.StageList.Max(s => s.StaminaCost);
+            Outgame.P.Stamina = 0;
+            for (int view = 1; view <= 4; view++)
+            {
+                Assert.IsTrue(Outgame.CanBuy(product, out _));
+                Ads.ShowRewarded(product.AdPlacementKey, () => Assert.IsTrue(Outgame.Buy(product)),
+                    reason => Assert.Fail(reason));
+                Assert.GreaterOrEqual(Outgame.P.Stamina, 2 * cost);
+                Outgame.P.Stamina = 0;
+            }
         }
 
         [Test]

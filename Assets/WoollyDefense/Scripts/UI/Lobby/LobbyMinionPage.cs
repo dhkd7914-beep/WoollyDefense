@@ -60,7 +60,7 @@ namespace WoollyDefense.UI
                 int have = list.Count(m => Outgame.MinionOwned(m.MinionKey));
                 LK.Txt(head, $"{have} / {list.Count}", 10.5f, Pal.Hex("d6f0c8"), TextAnchor.MiddleLeft).rectTransform.At(62f, 3f, 80f, 18f);
 
-                var g = LK.Grid(content, 4, new Vector2(78f, 112f), new Vector2(7f, 8f), TextAnchor.UpperLeft);
+                var g = LK.Grid(content, 4, new Vector2(76f, 112f), new Vector2(8f, 8f), TextAnchor.UpperCenter);
                 foreach (var m in list.OrderByDescending(m => Outgame.MinionOwned(m.MinionKey)))
                     Card(g.transform, m.MinionKey);
             }
@@ -74,16 +74,16 @@ namespace WoollyDefense.UI
 
         void DeckPanel(RectTransform content)
         {
-            var row = LK.Row(content, 150f, "Deck");
+            var row = LK.Row(content, 160f, "Deck");
             var fill = UIK.Panel(row, CardFill, CardLine, 14f, 3f, "DeckPanel");
             LK.Outer(fill).Fill();
             var f = fill.transform;
 
             bool swapping = _swapKey != null;
-            LK.Txt(f, "<b>편성</b>", 15, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(12f, 6f, 60f, 22f);
+            LK.Txt(f, "<b>편성</b>", 15, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(56f, 4f, 64f, 20f);
             var hint = UIK.BodyLabel(f, swapping ? $"{DB.UnitName(_swapKey)} · 교체할 칸을 누르세요" : "모험에서는 편성한 램 5종을 소환합니다",
                 11, swapping ? Pal.RedDark : LK.Brown, TextAnchor.MiddleLeft);
-            hint.rectTransform.TopBand(8f, 18f, 54f, swapping ? 66f : 10f);
+            hint.rectTransform.TopBand(24f, 18f, 56f, swapping ? 66f : 10f);
             hint.OneLine();
             if (swapping)
             {
@@ -93,15 +93,15 @@ namespace WoollyDefense.UI
 
             // 영웅
             var hero = Outgame.CurrentHero;
-            var hav = LK.Avatar(f, hero.Key, 56f, Pal.Hex("e9dcff"), Pal.Outline);
-            hav.At(10f, 40f, 56f, 56f);
+            var hav = LK.Avatar(f, hero.Key, 34f, Pal.Hex("e9dcff"), Pal.Outline);
+            hav.At(12f, 5f, 34f, 34f);
             UIK.Hit(hav, () => L.ShowTab(LobbyScreen.Tab.Hero));
-            LK.Txt(f, "영웅", 10, LK.BrownSoft, TextAnchor.MiddleCenter).rectTransform.At(10f, 98f, 56f, 14f);
+            LK.Txt(f, "영웅", 10, LK.BrownSoft, TextAnchor.MiddleCenter).rectTransform.At(6f, 39f, 46f, 14f);
             var div = UIK.Box(f, new Color(0f, 0f, 0f, 0.15f), 0f, "Div");
-            div.rectTransform.At(70f, 40f, 2f, 92f);
+            div.rectTransform.TopBand(55f, 1f, 10f, 10f);
 
             var deck = Outgame.Deck;
-            var slots = UIK.Node("DeckSlots", f).TopBand(36f, 100f, 76f, 8f);
+            var slots = UIK.Node("DeckSlots", f).TopBand(58f, 94f, 6f, 6f);
             for (int i = 0; i < Outgame.DeckSize; i++)
             {
                 var slot = UIK.Node("Slot" + i, slots);
@@ -118,14 +118,14 @@ namespace WoollyDefense.UI
                     av.AtCenter(0f, 0f, 38f, 38f);
                     LK.Txt(slot, "Lv." + Outgame.MinionLevel(key), 10.5f, LK.Brown, TextAnchor.MiddleCenter).rectTransform.TopBand(51f, 14f);
                     var nm = LK.Txt(slot, DB.UnitName(key), 9, LK.BrownSoft, TextAnchor.MiddleCenter);
-                    nm.rectTransform.TopBand(65f, 13f, 1f, 1f);
+                    nm.rectTransform.TopBand(65f, 16f, 2f, 2f);
                     nm.OneLine();
                 }
                 if (swapping)
                 {
                     UIK.Pop(ring.rectTransform, 0.85f, 0.35f);
                     var arrow = UIK.Icon(slot, "ArrowDown", 14f);
-                    arrow.rectTransform.AtTop(0f, 84f, 14f, 14f);
+                    arrow.rectTransform.AtTop(0f, 80f, 12f, 12f);
                 }
                 UIK.Hit(slot, () =>
                 {
@@ -167,7 +167,7 @@ namespace WoollyDefense.UI
             if (!owned) pic.color = Pal.Hex("877c79");
 
             var nm = UIK.Label(frame, DB.UnitName(key), 11, Pal.Ink);
-            nm.rectTransform.AtTop(0f, 65f, 70f, 16f);
+            nm.rectTransform.TopBand(65f, 16f, 2f, 2f);
             nm.OneLine();
 
             if (owned)
@@ -185,7 +185,7 @@ namespace WoollyDefense.UI
                 count.rectTransform.TopBand(82f, 15f, 33f, 4f);
                 count.OneLine();
                 LK.Bar(frame, max ? 1f : need > 0 ? (float)have / need : 1f, ready || max ? Pal.Green : Pal.Blue, Pal.PanelDark, 5f)
-                  .AtTop(0f, 98f, 65f, 6f);
+                  .TopBand(98f, 6f, 5f, 5f);
             }
             else
             {

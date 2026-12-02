@@ -167,29 +167,43 @@ namespace WoollyDefense.UI
                     outlines[i].color = i == lit ? Pal.Gold : Pal.Outline;
                     tiles[i].localScale = Vector3.one * (i == lit ? 1.04f : 1f);
                 }
+                if (step < steps - 1) Sound.Play("Tick", 0.42f);
                 start = end;
+            }
+            if (_judge == null || RC.Judge != jp) yield break;
+            bool great = jp.Result == JudgeResult.Great;
+            bool fail = jp.Result == JudgeResult.Fail;
+            if (great && !_skipJudge)
+            {
+                for (float windup = 0f; windup < 0.14f && !_skipJudge; windup += PresentationDelta)
+                {
+                    if (_judge == null || RC.Judge != jp) yield break;
+                    cursor.rectTransform.anchoredPosition = start + Vector2.up * (windup / 0.14f * 9f);
+                    yield return null;
+                }
             }
             if (_judge == null || RC.Judge != jp) yield break;
             cursor.gameObject.SetActive(false);
             for (int i = 0; i < 3; i++)
             {
                 if (outlines[i] == null) yield break;
-                outlines[i].color = i == target ? Pal.Hex("fff07a") : Pal.Outline;
-                tiles[i].localScale = Vector3.one * (i == target ? 1.18f : 0.92f);
+                outlines[i].color = i == target ? (great ? Pal.Hex("fff07a") : fail ? Pal.Red : Pal.Green) : Pal.Outline;
+                tiles[i].localScale = Vector3.one * (i == target ? (great ? 1.19f : 1.10f) : 0.92f);
                 if (i != target) UIK.Group(tiles[i]).alpha = 0.55f;
             }
             string glyph = ResultIcon(jp.Result == JudgeResult.Fail ? LogBadge.Fail :
                 jp.Result == JudgeResult.Great ? LogBadge.Great : LogBadge.Normal);
-            var seal = UIK.Icon(tiles[target], jp.Result == JudgeResult.Great ? "Hoof" : glyph, 17f);
+            var seal = UIK.Icon(tiles[target], glyph, 17f);
             seal.rectTransform.AtCenter(-28f, -10f, 17f, 17f);
-            UIK.Pop(seal.rectTransform, 1.85f, 0.20f);
-            if (jp.Result == JudgeResult.Fail) UIK.Shake(tiles[target], 4f, 0.18f);
-            if (jp.Result == JudgeResult.Great)
+            seal.rectTransform.localRotation = Quaternion.Euler(0f, 0f, fail ? -12f : 0f);
+            UIK.Pop(seal.rectTransform, great ? 2.05f : fail ? 1.32f : 1.65f, great ? 0.25f : 0.16f);
+            if (fail) UIK.Shake(tiles[target], 4f, 0.18f);
+            if (great)
             {
                 Haptics.Medium();
                 UIK.Run(RewardGlints(tiles[target], 30f));
             }
-            Sound.Play(jp.Result == JudgeResult.Great ? "Great" : jp.Result == JudgeResult.Fail ? "Fail" : "Normal");
+            Sound.Play(great ? "Great" : fail ? "Fail" : "Normal", 1f, 0.05f, 0f);
             // 결과를 먼저 읽고, 같은 판정 아래에서 사건과 보상을 차례로 확인한다.
             yield return ReadBeat(0.65f);
             if (_judge == null || RC.Judge != jp) yield break;
@@ -202,11 +216,6 @@ namespace WoollyDefense.UI
             }
             yield return ReadBeat(0.22f);
             if (_judge == null || RC.Result != null) yield break;
-            if (jp.Result == JudgeResult.Great)
-            {
-                seal.sprite = SpriteLib.Icon(glyph);
-                UIK.Pop(seal.rectTransform, 1.45f, 0.2f);
-            }
             if (hasEvent) RC.ResolveJudgeEvent();
             yield return ReadBeat(0.55f);
             if (_judge == null) yield break;
@@ -1138,14 +1147,18 @@ namespace WoollyDefense.UI
             }
             float readTime = RepeatExpeditionClear ? 0f : 0.60f + Mathf.Min(6, content.childCount - 1) * 0.075f;
             bool reviewDeck = !r.Victory && !r.GaveUp;
-            void LeaveResult()
+            void LeaveResult(bool openDeck)
             {
-                GameRoot.I.ShowLobby();
-                if (reviewDeck && GameRoot.I.Current is LobbyScreen lobby) lobby.ShowTab(LobbyScreen.Tab.Minion);
+                var game = GameRoot.I;
+                game.Travel(Stage, true, () =>
+                {
+                    game.ShowLobby();
+                    if (openDeck && game.Current is LobbyScreen lobby) lobby.ShowTab(LobbyScreen.Tab.Minion);
+                });
             }
-            var ok = UIK.Button(panel.transform, reviewDeck ? "편성 보기" : "확인", r.Victory ? Pal.Gold : Pal.Green, r.Victory ? Pal.GoldDark : Pal.GreenDark, 17, LeaveResult);
+            var ok = UIK.Button(panel.transform, reviewDeck ? "편성 보기" : "확인", r.Victory ? Pal.Gold : Pal.Green, r.Victory ? Pal.GoldDark : Pal.GreenDark, 17, () => LeaveResult(reviewDeck));
             if (reviewDeck)
-                UIK.Button(panel.transform, "로비로", Pal.Gray, Pal.GrayDark, 12, () => GameRoot.I.ShowLobby()).Rt.AtTop(98f, 107f, 58f, 30f);
+                UIK.Button(panel.transform, "로비로", Pal.Gray, Pal.GrayDark, 12, () => LeaveResult(false)).Rt.AtTop(98f, 107f, 58f, 30f);
             if (Outgame.CanDoubleRunRewards(st))
             {
                 // 광고 보고 보상 2배 (컨셉 기획서 p.36 · AdPlacement AD_DoubleReward)

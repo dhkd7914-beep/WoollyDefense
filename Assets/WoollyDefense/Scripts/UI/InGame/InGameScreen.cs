@@ -863,6 +863,7 @@ namespace WoollyDefense.UI
             if (_judgeShown) return false;
             if (OverflowNeedsReview)
             {
+                if (JournalBusy) return false;
                 _reviewedOverflow = RC.Overflow;
                 RefreshAll();
                 return true;
@@ -929,7 +930,7 @@ namespace WoollyDefense.UI
             {
                 _mainBtn.SetText("편성 정리");
                 _mainBtn.SetColors(Pal.Orange, Pal.OrangeDark);
-                _mainBtn.SetEnabled(available);
+                _mainBtn.SetEnabled(available && !JournalBusy);
             }
             else if (ChoiceNeedsOpening)
             {
@@ -1330,16 +1331,18 @@ namespace WoollyDefense.UI
         {
             _pulseNextDay = true;
             var from = ScreenLocal(GameRoot.I.Cam.WorldToScreenPoint(new Vector3(world.x, world.y + 0.6f, 0f)));
-            for (int k = 0; k < 7; k++)
+            int count = Outgame.P.ReduceBattleEffects ? 1 : 7;
+            for (int k = 0; k < count; k++)
             {
-                var ic = UIK.Icon(Root, "Star", 15f);
+                bool seal = boss && k == count / 2;
+                var ic = UIK.Icon(Root, seal ? "CrownedHoof" : "Star", seal ? 26f : 15f);
                 ic.raycastTarget = false;
                 ic.color = new Color(1f, 0.88f, 0.4f);
                 var rt = ic.rectTransform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.anchoredPosition = from;
                 // 퍼졌다가 모이는 곡선 (조각마다 조금씩 다른 조절점)
-                var ctrl = from + new Vector2((k - 3) * 26f, 70f + (k % 3) * 18f);
+                var ctrl = from + new Vector2((k - count / 2) * 26f, 70f + (k % 3) * 18f);
                 _killTrail.Add((rt, from, ctrl, -k * 0.035f, 0.62f));
             }
         }

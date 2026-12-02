@@ -16,6 +16,7 @@ Woolly Defense 데이터 테이블 추출 툴
 import sys, os, json, re
 import openpyxl
 from chapter_maps import extend_table
+from economy import apply_economy, TEXT as ECONOMY_TEXT
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else r'D:\기획서\WoollyDefense_DataTable'
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -188,6 +189,8 @@ def main():
         if not fn.endswith('.xlsx') or fn.startswith('~$') or fn.startswith('00_'):
             continue
         wb = openpyxl.load_workbook(os.path.join(SRC, fn), data_only=True)
+        # 새 기획 시트가 있으면 기획자가 입력한 값을 그대로 사용한다.
+        legacy_economy = '__경제_PLC14' not in wb.sheetnames
         for ws in wb.worksheets:
             name = ws.title
             if name.startswith('__'):
@@ -219,12 +222,17 @@ def main():
             if any(row['Key'] in existing for row in additions):
                 raise ValueError(f'{name}: duplicate roster key')
             data.extend(additions)
+            source_pairs = list(zip(data, raw))
             data = extend_table(name, data)
+            if legacy_economy:
+                if name == 'ShopProduct':
+                    loc.update(ECONOMY_TEXT)
+                apply_economy(name, data)
             tables.append((name, cols))
             with open(os.path.join(OUT_JSON, name + '.json'), 'w', encoding='utf-8') as f:
                 json.dump({'rows': data}, f, ensure_ascii=False, indent=1)
             for target, src_col, fn_ in LOC_RULES.get(name, []):
-                for obj, rw in zip(data, raw):
+                for obj, rw in source_pairs:
                     text = rw.get(src_col, '')
                     if not text:
                         continue

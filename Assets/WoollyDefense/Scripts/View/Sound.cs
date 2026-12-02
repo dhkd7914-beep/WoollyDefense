@@ -78,6 +78,18 @@ namespace WoollyDefense.View
             return c;
         }
 
+        internal static System.Collections.IEnumerator PrepareBgm(string name, System.Action<float> progress)
+        {
+            if (_clips.ContainsKey(name)) yield break;
+            var request = Resources.LoadAsync<AudioClip>("Audio/" + name);
+            while (!request.isDone)
+            {
+                progress(request.progress);
+                yield return null;
+            }
+            _clips[name] = request.asset as AudioClip;
+        }
+
         /// <summary>효과음. minGap: 같은 소리를 다시 낼 수 있는 최소 간격(초, 실제 시간).</summary>
         public static void Play(string name, float volume = 1f, float minGap = 0.05f, float pitchJitter = 0.015f)
         {

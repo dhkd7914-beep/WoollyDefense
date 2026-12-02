@@ -279,6 +279,9 @@ namespace WoollyDefense.View
             var hit = TapAt(CenterOf(rt), b != null ? b.gameObject : null, text);
             if (b == null && hit == null) Issue($"'{text}' 를 눌러도 반응하는 대상이 없음");
             yield return Wait(after);
+            if (GameRoot.I.IsLoading)
+                yield return new WaitUntil(() => !GameRoot.I.IsLoading, System.TimeSpan.FromSeconds(30),
+                    () => Issue("화면 전환 시간 초과"));
         }
         /// <summary>모험 탭의 시작 버튼 — 첫 판 전에는 '첫 모험 시작'. 로비로 돌아올 때 뜨는 레벨업 · 새 콘텐츠 안내 팝업이 있으면
         /// 사람이 하듯 닫고 누른다 (안내 팝업 자체는 각 시나리오의 Shot 으로 확인).</summary>
@@ -913,7 +916,7 @@ namespace WoollyDefense.View
             yield return Settle();
             yield return Tap("골드 +10,000");
             yield return Tap("골드 +10,000");
-            for (int i = 0; i < 3; i++) yield return Tap("보석 +1,000");   // 장비 10회 + 램 모집 10회 (1,350)
+            for (int i = 0; i < 3; i++) yield return Tap("보석 +1,000");   // 장비 10회 + 램 모집 10회
             yield return Tap("각종 재료 지급");
             yield return Tap("장비 지급");
             for (int i = 0; i < 3; i++) yield return Tap("계정 경험치 +100");
@@ -1037,7 +1040,9 @@ namespace WoollyDefense.View
             yield return Wait(0.3f);
             Shot("lam_gacha_result");
             yield return Settle();
-            Expect(Outgame.OwnedLamCount >= owned0 && Outgame.P.Gem == gemLam - 1350, "램 모집 10회 — 보석 1,350 사용 · 결과 반영");
+            var lamTen = DB.GachaProducts.Single(p => p.Key == "Lam_10");
+            Expect(Outgame.OwnedLamCount >= owned0 && Outgame.P.Gem == gemLam - lamTen.CostValue,
+                $"램 모집 10회 — 보석 {lamTen.CostValue:N0} 사용 · 결과 반영");
             yield return Tap("확인", required: false);
             LobbyPopup.CloseAll();
 

@@ -46,6 +46,34 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
+        public void Campaign_BossHealthRisesThroughEachThirtyDayStageAndBetweenFinals()
+        {
+            float previousFinalMax = 0f;
+            foreach (var stage in DB.StageList.Where(s => s.TotalDays == 30).OrderBy(s => s.StageIndex))
+            {
+                float previousBossMax = 0f;
+                foreach (var day in DB.T.StageDay.Where(d => d.StageKey == stage.Key).OrderBy(d => d.Day))
+                {
+                    var waveType = DB.WaveRules[day.WaveRuleKey].WaveType;
+                    if (waveType != "Boss" && waveType != "FinalBoss") continue;
+
+                    var boss = DB.WaveGroups[day.WaveGroupKey].Single(r => DB.Units[r.UnitKey].UnitType == "Boss");
+                    var world = new BattleWorld(NewRun(stage.Key, day.Day));
+                    var variants = new[] { boss.UnitKey }.Concat(boss.UnitVariants ?? System.Array.Empty<string>());
+                    var health = variants.Select(key => world.SpawnEnemy(DB.Units[key],
+                        boss.HpMag / 10000f, boss.AtkMag / 10000f, null).MaxHp).ToArray();
+                    Assert.Greater(health.Min(), previousBossMax, stage.Key + " " + day.Day + "일차 보스 체력 역전");
+                    previousBossMax = health.Max();
+                    if (waveType == "FinalBoss")
+                    {
+                        Assert.Greater(health.Min(), previousFinalMax, stage.Key + " 이전 지역보다 낮은 최종 보스 체력");
+                        previousFinalMax = previousBossMax;
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void Tables_AllReferencesResolve()
         {
             var errors = new List<string>();

@@ -94,6 +94,7 @@ namespace WoollyDefense.View
             _timeline.AppendLine("일차,전투 시간(초),실제 시간(초),프레임,일");
             BattleView.Trace = Mark;
 
+            while (GameRoot.I == null || GameRoot.I.Current == null || GameRoot.I.IsLoading) yield return null;
             yield return Wait(1.0f);
             Outgame.SaveEnabled = false;   // DisableSaves 와 같음 — 프로필을 건드리기 전에 한 번 더 확실히
             Outgame.ResetProfile();

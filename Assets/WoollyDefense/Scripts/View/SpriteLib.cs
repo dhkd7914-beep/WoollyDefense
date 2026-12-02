@@ -97,6 +97,8 @@ namespace WoollyDefense.View
             return frames != null ? SamplePose(frames, phase) : Unit(key);
         }
 
+        internal static Sprite[] HitFrames(string key) => PoseFrames("Hit/" + key, 1, 0);
+
         internal static Sprite[] EnemyWalkFrames(string key) => PoseFrames(key, EnemyPoseRows, 3);
 
         internal static Sprite[] CampIdleFrames(string key, bool hero) =>
@@ -149,7 +151,8 @@ namespace WoollyDefense.View
 
         public static Sprite RegionArt(string theme) => Load("Camp/" + theme, new Vector2(0.5f, 0.5f), 100f);
 
-        public static Sprite LobbyCamp(string theme) => RegionArt(theme) ?? Background(theme);
+        public static Sprite LobbyCamp(string theme) =>
+            Load("LobbyCamp/" + theme, new Vector2(0.5f, 0.5f), 100f) ?? RegionArt(theme) ?? Background(theme);
 
         static Sprite _white;
         public static Sprite White
