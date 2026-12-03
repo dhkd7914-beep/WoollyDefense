@@ -89,7 +89,7 @@ internal static partial class OriginalMotionBake
     static Bone[] AttackRig(Pose a,Pose b,bool fromStrike,double t,double load,double settle,string family,int size)
     {
         var src=fromStrike?b:a;
-        bool ranged=family=="bow"||family=="gun"||family=="staff";
+        bool ranged=family=="bow"||family=="gun"||family=="staff"||family=="toss";
         bool beast=family=="bite"||family=="rider";
         double push=(beast?.053:ranged?.018:.039)*size;
         var loadHead=new P(push*(load+.60*settle),size*((beast?.040:.020)*load+.014*settle));
@@ -99,7 +99,7 @@ internal static partial class OriginalMotionBake
         var hand=Lerp(a.Hand,b.Hand,t)+loadHand;
         var hip=Lerp(a.Hip,b.Hip,t)+loadHead*.38;
         var va=a.Tip-a.Hand;var vb=b.Tip-b.Hand;
-        double swing=Angle(Math.Atan2(vb.Y,vb.X)-Math.Atan2(va.Y,va.X));
+        double swing=family=="toss" ? 0 : Angle(Math.Atan2(vb.Y,vb.X)-Math.Atan2(va.Y,va.X));
         double cock=family=="hammer"?.51:family=="blade"?.37:family=="spear"?.16:ranged?.07:.12;
         double rot=swing*(t-(fromStrike?1:0))+cock*load+(ranged?.065:.18)*settle;
         var tip=hand+(src.Tip-src.Hand).Turn(rot);
@@ -210,7 +210,7 @@ internal static partial class OriginalMotionBake
         if(camp)return sheet;
         for(int f=0;f<12;f++){
             if(f==0||f==11){CopyFrame(sheet,0,0,f,1,stride);continue;}
-            bool strike=f>=3&&f<=(wolf == null ? 8 : 7);
+            bool strike=f>=(family=="toss"?4:3)&&f<=(wolf == null ? 8 : 7);
             double travel = wolf == null ? Action[f] : wolf.AttackTravel(f);
             double load = wolf == null ? Load[f] : Load[f] * wolf.Crouch;
             var rig=AttackRig(poses[0],poses[1],strike,travel,load,Settle[f],family,cell);
