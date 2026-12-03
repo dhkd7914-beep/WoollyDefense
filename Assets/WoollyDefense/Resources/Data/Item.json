@@ -181,6 +181,18 @@
    "Icon": "_Atlas_Item@ChestKey_Premium"
   },
   {
+   "Key": "HeroShard_10007_SporeKeeper",
+   "GradeType": "Rare",
+   "ItemType": "Shard",
+   "MaxStack": 999999,
+   "Recharge": "None",
+   "RechargeTime": 0,
+   "RechargeMaxCount": 0,
+   "NameKey": "Name_Item_HeroShard_10007_SporeKeeper",
+   "DescKey": "Desc_Item_HeroShard_10007_SporeKeeper",
+   "Icon": "_Atlas_Item@HeroShard_10007_SporeKeeper"
+  },
+  {
    "Key": "MinionCard_10101_MeeLam",
    "GradeType": "Common",
    "ItemType": "Shard",

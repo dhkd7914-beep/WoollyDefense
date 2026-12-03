@@ -25,7 +25,17 @@ namespace WoollyDefense.UI
         static int _noticeIdx;
         RectTransform _noticeRt, _noticeView;
         Text _noticeText;
-        readonly List<(Image image, Sprite[] frames)> _actors = new List<(Image, Sprite[])>();
+        sealed class CampActor
+        {
+            public RectTransform Root;
+            public Image Image;
+            public Sprite[] Frames;
+            public Vector2 Destination;
+            public float Rest, IdleOffset, Step, FootHeight, Speed;
+        }
+
+        readonly List<CampActor> _actors = new List<CampActor>();
+        readonly System.Random _campRandom = new System.Random();
         string _shownStage;
         float _noticeX, _noticeTime, _idleTime;
 
@@ -44,10 +54,12 @@ namespace WoollyDefense.UI
             var scene = UIK.Node("Scene", root);
             scene.Fill();
             scene.gameObject.AddComponent<RectMask2D>();
-            var bgSprite = SpriteLib.LobbyCamp(Outgame.LobbyStageTheme(stage));
+            string theme = Outgame.LobbyStageTheme(stage);
+            var bgSprite = SpriteLib.LobbyCamp(theme);
             if (bgSprite != null)
             {
                 var bg = UIK.Pic(scene, bgSprite, "Map");
+                bg.color = new Color(1f, 1f, 1f, 0.24f);
                 bg.preserveAspect = false;
                 var arf = bg.gameObject.AddComponent<AspectRatioFitter>();
                 arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
@@ -91,7 +103,7 @@ namespace WoollyDefense.UI
             if (Outgame.AnyMissionClaimable()) LK.Dot(mission.Rt, -3f, -3f);
             LobbyWheelPopup.LobbyButton(col)?.AtRight(10f, 132f, 52f, 56f);
 
-            BuildFormation(LK.Column(scene));
+            BuildCamp(LK.Column(scene), theme);
 
             // 생존 상자 — 다음 받을 상자 · 받을 수 있으면 빨간 점
             var next = Outgame.NextChest(stage);
@@ -154,51 +166,99 @@ namespace WoollyDefense.UI
             _noticeRt.anchoredPosition = new Vector2(_noticeX, 0f);
         }
 
-        void BuildFormation(RectTransform parent)
+        void BuildCamp(RectTransform parent, string theme)
         {
-            const float championSize = 86f;
-            const float minionSize = 62f;
-            const float minionSpacing = 49f;
-            const float edgeSpacing = 59f;
-            var deck = Outgame.Deck;
-            int championIndex = (deck.Count + 1) / 2;
-            float width = (championIndex > 0 ? edgeSpacing + (championIndex - 1) * minionSpacing : 0f)
-                + (deck.Count > championIndex ? edgeSpacing + (deck.Count - championIndex - 1) * minionSpacing : 0f);
-            var row = UIK.Node("Formation", parent);
-            row.AtAnchor(0.5f, 0.45f, 0f, 0f, width, 0f);
+            var camp = UIK.Node("Camp", parent);
+            camp.AtAnchor(0.5f, 0.52f, 0f, 0f, 288f, 246f);
+            var terrain = Resources.Load<Texture2D>("LobbyDiorama/" + theme);
+            if (terrain != null)
+            {
+                var picture = camp.gameObject.AddComponent<RawImage>();
+                picture.texture = terrain;
+                picture.raycastTarget = false;
+            }
 
-            var actors = UIK.Node("Actors", row);
-            actors.Fill();
-            float x = -width * 0.5f;
+            var deck = Outgame.Deck;
             for (int i = 0; i <= deck.Count; i++)
             {
-                bool champion = i == championIndex;
-                var key = champion ? Outgame.CurrentHero.Key : deck[i < championIndex ? i : i - 1];
-                float size = champion ? championSize : minionSize;
-                var shadow = UIK.Pic(row, SpriteLib.Battle("Shadow", new Vector2(0.5f, 0.5f), 100f), "FootShadow");
-                float shadowWidth = size * 0.52f;
-                shadow.rectTransform.AtCenter(x, 0f, shadowWidth, shadowWidth * 0.35f);
+                bool champion = i == 0;
+                var key = champion ? Outgame.CurrentHero.Key : deck[i - 1];
+                float size = champion ? 77f : 56f;
+                float shadowWidth = size * 0.5f;
+                var anchor = UIK.Node(champion ? "CampChampion" : "CampMinion", camp);
+                var initial = PickCampSpot();
+                anchor.AtCenter(initial.x, initial.y, 0f, 0f);
+                var shadow = UIK.Pic(anchor, SpriteLib.Battle("Shadow", new Vector2(0.5f, 0.5f), 100f), "FootShadow");
+                shadow.rectTransform.AtCenter(0f, 0f, shadowWidth, shadowWidth * 0.3f);
 
                 var frames = SpriteLib.CampIdleFrames(key, champion);
-                var image = UIK.Pic(actors, SpriteLib.SamplePose(frames, Mathf.Repeat(i * 0.25f, 1f)), champion ? "Hero" : "Minion");
-                // Account for the standard transparent padding below the feet in each idle sheet.
-                float footPadding = champion ? 3f / 64f : 6f / 64f;
-                image.rectTransform.AtCenter(x, size * (0.5f - footPadding), size, size);
-                _actors.Add((image, frames));
-                x += champion || i + 1 == championIndex ? edgeSpacing : minionSpacing;
+                var image = UIK.Pic(anchor, frames[0], champion ? "Hero" : "Minion");
+                float footHeight = size * (0.5f - (champion ? 3f : 6f) / 64f);
+                image.rectTransform.AtCenter(0f, footHeight, size, size);
+                image.rectTransform.localScale = new Vector3(i % 2 == 0 ? 1f : -1f, 1f, 1f);
+                _actors.Add(new CampActor
+                {
+                    Root = anchor, Image = image, Frames = frames, Destination = initial,
+                    Rest = CampRange(0.35f, 2.2f), IdleOffset = CampRange(0f, 1f),
+                    FootHeight = footHeight, Speed = CampRange(15f, 26f)
+                });
             }
-            actors.SetAsLastSibling();
+            SortCampActors();
+        }
+
+        float CampRange(float min, float max) =>
+            Mathf.Lerp(min, max, (float)_campRandom.NextDouble());
+
+        Vector2 PickCampSpot()
+        {
+            Vector2 spot = default;
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                spot = new Vector2(CampRange(-92f, 92f), CampRange(-55f, -22f));
+                if (_actors.All(actor => (actor.Destination - spot).sqrMagnitude > 28f * 28f
+                    && (actor.Root.anchoredPosition - spot).sqrMagnitude > 28f * 28f))
+                    break;
+            }
+            return spot;
+        }
+
+        void SortCampActors()
+        {
+            _actors.Sort((a, b) => b.Root.anchoredPosition.y.CompareTo(a.Root.anchoredPosition.y));
+            for (int i = 0; i < _actors.Count; i++)
+                if (_actors[i].Root.GetSiblingIndex() != i) _actors[i].Root.SetSiblingIndex(i);
         }
 
         public override void Tick(float dt)
         {
             _idleTime = Mathf.Repeat(_idleTime + dt, SpriteLib.IdleSeconds);
-            for (int i = 0; i < _actors.Count; i++)
+            bool moved = false;
+            foreach (var actor in _actors)
             {
-                var actor = _actors[i];
-                var sprite = SpriteLib.SamplePose(actor.frames, Mathf.Repeat(_idleTime / SpriteLib.IdleSeconds + i * 0.25f, 1f));
-                if (actor.image.sprite != sprite) actor.image.sprite = sprite;
+                var position = actor.Root.anchoredPosition;
+                var delta = actor.Destination - position;
+                float hop = 0f;
+                if (delta.sqrMagnitude > 0.01f)
+                {
+                    if (Mathf.Abs(delta.x) > 1f)
+                        actor.Image.rectTransform.localScale = new Vector3(delta.x > 0f ? -1f : 1f, 1f, 1f);
+                    var next = Vector2.MoveTowards(position, actor.Destination, actor.Speed * dt);
+                    actor.Root.anchoredPosition = next;
+                    actor.Step = Mathf.Repeat(actor.Step + Vector2.Distance(position, next) * 0.54f, Mathf.PI);
+                    hop = 2.6f * Mathf.Sin(actor.Step);
+                    moved = true;
+                }
+                else if ((actor.Rest -= dt) <= 0f)
+                {
+                    actor.Destination = PickCampSpot();
+                    actor.Rest = CampRange(0.8f, 2.8f);
+                    actor.Step = 0f;
+                }
+                actor.Image.rectTransform.anchoredPosition = new Vector2(0f, actor.FootHeight + hop);
+                var sprite = SpriteLib.SamplePose(actor.Frames, Mathf.Repeat(_idleTime / SpriteLib.IdleSeconds + actor.IdleOffset, 1f));
+                if (actor.Image.sprite != sprite) actor.Image.sprite = sprite;
             }
+            if (moved) SortCampActors();
 
             _noticeTime += dt;
             float width = _noticeRt.sizeDelta.x;

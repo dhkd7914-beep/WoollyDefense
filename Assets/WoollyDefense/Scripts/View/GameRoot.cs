@@ -246,10 +246,8 @@ namespace WoollyDefense.View
             Canvas.sortingOrder = 10;
             var scaler = cgo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(360f, 640f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            // 세로가 긴 화면은 폭 기준 (늘어난 높이는 전투 영역이 가져감), 태블릿처럼 넓은 화면은 높이 기준
-            scaler.matchWidthOrHeight = (float)Screen.width / Mathf.Max(1, Screen.height) > 360f / 640f ? 1f : 0f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            FitCanvas(scaler, SafeViewport);
             scaler.referencePixelsPerUnit = 100f;
             cgo.AddComponent<GraphicRaycaster>();
             UiRoot = (RectTransform)cgo.transform;
@@ -348,20 +346,27 @@ namespace WoollyDefense.View
             Screen.sleepTimeout = want;
         }
 
-        float _lastAspect;
+        static void FitCanvas(CanvasScaler scaler, Rect viewport)
+        {
+            float aspect = Screen.width * viewport.width / Mathf.Max(1f, Screen.height * viewport.height);
+            // 화면이 정사각형에 가까워질수록 고정 높이 패널과 전투가 쓸 세로 공간을 늘린다.
+            float wide = Mathf.InverseLerp(360f / 640f, 3f / 4f, aspect);
+            float height = Mathf.Lerp(640f, 720f, wide);
+            scaler.referenceResolution = new Vector2(360f / viewport.width, height / viewport.height);
+        }
+
+        int _lastScreenWidth, _lastScreenHeight;
         void Update()
         {
             if (_profileReady) RunTelemetry.Flush(this);
             Sound.Tick(Time.unscaledDeltaTime);
             Rect viewport = SafeViewport;
-            float aspect = Screen.width * viewport.width / Mathf.Max(1f, Screen.height * viewport.height);
-            if (Mathf.Abs(aspect - _lastAspect) > 0.001f || viewport != _lastViewport)
+            if (Screen.width != _lastScreenWidth || Screen.height != _lastScreenHeight || viewport != _lastViewport)
             {
-                _lastAspect = aspect;
+                _lastScreenWidth = Screen.width;
+                _lastScreenHeight = Screen.height;
                 _lastViewport = viewport;
-                var scaler = Canvas.GetComponent<CanvasScaler>();
-                scaler.referenceResolution = new Vector2(360f / viewport.width, 640f / viewport.height);
-                scaler.matchWidthOrHeight = aspect > 360f / 640f ? 1f : 0f;
+                FitCanvas(Canvas.GetComponent<CanvasScaler>(), viewport);
             }
             UpdateColumn();
             UpdateBanner();

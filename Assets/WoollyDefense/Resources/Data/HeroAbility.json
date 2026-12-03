@@ -37,6 +37,18 @@
    "DescKey": "AB_Carpenter_Repair_Desc"
   },
   {
+   "Key": "AB_CheerMushroom",
+   "HeroKey": "10007_SporeKeeper",
+   "AbilityType": "CheerMushroom",
+   "Cooltime": 8.0,
+   "StartCooltime": 2.0,
+   "Value": 2000,
+   "ValueApplyType": "Rate",
+   "MaxCount": 0,
+   "TargetUnitKey": "",
+   "DescKey": "AB_CheerMushroom_Desc"
+  },
+  {
    "Key": "AB_SoulCall",
    "HeroKey": "10004_MeeNecro",
    "AbilityType": "SoulCall",

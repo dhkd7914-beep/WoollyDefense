@@ -49,6 +49,14 @@
    "Ko": "메에스노우"
   },
   {
+   "Key": "10007_SporeKeeper_Desc",
+   "Ko": "독버섯을 던져 3초간 길을 물들이고 초록 응원 버섯으로 아군을 강화한다."
+  },
+  {
+   "Key": "10007_SporeKeeper_Name",
+   "Ko": "버섯지기 램"
+  },
+  {
    "Key": "10101_MeeLam_Desc",
    "Ko": "적중 시 5% 확률로 적을 1초간 기절시킵니다."
   },
@@ -435,6 +443,14 @@
   {
    "Key": "AB_Carpenter_Repair_Name",
    "Ko": "긴급 수리"
+  },
+  {
+   "Key": "AB_CheerMushroom_Desc",
+   "Ko": "독버섯은 3초간 범위 피해를 준다. 응원 버섯은 아군의 공격력과 공격 속도를 4초간 높인다."
+  },
+  {
+   "Key": "AB_CheerMushroom_Name",
+   "Ko": "응원 버섯"
   },
   {
    "Key": "AB_FrostShatter_Desc",
@@ -2311,6 +2327,10 @@
   {
    "Key": "Desc_Item_HeroShard_10006_MeeSnow",
    "Ko": "메에스노우 각성 재료"
+  },
+  {
+   "Key": "Desc_Item_HeroShard_10007_SporeKeeper",
+   "Ko": "버섯지기 램 조각 — 해금·각성"
   },
   {
    "Key": "Desc_Item_MinionCard_10101_MeeLam",
@@ -4349,6 +4369,10 @@
    "Ko": "메에스노우 조각"
   },
   {
+   "Key": "Name_Item_HeroShard_10007_SporeKeeper",
+   "Ko": "버섯지기 램 조각"
+  },
+  {
    "Key": "Name_Item_MinionCard_10101_MeeLam",
    "Ko": "메에램 카드"
   },
@@ -6002,15 +6026,15 @@
   },
   {
    "Key": "SC_Smith_1_Text",
-   "Ko": "울타리 수리를 맡긴다"
+   "Ko": "수리 · 현재 내구도 회복"
   },
   {
    "Key": "SC_Smith_2_Text",
-   "Ko": "울타리 보강을 맡긴다"
+   "Ko": "보강 · 최대 내구도 증가"
   },
   {
    "Key": "SC_Smith_Desc",
-   "Ko": "“양털을 조금 주면 울타리를 손봐 주지. 오늘 망치질이 잘 될지는 나도 모르겠지만!”"
+   "Ko": "“수리에 성공하면 최대 내구도의 절반만큼 고쳐 주지. 보강에 성공하면 이번 모험 동안 최대 내구도가 20% 오른다네.”"
   },
   {
    "Key": "SC_Smith_Name",
@@ -6127,6 +6151,14 @@
   {
    "Key": "SP_D_Shard_SoulCall_Name",
    "Ko": "메에크로맨서 조각"
+  },
+  {
+   "Key": "SP_D_Shard_SporeKeeper_Desc",
+   "Ko": "해금·각성 재료"
+  },
+  {
+   "Key": "SP_D_Shard_SporeKeeper_Name",
+   "Ko": "버섯지기 램 조각"
   },
   {
    "Key": "SP_G_AdBig_Desc",

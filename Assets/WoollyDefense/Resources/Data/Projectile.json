@@ -177,6 +177,28 @@
    "HitParticleKey": "FX_Hit_Shockwave"
   },
   {
+   "Key": "PJ_PoisonMushroom",
+   "ProjectileMoveType": "GroundArc",
+   "ProjectileHitType": "Area",
+   "Speed": 100000,
+   "Radius": 14000,
+   "MaxDistance": 65000,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_PoisonMushroom",
+   "HitParticleKey": "FX_Hit_PoisonMushroom"
+  },
+  {
+   "Key": "PJ_CheerMushroom",
+   "ProjectileMoveType": "GroundArc",
+   "ProjectileHitType": "Single",
+   "Speed": 100000,
+   "Radius": 0,
+   "MaxDistance": 0,
+   "PenetrationCount": 0,
+   "PrefabPath": "Projectile/PJ_CheerMushroom",
+   "HitParticleKey": "FX_Hit_CheerMushroom"
+  },
+  {
    "Key": "PJ_SupportPlane",
    "ProjectileMoveType": "Homing",
    "ProjectileHitType": "Single",

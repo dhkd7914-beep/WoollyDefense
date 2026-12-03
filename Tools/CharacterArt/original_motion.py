@@ -46,9 +46,12 @@ def main():
     out = (args.out or SPRITES).resolve()
     with zipfile.ZipFile(TOOLS / "character-art-v1.zip") as archive:
         manifest = json.loads(archive.read("manifest.json"))
-        roster = manifest["templates"]
+        hero_folder = TOOLS / "HeroMasters"
+        heroes = json.loads((hero_folder / "masters.json").read_text())
+        roster = dict(manifest["templates"], **{key: "Hero" for key in heroes})
         master_hashes = dict(manifest["masters"])
         master_hashes.update({key: record["sha256"] for key, record in wolves.items()})
+        master_hashes.update({key: record["sha256"] for key, record in heroes.items()})
         requested = [args.template] if args.template else args.unit or list(roster)
         units = []
         for name in requested:
@@ -57,13 +60,18 @@ def main():
                 parser.error("Unknown character: " + name)
             units.append(hits[0])
         files = [rel for rel in manifest["files"] if Path(rel).stem in units]
+        files.extend(path for path in hashes if Path(path).stem in heroes and Path(path).stem in units)
         if args.action == "bake" or args.masters:
             with tempfile.TemporaryDirectory() as directory:
                 work = Path(directory)
                 for key in units:
                     for part in ("KeyArt/" + key + ".png", *("Template/" + key + "/" + f
                                for f in ("UnitMotion.txt", "Units.txt", "poses.txt"))):
-                        if key in wolves and part.startswith("KeyArt/"):
+                        if key in heroes and part.startswith("KeyArt/"):
+                            data = (hero_folder / (key + ".png")).read_bytes()
+                        elif key in heroes:
+                            data = archive.read(part.replace(key, heroes[key]["template"]))
+                        elif key in wolves and part.startswith("KeyArt/"):
                             data = (wolf_directory / (key + ".png")).read_bytes()
                         elif key in wolves and part.endswith("/poses.txt"):
                             data = "".join(f"{w},{h}\n" for w, h in wolves[key]["poses"]).encode("ascii")
@@ -86,14 +94,14 @@ def main():
                                     TOOLS / "MonsterGaits.cs", TOOLS / "PawWalk.cs",
                                     TOOLS / "CommonWolfHindquarters.cs"], check=True)
                     def render(key):
-                        family, *coords = pins[key.split("_")[0]]
                         target = args.new_key or key
+                        family, *coords = pins.get(target.split("_")[0], pins[key.split("_")[0]])
                         if target != key:
                             shutil.copytree(work / "Template" / key, work / "Template" / target)
                         source = work / "KeyArt" / (key + ".png")
                         drawing = args.master.read_bytes() if args.master else source.read_bytes()
                         (work / "KeyArt" / (target + ".png")).write_bytes(drawing)
-                        edited = digest(drawing) != master_hashes[key]
+                        edited = key in heroes or digest(drawing) != master_hashes[key]
                         subprocess.run([exe, target, family, work, out, roster[key], *coords,
                                         "template=" + key, *(["edited"] if edited else [])], check=True)
                     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:

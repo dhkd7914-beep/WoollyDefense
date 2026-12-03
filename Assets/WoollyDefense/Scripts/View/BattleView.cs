@@ -11,7 +11,7 @@ using WoollyDefense.Run;
 namespace WoollyDefense.View
 {
     /// <summary>칸 터치 — 길게 누르면 미니언 정보, 칸 초과 교체 모드에서는 탭으로 선택.</summary>
-    public class SlotTouch : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerClickHandler
+    public class SlotTouch : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         public int Slot;
         public BattleView View;
@@ -19,6 +19,9 @@ namespace WoollyDefense.View
         public void OnPointerUp(PointerEventData e) => View.SlotUp(Slot);
         public void OnPointerEnter(PointerEventData e) => View.SlotEnter(Slot);
         public void OnPointerClick(PointerEventData e) => View.SlotClick(Slot);
+        public void OnBeginDrag(PointerEventData e) => View.BeginSlotDrag(Slot, e);
+        public void OnDrag(PointerEventData e) => View.UpdateSlotDrag(e);
+        public void OnEndDrag(PointerEventData e) => View.EndSlotDrag(e);
     }
 
     /// <summary>
@@ -50,6 +53,9 @@ namespace WoollyDefense.View
         public int PressedSlot = -1;
         float _pressTime;
         bool _infoShown;
+        int _dragSource = -1, _dragTarget = -1, _dragPointer;
+        RunMinion _dragMinion;
+        SpriteRenderer _dragPreview;
 
         const int SortBg = -30000, SortPlate = -20000, SortFx = 20000;
         const float PlateScale = 0.95f, MinionVisual = 1.2f, HeroVisual = 1.12f;
@@ -396,6 +402,7 @@ namespace WoollyDefense.View
             _outcomeTime = outcome == _visibleOutcome ? _outcomeTime + dt : 0f;
             _visibleOutcome = outcome;
             SyncHero(dt);
+            if (_dragSource >= 0 && (!_rc.CanReposition || ReplaceMode)) ClearSlotDrag();
             SyncSlots(dt);
             SyncSoulSummons();
             SyncBarricades(dt);
@@ -553,12 +560,15 @@ namespace WoollyDefense.View
             sv.Block.enabled = blocked;
             if (blocked) sv.Block.transform.localScale = Vector3.one * (1.15f + Mathf.Sin(Time.time * 8f) * 0.05f);
             sv.Minion.color = blocked ? new Color(0.65f, 0.55f, 0.8f) : Color.white;
+            if (_dragSource == i) sv.Minion.color = new Color(1f, 1f, 1f, 0.4f);
+            bool dropTarget = _dragTarget == i;
             bool ring = PressedSlot == i && has;
             bool replace = ReplaceMode && has;
-            sv.Ring.enabled = ring || replace;
+            sv.Ring.enabled = ring || replace || dropTarget;
             float held = ring ? Mathf.Clamp01((Time.unscaledTime - _pressTime) / Mathf.Max(0.01f, DB.RuleFloat("MinionInfoInput", 0.4f))) : 1f;
             sv.Ring.transform.localScale = Vector3.one * Mathf.Lerp(0.72f, 1.15f, held);
-            if (replace) sv.Ring.color = new Color(1f, 1f, 1f, 0.5f + 0.5f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)));
+            if (dropTarget) sv.Ring.color = new Color(0.65f, 1f, 0.52f);
+            else if (replace) sv.Ring.color = new Color(1f, 1f, 1f, 0.5f + 0.5f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)));
             else sv.Ring.color = new Color(1f, 0.9f, 0.3f);
             var gc = sv.Glow.color;
             gc.a = Mathf.Max(sv.MergeFlash / 0.6f, 0f) * 0.9f;
@@ -833,6 +843,13 @@ namespace WoollyDefense.View
             _seenProj.Clear();
             if (W != null)
             {
+                foreach (var zone in W.SporeZones)
+                    _shots.Draw("SporeZone", zone.Center, Vector2.one * (zone.Radius * 2f), 0f, Color.white);
+                if (!W.Ended)
+                    foreach (var ally in W.Minions)
+                        if (ally.CheerRemaining > 0f)
+                            _shots.Draw("PJ_CheerMushroom", ally.Pos + Vector2.up * 1.48f,
+                                Vector2.one * 0.5f, 0f, Color.white);
                 foreach (var p in W.Projectiles)
                 {
                     if (p.Move == "Fixed" || p.Move == "Instant" || p.Done) continue;
@@ -861,7 +878,7 @@ namespace WoollyDefense.View
                     var pos = p.Pos;
                     var dir = p.Dir;
                     float angle;
-                    if (p.Move == "Arc")
+                    if (p.Move == "Arc" || p.Move == "GroundArc")
                     {
                         float total = Mathf.Max(0.5f, (p.TargetPos - p.Origin).magnitude);
                         float k = Mathf.Clamp01(p.Traveled / total);
@@ -915,6 +932,11 @@ namespace WoollyDefense.View
                 switch (ev.Kind)
                 {
                     case FxKind.Damage:
+                        if (ev.Key == "spore")
+                        {
+                            FloatText?.Invoke(ev.Pos, ev.Value.ToString(), new Color(0.85f, 0.57f, 0.98f), 10f);
+                            break;
+                        }
                         if (ev.Source > 0 && ev.Value > 0f && ev.Key != "burn" && Meta.Outgame.P?.ReduceBattleEffects != true &&
                             _enemies.TryGetValue(ev.EntityId, out var struck))
                         {
@@ -1035,6 +1057,12 @@ namespace WoollyDefense.View
                             Vector2.up, Color.white, 5, 115f, 3.2f, 0.22f);
                         break;
                     case FxKind.Ability:
+                        if (ev.Key == "CheerLanded")
+                        {
+                            _shots.Play("Glow", ev.Pos, 0.3f, 0.5f, 1f, Vector2.up * 0.3f,
+                                new Color(0.60f, 0.94f, 0.32f, 0.8f));
+                            break;
+                        }
                         Sound.Play("HeroAbility", 0.88f, 0.18f, 0.015f);
                         if (ev.Key == "SoulCall")
                             _shots.Play("PJ_SoulOrb", ev.Pos + Vector2.up * 0.35f, 0.3f, 0.85f, 0.2f, Vector2.up * 0.4f);
@@ -1761,7 +1789,7 @@ namespace WoollyDefense.View
 
         public void SlotDown(int slot)
         {
-            if (ReplaceMode) return;
+            if (ReplaceMode || _dragSource >= 0) return;
             if (S.Board.Slots[slot] == null) return;
             PressedSlot = slot;
             _pressTime = Time.unscaledTime;
@@ -1786,6 +1814,66 @@ namespace WoollyDefense.View
         public void SlotClick(int slot)
         {
             if (ReplaceMode && S.Board.Slots[slot] != null) SlotTapped?.Invoke(slot);
+        }
+
+        bool CanDragSlot(int slot) => SlotUsable(slot) && !MergeArriving(slot) && _slots[slot].HoldStar == 0;
+
+        internal void BeginSlotDrag(int slot, PointerEventData e)
+        {
+            if (_dragSource >= 0 || e.button != PointerEventData.InputButton.Left || ReplaceMode ||
+                !_rc.CanReposition || !CanDragSlot(slot) || S.Board.Slots[slot] == null ||
+                e.pressEventCamera == null) return;
+
+            ForceRelease();
+            _dragSource = slot;
+            _dragPointer = e.pointerId;
+            _dragMinion = S.Board.Slots[slot];
+            var body = _slots[slot].Minion;
+            if (_dragPreview == null) _dragPreview = MakeSr("DragPreview", null, SortFx + 10);
+            _dragPreview.sprite = body.sprite;
+            _dragPreview.flipX = body.flipX;
+            _dragPreview.transform.localScale = body.transform.localScale;
+            _dragPreview.color = new Color(1f, 1f, 1f, 0.9f);
+            _dragPreview.enabled = true;
+            UpdateSlotDrag(e);
+        }
+
+        internal void UpdateSlotDrag(PointerEventData e)
+        {
+            if (_dragSource < 0 || e.pointerId != _dragPointer) return;
+            var camera = e.pressEventCamera;
+            if (camera == null || !_rc.CanReposition || ReplaceMode || S.Board.Slots[_dragSource] != _dragMinion)
+            {
+                ClearSlotDrag();
+                return;
+            }
+
+            var screenPoint = new Vector3(e.position.x, e.position.y, camera.WorldToScreenPoint(_slots[_dragSource].Pos).z);
+            _dragPreview.transform.position = camera.ScreenToWorldPoint(screenPoint) + Vector3.up * 0.22f;
+            var hit = e.pointerCurrentRaycast.gameObject;
+            var target = hit != null ? hit.GetComponent<SlotTouch>() : null;
+            _dragTarget = target != null && target.View == this && target.Slot != _dragSource && CanDragSlot(target.Slot)
+                ? target.Slot : -1;
+        }
+
+        internal void EndSlotDrag(PointerEventData e)
+        {
+            if (_dragSource < 0 || e.pointerId != _dragPointer) return;
+            UpdateSlotDrag(e);
+            if (_dragTarget >= 0 && CanDragSlot(_dragSource) && _rc.TryReposition(_dragSource, _dragTarget, _dragMinion))
+            {
+                var source = _slots[_dragSource];
+                var target = _slots[_dragTarget];
+                (source.FirstAction, target.FirstAction) = (target.FirstAction, source.FirstAction);
+            }
+            ClearSlotDrag();
+        }
+
+        void ClearSlotDrag()
+        {
+            _dragSource = _dragTarget = -1;
+            _dragMinion = null;
+            if (_dragPreview != null) _dragPreview.enabled = false;
         }
 
         /// <summary>EventSystem 이 놓친 손 떼기 보정.</summary>

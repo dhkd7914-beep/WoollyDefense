@@ -207,6 +207,22 @@
    "ResetInterval": "Daily",
    "Order": 52,
    "ProductNameKey": "SP_D_Shard_FrostShatter_Name"
+  },
+  {
+   "Key": "SP_D_Shard_SporeKeeper",
+   "Tab": "Daily",
+   "CostType": "Fund",
+   "CostKey": "Gem",
+   "CostValue": 50,
+   "CostStep": 0,
+   "AdPlacementKey": "",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10007_SporeKeeper",
+   "RewardValue": 5,
+   "LimitCount": 1,
+   "ResetInterval": "Daily",
+   "Order": 53,
+   "ProductNameKey": "SP_D_Shard_SporeKeeper_Name"
   }
  ]
 }

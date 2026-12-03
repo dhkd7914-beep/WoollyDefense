@@ -505,6 +505,15 @@
    "Amount": 5
   },
   {
+   "Key": "RW_S_03_First_4",
+   "GroupKey": "RW_S_03_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "HeroShard_10007_SporeKeeper",
+   "Amount": 30
+  },
+  {
    "Key": "RW_Gacha_Card_Normal_MeeLam",
    "GroupKey": "RW_Gacha_Card_Normal",
    "GrantType": "Random",

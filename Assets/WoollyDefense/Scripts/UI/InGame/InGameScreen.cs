@@ -177,7 +177,7 @@ namespace WoollyDefense.UI
             _flash.gameObject.SetActive(false);
         }
 
-        /// <summary>캔버스 높이에 맞춰 전투 카메라 뷰포트와 줌을 다시 잡는다 (UI 기획서 p.04 — 라인 길이 고정, 최대 ×1.15).</summary>
+        /// <summary>캔버스 크기에 맞춰 전투 카메라 뷰포트와 줌을 다시 잡는다.</summary>
         void Layout()
         {
             float H = GameRoot.I.CanvasHeight;
@@ -198,7 +198,8 @@ namespace WoollyDefense.UI
             const float hudDp = 56f;   // 위쪽 WAVE 표시 · 설정 · 배속 버튼 자리 (폴드 내부처럼 세로가 짧으면 이 값이 줌을 정함)
             float fitW = W / (2f * contentHalfW);
             float fitH = (areaH - hudDp) / Mathf.Max(4f, contentTop - bottomWorld);
-            float dpPerM = Mathf.Clamp(Mathf.Min(fitW, fitH), 22f, 40f);
+            // 짧은 화면에서도 맵 위쪽이 잘리지 않도록 필요한 만큼 줌을 줄인다.
+            float dpPerM = Mathf.Min(fitW, fitH, 40f);
             // 넓은 화면(태블릿)은 UI 컬럼 밖까지 맵을 보여 준다 — 맵 가장자리까지만 (UI 기획서 p.04)
             var map = RC.S.Map;
             float mapHalf = map.FromTilemap ? Mathf.Max(6.4f, map.Bounds.width / 2f - 1f) : 7.6f;

@@ -356,6 +356,34 @@
    "IconPath": "_Atlas_Unit@90001_Barricade"
   },
   {
+   "Key": "10007_SporeKeeper",
+   "UnitType": "Hero",
+   "UnitClass": "Support",
+   "AttackType": "Ranged",
+   "Attack": 22,
+   "Defence": 3,
+   "MaxHP": 1050,
+   "AttackSpeed": 6250,
+   "AttackRange": 65000,
+   "MoveSpeed": 0,
+   "CriticalChance": 500,
+   "CriticalDamage": 15000,
+   "Luck": 0,
+   "TimeoutDamage": 0,
+   "TargetPriority": "Front",
+   "ProjectileKey": "PJ_PoisonMushroom",
+   "PassiveSkillList": [],
+   "Tag": [
+    "Hero",
+    "Support"
+   ],
+   "Scale": 1.4,
+   "NameKey": "10007_SporeKeeper_Name",
+   "DescKey": "10007_SporeKeeper_Desc",
+   "PrefabPath": "Unit/10007_SporeKeeper",
+   "IconPath": "_Atlas_Unit@10007_SporeKeeper"
+  },
+  {
    "Key": "10101_MeeLam",
    "UnitType": "Minion",
    "UnitClass": "MeeLam",

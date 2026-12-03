@@ -121,6 +121,46 @@
    "Value": 640
   },
   {
+   "Key": "AB_CheerMushroom_Lv1",
+   "AbilityKey": "AB_CheerMushroom",
+   "Level": 1,
+   "RequireAwakenStep": 0,
+   "CooltimeRate": 10000,
+   "ValueRate": 10000,
+   "Cooltime": 8.0,
+   "Value": 2000
+  },
+  {
+   "Key": "AB_CheerMushroom_Lv2",
+   "AbilityKey": "AB_CheerMushroom",
+   "Level": 2,
+   "RequireAwakenStep": 1,
+   "CooltimeRate": 9000,
+   "ValueRate": 12000,
+   "Cooltime": 7.2,
+   "Value": 2400
+  },
+  {
+   "Key": "AB_CheerMushroom_Lv3",
+   "AbilityKey": "AB_CheerMushroom",
+   "Level": 3,
+   "RequireAwakenStep": 2,
+   "CooltimeRate": 8000,
+   "ValueRate": 14000,
+   "Cooltime": 6.4,
+   "Value": 2800
+  },
+  {
+   "Key": "AB_CheerMushroom_Lv4",
+   "AbilityKey": "AB_CheerMushroom",
+   "Level": 4,
+   "RequireAwakenStep": 3,
+   "CooltimeRate": 7000,
+   "ValueRate": 16000,
+   "Cooltime": 5.6,
+   "Value": 3200
+  },
+  {
    "Key": "AB_SoulCall_Lv1",
    "AbilityKey": "AB_SoulCall",
    "Level": 1,

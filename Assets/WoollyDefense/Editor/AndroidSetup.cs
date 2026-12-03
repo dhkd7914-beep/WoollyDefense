@@ -135,6 +135,9 @@ namespace WoollyDefense.EditorTools
             // UI 가 노치(카메라 구멍) 영역을 따로 피하지 않으므로 안전 영역 안에만 그린다
             PlayerSettings.Android.renderOutsideSafeArea = false;
             PlayerSettings.Android.startInFullscreen = true;
+            // 시작할 때 Unity 로고 화면을 띄우지 않는다 (Unity 6 은 Personal 라이선스도 끌 수 있음)
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
             ApplyIcons();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Android] 설정 적용: {PlayerSettings.GetApplicationIdentifier(android)} · 세로 고정 · IL2CPP · ARM64 · 최소 API {(int)PlayerSettings.Android.minSdkVersion}");

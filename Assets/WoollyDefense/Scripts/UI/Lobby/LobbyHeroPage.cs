@@ -202,6 +202,7 @@ namespace WoollyDefense.UI
                     if (r == null) return "";
                     switch (ab.AbilityType)
                     {
+                        case "CheerMushroom": return $"응원 주기 {r.Cooltime:0.#}초 · 공격력·공속 +{Val(r)}";
                         case "SoulCall": return $"소환 지속 {r.Value}초 · 최대 {ab.MaxCount}마리";
                         case "BloodDaggers": return $"흡혈 {Val(r)} · 최대 {ab.MaxCount}타깃";
                         case "FrostShatter": return $"빙결 주기 {r.Cooltime:0.#}초 · 추가 피해 {Val(r)}";

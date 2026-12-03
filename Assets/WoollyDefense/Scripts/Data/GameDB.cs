@@ -120,7 +120,7 @@ namespace WoollyDefense.Data
             MinionTypeByTag = t.MinionType.ToDictionary(r => r.SkillTag);
             MinionStars = t.MinionStar.ToDictionary(r => r.Star);
             HeroUnlocks = t.HeroUnlock.ToDictionary(r => r.HeroKey);
-            Heroes = t.UnitData.Where(r => r.UnitType == "Hero").ToList();
+            Heroes = t.UnitData.Where(r => r.UnitType == "Hero").OrderBy(r => r.Key, StringComparer.Ordinal).ToList();
 
             Stages = t.Stage.ToDictionary(r => r.Key);
             StageList = t.Stage.OrderBy(r => r.StageIndex).ToList();

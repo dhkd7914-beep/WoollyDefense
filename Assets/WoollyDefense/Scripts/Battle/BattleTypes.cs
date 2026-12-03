@@ -175,6 +175,7 @@ namespace WoollyDefense.Battle
         public float SkillAnim;
         public Vector2 BasicAim;
         public float KillAttackBonus;
+        public float CheerRemaining;
         public string Tag => Data.Type.SkillTag;
 
         // 조준할 대상이 있을 때만 준비 자세를 보여 주고, 원래 공격 시각에 발사한다.
@@ -228,6 +229,7 @@ namespace WoollyDefense.Battle
         public float Speed;
         public float Traveled, MaxDist;
         public Enemy Target;
+        public MinionUnit AllyTarget;
         public Vector2 TargetPos;
         public Attacker Src;
         public SkillInst Skill;         // null = 기본 공격

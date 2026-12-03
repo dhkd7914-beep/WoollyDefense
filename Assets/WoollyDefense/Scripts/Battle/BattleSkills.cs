@@ -593,6 +593,21 @@ namespace WoollyDefense.Battle
                                 p.Done = true;
                             }
                             break;
+                        case "GroundArc":
+                        {
+                            // 조준한 지점에 착지한다. 원래 적이 이동하거나 쓰러져도 투척은 계속된다.
+                            var offset = p.TargetPos - p.Pos;
+                            p.Dir = offset.normalized;
+                            float distance = Mathf.Min(offset.magnitude, p.Speed * dt);
+                            p.Pos += p.Dir * distance;
+                            p.Traveled += distance;
+                            if (distance >= offset.magnitude)
+                            {
+                                LandMushroom(p);
+                                p.Done = true;
+                            }
+                            break;
+                        }
                         case "Homing":
                         case "Arc":
                         {

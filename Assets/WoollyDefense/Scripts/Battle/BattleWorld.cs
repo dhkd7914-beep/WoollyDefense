@@ -179,6 +179,7 @@ namespace WoollyDefense.Battle
             UpdateMinions(dt);
             UpdateSoulSummons(dt);
             UpdateEnemies(dt);
+            UpdateSporeZones(dt);
             UpdateProjectiles(dt);
             Enemies.RemoveAll(e => e.Dead);
             CheckEnd();
@@ -247,6 +248,7 @@ namespace WoollyDefense.Battle
         void End(BattleOutcome o)
         {
             Outcome = o;
+            SporeZones.Clear();
             foreach (var e in Enemies) e.Retreating = true;
             foreach (var p in Projectiles) p.Done = true;
             Projectiles.Clear();
@@ -315,6 +317,11 @@ namespace WoollyDefense.Battle
         {
             _minionExtra.CopyFrom(_temp);
             foreach (var b in m.Buffs) ApplyStatBuff(_minionExtra, b);
+            if (m.CheerRemaining > 0f)
+            {
+                _minionExtra.Apply(StatKind.MinionAttack, true, Hero.AbilityLevel.Value);
+                _minionExtra.Apply(StatKind.MinionAttackSpeed, true, Hero.AbilityLevel.Value);
+            }
             return _minionExtra;
         }
 
@@ -389,6 +396,9 @@ namespace WoollyDefense.Battle
             bool used = false;
             switch (Hero.Ability.AbilityType)
             {
+                case "CheerMushroom":
+                    used = ThrowCheerMushrooms();
+                    break;
                 case "FrostShatter":
                 {
                     var target = SelectTarget(Hero.Pos, HeroRange, Hero.Def.TargetPriority);
@@ -950,7 +960,11 @@ namespace WoollyDefense.Battle
         void UpdateBuffs(float dt)
         {
             TickList(PlayerBuffs, dt, null);
-            foreach (var m in Minions) TickList(m.Buffs, dt, null);
+            foreach (var m in Minions)
+            {
+                TickList(m.Buffs, dt, null);
+                m.CheerRemaining = Mathf.Max(0f, m.CheerRemaining - dt);
+            }
             foreach (var e in Enemies)
             {
                 if (e.Dead) continue;

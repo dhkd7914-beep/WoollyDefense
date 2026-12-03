@@ -25,6 +25,14 @@
    "MaterialValue": 30
   },
   {
+   "Key": "Unlock_10007_SporeKeeper",
+   "HeroKey": "10007_SporeKeeper",
+   "UnlockType": "StageClear",
+   "ConditionKey": "S_03",
+   "MaterialKey": "HeroShard_10007_SporeKeeper",
+   "MaterialValue": 30
+  },
+  {
    "Key": "Unlock_10004_MeeNecro",
    "HeroKey": "10004_MeeNecro",
    "UnlockType": "Default",

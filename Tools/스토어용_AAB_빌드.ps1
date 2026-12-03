@@ -2,6 +2,8 @@
 #   실행:  powershell -ExecutionPolicy Bypass -File "D:\Project_1\WollyDefece\WollyDefence\Tools\스토어용_AAB_빌드.ps1"
 #
 # - 기본은 내부 테스트용입니다. 공개 출시 빌드는 -PublicRelease 옵션을 붙입니다.
+# - 공개 출시 빌드는 실제 광고가 나온다: 확인용 복사본에서만 AdMobTestMode 를 0 으로 바꾸고 끝나면 되돌린다 (원본은 1 그대로).
+#   광고 테스트 기기(AdMobTestDeviceIds)가 비어 있으면 빌드하지 않는다.
 # - 먼저 Tools\업로드키_만들기.ps1 로 업로드 키를 만들어 둘 것.
 # - Unity 에디터가 이 프로젝트를 열고 있어도 되도록, 확인용 복사본(_BatchVerify)에 최신 파일을 맞춘 뒤 거기서 빌드한다.
 # - 비밀번호는 Windows 비밀번호 창으로 묻고, 빌드하는 Unity 프로세스에만 환경 변수로 넘긴다 (파일 · 로그에 남기지 않음).
@@ -44,6 +46,21 @@ New-Item -ItemType Directory -Force $mirror | Out-Null
 foreach ($d in 'Assets', 'Tools') { robocopy (Join-Path $project $d) (Join-Path $mirror $d) /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null }
 foreach ($d in 'ProjectSettings', 'Packages') { robocopy (Join-Path $project $d) (Join-Path $mirror $d) /E /NFL /NDL /NJH /NJS /NP | Out-Null }
 
+# 공개 출시 빌드 = 실제 광고 (복사본의 GameRule.json 만)
+$ruleFile = Join-Path $mirror 'Assets\WoollyDefense\Resources\Data\GameRule.json'
+$ruleOriginal = $null
+if ($PublicRelease) {
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    $ruleText = [IO.File]::ReadAllText($ruleFile, $utf8)
+    $ids = [regex]::Match($ruleText, '"Key":\s*"AdMobTestDeviceIds"[^}]*?"StrValue":\s*"([^"]*)"').Groups[1].Value
+    if ([string]::IsNullOrWhiteSpace($ids)) { throw "광고 테스트 기기(AdMobTestDeviceIds)가 비어 있습니다. 내 폰을 먼저 등록하세요." }
+    $modeRx = [regex]'("Key":\s*"AdMobTestMode"[^}]*?"IntValue":\s*)\d+'
+    if ($modeRx.Matches($ruleText).Count -ne 1) { throw "GameRule.json 에서 AdMobTestMode 를 찾지 못했습니다." }
+    $ruleOriginal = [IO.File]::ReadAllBytes($ruleFile)
+    [IO.File]::WriteAllText($ruleFile, $modeRx.Replace($ruleText, '${1}0'), $utf8)
+    Write-Host "실제 광고 빌드입니다. 테스트 광고만 나오는 폰: $ids" -ForegroundColor Yellow
+}
+
 # 2) 빌드
 $logDir = Join-Path $parent '_Release\build_logs'
 New-Item -ItemType Directory -Force $logDir | Out-Null
@@ -57,6 +74,7 @@ try {
         '-batchmode', '-nographics', '-projectPath', "`"$mirror`"", '-buildTarget', 'Android',
         '-executeMethod', $buildMethod, '-logFile', "`"$log`"")
 } finally {
+    if ($ruleOriginal) { [IO.File]::WriteAllBytes($ruleFile, $ruleOriginal) }
     Remove-Item Env:WOOLLY_KEYSTORE_PASS -ErrorAction SilentlyContinue
     Remove-Item Env:WOOLLY_REQUIRE_UPLOAD_KEY -ErrorAction SilentlyContinue
     Remove-Item Env:WOOLLY_KEYSTORE -ErrorAction SilentlyContinue

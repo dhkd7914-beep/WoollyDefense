@@ -224,6 +224,18 @@ namespace WoollyDefense.Run
         // ------------------------------------------------------------------ 다음날 · 판정
 
         public bool CanNextDay => Phase == RunPhase.Ready && !HasPrompt && Result == null;
+        public bool CanReposition => CanNextDay || (AwaitingBattleStart && !HasPrompt && Result == null);
+
+        public bool TryReposition(int from, int to, RunMinion minion)
+        {
+            if (!CanReposition || minion == null || from == to || !S.Board.IsUsable(from) ||
+                !S.Board.IsUsable(to) || S.Board.Slots[from] != minion) return false;
+
+            S.Board.Slots[from] = S.Board.Slots[to];
+            S.Board.Slots[to] = minion;
+            Checkpoint?.Invoke(AwaitingBattleStart ? RunSaveMode.BattleStart : RunSaveMode.Ready);
+            return true;
+        }
 
         public void NextDay()
         {

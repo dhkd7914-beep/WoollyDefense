@@ -31,7 +31,7 @@ namespace WoollyDefense.Tests
         public void Tables_RowCountsMatchGuide()
         {
             // 2026-11-28 늑대 16종 (정예 · 보스 변종, Tools/WolfRoster.json) 추가 35 → 51
-            Assert.AreEqual(51, DB.T.UnitData.Length);
+            Assert.AreEqual(52, DB.T.UnitData.Length); // 버섯지기 램 포함
             // 2026-11-28 지역 7곳 (S_04 ~ S_10, Tools/chapter_maps.py — 그림자 숲 30일을 복사) 추가 55 → 55 + 7 × 30
             Assert.AreEqual(265, DB.T.StageDay.Length);
             // v0.7 — 모든 스테이지 1~3일차를 무리 출현 (무리마다 한 행) + 3일차 갑옷 늑대로 바꿔 154 → 175
@@ -174,6 +174,80 @@ namespace WoollyDefense.Tests
             snow.Step(BattleWorld.FixedDt);
             Assert.IsTrue(victim.Buffs.Any(b => b.Kind == BuffKind.Freeze));
             Assert.AreEqual(30f, snow.DealDamage(victim, 20f, source, false, true));
+        }
+
+        [Test]
+        public void PoisonMushroom_LandsOnGroundAndExpiresAfter180Steps()
+        {
+            var world = new BattleWorld(NewRun(hero: "10007_SporeKeeper"));
+            var wolf = DB.Units["70001_Wolf"];
+            float distance = world.Map.HeroDist - 2.5f;
+            var original = world.SpawnEnemy(wolf, 100f, 1f, distance);
+            for (int i = 0; i < 90 && world.Hero.AttackCount == 0; i++) world.Step(BattleWorld.FixedDt);
+            var shot = world.Projectiles.Single(p => p.Def.Key == "PJ_PoisonMushroom");
+            var center = shot.TargetPos;
+            world.Hero.AtkTimer = 100f;
+            world.DealDamage(original, original.Hp + 100f, default, false, true);
+            for (int i = 0; i < 90 && world.SporeZones.Count == 0; i++) world.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(center, world.SporeZones.Single().Center);
+
+            var entrant = world.SpawnEnemy(wolf, 100f, 1f, distance);
+            entrant.BaseMove = 0f;
+            entrant.Lateral = entrant.LaneX = 0f;
+            var outside = world.SpawnEnemy(wolf, 100f, 1f, 0f);
+            outside.BaseMove = 0f;
+            for (int i = 0; i < 179; i++) world.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(1, world.SporeZones.Count);
+            int pulses = world.Events.Count(e => e.Key == "spore" && e.EntityId == entrant.Id);
+            Assert.AreEqual(5, pulses, "착지 후 진입한 적은 0.5~2.5초의 다섯 번만 피격");
+            Assert.AreEqual(outside.MaxHp, outside.Hp);
+            world.Step(BattleWorld.FixedDt);
+            Assert.IsEmpty(world.SporeZones);
+            float hp = entrant.Hp;
+            for (int i = 0; i < 36; i++) world.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(hp, entrant.Hp);
+        }
+
+        [Test]
+        public void CheerMushroom_BuffsEachAllyOnArrivalAndWearsOff()
+        {
+            var run = NewRun(hero: "10007_SporeKeeper");
+            foreach (var key in new[] { "10101_MeeLam", "10102_BowLam" })
+                run.Board.Summon(run.Board.Create(key, 1), new List<MergeInfo>(), out _);
+            var world = new BattleWorld(run);
+            world.Hero.AbilityTimer = 0f;
+            world.Step(BattleWorld.FixedDt);
+            Assert.AreEqual(2, world.Projectiles.Count(p => p.AllyTarget != null));
+            Assert.IsTrue(world.Minions.All(m => m.CheerRemaining == 0f));
+            for (int i = 0; i < 90 && world.Minions.Any(m => m.CheerRemaining == 0f); i++)
+                world.Step(BattleWorld.FixedDt);
+            foreach (var ally in world.Minions)
+            {
+                Assert.Greater(ally.CheerRemaining, 0f);
+                Assert.AreEqual(run.MinionAttack(ally.Data) * 1.2f, world.MinionAttacker(ally).Atk, 0.001f);
+                Assert.AreEqual(run.MinionAttackSpeed(ally.Data) * 1.2f, world.MinionAttackSpeedNow(ally), 0.001f);
+            }
+            for (int i = 0; i < 242; i++) world.Step(BattleWorld.FixedDt);
+            foreach (var ally in world.Minions)
+            {
+                Assert.AreEqual(0f, ally.CheerRemaining);
+                Assert.AreEqual(run.MinionAttack(ally.Data), world.MinionAttacker(ally).Atk);
+                Assert.AreEqual(run.MinionAttackSpeed(ally.Data), world.MinionAttackSpeedNow(ally));
+            }
+        }
+
+        [Test]
+        public void SporeKeeper_UnlocksWithThirdStageFirstClearShards()
+        {
+            const string key = "10007_SporeKeeper";
+            Outgame.UseProfile(Outgame.NewProfile());
+            Assert.IsFalse(Outgame.CanUnlockHero(key, out _));
+            Outgame.Settle(DB.Stages["S_03"], new RunResult { Victory = true, SurvivedDays = 30 });
+            Assert.AreEqual(30, Outgame.Count(Outgame.HeroShardKey(key)));
+            Assert.IsTrue(Outgame.UnlockHero(key));
+            Assert.AreEqual(0, Outgame.Count(Outgame.HeroShardKey(key)));
+            Outgame.SelectHero(key);
+            Assert.AreEqual(key, Outgame.CurrentHero.Key);
         }
 
         [Test]

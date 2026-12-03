@@ -36,17 +36,18 @@ namespace WoollyDefense.UI
         {
             if (_swapKey != null && !Outgame.MinionOwned(_swapKey)) _swapKey = null;
             var col = LK.Column(root);
+            if (_swapKey != null)
+            {
+                BuildSwapLayout(col);
+                return;
+            }
+
             var content = UIK.VScroll(col, out var sr, 10f, new RectOffset(12, 12, 4, 18));
             LK.RT(sr).Fill();
             Scroll = sr;
 
-            var title = LK.Row(content, 36f);
-            LK.Txt(title, "램", 21, Color.white, TextAnchor.MiddleCenter, true).rectTransform.Fill();
-            int owned = Outgame.OwnedLamCount;
-            var cnt = LK.Txt(title, $"보유 {owned} / {DB.MinionTypes.Count}", 10.5f, Pal.Hex("d6f0c8"), TextAnchor.MiddleRight);
-            cnt.rectTransform.AtRight(4f, 18f, 110f, 18f);
-
-            DeckPanel(content);
+            Header(LK.Row(content, 36f));
+            DeckPanel(LK.Row(content, 160f, "Deck"));
 
             foreach (var grade in DB.LamGrades)
             {
@@ -72,23 +73,50 @@ namespace WoollyDefense.UI
 
         // ------------------------------------------------------------------ 편성
 
-        void DeckPanel(RectTransform content)
+        static void Header(RectTransform title)
         {
-            var row = LK.Row(content, 160f, "Deck");
+            LK.Txt(title, "램", 21, Color.white, TextAnchor.MiddleCenter, true).rectTransform.Fill();
+            var count = LK.Txt(title, $"보유 {Outgame.OwnedLamCount} / {DB.MinionTypes.Count}", 10.5f,
+                Pal.Hex("d6f0c8"), TextAnchor.MiddleRight);
+            count.rectTransform.AtRight(4f, 18f, 110f, 18f);
+        }
+
+        void BuildSwapLayout(RectTransform col)
+        {
+            Header(UIK.Node("Title", col).TopBand(4f, 36f, 12f, 12f));
+            DeckPanel(UIK.Node("Deck", col).TopBand(50f, 160f, 12f, 12f));
+
+            var body = UIK.Node("SwapBody", col).Fill(12f, 214f, 12f, 12f);
+            var preview = UIK.Node("SelectedLam", body).AtCenter(0f, 0f, 276f, 160f);
+            string key = _swapKey;
+            var avatar = LK.Avatar(preview, key, 100f, Pal.Hex("93d07e"), GradeColor(key));
+            avatar.AtTop(0f, 0f, 100f, 100f);
+            var name = LK.Txt(preview, $"{DB.UnitName(key)}  Lv.{Outgame.MinionLevel(key)}", 13f,
+                Pal.Cream, TextAnchor.MiddleCenter, true);
+            name.rectTransform.TopBand(102f, 22f);
+            name.OneLine();
+            var hint = LK.Txt(preview, "교체할 칸을 선택하세요", 17f, Pal.Cream, TextAnchor.MiddleCenter, true);
+            hint.rectTransform.TopBand(133f, 27f);
+        }
+
+        void DeckPanel(RectTransform row)
+        {
             var fill = UIK.Panel(row, CardFill, CardLine, 14f, 3f, "DeckPanel");
             LK.Outer(fill).Fill();
             var f = fill.transform;
 
             bool swapping = _swapKey != null;
             LK.Txt(f, "<b>편성</b>", 15, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(56f, 4f, 64f, 20f);
-            var hint = UIK.BodyLabel(f, swapping ? $"{DB.UnitName(_swapKey)} · 교체할 칸을 누르세요" : "모험에서는 편성한 램 5종을 소환합니다",
-                11, swapping ? Pal.RedDark : LK.Brown, TextAnchor.MiddleLeft);
-            hint.rectTransform.TopBand(24f, 18f, 56f, swapping ? 66f : 10f);
-            hint.OneLine();
             if (swapping)
             {
                 var cancel = UIK.Button(f, "취소", Pal.Gray, Pal.GrayDark, 11, () => { _swapKey = null; L.RebuildPage(); }, 8f);
                 cancel.Rt.AtAnchor(1f, 1f, -34f, -17f, 52f, 26f);
+            }
+            else
+            {
+                var hint = UIK.BodyLabel(f, "모험에서는 편성한 램 5종을 소환합니다", 11, LK.Brown, TextAnchor.MiddleLeft);
+                hint.rectTransform.TopBand(24f, 18f, 56f, 10f);
+                hint.OneLine();
             }
 
             // 영웅

@@ -174,6 +174,9 @@ def tune_campaign(name, rows):
             for old in originals:
                 if old['GroupKey'] not in ('RW_S_03_Clear', 'RW_S_03_First'):
                     continue
+                # 특정 지역의 영웅 해금 조각은 후속 지역의 최초 보상에 복제하지 않는다.
+                if old['GroupKey'] == 'RW_S_03_First' and old['ContentKey'].startswith('HeroShard_'):
+                    continue
                 r = dict(old, Key=old['Key'].replace('S_03', f'S_{chapter:02}'),
                          GroupKey=old['GroupKey'].replace('S_03', f'S_{chapter:02}'))
                 if r['ContentKey'] in ('Gold', 'Gem'):

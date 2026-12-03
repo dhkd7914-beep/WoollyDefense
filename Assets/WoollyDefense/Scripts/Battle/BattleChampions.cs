@@ -12,9 +12,76 @@ namespace WoollyDefense.Battle
         public bool FacingLeft;
     }
 
+    public sealed class SporeZone
+    {
+        public Vector2 Center;
+        public float Radius;
+        internal Attacker Source;
+        internal double Age, NextTick;
+    }
+
     public partial class BattleWorld
     {
         public readonly List<SoulSummon> SoulSummons = new List<SoulSummon>();
+
+        public readonly List<SporeZone> SporeZones = new List<SporeZone>();
+        readonly float _sporeSeconds = DB.RuleFloat("SporeZoneSeconds", 3f);
+        readonly float _sporeInterval = Mathf.Max(FixedDt, DB.RuleFloat("SporeTickSeconds", 0.5f));
+        readonly float _sporeDamage = DB.RuleInt("SporeDamageRate", 3000) / 10000f;
+
+        bool ThrowCheerMushrooms()
+        {
+            if (Minions.Count == 0) return false;
+            var def = DB.Projectiles["PJ_CheerMushroom"];
+            foreach (var ally in Minions)
+            {
+                var shot = NewProjectile(def, HeroAttacker(), null, null);
+                shot.AllyTarget = ally;
+                shot.TargetPos = ally.Pos + Vector2.up * 0.45f;
+            }
+            return true;
+        }
+
+        void LandMushroom(Projectile shot)
+        {
+            if (shot.AllyTarget != null)
+            {
+                shot.AllyTarget.CheerRemaining = DB.RuleFloat("CheerMushroomSeconds", 4f);
+                Emit(FxKind.Ability, shot.TargetPos, 0f, 0, "CheerLanded");
+                return;
+            }
+            var zone = new SporeZone { Center = shot.TargetPos, Radius = shot.Area, Source = shot.Src,
+                NextTick = _sporeInterval };
+            SporeZones.Add(zone);
+            var hit = PulseSpores(zone);
+            if (hit != null) OnBasicImpact(shot, hit);
+        }
+
+        Enemy PulseSpores(SporeZone zone)
+        {
+            Enemy first = null;
+            foreach (var enemy in EnemiesInRadius(zone.Center, zone.Radius))
+            {
+                if (first == null) first = enemy;
+                DealDamage(enemy, zone.Source.Atk * _sporeDamage, zone.Source, false, true, "spore");
+            }
+            return first;
+        }
+
+        void UpdateSporeZones(float dt)
+        {
+            for (int i = SporeZones.Count - 1; i >= 0; i--)
+            {
+                var zone = SporeZones[i];
+                zone.Age += dt;
+                while (zone.NextTick <= zone.Age && zone.NextTick < _sporeSeconds)
+                {
+                    PulseSpores(zone);
+                    zone.NextTick += _sporeInterval;
+                }
+                if (zone.Age >= _sporeSeconds) SporeZones.RemoveAt(i);
+            }
+        }
 
         void RaiseMeeLam(Vector2 pos)
         {

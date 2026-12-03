@@ -292,13 +292,41 @@
    "Category": "Outgame",
    "IntValue": 0,
    "FloatValue": 0.0,
-   "StrValue": ""
+   "StrValue": "B1AE1FFC25C8BCBB1261D3D0634E17E9"
   },
   {
    "Key": "LuckyWheelFreePerDay",
    "Category": "Outgame",
    "IntValue": 1,
    "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SporeZoneSeconds",
+   "Category": "Battle",
+   "IntValue": 0,
+   "FloatValue": 3.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SporeTickSeconds",
+   "Category": "Battle",
+   "IntValue": 0,
+   "FloatValue": 0.5,
+   "StrValue": ""
+  },
+  {
+   "Key": "SporeDamageRate",
+   "Category": "Battle",
+   "IntValue": 3000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "CheerMushroomSeconds",
+   "Category": "Battle",
+   "IntValue": 0,
+   "FloatValue": 4.0,
    "StrValue": ""
   },
   {

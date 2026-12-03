@@ -273,11 +273,11 @@ namespace WoollyDefense.UI
             if (upper)
             {
                 // 대성공 · 보스 보상 — 영웅 뒤 금빛 후광 (컨셉 기획서 p.29)
-                var halo = UIK.Pic(_choice, SpriteLib.Fx("Glow"));
-                halo.color = new Color(1f, 0.85f, 0.3f, 0.85f);
+                var halo = UIK.Pic(_choice, ChoiceHalo());
+                halo.color = new Color(1f, 0.85f, 0.3f);
                 halo.rectTransform.AtCenter(-116f, 166f, 150f, 150f);
                 halo.raycastTarget = false;
-                UIK.Run(SpinHalo(halo.rectTransform));
+                UIK.Run(PulseHalo(halo.rectTransform));
             }
             var hero = UIK.Pic(_choice, SpriteLib.Portrait(RC.S.HeroDef.Key));
             hero.rectTransform.AtCenter(-116f, 166f, 85f, 85f);
@@ -332,7 +332,36 @@ namespace WoollyDefense.UI
             UIK.Run(DealRewardHand(_choice, controls, cp, hand, rr, chest, reroll));
         }
 
-        static System.Collections.IEnumerator SpinHalo(RectTransform rt)
+        static Sprite _choiceHalo;
+
+        static Sprite ChoiceHalo()
+        {
+            if (_choiceHalo != null) return _choiceHalo;
+            const int size = 192;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "ChoiceHalo",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var point = new Vector2(x + 0.5f, y + 0.5f) / (size * 0.5f) - Vector2.one;
+                float radius = point.magnitude;
+                float glow = 1f - Mathf.SmoothStep(0f, 1f, radius);
+                float ring = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Abs(radius - 0.62f) / 0.09f);
+                byte alpha = (byte)Mathf.RoundToInt(255f * (0.52f * glow + 0.36f * ring));
+                pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            _choiceHalo = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect);
+            return _choiceHalo;
+        }
+
+        static System.Collections.IEnumerator PulseHalo(RectTransform rt)
         {
             float t = 0f;
             while (rt != null)

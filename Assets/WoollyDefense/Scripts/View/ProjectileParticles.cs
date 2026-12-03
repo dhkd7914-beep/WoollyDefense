@@ -64,7 +64,7 @@ namespace WoollyDefense.View
             ps.Pause(false);
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.maxParticleSize = 1f;
-            renderer.sortingOrder = key == "Dust" || key == "PJ_Shockwave" || key == "SelectRing" ? groundOrder :
+            renderer.sortingOrder = key == "Dust" || key == "PJ_Shockwave" || key == "SelectRing" || key == "SporeZone" ? groundOrder :
                 order + (key == "ShotWake" ? -1 : key == "Beam" ? 3 : frame != null ? 1 : 0);
             var mat = new Material(template) { mainTexture = sprite.texture };
             renderer.sharedMaterial = mat;
