@@ -84,6 +84,7 @@ namespace WoollyDefense.Battle
                 OwnerTag = minion?.Tag,
                 Power = minion != null ? Run.Loadout.SkillPower(minion.Tag) : 1f,
             };
+            if (minion != null && s.OwnerType == "Minion" && LamPower.BoostsControl(minion.Data.Def)) si.Control = si.Power;
             si.Fx = s.EffectKeys.Where(DB.SkillEffects.ContainsKey).Select(k => DB.SkillEffects[k]).ToArray();
             if (!string.IsNullOrEmpty(s.ProjectileKey)) DB.Projectiles.TryGetValue(s.ProjectileKey, out si.Pj);
             // 시작 쿨타임은 발동 조건과 상관없이 적용 (예: 활램 넉백 PS_BowLam1 은 웨이브 시작 5초 뒤부터)
@@ -224,7 +225,7 @@ namespace WoollyDefense.Battle
             {
                 case "FrontEnemy":
                 {
-                    var list = FrontEnemies(n, a.Pos, 0f);
+                    var list = FrontEnemies(n, a.Pos, SkillRange(si));
                     if (list.Count == 0) return;
                     aim = list[0].Pos;
                     for (int i = 0; i < n; i++) LaunchSkill(si, a, list[i % list.Count], i);
@@ -373,7 +374,7 @@ namespace WoollyDefense.Battle
                         break;
                     }
                     case "GainAttack":
-                        if (a.Minion != null) a.Minion.KillAttackBonus += fx.Value / 10000f;
+                        if (a.Minion != null) a.Minion.KillAttackBonus += fx.Value / 10000f * si.Control;
                         break;
                     case "TrueDamage":
                         DealDamage(target, fx.Value * si.Power, a, false, true, si.S.Key);
@@ -387,6 +388,7 @@ namespace WoollyDefense.Battle
                         break;
                     case "Heal":
                     {
+                        if (Run.HeroHp <= 0f) break;   // 이미 쓰러진 영웅은 전투 중 회복으로 되살아나지 않는다 (부활은 따로)
                         float amt = (fx.ValueRefType == "Flat" ? fx.Value : Run.HeroMaxHp * fx.Value / 10000f) * si.Power;
                         float before = Run.HeroHp;
                         Run.HealHero(amt);
@@ -425,7 +427,7 @@ namespace WoollyDefense.Battle
                         break;
                     case "Knockback":
                     {
-                        float dist = fx.Value / 10000f;
+                        float dist = fx.Value / 10000f * si.Control;
                         if (r > 0f) foreach (var e in EnemiesInRadius(center, r)) Knockback(e, dist);
                         else if (target != null) Knockback(target, dist);
                         break;
@@ -448,6 +450,7 @@ namespace WoollyDefense.Battle
                         if (best == null || (m.Pos - from).sqrMagnitude < (best.Pos - from).sqrMagnitude) best = m;
                     if (best == null) return;
                     float duration = fx.BuffTime > 0f ? fx.BuffTime : 6f;
+                    // 노린 양을 막는다 — 예고 중에 칸을 옮겨도 옮긴 칸에서 막힌다
                     void Apply()
                     {
                         SlotBlock[best.Slot] = Mathf.Max(SlotBlock[best.Slot], duration);
@@ -477,11 +480,12 @@ namespace WoollyDefense.Battle
                     return;
             }
             // 적 대상
+            float time = Buff.IsCcKind(kind) ? fx.BuffTime * si.Control : fx.BuffTime;
             if (r > 0f)
             {
-                foreach (var e in EnemiesInRadius(center, r)) AddEnemyBuff(e, bd, fx.BuffTime, a.Atk, si.S.Key);
+                foreach (var e in EnemiesInRadius(center, r)) AddEnemyBuff(e, bd, time, a.Atk, si.S.Key);
             }
-            else if (target != null) AddEnemyBuff(target, bd, fx.BuffTime, a.Atk, si.S.Key);
+            else if (target != null) AddEnemyBuff(target, bd, time, a.Atk, si.S.Key);
         }
 
         public void AddPlayerBuff(BuffEffectRow bd, float time, string srcKey)
@@ -558,6 +562,16 @@ namespace WoollyDefense.Battle
             return p;
         }
 
+        /// <summary>노린 늑대가 없어도 효과가 있는 기술 투사체인지 — 범위 피해 · 회복 · 수리.</summary>
+        static bool LandsWithoutTarget(Projectile p)
+        {
+            if (p.Skill == null || p.Src.EnemyOwner != null || (p.Target != null && p.Target.Retreating)) return false;
+            if (p.Area > 0f) return true;
+            foreach (var fx in p.Skill.Fx)
+                if (fx.Radius > 0 || fx.SkillEffectType == "Heal" || fx.SkillEffectType == "Repair") return true;
+            return false;
+        }
+
         void Release(Projectile p)
         {
             if (p.Reserved > 0f && p.Target != null)
@@ -596,6 +610,7 @@ namespace WoollyDefense.Battle
                         case "GroundArc":
                         {
                             // 조준한 지점에 착지한다. 원래 적이 이동하거나 쓰러져도 투척은 계속된다.
+                            if (p.AllyTarget != null) p.TargetPos = p.AllyTarget.Pos + CheerLanding;   // 옮긴 양을 따라간다
                             var offset = p.TargetPos - p.Pos;
                             p.Dir = offset.normalized;
                             float distance = Mathf.Min(offset.magnitude, p.Speed * dt);
@@ -611,15 +626,21 @@ namespace WoollyDefense.Battle
                         case "Homing":
                         case "Arc":
                         {
-                            if (p.Target == null || p.Target.Dead || p.Target.Retreating) { Release(p); p.Done = true; break; }
-                            var aim = p.Target.Pos + new Vector2(0f, 0.35f);
+                            bool lost = p.Target == null || p.Target.Dead || p.Target.Retreating;
+                            if (lost)
+                            {
+                                Release(p);
+                                // 범위 · 회복 기술(운석 · 지원기 · 성창)은 노린 늑대가 먼저 쓰러져도 그 자리까지 날아가 터진다
+                                if (!LandsWithoutTarget(p)) { p.Done = true; break; }
+                            }
+                            var aim = lost ? p.TargetPos : p.Target.Pos + new Vector2(0f, 0.35f);
                             p.TargetPos = aim;
                             float step = p.Speed * dt;
                             var d = aim - p.Pos;
                             if (d.magnitude <= step + 0.05f)
                             {
                                 p.Pos = aim;
-                                Impact(p, p.Target, aim);
+                                Impact(p, lost ? null : p.Target, aim);
                                 p.Done = true;
                             }
                             else
@@ -742,7 +763,7 @@ namespace WoollyDefense.Battle
             {
                 float before = enemy.Hp;
                 DealDamage(enemy, raw, p.Src, true, false);
-                if (p.Src.IsHero && p.Def.Key == "PJ_BloodDagger")
+                if (p.Src.IsHero && p.Def.Key == "PJ_BloodDagger" && Run.HeroHp > 0f)
                 {
                     float hp = Run.HeroHp;
                     Run.HealHero((before - enemy.Hp) * Hero.AbilityLevel.Value / 10000f);

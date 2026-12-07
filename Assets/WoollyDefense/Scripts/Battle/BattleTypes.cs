@@ -93,7 +93,8 @@ namespace WoollyDefense.Battle
         public float SourceAttack;
         public string SourceKey;
 
-        public bool IsCc => Kind == BuffKind.Paralyze || Kind == BuffKind.Freeze || Kind == BuffKind.Stun;
+        public bool IsCc => IsCcKind(Kind);
+        public static bool IsCcKind(BuffKind k) => k == BuffKind.Paralyze || k == BuffKind.Freeze || k == BuffKind.Stun;
 
         public static BuffKind ParseKind(string s)
         {
@@ -266,5 +267,66 @@ namespace WoollyDefense.Battle
         public bool HeroOwned;
         /// <summary>위력 배율 — 램 고유 기술은 램 레벨 강화 단계만큼 (v0.8). 피해 · 회복 · 수리량에 곱한다.</summary>
         public float Power = 1f;
+        /// <summary>기절 시간 · 밀어내기 거리 · 처치 공격력 배율 — 고유 기술에 피해 · 회복 · 수리가 없는 램은 위력이 여기에 붙는다 (LamPower).</summary>
+        public float Control = 1f;
+    }
+
+    /// <summary>램 기술 위력이 무엇에 붙는지 — 전투 계산과 로비 설명이 같은 규칙을 쓴다.</summary>
+    public static class LamPower
+    {
+        /// <summary>고유 기술에 피해 · 회복 · 수리가 하나도 없으면(메에램 · 보우램 · 다크램) 기절 · 밀어내기 · 처치 공격력에 붙는다.</summary>
+        public static bool BoostsControl(UnitDataRow def)
+        {
+            Read(def, out bool any, out bool amount, out _, out _, out _);
+            return any && !amount;
+        }
+
+        /// <summary>고유 기술이 있는지 — 없으면(뱅뱅 양) 위력은 모험에서 고른 카드 기술에만 붙는다.</summary>
+        public static bool HasInnate(UnitDataRow def)
+        {
+            Read(def, out bool any, out _, out _, out _, out _);
+            return any;
+        }
+
+        /// <summary>위력이 붙는 것 — 로비 상세 정보 문구.</summary>
+        public static string Target(UnitDataRow def)
+        {
+            Read(def, out bool any, out bool amount, out bool stun, out bool push, out bool kill);
+            if (!any) return "모험에서 고른 카드 기술의 피해";
+            if (amount) return "피해 · 회복 · 수리량";
+            var parts = new List<string>();
+            if (stun) parts.Add("기절 시간");
+            if (push) parts.Add("밀어내는 거리");
+            if (kill) parts.Add("처치할 때 오르는 공격력");
+            return string.Join(" · ", parts);
+        }
+
+        static void Read(UnitDataRow def, out bool any, out bool amount, out bool stun, out bool push, out bool kill)
+        {
+            any = amount = stun = push = kill = false;
+            if (def == null) return;
+            foreach (var key in def.PassiveSkillList)
+            {
+                if (!DB.Skills.TryGetValue(key, out var s) || s.OwnerType != "Minion") continue;
+                foreach (var k in s.EffectKeys)
+                {
+                    if (!DB.SkillEffects.TryGetValue(k, out var fx)) continue;
+                    any = true;
+                    switch (fx.SkillEffectType)
+                    {
+                        case "Damage":
+                        case "AdditionalDamage":
+                        case "TrueDamage":
+                        case "Heal":
+                        case "Repair": amount = true; break;
+                        case "Knockback": push = true; break;
+                        case "GainAttack": kill = true; break;
+                        case "ApplyBuff":
+                            if (DB.Buffs.TryGetValue(fx.BuffKey, out var b) && Buff.IsCcKind(Buff.ParseKind(b.BuffEffectType))) stun = true;
+                            break;
+                    }
+                }
+            }
+        }
     }
 }

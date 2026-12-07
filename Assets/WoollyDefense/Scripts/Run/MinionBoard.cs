@@ -14,13 +14,13 @@ namespace WoollyDefense.Run
     }
 
     /// <summary>
-    /// 미니언 칸 (전투 기획서 p.11 · p.16). 칸 수는 스테이지 고정, 영웅에 가까운 칸부터 자동 배치,
+    /// 미니언 배치판. 동시 편성 한도는 스테이지가 정하고, 자동 배치는 기본 칸부터 채운다.
     /// 같은 타입 · 같은 성급 3마리 → 자동 머지 (연쇄 허용), 결과는 재료 중 영웅에 가장 가까운 칸.
     /// </summary>
     public class MinionBoard
     {
         public readonly RunMinion[] Slots;     // 맵 칸 인덱스 기준
-        public readonly int[] Order;           // 배치 순서 (사용하는 칸만)
+        public readonly int[] Order;           // 기본 칸부터 이동용 칸까지의 배치 순서
         public readonly int SlotCount;
         int _uid;
 
@@ -28,7 +28,7 @@ namespace WoollyDefense.Run
         {
             Slots = new RunMinion[map.Slots.Length];
             SlotCount = System.Math.Min(slotCount, map.Slots.Length);
-            Order = map.SlotOrder.Take(SlotCount).ToArray();
+            Order = map.SlotOrder;
         }
 
         public IEnumerable<RunMinion> All()
@@ -43,6 +43,7 @@ namespace WoollyDefense.Run
 
         public int FirstEmpty()
         {
+            if (Count >= SlotCount) return -1;
             foreach (var i in Order) if (Slots[i] == null) return i;
             return -1;
         }
@@ -55,7 +56,7 @@ namespace WoollyDefense.Run
             return new RunMinion { Uid = ++_uid, UnitKey = unitKey, Def = def, Type = DB.MinionTypeOf(unitKey), Star = UnityEngine.Mathf.Clamp(star, 1, 5) };
         }
 
-        /// <summary>새 미니언을 배치한다. 빈 칸이 없으면 같은 성급 2마리와 바로 머지, 그것도 안 되면 Overflow.</summary>
+        /// <summary>새 미니언을 배치한다. 편성 한도에 도달하면 같은 성급 2마리와 바로 머지, 그것도 안 되면 Overflow.</summary>
         public SummonOutcome Summon(RunMinion m, List<MergeInfo> merges, out int slot)
         {
             int before = merges.Count;

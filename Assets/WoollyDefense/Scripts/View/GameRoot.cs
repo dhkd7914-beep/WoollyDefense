@@ -82,11 +82,37 @@ namespace WoollyDefense.View
             get
             {
                 if (!_profileReady || !Ads.BannerVisible) return 0f;
-                float h = Ads.Provider.BannerHeightPx;
-                if (h <= 0f && Ads.Provider.DrawsBanner) return 0f;
-                if (h <= 0f) h = DB.RuleInt("BannerSimHeightDp", 50) * PxPerDp;
-                return h + DB.RuleInt("BannerGapDp", 6) * PxPerDp;
+                float h = BannerPx();
+                return h > 0f ? h + DB.RuleInt("BannerGapDp", 6) * PxPerDp : 0f;
             }
+        }
+
+        const string BannerPref = "wd.bannerPx.";
+        float _bannerPx;
+        int _bannerPxWidth;
+
+        /// <summary>
+        /// 배너 높이 (화면 픽셀). SDK 배너가 아직 안 떴으면 지난번 실제 높이(없으면 어림값)만큼 자리를 비워 둔다 —
+        /// 배너가 늦게 떠서 화면이 밀리면 누르려던 자리에 광고가 와 잘못 누르게 된다 (AdMob 실수 클릭 정책).
+        /// 전투는 들어갈 때 배너가 떠 있어야 켜지고(Ads.UpdateBanner), 도중에 광고 갱신이 실패해도 자리는 그대로 둔다.
+        /// </summary>
+        float BannerPx()
+        {
+            var provider = Ads.Provider;
+            float h = provider.BannerHeightPx;
+            if (!provider.DrawsBanner) return h > 0f ? h : DB.RuleInt("BannerSimHeightDp", 50) * PxPerDp;
+            if (_bannerPxWidth != Screen.width)
+            {
+                _bannerPxWidth = Screen.width;
+                _bannerPx = PlayerPrefs.GetFloat(BannerPref + Screen.width, 0f);
+            }
+            if (h > 0f)
+            {
+                if (Mathf.Abs(h - _bannerPx) > 0.5f) PlayerPrefs.SetFloat(BannerPref + Screen.width, _bannerPx = h);
+                return h;
+            }
+            if (provider is UnavailableAdProvider) return 0f;
+            return _bannerPx > 0f ? _bannerPx : Ads.ExpectedBannerPx(Screen.safeArea.width, Screen.height, Screen.dpi);
         }
         public float CanvasHeight => _safe != null ? _safe.rect.height : UiRoot.rect.height;
         /// <summary>게임 UI 컬럼 폭 (dp). 세로 폰은 화면 전체 폭과 같다.</summary>
@@ -280,6 +306,9 @@ namespace WoollyDefense.View
                 es.AddComponent<EventSystem>();
                 es.AddComponent<InputSystemUIInputModule>();
             }
+            // 손가락은 누르고 있는 동안에도 조금 움직인다 — 화면이 촘촘한 폰에서 길게 누르기가 끌기로 바뀌지 않게 8dp 까지는 누른 것으로 본다
+            var events = FindAnyObjectByType<EventSystem>();
+            events.pixelDragThreshold = Mathf.Max(events.pixelDragThreshold, Mathf.RoundToInt(8f * Screen.dpi / 160f));
         }
 
         // ------------------------------------------------------------------ 상단 배너 띠 (v0.6 BM)
@@ -370,6 +399,7 @@ namespace WoollyDefense.View
             }
             UpdateColumn();
             UpdateBanner();
+            UpdateAdBlock();
             if (IsLoading) return;
             _screen?.Tick(Time.unscaledDeltaTime);
             UpdateSleep();
@@ -377,6 +407,21 @@ namespace WoollyDefense.View
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (_screen is LobbyScreen lobby && kb != null && kb.escapeKey.wasPressedThisFrame)
                 lobby.HandleBack();
+        }
+
+        float _adBlock;
+        const float AdBlockLimit = 10f;
+
+        /// <summary>
+        /// 광고를 부른 뒤 광고 창이 앞에 나오기 전까지의 짧은 순간에 다른 버튼(포기 · 확인 등)이 눌려 보상을 놓치지 않게 게임 화면 입력을 막는다.
+        /// 광고 창이 닫혔다는 신호가 끝내 오지 않아도 게임이 잠기지 않게, 게임이 앞에 떠 있는 시간으로 10초까지만 막는다.
+        /// </summary>
+        void UpdateAdBlock()
+        {
+            if (IsLoading) return;   // 화면 전환이 입력을 막는 중
+            _adBlock = Ads.Busy ? _adBlock + Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 0f;
+            bool open = !Ads.Busy || _adBlock > AdBlockLimit;
+            if (_gameInput.blocksRaycasts != open) _gameInput.blocksRaycasts = open;
         }
 
         // ------------------------------------------------------------------ 화면 전환
@@ -430,10 +475,19 @@ namespace WoollyDefense.View
             finally { CloseLoading(); }
         }
 
-        void Swap(ScreenBase next)
+        /// <summary>화면을 바꾼다. 새 화면이 만들어지면서 띄운 팝업(이어 하기의 부활 창 등)은 남기고, 이전 화면의 팝업만 치운다.</summary>
+        void Swap(System.Func<ScreenBase> make)
         {
+            var old = new System.Collections.Generic.List<Transform>();
+            foreach (Transform child in PopupLayer) old.Add(child);
+            var next = make();
             _screen?.Dispose();
-            UIK.Clear(PopupLayer);
+            foreach (var child in old)
+                if (child != null)
+                {
+                    child.gameObject.SetActive(false);
+                    Destroy(child.gameObject);
+                }
             if (_toast != null) LobbyKit.Kill(_toast);
             _toast = null;
             _screen = next;
@@ -448,8 +502,8 @@ namespace WoollyDefense.View
             Ads.UpdateBanner(false);   // AdPlacement BN_Top.ShowInLobby — 화면을 만들기 전에 띠 높이를 정해 둔다
             SetSideBars(0f);
             Cam.enabled = false;
-            Swap(new LobbyScreen(ScreenLayer));
-            // 팝업 층은 Swap 에서 비우므로, 이어 하기 제안은 화면을 바꾼 뒤에 띄운다
+            Swap(() => new LobbyScreen(ScreenLayer));
+            // 이어 하기 제안은 화면을 바꾼 뒤에 띄운다 (이전 로비를 정리할 때 로비 팝업이 모두 닫힌다)
             (_screen as LobbyScreen)?.OfferResume();
         }
 
@@ -461,7 +515,7 @@ namespace WoollyDefense.View
             Ads.UpdateBanner(true);
             UpdateColumn();
             Cam.enabled = true;
-            Swap(new InGameScreen(ScreenLayer, sv.Stage, sv.Loadout.ToLoadout(), sv));
+            Swap(() => new InGameScreen(ScreenLayer, sv.Stage, sv.Loadout.ToLoadout(), sv));
             return true;
         }
 
@@ -480,7 +534,7 @@ namespace WoollyDefense.View
             Sound.Bgm("Bgm_Battle");
             Ads.UpdateBanner(true);   // AdPlacement BN_Top.ShowInBattle
             UpdateColumn();
-            Swap(new InGameScreen(ScreenLayer, stage, loadout, Outgame.P.EntryCheckpoint));
+            Swap(() => new InGameScreen(ScreenLayer, stage, loadout, Outgame.P.EntryCheckpoint));
             return true;
         }
 

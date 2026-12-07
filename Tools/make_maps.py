@@ -66,6 +66,20 @@ for chapter, (region, _, tiles, _, route) in enumerate(REGIONS, 4):
     MAPS['Map_' + region] = dict(theme=tiles, seed=chapter * 13, rows=grid_rows(route))
 
 
+EXTRA_SLOTS = {
+    'Map_Meadow': [(-3, 3), (2, 2), (0, 5), (2, 5)],
+    'Map_FrostHill': [(-2, 2), (3, 3), (-2, 3), (0, 5)],
+    'Map_ShadowForest': [(-2, 3), (2, 3), (-1, 2), (2, 4)],
+    'Map_Harvest': [(-2, 2), (2, 2), (-2, 4), (3, 4)],
+    'Map_TideCove': [(-2, 1), (2, 1), (2, 3), (0, 6)],
+    'Map_CopperCanyon': [(-2, 2), (2, 2), (2, 3), (2, 5)],
+    'Map_Amethyst': [(-2, 2), (2, 1), (-2, 5), (0, 5)],
+    'Map_VineRuins': [(-2, 3), (2, 1), (2, 2), (2, 5)],
+    'Map_EmberForge': [(-2, 2), (2, 2), (2, 3), (-1, 4)],
+    'Map_IronKeep': [(-2, 2), (2, 1), (-2, 4), (3, 4)],
+}
+
+
 def build(key, spec):
     rnd = random.Random(spec['seed'])
     theme = spec['theme']
@@ -150,6 +164,9 @@ def build(key, spec):
 
     xy = lambda p: {'x': p[0], 'y': p[1]}
     # Unity JsonUtility 로 읽을 수 있게 배열 대신 객체로 쓴다. 좌표는 영웅 칸 (0, 0) 기준 칸 번호.
+    extra = EXTRA_SLOTS[key]
+    assert not set(extra).intersection(occupied), key
+    assert not set(extra).intersection((x, y) for x, y, _ in deco), key
     return dict(
         key=key, theme=theme, cell=1.25,
         groundMin=xy((X0, Y0)), groundMax=xy((X1, Y1)),
@@ -157,6 +174,7 @@ def build(key, spec):
         slots=[xy(p) for p in slots],
         spawn=xy(spawn), barricade=xy(barricade), hero=xy(hero),
         deco=[{'x': x, 'y': y, 'n': n} for x, y, n in deco],
+        extraSlots=[xy(p) for p in extra],
     )
 
 
@@ -188,7 +206,7 @@ def preview(m, out_dir, px=64):
             par = 'A' if (x + y) % 2 == 0 else 'B'
             var = '2' if (x * 7 + y * 13) % 5 == 0 else ''
             put(('Path_' if (x, y) in path else 'Ground_') + par + var, x, y, (0.5, 0.5))
-    for p in m['slots']:
+    for p in m['slots'] + m['extraSlots']:
         put('Slot', p['x'], p['y'], (0.5, 0.5))
     for d in sorted(m['deco'], key=lambda d: -d['y']):
         put(d['n'], d['x'], d['y'], piv.get((th, d['n']), (0.5, 0.5)))

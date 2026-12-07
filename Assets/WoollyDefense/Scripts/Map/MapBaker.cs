@@ -12,11 +12,12 @@ namespace WoollyDefense.Maps
     ///   Ground  바닥 (아무 타일)            Path    늑대가 걷는 길 (한 줄로 이어져야 함)
     ///   Slots   미니언 배치 칸               Deco    장식 (게임 판정 없음)
     ///   Markers 이름에 Spawn / Barricade / Hero 가 들어간 타일 — 길 시작 · 바리케이드 · 길 끝 (게임에서는 숨김)
-    /// 배치 칸 순서(먼저 채우는 칸)는 영웅에 가까운 칸부터.
+    /// 기본 배치 칸 뒤에 이동용 ExtraSlots를 붙여 기존 저장의 칸 번호를 유지한다.
     /// </summary>
     public static class MapBaker
     {
         public const string Ground = "Ground", PathLayer = "Path", SlotsLayer = "Slots", Deco = "Deco", Markers = "Markers";
+        public const string ExtraSlotsLayer = "ExtraSlots";
         /// <summary>캐릭터 발이 칸 가운데보다 조금 아래에 오도록 (칸 안에 서 있게 보이도록).</summary>
         public const float FootOffset = -0.2f;
 
@@ -100,10 +101,13 @@ namespace WoollyDefense.Maps
             for (int i = 1; i <= bi; i++) barDist += Vector2.Distance(pts[i - 1], pts[i]);
 
             var heroPos = Center(hero.Value) + foot;
-            var slots = Cells(slotTm)
+            IEnumerable<Vector3Int> NearHero(Tilemap tiles) => Cells(tiles)
                 .OrderBy(c => (Center(c) - Center(hero.Value)).sqrMagnitude)
-                .ThenBy(c => c.x).ThenBy(c => c.y).ToList();
+                .ThenBy(c => c.x).ThenBy(c => c.y);
+            var slots = NearHero(slotTm).ToList();
             if (slots.Count == 0) { error = "Slots 레이어에 배치 칸이 없음"; return false; }
+            slots.AddRange(NearHero(Layer(root, ExtraSlotsLayer)));
+            if (slots.Distinct().Count() != slots.Count) { error = "배치 칸이 서로 겹침"; return false; }
             foreach (var s in slots)
                 if (path.Contains(s)) { error = $"배치 칸 ({s.x}, {s.y}) 이 길 위에 있음"; return false; }
 

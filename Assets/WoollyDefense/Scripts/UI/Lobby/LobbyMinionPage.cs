@@ -29,6 +29,14 @@ namespace WoollyDefense.UI
         /// <summary>다른 탭에 다녀오면 '편성하기' 교체 상태(안내 문구 · 취소 버튼)는 풀어 둔다.</summary>
         public override void OnShow() => _swapKey = null;
 
+        public override bool Back()
+        {
+            if (_swapKey == null) return false;
+            _swapKey = null;
+            L.RebuildPage();
+            return true;
+        }
+
         public static Color GradeColor(string unitKey) => Pal.Grade(GradeUtil.Parse(DB.LamGrade(unitKey)));
         public static string GradeKo(string unitKey) => GradeUtil.Ko(DB.LamGrade(unitKey));
 

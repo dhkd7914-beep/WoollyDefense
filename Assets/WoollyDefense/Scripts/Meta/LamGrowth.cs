@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using WoollyDefense.Battle;
 using WoollyDefense.Data;
 
 namespace WoollyDefense.Meta
@@ -154,7 +155,7 @@ namespace WoollyDefense.Meta
             float atk = (r.AttackBonus - (prev?.AttackBonus ?? 0)) / 100f;
             string a = $"공격력 +{atk:0.#}%";
             if (prev != null && r.SkillTier > prev.SkillTier)
-                return $"기술 위력 +{(SkillTierPower(r.SkillTier) - 1f) * 100f:0}% · {a}";
+                return $"{(LamPower.HasInnate(DB.Units.TryGetValue(unitKey, out var def) ? def : null) ? "기술 위력" : "카드 기술 위력")} +{(SkillTierPower(r.SkillTier) - SkillTierPower(prev.SkillTier)) * 100f:0}% · {a}";   // 공격력과 같이 이번에 오르는 만큼
             return a;
         }
 

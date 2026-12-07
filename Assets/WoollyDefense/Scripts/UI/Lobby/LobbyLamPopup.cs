@@ -217,7 +217,7 @@ namespace WoollyDefense.UI
                     sb.Append($"<b>{n}</b>\n{d}\n\n");
                 }
                 if (sb.Length == 0) sb.Append(LK.CleanDesc(DB.Text(def.DescKey, "고유 기술이 없는 기본 램입니다.")) + "\n\n");
-                sb.Append($"강화: Lv3 · 6 · 9 · 12 · 15 마다 고유 기술 위력 +{(Outgame.SkillTierPower(1) - 1f) * 100f:0}% (피해 · 회복 · 수리량)\n");
+                sb.Append($"강화: Lv3 · 6 · 9 · 12 · 15 마다 {(Battle.LamPower.HasInnate(def) ? "고유 기술 위력" : "카드 기술 위력")} +{(Outgame.SkillTierPower(1) - 1f) * 100f:0}% ({Battle.LamPower.Target(def)})\n");
                 sb.Append(tier > 0 ? $"지금 {tier}단계 · 위력 +{(Outgame.SkillTierPower(tier) - 1f) * 100f:0}%" : "아직 강화 전");
                 var box = UIK.Panel(pp.Body, Pal.Hex("efe0c4"), Pal.Hex("c9b28c"), 10f, 2f, "Box");
                 LK.Outer(box).At(14f, 32f, 272f, 210f);

@@ -148,6 +148,12 @@ def tune_campaign(name, rows):
         for r in rows:
             if r['GroupKey'] in PLC_REINFORCEMENT_GROUPS and r['SpawnCount'] > 1:
                 r['SpawnInterval'] = round(r['SpawnInterval'] * 0.82, 2)
+        # 이 웨이브들은 늑대 본대가 중간 보스로 바뀌므로 날쌘 호위에 4마리를 더한다.
+        for r in rows:
+            if r['GroupKey'] in ('WG_02_07', 'WG_03_07', 'WG_03_15', 'WG_03_25') and r['UnitKey'] == '70002_SwiftWolf':
+                count = r['SpawnCount']
+                r['SpawnCount'] = count + 4
+                r['SpawnInterval'] = round(0.85 * r['SpawnInterval'] * (count - 1) / (count + 3), 2)
         originals = list(rows)
         for chapter, (vanguard, elite, _) in enumerate(CHAPTER_ENCOUNTERS, 4):
             for day in (8, 15):
@@ -157,8 +163,10 @@ def tune_campaign(name, rows):
                     r['GroupKey'] = f'WG_{chapter:02}_{day:02}'
                     r['Key'] = old['Key'].replace(group, r['GroupKey'])
                     if day == 8 and old['Key'].endswith('_1'):
-                        r.update(UnitKey=vanguard, SpawnCount=5+chapter//2,
-                                 SpawnInterval=1.0+(chapter % 3)*0.25, RushDist=12.0)
+                        count = 5 + chapter // 2
+                        interval = 1.0 + (chapter % 3) * 0.25
+                        r.update(UnitKey=vanguard, SpawnCount=count + 5,
+                                 SpawnInterval=round(0.85 * interval * (count - 1) / (count + 4), 2), RushDist=12.0)
                     if day == 15 and old['UnitKey'].startswith('71'):
                         r.update(UnitKey=elite, SpawnTime=9+chapter%4, SpawnCount=1+chapter//7)
                         r.pop('UnitVariants', None)

@@ -86,9 +86,15 @@ namespace WoollyDefense.Tests
         }
 
         /// <summary>한 웨이브를 돌리며 발동한 스킬 키와 이벤트 종류를 모은다.</summary>
-        static void RunWave(RunState s, HashSet<string> fired, HashSet<FxKind> events, HashSet<string> enemyBuffs, float lowHpAt = -1f)
+        static void RunWave(RunState s, HashSet<string> fired, HashSet<FxKind> events, HashSet<string> enemyBuffs, float lowHpAt = -1f, bool durableTarget = false)
         {
             var w = new BattleWorld(s);
+            if (durableTarget)
+            {
+                // 출현 밀도가 바뀌어도 확률 스킬에 충분한 적중 기회를 준다.
+                var target = w.SpawnEnemy(DB.Units["70001_Wolf"], 1000f, 0.01f, w.Map.HeroDist - w.Map.CellSize);
+                target.Atk = 0f;
+            }
             int guard = 0;
             while (!w.Ended && guard++ < 60 * 120)
             {
@@ -138,7 +144,7 @@ namespace WoollyDefense.Tests
             for (int frame = 0; frame < 1800 && !guardWorld.Ended; frame++) guardWorld.Step(BattleWorld.FixedDt);
             foreach (var evt in guardWorld.Events) events.Add(evt.Kind);
             RunWave(AttackCountRun(), fired, events, buffs);
-            foreach (var run in LowChanceMinionRuns()) RunWave(run, fired, events, buffs);
+            foreach (var run in LowChanceMinionRuns()) RunWave(run, fired, events, buffs, durableTarget: true);
 
             foreach (var def in DB.Units.Values.Where(u => u.UnitType == "Boss" || u.UnitType == "Elite"))
             {

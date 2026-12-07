@@ -56,7 +56,7 @@ namespace WoollyDefense.UI
             ProductGrid(content, "Daily");
             Header(content, "스태미나", $"{Outgame.StaminaInterval / 60}분마다 1 회복 · 자연 회복 {Outgame.StaminaNaturalMax}까지");
             ProductGrid(content, "Stamina");
-            Header(content, "장비 상자", "열쇠가 있으면 보석 대신 열쇠를 먼저 씁니다");
+            Header(content, "장비 상자", "열쇠가 모자라지 않으면 보석 대신 열쇠를 씁니다");
             BoxCard(content, "Equip_Normal", false);
             BoxCard(content, "Equip_Premium", true);
             Header(content, "램 모집", "처음 얻으면 보유 · 다시 얻으면 레벨업 재료");

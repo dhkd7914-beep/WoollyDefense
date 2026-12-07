@@ -61,7 +61,10 @@ namespace WoollyDefense.UI
         public override void Build(RectTransform root)
         {
             var p = Outgame.P;
-            var glow = UIK.Box(root, new Color(0.45f, 0.65f, 1f, 0.08f), 0f, "Glow");
+            var clip = UIK.Node("GlowClip", root);   // 넓은 화면(태블릿 · 접는 폰)에서 양옆 검은 띠로 넘치지 않게
+            clip.Fill();
+            clip.gameObject.AddComponent<RectMask2D>();
+            var glow = UIK.Box(clip, new Color(0.45f, 0.65f, 1f, 0.08f), 0f, "Glow");
             glow.sprite = SpriteLib.Circle(64);
             glow.rectTransform.AtTop(0f, 40f, 460f, 460f);
 

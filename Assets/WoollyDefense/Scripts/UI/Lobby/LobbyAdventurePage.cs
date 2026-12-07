@@ -27,6 +27,7 @@ namespace WoollyDefense.UI
         Text _noticeText;
         sealed class CampActor
         {
+            public string Key;
             public RectTransform Root;
             public Image Image;
             public Sprite[] Frames;
@@ -35,6 +36,8 @@ namespace WoollyDefense.UI
         }
 
         readonly List<CampActor> _actors = new List<CampActor>();
+        /// <summary>화면을 다시 그려도(미션 · 상자 수령, 스태미나 회복) 캐릭터가 다른 자리로 튀지 않게 마지막 자리를 기억한다.</summary>
+        readonly Dictionary<string, Vector2> _campSpots = new Dictionary<string, Vector2>();
         readonly System.Random _campRandom = new System.Random();
         string _shownStage;
         float _noticeX, _noticeTime, _idleTime;
@@ -45,6 +48,8 @@ namespace WoollyDefense.UI
 
         public override void Build(RectTransform root)
         {
+            foreach (var actor in _actors)
+                if (actor.Root != null) _campSpots[actor.Key] = actor.Root.anchoredPosition;
             _actors.Clear();
             _idleTime = 0f;
             var stage = Outgame.LobbyStage;
@@ -78,9 +83,12 @@ namespace WoollyDefense.UI
             var title = LK.Txt(plaque.transform, $"{stage.StageIndex}. {DB.Text(stage.NameKey)} <size=13>▼</size>", 22, Pal.Ink);
             title.rectTransform.TopBand(5f, 31f, 8f, 8f);
             title.OneLine();
+            title.resizeTextMinSize = 13;   // 가장 긴 지역 이름(검은 두건의 기계 요새)도 끝의 ▼ 까지 보이게
             var titleHit = UIK.Node("TitleHit", col);
             titleHit.AtTop(0f, 34f, 230f, 64f);
             UIK.Hit(titleHit, () => LobbyStagePopup.Show(), visual: title.rectTransform);
+            // 탭의 빨간 점은 모든 지역의 상자를 본다 — 다른 지역에 받을 상자가 있으면 지역 이름판에도 점을 찍어 어디인지 알린다
+            if (DB.StageList.Any(s => s.Key != stage.Key && Outgame.StageUnlocked(s) && Outgame.ChestReady(s))) LK.Dot(titleHit, -3f, -3f);
 
             string best = $"최고 생존 일수: {LK.C(save.BestDay + "일", LK.Brown)}";
             if (save.Cleared) best += "  ·  " + LK.C("클리어", LK.GreenText);
@@ -118,8 +126,9 @@ namespace WoollyDefense.UI
             chestName.rectTransform.At(39f, 7f, 96f, 17f);
             string progress = next == null ? "모든 보상 수령 완료" : ready ? "보상 받기" : $"최고 기록 {save.BestDay}/{next.Day}일";
             var chestStatus = LK.Txt(chest.Rt, progress, 13, Color.white, TextAnchor.MiddleLeft, true);
-            chestStatus.rectTransform.At(39f, 24f, 96f, 18f);
+            chestStatus.rectTransform.At(39f, 24f, 118f, 18f);
             chestStatus.OneLine();
+            chestStatus.resizeTextMinSize = 9;   // '모든 보상 수령 완료' 가 끝까지 보이게
             if (next != null)
             {
                 var track = UIK.Box(chest.Rt, Pal.Outline, 1f, "ChestProgress");
@@ -186,7 +195,8 @@ namespace WoollyDefense.UI
                 float size = champion ? 77f : 56f;
                 float shadowWidth = size * 0.5f;
                 var anchor = UIK.Node(champion ? "CampChampion" : "CampMinion", camp);
-                var initial = PickCampSpot();
+                string spotKey = (champion ? "hero/" : "lam/") + key;
+                if (!_campSpots.TryGetValue(spotKey, out var initial)) initial = PickCampSpot();
                 anchor.AtCenter(initial.x, initial.y, 0f, 0f);
                 var shadow = UIK.Pic(anchor, SpriteLib.Battle("Shadow", new Vector2(0.5f, 0.5f), 100f), "FootShadow");
                 shadow.rectTransform.AtCenter(0f, 0f, shadowWidth, shadowWidth * 0.3f);
@@ -198,7 +208,7 @@ namespace WoollyDefense.UI
                 image.rectTransform.localScale = new Vector3(i % 2 == 0 ? 1f : -1f, 1f, 1f);
                 _actors.Add(new CampActor
                 {
-                    Root = anchor, Image = image, Frames = frames, Destination = initial,
+                    Key = spotKey, Root = anchor, Image = image, Frames = frames, Destination = initial,
                     Rest = CampRange(0.35f, 2.2f), IdleOffset = CampRange(0f, 1f),
                     FootHeight = footHeight, Speed = CampRange(15f, 26f)
                 });
@@ -361,7 +371,7 @@ namespace WoollyDefense.UI
             nm.rectTransform.At(16f, 8f, 260f, 28f);
             // 권장 전투력 (아웃게임 기획서 p.08) — 지금 전투력이 넘으면 초록, 모자라면 빨강
             string rec = s.RecommendPower > 0 ? $" · 권장 <color={(Outgame.Power() >= s.RecommendPower ? "#a6f29a" : "#ffab9c")}>{s.RecommendPower:N0}</color>" : "";
-            var info = LK.Txt(fill.transform, $"{s.TotalDays}일 생존 · 미니언 {s.SlotCount}칸{rec}", 11, Color.white, TextAnchor.MiddleLeft, true);
+            var info = LK.Txt(fill.transform, $"{s.TotalDays}일 생존 · 미니언 최대 {s.SlotCount}마리{rec}", 11, Color.white, TextAnchor.MiddleLeft, true);
             info.rectTransform.At(16f, 36f, 260f, 16f);
 
             string line;
@@ -379,12 +389,14 @@ namespace WoollyDefense.UI
             }
             var lt = LK.Txt(fill.transform, line, 11, lineColor, TextAnchor.MiddleLeft, true);
             lt.rectTransform.At(16f, 53f, 280f, 16f);
-            if (s.StageIndex >= 4)
+            if (unlocked && s.StageIndex >= 4)   // 잠긴 지역은 '클리어 시 열림' 글자 · 자물쇠와 겹친다
             {
                 var material = DB.RewardGroup(s.ClearReward).Where(x => x.ContentKey.StartsWith("EquipScroll_"))
                     .OrderByDescending(x => x.Amount).FirstOrDefault();
+                int total = DB.RewardGroup(s.ClearReward).Where(x => x.GrantType == "Random").Sum(x => x.Weight);
+                string odds = material != null && material.GrantType == "Random" && total > 0 ? $" {material.Weight * 100f / total:0}%" : "";
                 if (material != null)
-                    LK.Txt(fill.transform, "집중 보상 · " + DB.ItemName(material.ContentKey), 10, LK.GoldText, TextAnchor.MiddleRight)
+                    LK.Txt(fill.transform, "집중 보상 · " + DB.ItemName(material.ContentKey) + odds, 10, LK.GoldText, TextAnchor.MiddleRight)
                         .rectTransform.At(145f, 52f, 146f, 18f);
             }
 

@@ -211,6 +211,7 @@ namespace WoollyDefense.Tests
             for (int i = 0; i < n; i++)
             {
                 rc.S.Coin = 100000;
+                rc.S.BarricadeHp = rc.S.BarricadeMax * 0.3f;   // 가득 차 있으면 수리 버튼이 잠긴다
                 var sp = Open(rc, "Smith");
                 expect = sp.Options[0].GoodChance;
                 rc.PickScene(0);

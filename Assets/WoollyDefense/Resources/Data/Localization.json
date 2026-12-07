@@ -1510,7 +1510,7 @@
   },
   {
    "Key": "Desc_CH_K_Illusion_1",
-   "Ko": "5초마다 분신 3발 (60%) — 기존 Illusion"
+   "Ko": "5초마다 분신 3발 (60%)"
   },
   {
    "Key": "Desc_CH_K_Illusion_2",
@@ -2654,7 +2654,7 @@
   },
   {
    "Key": "Desc_PS_Run_Illusion_1",
-   "Ko": "5초마다 분신 3발 (60%) — 기존 Illusion"
+   "Ko": "5초마다 분신 3발 (60%)"
   },
   {
    "Key": "Desc_PS_Run_Illusion_2",

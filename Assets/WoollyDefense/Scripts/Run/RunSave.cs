@@ -66,6 +66,8 @@ namespace WoollyDefense.Run
         BattleStart = 1,
         /// <summary>패배해서 부활 / 포기를 고르는 중 (이어 하면 바로 그 창).</summary>
         Revive = 2,
+        /// <summary>웨이브를 막고 보상 카드를 고르는 중 (이어 하면 그 카드부터).</summary>
+        WaveReward = 3,
     }
 
     /// <summary>
@@ -109,13 +111,14 @@ namespace WoollyDefense.Run
         public static bool Exists => Outgame.SaveEnabled && (File.Exists(FilePath) || File.Exists(SafeFile.BackupPath(FilePath)) || !string.IsNullOrEmpty(Outgame.P?.EntryCheckpoint?.RunId));
 
         public StageRow Stage => DB.Stages.TryGetValue(StageKey ?? "", out var s) ? s : null;
-        public RunSaveMode SaveMode => (RunSaveMode)Mathf.Clamp(Mode, 0, 2);
+        public RunSaveMode SaveMode => (RunSaveMode)Mathf.Clamp(Mode, 0, 3);
 
         /// <summary>
         /// 지금까지 다 버틴 날 수 — '다음날'을 기다리던 저장이면 그날까지, 웨이브 직전 · 부활 대기 저장이면 전날까지.
         /// (로비의 '이어하기 / 포기하기' 문구와 포기 정산이 같은 값을 쓴다.)
         /// </summary>
-        public int ClearedDays => SaveMode == RunSaveMode.Ready ? (Started ? Day : 0) : Mathf.Max(0, Day - 1);
+        public int ClearedDays => SaveMode == RunSaveMode.Ready ? (Started ? Day : 0)
+            : SaveMode == RunSaveMode.WaveReward ? Day : Mathf.Max(0, Day - 1);
 
         // ------------------------------------------------------------------ 저장 · 읽기
 
@@ -199,7 +202,8 @@ namespace WoollyDefense.Run
                 Delete();
                 return null;
             }
-            if (sv == null || sv.Version != CurrentVersion || sv.Stage == null || sv.Loadout == null || !DB.Units.ContainsKey(sv.Loadout.HeroKey ?? ""))
+            if (sv == null || sv.Version != CurrentVersion || sv.Stage == null || sv.Loadout == null || !DB.Units.ContainsKey(sv.Loadout.HeroKey ?? "") ||
+                sv.Day < 0 || sv.Day > sv.Stage.TotalDays)   // 지역의 날 수가 줄어든 업데이트 뒤 등 — 없는 날은 이어 할 수 없다
             {
                 if (error != null) Debug.LogWarning("[런 저장] 읽기 실패, 지웁니다: " + error);
                 Delete();

@@ -382,7 +382,7 @@ namespace WoollyDefense.UI
             if (sp.IsBlind)
             {
                 var tile = FindDeep(_scene, "Box_" + box);
-                if (tile != null) UIK.Shake((RectTransform)tile.parent, 5f, 0.45f);
+                if (tile != null) UIK.Shake(tile, 5f, 0.45f);
                 Sound.Play("Creak", 0.8f);
                 UIK.Run(SceneReveal(sp, 0.55f));
                 return;

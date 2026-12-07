@@ -192,9 +192,11 @@ namespace WoollyDefense.UI
 
             if (s.Big)
             {
-                var gl = UIK.Box(s.Root, Pal.Grade(grade).A(0.65f), 0f, "Glow");
+                // 옆 칸의 장비를 덮지 않게 모든 칸 뒤 (배경 빛 바로 앞)에 둔다
+                var gl = UIK.Box(root, Pal.Grade(grade).A(0.65f), 0f, "Glow");
                 gl.sprite = SpriteLib.Circle(64);
-                gl.rectTransform.AtCenter(0f, 0f, size * 2.1f, size * 2.1f);
+                gl.rectTransform.AtCenter(x, y, size * 2.1f, size * 2.1f);
+                gl.transform.SetSiblingIndex(2);
                 gl.gameObject.SetActive(false);
                 s.Glow = gl.rectTransform;
             }
@@ -213,8 +215,9 @@ namespace WoollyDefense.UI
             front.gameObject.SetActive(false);
 
             var lt = LK.Txt(root, label, 10.5f, labelColor, TextAnchor.MiddleCenter, true);
-            lt.rectTransform.AtCenter(x, y - size * 0.5f - 11f, 86f, 16f);
+            lt.rectTransform.AtCenter(x, y - size * 0.5f - 11f, Mathf.Max(62f, size), 16f);   // 칸 간격(64) 안 — 긴 이름이 옆 이름과 붙지 않게
             lt.OneLine();
+            lt.resizeTextMinSize = 7;
             s.Label = lt.rectTransform;
             lt.gameObject.SetActive(false);
             return s;

@@ -54,7 +54,7 @@ namespace WoollyDefense.Battle
         readonly bool _knockBossImmune;
         readonly float[] _ccDiminish;
         static readonly float[] QueueColX = { 0f, -0.48f, 0.48f };
-        const float BarricadeFrontGap = 0.5f, HeroFrontGap = 0.85f, ExtraBarricadeGap = 1.15f;
+        const float BarricadeFrontGap = 0.5f, HeroFrontGap = 0.85f, ExtraBarricadeGap = 1.15f, BossQueueBack = 0.25f;
 
         // 틱마다 다시 계산하는 값
         readonly StatSheet _temp = new StatSheet();
@@ -62,6 +62,8 @@ namespace WoollyDefense.Battle
         public float HeroAtk, HeroAspd, HeroRange, HeroCrit, HeroCritDmg, HeroDef, HeroDtr, AbilityCdr;
         public int HeroPen, AbilityTargets;
         float _dayAtkMag, _dayHpMag;
+        /// <summary>영웅이 본 울타리 앞 첫 줄(보스 자리 포함)까지 닿는 데 필요한 거리 — 사거리가 짧은 영웅도 이만큼은 닿는다.</summary>
+        float _heroReach, _reachDist = float.NaN;
 
         public BattleWorld(RunState run)
         {
@@ -125,6 +127,32 @@ namespace WoollyDefense.Battle
             FireTrigger("WaveStart", null);
             FireMinionEvent("WaveStart", null);
             RecalcStats();
+        }
+
+        /// <summary>전투 밖 — 본 울타리와 이월된 추가 울타리 앞 늑대까지 닿는 데 필요한 거리.</summary>
+        public static float HeroReach(RunState s)
+        {
+            float best = HeroReach(s.Map, s.Map.BarricadeDist), d = s.Map.BarricadeDist;
+            foreach (var ex in s.Extras)
+            {
+                if (ex.Hp <= 0f) continue;
+                d = Mathf.Max(1f, d - ExtraBarricadeGap);
+                best = Mathf.Max(best, HeroReach(s.Map, d));
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// 영웅 자리에서 길 위 barricadeDist 에 선 울타리 앞 첫 줄 · 보스 자리 중 가장 먼 곳까지의 거리. 맵마다 울타리 칸이 달라
+        /// 표의 사거리(방패 양 4.0m · 흑초원 3.9m)가 첫 줄(4.25m)에 못 미치면 울타리가 서 있는 동안 영웅이 한 번도 때리지 못했다.
+        /// </summary>
+        public static float HeroReach(BattleMapInfo map, float barricadeDist)
+        {
+            float d = barricadeDist - BarricadeFrontGap;
+            float best = (map.Eval(d - BossQueueBack) - map.Hero).magnitude;
+            foreach (float x in QueueColX)
+                best = Mathf.Max(best, new Vector2((map.Eval(d) - map.Hero).magnitude, x).magnitude);
+            return best + 0.05f;
         }
 
         /// <summary>살아 있는 바리케이드 중 가장 바깥(스폰 쪽) 것의 길 위 거리.</summary>
@@ -294,7 +322,14 @@ namespace WoollyDefense.Battle
             var def = Hero.Def;
             HeroAtk = (def.Attack + p.A(StatKind.Attack) + _temp.A(StatKind.Attack)) * Mathf.Max(0f, 1f + p.R(StatKind.Attack) + _temp.R(StatKind.Attack));
             HeroAspd = def.AttackSpeed / 10000f * Mathf.Max(0.1f, 1f + p.R(StatKind.AttackSpeed) + _temp.R(StatKind.AttackSpeed));
-            HeroRange = (def.AttackRange + p.A(StatKind.AttackRange)) / 10000f;
+            // 방패 양이 세운 추가 울타리 앞까지 — 가장 바깥 울타리가 바뀌면 다시 잰다
+            float outer = OuterBarricadeDist();
+            if (outer != _reachDist)
+            {
+                _reachDist = outer;
+                _heroReach = Mathf.Max(HeroReach(Run.Map, Run.Map.BarricadeDist), HeroReach(Run.Map, outer));
+            }
+            HeroRange = Mathf.Max((def.AttackRange + p.A(StatKind.AttackRange)) / 10000f, _heroReach);
             HeroCrit = Mathf.Clamp01((def.CriticalChance + p.A(StatKind.CriticalChance) + _temp.A(StatKind.CriticalChance)) / 10000f);
             HeroCritDmg = (def.CriticalDamage + p.A(StatKind.CriticalDamage) + _temp.A(StatKind.CriticalDamage)) / 10000f;
             HeroDef = (def.Defence + p.A(StatKind.Defence)) * Mathf.Max(0f, 1f + p.R(StatKind.Defence));
@@ -517,7 +552,7 @@ namespace WoollyDefense.Battle
                     si.Timer -= dt;
                     if (si.Timer <= 0f && !blocked)
                     {
-                        if (!EnemyTargets.Contains(si.TargetType) || AnyTargetable()) { Fire(si, null); si.Timer = si.S.Cooltime; }
+                        if (!EnemyTargets.Contains(si.TargetType) || HasSkillTarget(si, m)) { Fire(si, null); si.Timer = si.S.Cooltime; }
                         else si.Timer = 0f;
                     }
                 }
@@ -585,6 +620,19 @@ namespace WoollyDefense.Battle
         bool AnyTargetable()
         {
             foreach (var e in Enemies) if (Targetable(e)) return true;
+            return false;
+        }
+
+        /// <summary>직선으로만 날아가는 기술(검기)은 투사체가 닿는 거리 안에서만 노린다. 0 = 화면 전체.</summary>
+        static float SkillRange(SkillInst si) =>
+            si.Pj != null && si.Pj.ProjectileMoveType == "Direction" && si.Pj.MaxDistance > 0 ? si.Pj.MaxDistance / 10000f : 0f;
+
+        bool HasSkillTarget(SkillInst si, MinionUnit m)
+        {
+            float range = si.TargetType == "FrontEnemy" ? SkillRange(si) : 0f;
+            if (range <= 0f) return AnyTargetable();
+            Vector2 from = MinionAttacker(m).Pos;
+            foreach (var e in Enemies) if (Targetable(e) && (e.Pos - from).sqrMagnitude <= range * range) return true;
             return false;
         }
 
@@ -663,7 +711,7 @@ namespace WoollyDefense.Battle
         {
             int row = idx / QueueColX.Length;
             int col = idx % QueueColX.Length;
-            dist = FrontDist(block) - row * _queueSpacing - (e.IsBoss ? 0.25f : 0f);
+            dist = FrontDist(block) - row * _queueSpacing - (e.IsBoss ? BossQueueBack : 0f);
             lateral = QueueColX[col];
             // 대열은 EnemyQueueRows(3)줄까지 — 그 뒤는 줄을 맞추지 않고 제 자리 근처에서 기다린다 (전투 기획서 p.33)
             if (row >= _queueRows) lateral = Mathf.Lerp(lateral, e.LaneX, 0.6f);
@@ -854,7 +902,7 @@ namespace WoollyDefense.Battle
         /// 피해 공식 (전투 기획서 p.19) — 공격력 × 배율 × 치명타 × (보스 추가) − 방어력, 최소 1.
         /// 화상 · 가시처럼 ignoreDef 면 방어를 무시한다.
         /// </summary>
-        public float DealDamage(Enemy e, float raw, Attacker a, bool canCrit, bool ignoreDef, string tag = null)
+        public float DealDamage(Enemy e, float raw, Attacker a, bool canCrit, bool ignoreDef, string tag = null, bool critSkills = false)
         {
             if (e == null || e.Dead) return 0f;
             bool crit = canCrit && Rng.Value < a.CritChance;
@@ -872,7 +920,7 @@ namespace WoollyDefense.Battle
                                          Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
             if (e.Hp <= 0f) Kill(e, a);
             // 치명타 기술은 처치 판정 뒤, 살아남은 늑대에게만 (쓰러진 늑대에 추가 피해 숫자 · 둔화가 붙지 않게)
-            if (crit && !ignoreDef && !e.Dead) OnCritHit(a, e);
+            if (crit && (!ignoreDef || critSkills) && !e.Dead) OnCritHit(a, e);
             return dmg;
         }
 
@@ -1008,6 +1056,27 @@ namespace WoollyDefense.Battle
                     if (b.Remaining <= 0f) list.RemoveAt(i);
                 }
             }
+        }
+
+        internal bool TryRepositionMinions(int from, int to)
+        {
+            var source = Minions.Find(m => m.Slot == from);
+            var target = Minions.Find(m => m.Slot == to);
+            if (source == null || source.Data != Run.Board.Slots[from] || target?.Data != Run.Board.Slots[to])
+                return false;
+
+            MoveMinion(source, to);
+            if (target != null) MoveMinion(target, from);
+            // 보스의 칸 봉쇄는 양을 따라간다 (옮겨서 피하거나, 옮겨 온 양이 대신 막히지 않게)
+            (SlotBlock[from], SlotBlock[to]) = (SlotBlock[to], SlotBlock[from]);
+            return true;
+        }
+
+        void MoveMinion(MinionUnit minion, int slot)
+        {
+            minion.Slot = slot;
+            minion.Pos = Map.Slots[slot];
+            minion.BasicMotion.CancelAim();
         }
 
         public bool IsSlotBlocked(int slot) => slot >= 0 && slot < SlotBlock.Length && SlotBlock[slot] > 0f;

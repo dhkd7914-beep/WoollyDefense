@@ -89,7 +89,7 @@ namespace WoollyDefense.UI
             }
             sr.verticalNormalizedPosition = pos;
 
-            var foot = LK.Txt(body, "지휘관 레벨이 상승하면 새로운 지휘관 스킬을 활성화 시킬 수 있습니다.", 10.5f, LK.Brown, TextAnchor.MiddleCenter);
+            var foot = LK.Txt(body, "지휘관 레벨이 오르면 위 효과가 모든 모험에 자동으로 더해집니다.", 10.5f, LK.Brown, TextAnchor.MiddleCenter);
             foot.rectTransform.AtBottom(0f, 14f, 300f, 34f);
         }
 

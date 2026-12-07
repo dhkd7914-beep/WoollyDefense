@@ -19,6 +19,8 @@ namespace WoollyDefense.UI
         public abstract Color Bg { get; }
         public abstract void Build(RectTransform root);
         public virtual void OnShow() { }
+        /// <summary>뒤로 가기 — 이 탭이 하던 일(편성 교체 등)을 취소했으면 true.</summary>
+        public virtual bool Back() => false;
         public virtual void Tick(float dt) { }
     }
 
@@ -103,7 +105,8 @@ namespace WoollyDefense.UI
             // 다 버틴 날 (RunSave.ClearedDays) — 웨이브 직전 · 부활 대기 저장은 그날을 아직 못 버텼다
             int cleared = sv.ClearedDays;
             string hint = sv.SaveMode == RunSaveMode.BattleStart ? $"\n({sv.Day}일차 전투 직전)"
-                : sv.SaveMode == RunSaveMode.Revive ? $"\n({sv.Day}일차 부활 선택 중)" : "";
+                : sv.SaveMode == RunSaveMode.Revive ? $"\n({sv.Day}일차 부활 선택 중)"
+                : sv.SaveMode == RunSaveMode.WaveReward ? $"\n({sv.Day}일차 보상 고르는 중)" : "";
             string msg = (cleared > 0 ? $"{stageName} {cleared}일차까지 버틴 모험이 있습니다." : $"{stageName} 진행 중인 모험이 있습니다.")
                 + hint + "\n이어서 할까요?";
             string settle = cleared > 0 ? $"{cleared}일차까지의 기록으로 정산하고 끝냅니다." : "아직 버틴 날이 없어 0일 기록으로 끝냅니다.";
@@ -489,6 +492,7 @@ namespace WoollyDefense.UI
                 top.Back();
                 return;
             }
+            if (_pages[(int)_tab] is LobbyPage page && page.Back()) return;
             LK.Confirm("게임 종료", "게임을 종료할까요?", "종료", Pal.Red, Pal.RedDark, () =>
             {
                 Outgame.Save();
@@ -539,6 +543,7 @@ namespace WoollyDefense.UI
                     {
                         LobbyPopup.CloseAll();
                         Outgame.ResetProfile();
+                        Sound.ApplySettings();   // 배경음을 꺼 둔 채 초기화하면 설정은 '켜짐'으로 돌아가므로 다시 튼다
                         GameRoot.I.Toast("데이터를 초기화했습니다");
                     }));
                 reset.Rt.AtTop(0f, 188f, 200f, 44f);

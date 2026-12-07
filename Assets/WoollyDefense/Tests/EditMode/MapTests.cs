@@ -40,9 +40,41 @@ namespace WoollyDefense.Tests
                 // 스테이지가 쓰는 칸 수만큼 배치 칸이 있고, 영웅에 가까운 칸부터 채운다
                 foreach (var st in DB.StageList.Where(s => s.BattleMapKey == row.Key))
                     Assert.GreaterOrEqual(info.Slots.Length, st.SlotCount, $"{st.Key}: 칸 부족");
+                Assert.AreEqual(12, info.Slots.Length, row.Key);
                 for (int i = 1; i < info.Slots.Length; i++)
+                {
+                    if (i == row.MaxSlot) continue; // 기본 칸 다음에 이동용 칸이 이어진다.
                     Assert.LessOrEqual((info.Slots[i - 1] - info.Hero).sqrMagnitude, (info.Slots[i] - info.Hero).sqrMagnitude + 1e-4f);
+                }
             }
+        }
+
+        [Test]
+        public void ExtraPositions_AreMovableAndSaved_WithoutRaisingCapacity()
+        {
+            var s = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault(), 5);
+            var rc = new RunController(s);
+            var board = s.Board;
+            var merges = new System.Collections.Generic.List<MergeInfo>();
+            Assert.AreEqual(6, board.SlotCount);
+            for (int i = 0; i < board.SlotCount; i++)
+            {
+                var minion = board.Create("10201_SwordLam", 5);
+                Assert.AreEqual(SummonOutcome.Placed, board.Summon(minion, merges, out int slot));
+                Assert.AreEqual(i, slot);
+            }
+
+            int extra = board.Order.Last();
+            var moved = board.Slots[0];
+            Assert.IsTrue(rc.TryReposition(0, extra, moved));
+            Assert.IsNull(board.Slots[0]);
+            Assert.AreSame(moved, board.Slots[extra]);
+            Assert.AreEqual(SummonOutcome.Overflow, board.Summon(board.Create(moved.UnitKey, 5), merges, out _));
+
+            var restored = RunSave.Capture(rc, RunSaveMode.Ready).CreateState().Board;
+            Assert.AreEqual(6, restored.Count);
+            Assert.IsNull(restored.Slots[0]);
+            Assert.AreEqual(moved.Uid, restored.Slots[extra].Uid);
         }
 
         [Test]

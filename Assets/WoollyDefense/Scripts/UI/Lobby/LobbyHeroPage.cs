@@ -211,7 +211,7 @@ namespace WoollyDefense.UI
                 }
                 var at = LK.Txt(abp.transform, $"고유 능력 · {DB.Text(ab.Key + "_Name", "능력")}  <color=#7a4fb8>Lv.{abLv}</color>", 11, LK.GradePurple, TextAnchor.MiddleLeft);
                 at.rectTransform.TopBand(6f, 16f, 12f, 12f);
-                var ad = UIK.BodyLabel(abp.transform, LK.CleanDesc(DB.Text(ab.DescKey)), 11f, LK.Brown, TextAnchor.UpperLeft);
+                var ad = UIK.BodyLabel(abp.transform, LK.CleanDesc(DB.Text(ab.DescKey)) + (abLv > 1 ? " (Lv.1 기준)" : ""), 11f, LK.Brown, TextAnchor.UpperLeft);
                 ad.rectTransform.Fill(12f, 24f, 12f, 34f);
                 var stat = LK.Txt(abp.transform, Line(cur) + (nxt != null ? $"\n<color=#8a6a4f>다음 각성 Lv.{abLv + 1}: {Line(nxt)}</color>" : "\n<color=#8a6a4f>최대 레벨</color>"), 9.5f, LK.Brown, TextAnchor.LowerLeft);
                 stat.rectTransform.Fill(12f, 58f, 12f, 5f);
@@ -338,7 +338,20 @@ namespace WoollyDefense.UI
             b.Rt.AtBottom(0f, 8f, 150f, 44f);
             b.SetEnabled(can);
             var hint = LK.Row(content, 34f);
-            LK.Txt(hint, "영웅 조각은 상점의 영웅 모집 · 일일 상점 · 생존 상자에서 얻습니다", 10, LK.Lavender).rectTransform.Fill(6f, 0f, 6f, 0f);
+            LK.Txt(hint, ShardSourceText(u), 10, LK.Lavender).rectTransform.Fill(6f, 0f, 6f, 0f);
+        }
+
+        /// <summary>이 영웅 조각을 실제로 얻을 수 있는 곳 (뽑기 · 상점 · 생존 상자 · 첫 클리어 보상 표에서 찾는다).</summary>
+        static string ShardSourceText(HeroUnlockRow u)
+        {
+            string shard = u.MaterialKey;
+            var from = new List<string>();
+            if (DB.Stages.TryGetValue(u.ConditionKey ?? "", out var stage) && !Outgame.StageSave(stage.Key).Cleared &&
+                DB.RewardGroup(stage.FirstClearReward).Any(r => r.ContentKey == shard)) from.Add($"‘{DB.Text(stage.NameKey)}’ 첫 클리어");
+            if (DB.GachaPool.Values.Any(rows => rows.Any(r => r.RewardKey == shard))) from.Add("상점의 영웅 모집");
+            if (DB.ShopProducts.Any(p => p.RewardKey == shard)) from.Add("일일 상점");
+            if (DB.SurviveRewards.Values.Any(rows => rows.Any(r => DB.RewardGroup(r.RewardKey).Any(x => x.ContentKey == shard)))) from.Add("생존 상자");
+            return from.Count == 0 ? "" : "영웅 조각은 " + string.Join(" · ", from) + "에서 얻습니다";
         }
 
         static string TrainIcon(string stat)
@@ -487,6 +500,8 @@ namespace WoollyDefense.UI
                 int uid = e.Uid;
                 rt = LK.EquipTile(area, e, 58f, () => LobbyEquipPopup.Show(uid), false);
                 rt.At(x, y, 58f, 58f);
+                // 장착한 장비로 합성할 수 있으면 (일괄 머지는 장착 장비를 빼므로) 그 칸에 빨간 점 — 탭의 점이 어디를 가리키는지 보이게
+                if (Outgame.LobbyMergeableKeys().Contains(e.Key)) LK.Dot(rt, -3f, -3f);
             }
             else
             {

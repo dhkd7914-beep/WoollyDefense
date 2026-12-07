@@ -29,6 +29,8 @@ namespace WoollyDefense.Battle
         readonly float _sporeInterval = Mathf.Max(FixedDt, DB.RuleFloat("SporeTickSeconds", 0.5f));
         readonly float _sporeDamage = DB.RuleInt("SporeDamageRate", 3000) / 10000f;
 
+        static readonly Vector2 CheerLanding = new Vector2(0f, 0.45f);
+
         bool ThrowCheerMushrooms()
         {
             if (Minions.Count == 0) return false;
@@ -37,7 +39,7 @@ namespace WoollyDefense.Battle
             {
                 var shot = NewProjectile(def, HeroAttacker(), null, null);
                 shot.AllyTarget = ally;
-                shot.TargetPos = ally.Pos + Vector2.up * 0.45f;
+                shot.TargetPos = ally.Pos + CheerLanding;
             }
             return true;
         }
@@ -53,17 +55,18 @@ namespace WoollyDefense.Battle
             var zone = new SporeZone { Center = shot.TargetPos, Radius = shot.Area, Source = shot.Src,
                 NextTick = _sporeInterval };
             SporeZones.Add(zone);
-            var hit = PulseSpores(zone);
+            var hit = PulseSpores(zone, true);
             if (hit != null) OnBasicImpact(shot, hit);
         }
 
-        Enemy PulseSpores(SporeZone zone)
+        /// <summary>포자 피해 — 방어는 무시하고 치명타는 난다. 치명타 기술(반지 등)은 버섯이 떨어질 때(landing)의 타격에서만 발동한다.</summary>
+        Enemy PulseSpores(SporeZone zone, bool landing = false)
         {
             Enemy first = null;
             foreach (var enemy in EnemiesInRadius(zone.Center, zone.Radius))
             {
                 if (first == null) first = enemy;
-                DealDamage(enemy, zone.Source.Atk * _sporeDamage, zone.Source, false, true, "spore");
+                DealDamage(enemy, zone.Source.Atk * _sporeDamage, zone.Source, true, true, "spore", landing);
             }
             return first;
         }

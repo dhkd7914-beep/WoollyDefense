@@ -124,7 +124,7 @@ namespace WoollyDefense.Run
                     if (w.IsBossWave) { rep.BossWaveSec += w.Time; rep.BossWaves++; }
                     else { rep.NormalWaveSec += w.Time; rep.NormalWaves++; }
                 }
-                if (rep != null && rc.Log.Cards.Any(c => c.Badge == LogBadge.TimeOver)) rep.Timeouts++;
+                if (rep != null && rc.LastOutcome == Battle.BattleOutcome.Timeout) rep.Timeouts++;
                 return true;
             }
             if (rc.CanNextDay) { rc.NextDay(); return true; }

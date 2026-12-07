@@ -127,6 +127,13 @@
    "StrValue": ""
   },
   {
+   "Key": "DefeatRewardRate",
+   "Category": "Outgame",
+   "IntValue": 5000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
    "Key": "GachaCardCountsPity",
    "Category": "Outgame",
    "IntValue": 1,

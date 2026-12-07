@@ -67,7 +67,7 @@ namespace WoollyDefense.UI
         static string ResetText()
         {
             var left = Outgame.MissionResetIn(_tab);
-            if (_tab == Outgame.Daily) return $"초기화까지 {left.Hours:00}:{left.Minutes:00}";
+            if (_tab == Outgame.Daily) return "초기화까지 " + (left.Days > 0 ? left.Days + "일 " : "") + $"{left.Hours:00}:{left.Minutes:00}";
             if (_tab == Outgame.Weekly) return $"초기화까지 {left.Days}일 {left.Hours}시간 (월요일 0시)";
             return "한 번만 받는 보상";
         }

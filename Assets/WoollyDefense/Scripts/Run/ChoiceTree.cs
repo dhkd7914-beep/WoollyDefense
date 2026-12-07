@@ -56,10 +56,11 @@ namespace WoollyDefense.Run
             if (c.MaxPick > 0 && s.ChoicePicks.TryGetValue(c.Key, out var n) && n >= c.MaxPick) { reason = "이미 고름"; return false; }
             if (!string.IsNullOrEmpty(c.SkillKey) && s.RunSkills.Contains(c.SkillKey)) { reason = "이미 가짐"; return false; }
             if (!string.IsNullOrEmpty(c.RequireHeroClass) && c.RequireHeroClass != s.HeroDef.UnitClass) { reason = ClassName(c.RequireHeroClass) + " 영웅 전용"; return false; }
+            if (c.Family == "Pierce" && !HeroCanPierce(s)) { reason = "관통할 수 없는 공격"; return false; }
             if (c.Category == "Summon" && DB.MinionTypeByTag.TryGetValue(c.TagTarget ?? "", out var mt) && !s.Loadout.UnlockedMinions.Contains(mt.MinionKey))
             { reason = "편성에 없는 램"; return false; }
 
-            var missing = L(c.RequireChoices).Where(k => !Picked(s, k)).ToList();
+            var missing = Required(s, c).Where(k => !Picked(s, k)).ToList();
             if (missing.Count > 0) { reason = "선행: " + string.Join(" + ", missing.Select(ChoiceName)); return false; }
             var any = L(c.RequireAnyChoices);
             if (any.Length > 0 && !any.Any(k => Picked(s, k))) { reason = "선행: " + string.Join(" 또는 ", any.Select(ChoiceName)); return false; }
@@ -76,6 +77,14 @@ namespace WoollyDefense.Run
             { reason = "승급할 미니언 없음"; return false; }
             return true;
         }
+
+        /// <summary>모두 필요한 선행 카드 — 이 영웅에게는 나오지 않는 관통 카드는 뺀다 (버섯지기 램도 새총램 · 바람램의 조합까지 갈 수 있게).</summary>
+        public static IEnumerable<string> Required(RunState s, ChoiceRow c) =>
+            HeroCanPierce(s) ? L(c.RequireChoices) : L(c.RequireChoices).Where(k => !DB.Choices.TryGetValue(k, out var r) || r.Family != "Pierce");
+
+        /// <summary>관통 카드는 한 마리를 맞히는 기본 공격에만 붙는다 (버섯지기 램의 독버섯은 범위 공격이라 효과가 없음).</summary>
+        static bool HeroCanPierce(RunState s) =>
+            !DB.Projectiles.TryGetValue(s.HeroDef.ProjectileKey ?? "", out var pj) || pj.ProjectileHitType == "Single";
 
         /// <summary>기술 트리 화면용 상태 — 고름 / 지금 나올 수 있음 / 잠김 (+ 이유).</summary>
         public static NodeState State(RunState s, ChoiceRow c, out string reason)
@@ -94,7 +103,9 @@ namespace WoollyDefense.Run
             DB.ChoicesByFamily.TryGetValue(family ?? "", out var l) ? l.Where(c => c.Tier >= 1 && c.Tier <= 3).Select(c => c.Tier).DefaultIfEmpty(0).Max() : 0;
 
         /// <summary>보조(곁가지) 카드 — 같은 단계의 기술을 교체하지 않고 더하는 카드.</summary>
-        public static bool IsSide(ChoiceRow c) => c.Tier >= 2 && c.Tier <= 3 && L(c.ReplaceSkills).Length == 0 && c.Category != "Fusion";
+        public static bool IsSide(ChoiceRow c) => c.Tier >= 2 && c.Tier <= 3 && L(c.ReplaceSkills).Length == 0 && c.Category != "Fusion" &&
+            // 같은 계열 · 같은 단계에 '교체하는' 본줄기 카드가 따로 있을 때만 곁가지 (교체 없이 이어지는 램 계열은 모두 본줄기)
+            DB.ChoicesByFamily.TryGetValue(c.Family ?? "", out var family) && family.Any(o => o != c && o.Tier == c.Tier && L(o.ReplaceSkills).Length > 0);
 
         /// <summary>미니언 기술인데 그 미니언이 필드에 없어 멈춘 기술.</summary>
         public static bool Dormant(RunState s, string skillKey) =>

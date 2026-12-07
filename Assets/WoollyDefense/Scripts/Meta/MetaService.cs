@@ -145,6 +145,10 @@ namespace WoollyDefense.Meta
             foreach (var s in DB.StageList)
                 if (!P.Stages.Any(x => x.Key == s.Key)) P.Stages.Add(new StageSave { Key = s.Key });
             if (P.Equipped == null || P.Equipped.Length != 4) P.Equipped = new int[4];
+            // 표에서 사라진 장비가 저장에 남아 있으면 영웅 탭 · 합성 · 출정이 열리지 않는다 — 목록과 장착 칸에서 뺀다
+            P.Equips.RemoveAll(e => e == null || !DB.Equips.ContainsKey(e.Key ?? ""));
+            for (int i = 0; i < P.Equipped.Length; i++)
+                if (P.Equipped[i] != 0 && EquipByUid(P.Equipped[i]) == null) P.Equipped[i] = 0;
             // 예전 저장 파일에는 없는 목록 (v0.6 미션 · 광고)
             if (P.WeeklyCounts == null) P.WeeklyCounts = new List<KV>();
             if (P.Counters == null) P.Counters = new List<KV>();
@@ -156,8 +160,38 @@ namespace WoollyDefense.Meta
                 P.NextDayCoachSeen = P.ChoiceCoachSeen || P.Stages.Any(s => s.BestDay > 0);
             }
             NormalizeLams();
+            GrantMissedHeroShards();
             if (!GetHero(P.SelectedHero)?.Unlocked ?? true) P.SelectedHero = DB.Heroes[0].Key;
             if (!DB.Stages.ContainsKey(P.SelectedStage)) P.SelectedStage = DB.StageList[0].Key;
+        }
+
+        static string ShardBackfillKey(string heroKey) => "ShardBackfill:" + heroKey;
+
+        /// <summary>
+        /// 첫 클리어 보상에 영웅 조각이 나중에 추가된 지역을 이미 깬 계정 — 첫 클리어는 다시 받을 수 없으므로 그 조각을 한 번만 준다.
+        /// (새로 깨는 계정은 정산 때 받고, 그때 MarkHeroShards 로 표시해 두 번 받지 않는다.)
+        /// </summary>
+        static void GrantMissedHeroShards()
+        {
+            foreach (var u in DB.HeroUnlocks.Values)
+            {
+                if (u.UnlockType != "StageClear" || string.IsNullOrEmpty(u.MaterialKey) || !DB.Stages.TryGetValue(u.ConditionKey ?? "", out var stage)) continue;
+                var hero = GetHero(u.HeroKey);
+                if (hero == null || PlayerProfile.Get(P.Counters, ShardBackfillKey(u.HeroKey)) > 0 || !StageSave(stage.Key).Cleared) continue;
+                PlayerProfile.Set(P.Counters, ShardBackfillKey(u.HeroKey), 1);
+                if (hero.Unlocked || Count(u.MaterialKey) >= u.MaterialValue) continue;
+                long amount = DB.RewardGroup(stage.FirstClearReward).Where(r => r.ContentKey == u.MaterialKey).Sum(r => (long)r.Amount);
+                // 예전 첫 클리어에서 이미 받아 쓰다 남은 조각은 빼고 모자란 만큼만
+                amount = Math.Min(amount, u.MaterialValue - Count(u.MaterialKey));
+                if (amount > 0) Grant(u.MaterialKey, amount);
+            }
+        }
+
+        /// <summary>첫 클리어 보상으로 조각을 막 받았다 — 나중에 다시 채워 주지 않게 표시.</summary>
+        static void MarkHeroShards(string stageKey)
+        {
+            foreach (var u in DB.HeroUnlocks.Values)
+                if (u.UnlockType == "StageClear" && u.ConditionKey == stageKey) PlayerProfile.Set(P.Counters, ShardBackfillKey(u.HeroKey), 1);
         }
 
         /// <summary>테스트에서 실제 저장 파일을 건드리지 않도록 끌 수 있다.</summary>
@@ -189,6 +223,7 @@ namespace WoollyDefense.Meta
             _saveBlocked = false;
             P = NewProfile();
             Normalize();
+            TrackLogin();   // 로비에 있는 채로 초기화했으므로 오늘 출석을 바로 센다
             Commit();
         }
 
@@ -614,7 +649,10 @@ namespace WoollyDefense.Meta
         public static string FormatStat(string stat, string applyType, float value)
         {
             bool pct = applyType == "Rate" || stat == "Luck" || stat.Contains("Critical");
-            return pct ? $"+{value / 100f:0.#}%" : $"+{Mathf.RoundToInt(value)}";
+            if (pct) return $"+{value / 100f:0.#}%";
+            // 작은 값은 소수까지 — '방어력 +2 → +2' 처럼 올라도 그대로로 보이지 않게
+            float size = Mathf.Abs(value);
+            return size < 10f ? $"+{value:0.##}" : size < 100f ? $"+{value:0.#}" : $"+{Mathf.RoundToInt(value)}";
         }
 
         public static string EquipScrollKey(EquipRow r) =>
@@ -684,13 +722,18 @@ namespace WoollyDefense.Meta
         /// <summary>일괄 머지 — 장착 장비 제외, 낮은 등급부터 (GameRule BulkMerge*). preview = true 면 결과만 계산.</summary>
         public static List<string> BulkMerge(bool preview, out long goldNeeded)
         {
-            var backup = preview ? JsonUtility.ToJson(P) : null;
+            // preview: 복사본에 골드를 넉넉히 준 채 돌려 보고 finally 에서 진짜 프로필 객체로 되돌린다 (도중에 예외가 나도 반드시).
+            // 예전에는 저장 문자열로 새 프로필을 만들어 끼워서, 화면이 들고 있던 영웅 · 장비 객체가 옛것이 되어 그 뒤의 성장이 저장되지 않을 수 있었다.
+            var real = P;
             var log = new List<string>();
             goldNeeded = 0;
             try
             {
-                // preview: 골드를 넉넉히 준 채 돌려 보고 finally 에서 진짜 프로필로 되돌린다 (도중에 예외가 나도 반드시)
-                if (preview) P.Gold = long.MaxValue / 4;
+                if (preview)
+                {
+                    P = JsonUtility.FromJson<PlayerProfile>(JsonUtility.ToJson(real));
+                    P.Gold = long.MaxValue / 4;
+                }
                 long startGold = P.Gold;
                 bool merged = true;
                 while (merged)
@@ -715,7 +758,7 @@ namespace WoollyDefense.Meta
             }
             finally
             {
-                if (preview) P = JsonUtility.FromJson<PlayerProfile>(backup);
+                if (preview) P = real;
             }
             if (!preview) Commit();
             return log;
@@ -925,8 +968,19 @@ namespace WoollyDefense.Meta
                     ss.Cleared = true;
                     st.FirstClear = true;
                     st.Rewards.AddRange(GrantReward(stage.FirstClearReward));
+                    MarkHeroShards(stage.Key);
                 }
                 st.Rewards.AddRange(GrantReward(stage.ClearReward));
+            }
+            else
+            {
+                // 진 판 · 포기한 판도 버틴 날만큼, 반복 클리어 보상의 50% 비율로 (2026-12-04 사용자 결정)
+                foreach (var line in DefeatReward(stage, r.SurvivedDays))
+                {
+                    if (IsRunCurrency(line.Key)) line.Amount = RunBonusAmount(line);
+                    Grant(line.Key, line.Amount);
+                    st.Rewards.Add(line);
+                }
             }
             if (DB.SurviveRewards.TryGetValue(stage.Key, out var chests))
                 foreach (var c in chests)
@@ -938,6 +992,24 @@ namespace WoollyDefense.Meta
             }
             if (runId == null) Commit();
             return st;
+        }
+
+        /// <summary>
+        /// 진 판 진행 보상 (지급 전 목록) — 반복 클리어 보상의 고정 줄(골드 · 보석 · 주문서) × 버틴 날 / 전체 날 × GameRule DefeatRewardRate(만분율).
+        /// 무작위 장비 주문서 줄은 이긴 판만. 버틴 날이 0이면 없음.
+        /// </summary>
+        public static List<RewardLine> DefeatReward(StageRow stage, int survivedDays)
+        {
+            var lines = new List<RewardLine>();
+            if (stage == null || stage.TotalDays <= 0 || survivedDays <= 0 || string.IsNullOrEmpty(stage.ClearReward)) return lines;
+            long days = Math.Min(survivedDays, stage.TotalDays);
+            long rate = Math.Max(0, DB.RuleInt("DefeatRewardRate", 5000));
+            foreach (var row in DB.RewardGroup(stage.ClearReward).Where(x => x.GrantType != "Random"))
+            {
+                long amount = row.Amount * rate * days / (10000L * stage.TotalDays);
+                if (amount > 0) lines.Add(new RewardLine { Key = row.ContentKey, Amount = amount, Type = row.ContentType });
+            }
+            return lines;
         }
 
         public static SurviveRewardRow NextChest(StageRow s)

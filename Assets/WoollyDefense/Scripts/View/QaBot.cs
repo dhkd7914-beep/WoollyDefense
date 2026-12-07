@@ -533,6 +533,8 @@ namespace WoollyDefense.View
                 yield return null;
             }
             if (!g.HasPresentationAction) { yield return null; yield break; }
+            yield return Settle();   // 막 켜진 버튼은 한 번 그려진 뒤에야 눌린다 (사람은 그 전에 누를 수 없다)
+            if (!g.HasPresentationAction) yield break;
             yield return TapNamed("DayAction");
         }
 
@@ -794,7 +796,7 @@ namespace WoollyDefense.View
             }
             Shot("fail_timeout_log");
             yield return Settle();
-            Expect(rc.Log.Cards.Any(c => c.Badge == LogBadge.TimeOver), "시간 초과 로그 카드 (TIME OVER)");
+            Expect(rc.LastOutcome == WoollyDefense.Battle.BattleOutcome.Timeout && rc.Log.Cards.Any(c => c.Text != null && c.Text.Contains("시간 초과")), "시간 초과 로그 카드");
             // 10일차 중간 보스로 건너뛰기
             rc.S.Day = 9;
             float hpBefore = rc.S.HeroHp;
@@ -824,7 +826,7 @@ namespace WoollyDefense.View
             yield return Wait(0.3f);
             Shot("fail_boss_escaped_reward");
             yield return Settle();
-            Expect(rc.Log.Cards.Any(c => c.Text.Contains("휩쓸고 물러났습니다")), "보스 놓침 로그");
+            Expect(rc.Log.Cards.Any(c => c.Text.Contains("보스 이탈")), "보스 놓침 로그");
             Expect(rc.Choice != null && rc.Choice.Group.Key == "CG_Boss", "보스를 놓쳐도 상위 선택지 지급");
             Expect(FindTarget("보스 퇴각", true, 0, false, out _) != null, "보스를 놓쳤을 때 선택지 제목 = 보스 퇴각");
             Expect(rc.S.HeroHp < hpBefore, "보스 놓침 큰 피해");
@@ -1369,6 +1371,7 @@ namespace WoollyDefense.View
             yield return Tap("해금", required: false, bottomFirst: true);   // 카드 모서리의 '해금' 표시가 아니라 아래 해금 버튼
             if (LobbyPopup.Opened.Any(p => p.Body.Find("GrowthIcon") != null)) yield return Tap("확인");
             yield return Tap("방패 양", required: false);
+            yield return Tap("출전하기", required: false);
             for (int i = 0; i < 19; i++) yield return Tap("레벨업", after: 0.2f);
             var sh = Outgame.GetHero("10002_Shield");
             if (Outgame.CanAwaken(sh)) yield return Tap($"{Outgame.NextAwaken(sh).Step}성 각성", required: false);

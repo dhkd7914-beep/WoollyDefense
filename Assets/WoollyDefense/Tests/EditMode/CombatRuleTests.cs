@@ -107,7 +107,8 @@ namespace WoollyDefense.Tests
                 foreach (var k in u.PassiveSkillList) if (!DB.Skills.ContainsKey(k)) errors.Add("Passive " + k);
                 Assert.IsNotNull(Resources.Load<Texture2D>("Sprites/Units/" + u.Key), "유닛 스프라이트 없음 " + u.Key);
             }
-            foreach (var m in DB.Maps.Values) Assert.AreEqual(8, m.Slots.Length);
+            foreach (var map in DB.T.BattleMap)
+                Assert.AreEqual(map.MaxSlot * 2, map.SlotPositions.Length, map.Key); // 칸마다 x, y 좌표 두 값
             Assert.IsEmpty(errors, string.Join(", ", errors.Distinct()));
         }
 
@@ -408,7 +409,7 @@ namespace WoollyDefense.Tests
                 if (rc.Phase == RunPhase.Battle)
                 {
                     rc.RunBattleToEnd();
-                    if (rc.Log.Cards.Any(c => c.Badge == LogBadge.TimeOver)) timeouts++;
+                    if (rc.LastOutcome == BattleOutcome.Timeout) timeouts++;
                     continue;
                 }
                 if (rc.CanNextDay) { rc.NextDay(); continue; }

@@ -62,7 +62,7 @@ namespace WoollyDefense.AdMob
         public AdMobProvider() => RequestConsentThenInit();
 
         public bool DrawsBanner => true;
-        /// <summary>배너가 아직 안 불러졌으면 0 — GameRoot 가 GameRule BannerSimHeightDp 로 자리를 잡아 두어 화면이 덜 흔들린다.</summary>
+        /// <summary>배너가 아직 안 불러졌으면 0 — GameRoot 가 지난번 높이(없으면 어림값)로 자리를 잡아 두어 화면이 밀리지 않는다.</summary>
         public float BannerHeightPx => _bannerWanted && _bannerLoaded ? _bannerPx : 0f;
 
         static bool TestMode => Ads.TestUnits;

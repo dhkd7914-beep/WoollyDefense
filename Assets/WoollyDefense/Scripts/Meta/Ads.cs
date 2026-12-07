@@ -215,6 +215,20 @@ namespace WoollyDefense.Meta
             BannerChanged?.Invoke();
         }
 
+        /// <summary>
+        /// 아직 안 불러온 배너의 높이 어림 (화면 픽셀) — 고정 적응형 배너 크기 규칙: 폭 320dp 에 50dp 비율, 50 ~ 90dp, 화면 높이의 15% 까지.
+        /// 한 번이라도 배너가 뜨면 실제 높이를 기억해 쓰므로(GameRoot) 첫 실행에서만 쓴다.
+        /// </summary>
+        public static float ExpectedBannerPx(float widthPx, float heightPx, float dpi)
+        {
+            float density = dpi > 1f ? dpi / 160f : widthPx / 360f;
+            if (density <= 0f) return 0f;
+            float w = widthPx / density;
+            float h = w > 655f ? w / 728f * 90f : w > 632f ? 81f : w > 526f ? w / 468f * 60f : w > 432f ? 68f : w / 320f * 50f;
+            h = Math.Min(Math.Max(h, 50f), Math.Max(50f, Math.Min(90f, heightPx / density * 0.15f)));
+            return (float)Math.Round(h) * density;
+        }
+
         /// <summary>SDK 배너 높이가 바뀌었을 때 (적응형 배너 로드 등) SDK 연결부가 부른다.</summary>
         public static void NotifyBannerResized() => BannerChanged?.Invoke();
 

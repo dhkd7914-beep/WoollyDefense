@@ -72,6 +72,7 @@ namespace WoollyDefense.UI
             public RectTransform Root, Track, Fill;
             public Text Rank;
             public int LastStar = -1;
+            public RunMinion Minion;
         }
         readonly MergeBadge[] _starBadges;
         RectTransform _replaceBanner;
@@ -438,8 +439,9 @@ namespace WoollyDefense.UI
             var coin = UIK.Icon(_coinCell, "Coin", 20f);
             coin.rectTransform.At(2f, 3f, 20f, 20f);
             _coinText = UIK.Label(_coinCell, "", 12, Color.white, TextAnchor.MiddleRight);
-            _coinText.rectTransform.Fill(20, 0, 5, 0);
+            _coinText.rectTransform.Fill(20, 6, 4, 6);   // 한 줄 높이 — 1,000 이 넘어도 두 줄로 쪼개지지 않고 작아진다
             _coinText.OneLine();
+            _coinText.resizeTextMinSize = 7;
             _coinCount = new UICounter(_coinText, UIK.Num);
 
             _minionCell = StatCell("미니언", 302f, 52f);
@@ -469,7 +471,7 @@ namespace WoollyDefense.UI
             _hpFill.color = Pal.HeroHealth(r);
             _hpFill.rectTransform.anchorMax = new Vector2(r, 1f);
             _hpPct.text = Mathf.CeilToInt(r * 100f) + "%";
-            _hpText.text = $"{Mathf.CeilToInt(s.HeroHp)} / {Mathf.RoundToInt(s.HeroMaxHp)}";
+            _hpText.text = RunState.Gauge(s.HeroHp, s.HeroMaxHp);
             float atk = RC.Battle != null ? RC.Battle.HeroAtk : s.HeroAttack;
             _atkText.text = Mathf.RoundToInt(atk).ToString();
             _coinCount.Set(s.Coin);
@@ -985,7 +987,7 @@ namespace WoollyDefense.UI
                 var o = sp.Offers[i];
                 int idx = i;
                 string locked = RC.ShopLockReason(o);
-                string gain = DB.Text(o.Effect?.ChipTextKey, DB.Text(o.Row.EffectKey + "_Name", ""));
+                string gain = RC.RepairText(o.Effect) ?? DB.Text(o.Effect?.ChipTextKey, DB.Text(o.Row.EffectKey + "_Name", ""));
                 string name = o.Effect?.EffectType switch
                 {
                     "HeroHeal" => "치료", "BarricadeRepair" => "울타리 수리", "SummonMinion" => "양 영입",
@@ -1112,6 +1114,7 @@ namespace WoollyDefense.UI
                 }
             }
             if (busy && !JournalBusy) { RefreshButtons(); RefreshPrompts(); }
+            FoldJournalBeforeBattle(paused ? 0f : dt);
             if (!paused && _resultReadTime > 0f)
             {
                 _resultReadTime = Mathf.Max(0f, _resultReadTime - dt);
@@ -1145,7 +1148,9 @@ namespace WoollyDefense.UI
             }
             UpdateStarBadges();
             UpdateMinionInfo();
-            if (View.IsPressing && !BattleView.SimulatedHold && Pointer.current != null && !Pointer.current.press.isPressed) View.ForceRelease();
+            bool pressed = BattleView.SimulatedHold || (Pointer.current != null && Pointer.current.press.isPressed);
+            if (View.IsPressing && !pressed) View.ForceRelease();
+            View.WatchDrag(pressed);
             if (RC.Result != null)
             {
                 if (!_settlementStored && Time.unscaledTime >= _saveRetryAt)
@@ -1164,11 +1169,34 @@ namespace WoollyDefense.UI
             HandleBackKey();
         }
 
+        float _prepRead;
+        bool _prepFolded;
+        const float PrepReadTime = 2f;
+
+        /// <summary>
+        /// '전투 시작'을 기다리는 동안 기록창이 영웅과 가까운 칸의 양을 덮어 자리를 옮기거나 길게 눌러 볼 수 없다 —
+        /// 기록을 다 보여 주고 2초가 지나면 한 번만 접는다 (기록 줄을 누르면 다시 열리고, 그 뒤로는 접지 않는다).
+        /// </summary>
+        void FoldJournalBeforeBattle(float dt)
+        {
+            if (!RC.AwaitingBattleStart) { _prepRead = 0f; _prepFolded = false; return; }
+            if (_prepFolded) return;
+            if (RC.HasPrompt || _judgeShown || JournalBusy || _journalDragging) { _prepRead = 0f; return; }
+            if (!_logOpen) { _prepFolded = true; return; }   // 직접 닫았으면 자동 접기는 끝
+            _prepRead += dt;
+            if (_prepRead < PrepReadTime) return;
+            _prepFolded = true;
+            SetJournalOpen(false);
+            RebuildLog();
+            RefreshButtons();
+        }
+
         /// <summary>ESC · 안드로이드 뒤로 가기 — 열린 정보 팝업 닫기, 없으면 일시 정지 열기/닫기 (선택이 필요한 팝업은 그대로).</summary>
         void HandleBackKey()
         {
             var kb = Keyboard.current;
             if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
+            if (Ads.Busy) return;   // 광고 · '불러오는 중' 화면이 맨 위
             if (_giveUpConfirm != null) { Close(ref _giveUpConfirm); return; }
             if (_detail != null) { Close(ref _detail); return; }
             if (_acquired != null) { Close(ref _acquired); return; }
@@ -1413,7 +1441,10 @@ namespace WoollyDefense.UI
                 int need = MinionBoard.MergeNeeded(star);
                 if (badge.LastStar != star)
                 {
-                    bool up = badge.LastStar > 0 && star > badge.LastStar;
+                    // 승급이 아니라 다른 칸에서 옮겨 온 양이면 튀지 않는다
+                    bool moved = false;
+                    foreach (var o in _starBadges) if (o != badge && o.Minion == m) moved = true;
+                    bool up = !moved && badge.LastStar > 0 && star > badge.LastStar;
                     badge.LastStar = star;
                     badge.Rank.text = need == 0 ? "★5 MAX" : "★" + star;
                     badge.Rank.rectTransform.At(1f, 0f, need == 0 ? 33f : 13f, 11f);
@@ -1427,6 +1458,7 @@ namespace WoollyDefense.UI
                 if (need > 0)
                     badge.Fill.anchorMax = new Vector2(arriving ? 1f : Mathf.Clamp01((float)board.SameCount(m) / need), 1f);
             }
+            for (int i = 0; i < _starBadges.Length; i++) _starBadges[i].Minion = board.Slots[i];
         }
 
         // ------------------------------------------------------------------ 자동 진행(검증)용

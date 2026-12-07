@@ -130,6 +130,14 @@ namespace WoollyDefense.Run
                 case "CanStarUp": if (!S.Board.CanStarUp) return "올릴 양이 없음"; break;
                 case "HasEmptySlot": if (S.Board.FirstEmpty() < 0) return "빈칸 없음"; break;
             }
+            // 좋은 결과가 회복 · 수리뿐인데 이미 가득 차 있으면 비용만 나간다 (대장장이 수리 등) — 상인과 같은 이유로 잠근다
+            if (cost > 0)
+            {
+                var good = SceneOutcomes(o).Where(ScenePrompt.IsGood).ToList();
+                if (good.Count > 0 && good.All(g => RestoresNothing(g.EffectKeys)))
+                    return good.Any(g => g.EffectKeys.Any(k => DB.RunEffects.TryGetValue(k, out var e) && e.EffectType == "BarricadeRepair"))
+                        ? "수리 불필요" : "체력 가득 참";
+            }
             return null;
         }
 
@@ -320,8 +328,13 @@ namespace WoollyDefense.Run
                 if (e.ScaleByDay) v *= S.Today.RunCoinReward / (float)Mathf.Max(1, DB.EventRuleInt("DayScaleBase", 40));
                 return $"양털 +{Mathf.RoundToInt(v * S.CoinGainMul)}";
             }
-            return DB.Text(e.ChipTextKey, DB.Text(e.Key + "_Name", e.Key));
+            return RepairText(e) ?? DB.Text(e.ChipTextKey, DB.Text(e.Key + "_Name", e.Key));
         }
+
+        /// <summary>즉시 수리 글자 — '수리량 +%' 가 있으면 실제로 고칠 만큼 (없으면 null = 표의 글자 그대로).</summary>
+        public string RepairText(RunEffectRow e) =>
+            e != null && e.EffectType == "BarricadeRepair" && Mathf.Abs(S.RepairMul - 1f) > 0.001f
+                ? $"내구도 {Mathf.Min(100f, e.Value / 100f * S.RepairMul):0.#}% 수리" : null;
 
         /// <summary>지나가기 (고르기 전) · 닫기 (결과를 본 뒤).</summary>
         public void CloseScene()

@@ -320,6 +320,13 @@ namespace WoollyDefense.Run
 
         // ------------------------------------------------------------------ 체력 · 내구도 · 재화
 
+        /// <summary>'지금 / 최대' 글자 — 값에 소수가 있어도 지금 값이 최대보다 크게 보이지 않게 (556 / 555).</summary>
+        public static string Gauge(float now, float max)
+        {
+            int shownMax = Mathf.RoundToInt(max);
+            return $"{Mathf.Min(Mathf.CeilToInt(now), shownMax)} / {shownMax}";
+        }
+
         public void HealHero(float amount) => HeroHp = Mathf.Min(HeroMaxHp, HeroHp + Mathf.Max(0f, amount));
 
         public void DamageHero(float amount, bool cannotKill = false)

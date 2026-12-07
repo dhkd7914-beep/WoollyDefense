@@ -166,6 +166,14 @@ namespace WoollyDefense.Run
                     AwaitingRevive = !S.ReviveUsed && DB.RuleInt("ReviveCount", 1) > 0;
                     if (!AwaitingRevive) Finish(false, false);
                     break;
+                case RunSaveMode.WaveReward:
+                    // 웨이브를 막고 보상 카드를 고르던 중에 꺼졌다 — 다시 싸우지 않고 그 카드부터
+                    _started = true;
+                    _todayCleared = true;
+                    Phase = RunPhase.Ready;
+                    Log.Add(LogStyle.Normal, LogBadge.None, $"이어서 진행합니다. {Rt.Reward(S.Day + "일차")} 보상을 고르세요!");
+                    OpenWaveReward(checkpoint: false);
+                    break;
                 default:
                     _todayCleared = sv.Started;
                     Log.Add(LogStyle.Normal, LogBadge.None, $"이어서 진행합니다. {Rt.Reward(S.Day + "일차")}까지 버텼습니다!");
@@ -224,16 +232,21 @@ namespace WoollyDefense.Run
         // ------------------------------------------------------------------ 다음날 · 판정
 
         public bool CanNextDay => Phase == RunPhase.Ready && !HasPrompt && Result == null;
-        public bool CanReposition => CanNextDay || (AwaitingBattleStart && !HasPrompt && Result == null);
+        public bool CanReposition => !HasPrompt && Result == null &&
+            (Phase == RunPhase.Ready || AwaitingBattleStart || (Phase == RunPhase.Battle && Battle != null && !Battle.Ended));
 
         public bool TryReposition(int from, int to, RunMinion minion)
         {
             if (!CanReposition || minion == null || from == to || !S.Board.IsUsable(from) ||
                 !S.Board.IsUsable(to) || S.Board.Slots[from] != minion) return false;
 
+            if (Phase == RunPhase.Battle && !Battle.TryRepositionMinions(from, to)) return false;
+
             S.Board.Slots[from] = S.Board.Slots[to];
             S.Board.Slots[to] = minion;
-            Checkpoint?.Invoke(AwaitingBattleStart ? RunSaveMode.BattleStart : RunSaveMode.Ready);
+            // 진행 중인 웨이브는 기존 시작 체크포인트를 유지한다.
+            if (Phase != RunPhase.Battle)
+                Checkpoint?.Invoke(AwaitingBattleStart ? RunSaveMode.BattleStart : RunSaveMode.Ready);
             return true;
         }
 
@@ -341,10 +354,31 @@ namespace WoollyDefense.Run
             string g = res == JudgeResult.Fail ? pool.FailGroup : res == JudgeResult.Great ? pool.GreatGroup : pool.NormalGroup;
             if (string.IsNullOrEmpty(g) || !DB.EventGroups.TryGetValue(g, out var rows)) return null;
             var cands = rows.Where(r => EventOk(r)).ToList();
+            // 체력 · 울타리가 가득해 아무 효과가 없을 회복 이벤트(잔치 등)는 다른 이벤트가 있으면 뺀다
+            var useful = cands.Where(r => !Wasted(r.EventKey)).ToList();
+            if (useful.Count > 0) cands = useful;
             if (cands.Count == 0) return null;
             var pick = S.Rng.Weighted(cands, r => r.Weight);
             S.EventPicks[pick.EventKey] = S.EventPicks.TryGetValue(pick.EventKey, out var c) ? c + 1 : 1;
             return DB.Events[pick.EventKey];
+        }
+
+        /// <summary>회복 · 수리뿐인데 지금은 모두 가득 차서 아무 일도 안 일어나는 이벤트.</summary>
+        bool Wasted(string eventKey) => DB.Events.TryGetValue(eventKey, out var ev) && RestoresNothing(ev.EffectKeys);
+
+        /// <summary>효과가 모두 회복 · 수리이고 이미 가득 차 있어 바뀌는 것이 없는지.</summary>
+        bool RestoresNothing(IEnumerable<string> effectKeys)
+        {
+            bool any = false;
+            foreach (var key in effectKeys ?? new string[0])
+            {
+                if (!DB.RunEffects.TryGetValue(key, out var e)) continue;
+                any = true;
+                if (e.EffectType == "HeroHeal" && S.HeroHp >= S.HeroMaxHp) continue;
+                if (e.EffectType == "BarricadeRepair" && S.BarricadeHp >= S.BarricadeMax) continue;
+                return false;
+            }
+            return any;
         }
 
         bool EventOk(EventGroupRow r)
@@ -421,7 +455,7 @@ namespace WoollyDefense.Run
                     float before = S.HeroHp;
                     float amt = S.HeroMaxHp * e.Value / 10000f;
                     S.DamageHero(amt, (fromFail && DB.EventRuleInt("FailMinHeroHp", 1) > 0) || _sceneNoDeath);
-                    card?.Chip("red", "Heart", $"체력 -{Mathf.RoundToInt(before) - Mathf.RoundToInt(S.HeroHp)}");
+                    card?.Chip("red", "Heart", $"체력 -{Mathf.CeilToInt(before) - Mathf.CeilToInt(S.HeroHp)}");
                     StatPing?.Invoke("hp-");
                     break;
                 }
@@ -431,7 +465,7 @@ namespace WoollyDefense.Run
                     float before = S.BarricadeHp;
                     bool repair = e.EffectType == "BarricadeRepair";
                     float amount = S.BarricadeMax * e.Value / 10000f;
-                    if (repair) S.RepairBarricade(amount);
+                    if (repair) S.RepairBarricade(amount * S.RepairMul);   // 상인 · 이벤트 · 만남의 즉시 수리에도 '수리량 +%' 가 붙는다
                     else S.BarricadeHp = Mathf.Max(0f, before - amount);
                     int change = Mathf.RoundToInt(S.BarricadeHp) - Mathf.RoundToInt(before);
                     card?.Chip(repair ? "green" : "red", "Fence", $"울타리 {change:+0;-0;0}");
@@ -462,7 +496,8 @@ namespace WoollyDefense.Run
                     var preview = S.StatPreview(e);
                     S.Mods.Add(new RunMod { Target = e.Target, Stat = k, IsRate = e.ApplyType == "Rate", Value = e.Value, DaysLeft = e.DurationDays, SourceKey = e.Key });
                     S.Recompute();
-                    card?.Chip(string.IsNullOrEmpty(color) ? "blue" : color, StatIcon(k), preview ?? chipText ?? e.Key);
+                    card?.Chip(string.IsNullOrEmpty(color) ? "blue" : color, StatIcon(k),
+                        preview != null ? preview + (e.DurationDays > 0 ? $" ({e.DurationDays}일)" : "") : chipText ?? e.Key);
                     string ping = k == StatKind.MaxHP ? (e.Value >= 0 ? "hp+" : "hp-") : k == StatKind.BarricadeMaxHP ? (e.Value >= 0 ? "wall+" : "wall-")
                         : k == StatKind.Luck ? "luck" : k == StatKind.AttackSpeed ? "speed" : k.ToString().StartsWith("Minion") ? "minion"
                         : k == StatKind.RunCoinGain ? "coin+" : k == StatKind.Attack ? (e.Value >= 0 ? "atk+" : "atk-") : null;
@@ -805,7 +840,7 @@ namespace WoollyDefense.Run
         {
             if (!DB.EventShopGroups.TryGetValue(groupKey, out var g) || !DB.EventShops.TryGetValue(groupKey, out var rows)) return;
             var sp = new ShopPrompt { Group = g };
-            foreach (var r in S.Rng.WeightedDistinct(rows, x => x.Weight, g.ProductCount))
+            foreach (var r in S.Rng.WeightedDistinct(rows.Where(x => !OffDeckSummon(x)).ToList(), x => x.Weight, g.ProductCount))
             {
                 int price = r.BaseCost + r.CostPerDay * (S.Day - 1);
                 var o = new ShopOffer { Row = r, Effect = DB.RunEffects.TryGetValue(r.EffectKey, out var re) ? re : null, Price = price, OriginalPrice = price };
@@ -819,6 +854,11 @@ namespace WoollyDefense.Run
             Shop = sp;
             Raise();
         }
+
+        /// <summary>편성에 없는 램을 소환하는 상품 — 소환은 편성 5마리 안에서만 (v0.8).</summary>
+        bool OffDeckSummon(EventShopRow r) =>
+            DB.RunEffects.TryGetValue(r.EffectKey ?? "", out var e) && e.EffectType == "SummonMinion" &&
+            !string.IsNullOrEmpty(e.RefKey) && e.RefKey != "Random" && !S.Loadout.UnlockedMinions.Contains(e.RefKey);
 
         public string ShopLockReason(ShopOffer o)
         {
@@ -1054,14 +1094,24 @@ namespace WoollyDefense.Run
 
             Phase = RunPhase.Ready;
             // 웨이브 보상 선택지 — 보스 날은 WaveRule.RewardChoiceGroup, 그 밖의 날은 StageDay.ClearChoiceGroup (선택지 트리 v0.5)
-            bool bossReward = !string.IsNullOrEmpty(rule.RewardChoiceGroup);
-            string rewardGroup = bossReward ? rule.RewardChoiceGroup : S.Today.ClearChoiceGroup;
-            if (!string.IsNullOrEmpty(rewardGroup) && (w.Outcome == BattleOutcome.Cleared || rule.GiveRewardOnFail))
-            {
-                _afterSteps = null;
-                OpenChoice(rewardGroup, bossReward ? ChoiceSource.Boss : ChoiceSource.WaveClear);
-            }
+            if (w.Outcome == BattleOutcome.Cleared || rule.GiveRewardOnFail) OpenWaveReward(checkpoint: true);
             Raise();
+        }
+
+        /// <summary>
+        /// 오늘 웨이브 보상 카드를 연다 (없는 날은 아무것도 안 함). 카드를 고르기 전에 앱이 꺼져도 이긴 전투를 다시 하지 않게
+        /// 먼저 저장하고, 이어 하면 같은 카드가 나오도록 난수를 다시 정한다.
+        /// </summary>
+        void OpenWaveReward(bool checkpoint)
+        {
+            var rule = S.TodayRule;
+            bool bossReward = !string.IsNullOrEmpty(rule.RewardChoiceGroup);
+            string group = bossReward ? rule.RewardChoiceGroup : S.Today.ClearChoiceGroup;
+            if (string.IsNullOrEmpty(group)) return;
+            _afterSteps = null;
+            S.Rng.Reseed(unchecked(S.Seed * 486187739 + S.Day * 7919 + 2));
+            if (checkpoint) Checkpoint?.Invoke(RunSaveMode.WaveReward);
+            OpenChoice(group, bossReward ? ChoiceSource.Boss : ChoiceSource.WaveClear);
         }
 
         // ------------------------------------------------------------------ 부활 · 종료

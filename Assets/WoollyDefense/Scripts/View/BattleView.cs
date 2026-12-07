@@ -79,6 +79,8 @@ namespace WoollyDefense.View
             public SpriteRenderer Body, Shadow, HpBg, HpFill, EliteMark, GroundMark, HeadMark;
             public BuffKind? GroundStatus, HeadStatus;
             public float Dying = -1f;
+            public bool Leaving;
+            public float LeaveAlpha = 1f;
             public Enemy E;
             public Sprite[] WalkFrames;
             public Vector2 LastWalkPos;
@@ -692,7 +694,14 @@ namespace WoollyDefense.View
                 var e = uv.E;
                 if (e.Dead || W == null)
                 {
-                    if (uv.Dying < 0f) { uv.Dying = 0.35f; _dying.Add(uv); }
+                    if (uv.Dying < 0f)
+                    {
+                        uv.Dying = 0.35f;
+                        // 쓰러지지 않고 물러나던 늑대 — 지금 흐려진 만큼에서 이어 사라진다 (쓰러지는 자세 없음)
+                        uv.Leaving = !e.Dead;
+                        uv.LeaveAlpha = e.Retreating ? Mathf.Clamp01(1f - e.RetreatT * 0.6f) : 1f;
+                        _dying.Add(uv);
+                    }
                     gone.Add(kv.Key);
                     continue;
                 }
@@ -794,10 +803,10 @@ namespace WoollyDefense.View
                 float impactAge = _viewTime - uv.ImpactTime;
                 if (impactAge <= 0.35f)
                     uv.Body.transform.localPosition = uv.ImpactOffset * k;
-                uv.Body.sprite = impactAge < 0.075f && uv.HitFrames != null
+                if (!uv.Leaving) uv.Body.sprite = impactAge < 0.075f && uv.HitFrames != null
                     ? SpriteLib.SamplePose(uv.HitFrames, impactAge / 0.26f)
                     : SpriteLib.EnemyPose(uv.E.Def.Key, SpriteLib.Pose.Defeat, 1f - k);
-                uv.Body.color = new Color(1f, 1f, 1f, k);
+                uv.Body.color = new Color(1f, 1f, 1f, uv.Leaving ? uv.LeaveAlpha * k : k);
                 uv.Body.transform.localScale *= 1f - dt * 1.5f;
                 uv.HpBg.enabled = uv.HpFill.enabled = false;
                 uv.Shadow.color = new Color(1f, 1f, 1f, k);
@@ -934,7 +943,8 @@ namespace WoollyDefense.View
                     case FxKind.Damage:
                         if (ev.Key == "spore")
                         {
-                            FloatText?.Invoke(ev.Pos, ev.Value.ToString(), new Color(0.85f, 0.57f, 0.98f), 10f);
+                            if (featured) break;   // 첫 타격은 ShowFirstAction 이 이미 크게 그렸다
+                            FloatText?.Invoke(ev.Pos, ev.Value.ToString(), ev.Crit ? new Color(1f, 0.85f, 0.2f) : new Color(0.85f, 0.57f, 0.98f), ev.Crit ? 14f : 10f);
                             break;
                         }
                         if (ev.Source > 0 && ev.Value > 0f && ev.Key != "burn" && Meta.Outgame.P?.ReduceBattleEffects != true &&
@@ -1849,18 +1859,26 @@ namespace WoollyDefense.View
             }
 
             var screenPoint = new Vector3(e.position.x, e.position.y, camera.WorldToScreenPoint(_slots[_dragSource].Pos).z);
-            _dragPreview.transform.position = camera.ScreenToWorldPoint(screenPoint) + Vector3.up * 0.22f;
+            var worldPoint = camera.ScreenToWorldPoint(screenPoint);
+            _dragPreview.transform.position = worldPoint + Vector3.up * 0.22f;
             var hit = e.pointerCurrentRaycast.gameObject;
             var target = hit != null ? hit.GetComponent<SlotTouch>() : null;
-            _dragTarget = target != null && target.View == this && target.Slot != _dragSource && CanDragSlot(target.Slot)
-                ? target.Slot : -1;
+            int slot = target != null && target.View == this ? target.Slot : -1;
+            if (slot >= 0 && TileMap)
+            {
+                // 몸통 터치 영역이 옆 칸을 덮으면 손가락 아래의 타일을 우선한다.
+                var cell = _mapGo.GetComponent<Grid>().WorldToCell(worldPoint);
+                int tileSlot = System.Array.IndexOf(S.Map.SlotCells, cell);
+                if (tileSlot >= 0) slot = tileSlot;
+            }
+            _dragTarget = slot != _dragSource && CanDragSlot(slot) ? slot : -1;
         }
 
         internal void EndSlotDrag(PointerEventData e)
         {
             if (_dragSource < 0 || e.pointerId != _dragPointer) return;
             UpdateSlotDrag(e);
-            if (_dragTarget >= 0 && CanDragSlot(_dragSource) && _rc.TryReposition(_dragSource, _dragTarget, _dragMinion))
+            if (_dragTarget >= 0 && !TouchCanceled(e) && CanDragSlot(_dragSource) && _rc.TryReposition(_dragSource, _dragTarget, _dragMinion))
             {
                 var source = _slots[_dragSource];
                 var target = _slots[_dragTarget];
@@ -1869,9 +1887,32 @@ namespace WoollyDefense.View
             ClearSlotDrag();
         }
 
+        /// <summary>전화 · 알림창 때문에 시스템이 터치를 취소했는지 — 손을 뗀 것이 아니므로 옮기지 않는다.</summary>
+        static bool TouchCanceled(PointerEventData e)
+        {
+            var screen = UnityEngine.InputSystem.Touchscreen.current;
+            if (screen == null || !(e is UnityEngine.InputSystem.UI.ExtendedPointerEventData touch) || touch.touchId == 0) return false;
+            foreach (var t in screen.touches)
+                if (t.touchId.ReadValue() == touch.touchId) return t.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled;
+            return false;
+        }
+
+        int _dragLost;
+
+        /// <summary>
+        /// 손 떼기 신호가 끝내 오지 않은 끌기 정리 (펜 · 마우스가 끼어들어 터치가 끊긴 경우 등) — 그대로 두면 잔상이 남고
+        /// 다시 옮기거나 길게 눌러 볼 수 없다. 정상적으로 뗀 프레임의 EndDrag 가 먼저 처리되도록 몇 프레임 기다린다.
+        /// </summary>
+        public void WatchDrag(bool pressed)
+        {
+            _dragLost = _dragSource < 0 || pressed ? 0 : _dragLost + 1;
+            if (_dragLost >= 4) ClearSlotDrag();
+        }
+
         void ClearSlotDrag()
         {
             _dragSource = _dragTarget = -1;
+            _dragLost = 0;
             _dragMinion = null;
             if (_dragPreview != null) _dragPreview.enabled = false;
         }

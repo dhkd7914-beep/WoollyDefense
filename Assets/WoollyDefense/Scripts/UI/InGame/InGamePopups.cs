@@ -82,6 +82,7 @@ namespace WoollyDefense.UI
             }
             // 패배 → 광고 부활
             if (RC.AwaitingRevive && !_defeatShown) { _defeatShown = true; ShowDefeat(); }
+            else if (!RC.AwaitingRevive && _defeatShown && !_resultShown) { Close(ref _result); _defeatShown = false; }   // 로비에서 포기하고 들어온 경우 등
         }
 
         // ------------------------------------------------------------------ 다음날 판정 (UI 기획서 p.19)
@@ -100,6 +101,9 @@ namespace WoollyDefense.UI
             Color[] cols = { Pal.Red, Pal.Green, Pal.Gold };
             Color[] darks = { Pal.RedDark, Pal.GreenDark, Pal.GoldDark };
             float[] rates = { jp.Fail, jp.Normal, jp.Great };
+            // 따로 반올림하면 합이 99% · 101% 가 될 수 있어, 성공은 나머지로
+            int failPct = Mathf.RoundToInt(jp.Fail * 100f), greatPct = Mathf.RoundToInt(jp.Great * 100f);
+            int[] pcts = { failPct, 100 - failPct - greatPct, greatPct };
             for (int i = 0; i < 3; i++)
             {
                 bool locked = rates[i] <= 0f;
@@ -112,7 +116,7 @@ namespace WoollyDefense.UI
                 face.rectTransform.Fill(3, 3, 3, 8);
                 var t = UIK.Label(face.transform, names[i], 20, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 1.6f);
                 t.rectTransform.TopBand(1f, 25f);
-                var p = UIK.Label(face.transform, locked ? "잠김" : $"{Mathf.RoundToInt(rates[i] * 100f)}%", 12, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
+                var p = UIK.Label(face.transform, locked ? "잠김" : $"{pcts[i]}%", 12, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
                 p.rectTransform.TopBand(25f, 18f);
                 if (locked)
                 {
@@ -121,7 +125,7 @@ namespace WoollyDefense.UI
                 }
                 tiles[i] = o.rectTransform;
             }
-            var hint = UIK.Label(_judge, jp.FailLocked ? "연속 실패 방지 · 오늘은 실패가 나오지 않습니다" : "행운 스탯이 높을수록 대성공 확률 증가", 11, Color.white, TextAnchor.MiddleCenter, false);
+            var hint = UIK.Label(_judge, jp.FailLocked ? (RC.S.NoFailDays > 0 ? "네잎클로버 · 오늘은 실패가 나오지 않습니다" : "연속 실패 방지 · 오늘은 실패가 나오지 않습니다") : "행운 스탯이 높을수록 대성공 확률 증가", 11, Color.white, TextAnchor.MiddleCenter, false);
             hint.rectTransform.AtBottom(0f, 1f, 320f, 16f);
             _skipJudge = false;
             var skip = UIK.Node("Reveal", _judge);
@@ -162,6 +166,7 @@ namespace WoollyDefense.UI
                     yield return null;
                 }
                 if (_skipJudge) break;
+                if (_judge == null || RC.Judge != jp) yield break;   // 마지막 프레임에 화면이 바뀌었으면 (로비로 나감 등)
                 for (int i = 0; i < tiles.Length; i++)
                 {
                     outlines[i].color = i == lit ? Pal.Gold : Pal.Outline;
@@ -284,7 +289,7 @@ namespace WoollyDefense.UI
             var title = cp.Group.Key == "CG_Start" ? "출정 — 함께 싸울 양 고르기"
                 : cp.Source == ChoiceSource.Boss || cp.Group.Key == "CG_Boss" ? (RC.LastOutcome == Battle.BattleOutcome.Cleared ? "보스 처치! 상위 선택지" : "보스 퇴각 · 상위 선택지")
                 : cp.Source == ChoiceSource.WaveClear ? (upper ? "웨이브 보상! 상위 선택지" : "웨이브 보상 선택지")
-                : upper ? "대성공! 상위 선택지" : "선택지";
+                : upper ? (cp.OriginEventKey != null && cp.OriginEventKey.StartsWith("EV_G_") ? "대성공! 상위 선택지" : "상위 선택지") : "선택지";
             var bubble = UIK.Panel(_choice, Pal.Cream, Pal.Outline, 8f, 2f, "Speech");
             LobbyKit.Outer(bubble).AtCenter(29f, 166f, 220f, 45f);
             var tail = UIK.Box(bubble.transform, Pal.Cream, 0f, "Tail");
@@ -403,6 +408,7 @@ namespace WoollyDefense.UI
                 var tl = UIK.Label(face.transform, tier, 11f, c.Category == "Fusion" ? Pal.PurpleDark : Pal.BlueDark, TextAnchor.UpperLeft);
                 tl.rectTransform.At(84f, 27f, 222f, 15f);
                 tl.OneLine();
+                tl.resizeTextMinSize = 7;   // 재료 이름이 긴 조합 카드도 끝까지 보이게
                 descY = 41f;
             }
             string description = DB.Text(c.DescKey, "");
@@ -574,14 +580,23 @@ namespace WoollyDefense.UI
         }
 
         /// <summary>카드 이름 아래 단계 줄 — "●●○ 2단계" · 보조 · 조합 재료. 트리 밖 카드는 null.</summary>
-        static string ChoiceTierLine(ChoiceRow c)
+        string ChoiceTierLine(ChoiceRow c)
         {
             if (c.Tier >= 4)
-                return "조합 · " + string.Join(" + ", (c.RequireChoices ?? new string[0]).Select(ChoiceTree.ChoiceName));
+                return "조합 · " + ChoiceMaterials(c);
             if (c.Tier < 1 || string.IsNullOrEmpty(c.Family)) return null;
             int max = Mathf.Max(c.Tier, ChoiceTree.MainTiers(c.Family));
             string pips = new string('●', c.Tier) + new string('○', max - c.Tier);
             return $"{pips}  {c.Tier}단계{(ChoiceTree.IsSide(c) ? " 보조" : c.Tier == max ? " 완성" : "")} · {ChoiceTree.FamilyName(c.Family)}";
+        }
+
+        /// <summary>선행으로 요구하는 카드 이름 — 모두 필요한 것은 +, 하나만 있으면 되는 것은 / 로 잇는다.</summary>
+        string ChoiceMaterials(ChoiceRow c)
+        {
+            var names = ChoiceTree.Required(RC.S, c).Select(ChoiceTree.ChoiceName).ToList();
+            var any = (c.RequireAnyChoices ?? new string[0]).Select(ChoiceTree.ChoiceName).ToList();
+            if (any.Count > 0) names.Add(string.Join("/", any));
+            return string.Join(" + ", names);
         }
 
         /// <summary>카드 아래 한 줄 — 교체되는 기술 · 선행 완료 · 다음 단계 미리보기.</summary>
@@ -591,7 +606,7 @@ namespace WoollyDefense.UI
             var rep = RC.ReplaceTargetName(c);
             if (rep != null) parts.Add($"<color=#{ColorUtility.ToHtmlStringRGB(Pal.BlueDark)}>교체: {rep}</color>");
             else if (c.Tier < 4 && ChoiceTree.HasChoicePrereq(c))
-                parts.Add($"<color=#{ColorUtility.ToHtmlStringRGB(Pal.GreenDark)}>선행 완료: {string.Join(" + ", (c.RequireChoices ?? new string[0]).Select(ChoiceTree.ChoiceName))}</color>");
+                parts.Add($"<color=#{ColorUtility.ToHtmlStringRGB(Pal.GreenDark)}>선행 완료: {string.Join(" + ", ChoiceTree.Required(RC.S, c).Select(ChoiceTree.ChoiceName))}</color>");
             var next = ChoiceTree.FollowUpsOf(c.Key).Where(f => f.Family == c.Family).Take(2)
                 .Select(f => ChoiceTree.ChoiceName(f.Key) + (f.RequireMinStar > 0 ? $" ({f.RequireMinStar}성)" : "") + (f.Tier >= 4 ? " (조합)" : "")).ToList();
             if (next.Count > 0) parts.Add("다음: " + string.Join(" · ", next));
@@ -617,7 +632,7 @@ namespace WoollyDefense.UI
             if (k.Contains("Crit") || k.Contains("StarUp")) return SpriteLib.Icon("Star");
             if (k.Contains("Luck") || k.Contains("NoFail")) return SpriteLib.Icon("Clover");
             if (k.Contains("Coin")) return SpriteLib.Icon("Coin");
-            if (k.Contains("Summon")) return SpriteLib.Portrait("10102_BowLam");
+            if (k.Contains("Summon")) return SpriteLib.Icon("Card");   // 무작위 소환 — 어떤 램인지 정해지지 않음
             return SpriteLib.Icon("Sword");
         }
 
@@ -673,6 +688,7 @@ namespace WoollyDefense.UI
             var b = UIK.Panel(_bottom, Pal.PanelDark.A(0.97f), Pal.Outline, 10f);
             _replaceBanner = (RectTransform)b.transform.parent;
             _replaceBanner.Fill(6f, 0f, 6f, 4f);
+            b.raycastTarget = true;   // 배너를 눌러도 뒤의 스탯 창 · 기록 줄이 열리지 않게
             var incoming = RC.Overflow.NewMinion;
             _replaceSlot = -1;
             UIK.Pic(b.transform, SpriteLib.Portrait(incoming.UnitKey)).rectTransform.At(8f, 4f, 38f, 38f);
@@ -819,7 +835,9 @@ namespace WoollyDefense.UI
             }
             s.Loadout.MinionLevelBonus.TryGetValue(m.Type.SkillTag, out var lvb);
             float bonus = s.MinionAtkBonus(m) - lvb;
-            var f = UIK.Label(panel.transform, $"기본 {m.Def.Attack} × 성급 {RunState.StarMul(m.Star):0.#} × (1 + 레벨 {lvb * 100f:0}% + 미니언 공격력 {bonus * 100f:0}%)", 9, Pal.InkSoft, TextAnchor.MiddleLeft, false);
+            float still = s.MinionAttack(m);   // 전투 버프를 뺀 공격력
+            string inBattle = still > 0f && m.Def.TargetPriority != "Barricade" && Mathf.Abs(atk / still - 1f) > 0.005f ? $" × 전투 효과 {atk / still:0.##}" : "";
+            var f = UIK.Label(panel.transform, $"기본 {m.Def.Attack} × 성급 {RunState.StarMul(m.Star):0.#} × (1 + 레벨 {lvb * 100f:0}% + 미니언 공격력 {bonus * 100f:0}%){inBattle}", 9, Pal.InkSoft, TextAnchor.MiddleLeft, false);
             f.rectTransform.At(8f, 102f + intrinsicHeight, 216f, 30f);
             float y = 134f + intrinsicHeight;
             foreach (var k in skills)
@@ -844,6 +862,7 @@ namespace WoollyDefense.UI
             float top = _floatLayer.rect.height / 2f - _minionInfo.sizeDelta.y - 4f;
             p.y = Mathf.Min(p.y, top);
             _minionInfo.anchoredPosition = p;
+            _minionInfo.SetAsLastSibling();   // 전투 중에 새로 뜬 피해 숫자 · 기술 이름이 정보 위를 덮지 않게
         }
 
         void HideMinionInfo()
@@ -869,7 +888,7 @@ namespace WoollyDefense.UI
             cont.Rt.AtTop(0f, 84f, 200f, 46f);
             var give = UIK.Button(panel.transform, "포기하기", Pal.Red, Pal.RedDark, 14, () =>
             {
-                Confirm("정말 포기할까요?\n생존 일수만큼 계정 경험치만 받고 로비로 돌아갑니다.", () => { Close(ref _pause); RC.GiveUp(); });
+                Confirm("정말 포기할까요?\n처치한 만큼 경험치, 버틴 날만큼 보상을 받습니다.", () => { Close(ref _pause); RC.GiveUp(); });
             });
             give.Rt.AtTop(0f, 140f, 200f, 40f);
             // 설정 — 소리 · 진동 (UI 기획서 p.14)
@@ -972,7 +991,7 @@ namespace WoollyDefense.UI
                     if (reason.StartsWith("선행: "))
                     {
                         // 같은 줄에서 보이는 선행은 생략, 다른 계열 재료(조합)만 표시
-                        var other = (c.RequireChoices ?? new string[0]).Where(k => !ChoiceTree.Picked(s, k) && DB.Choices.TryGetValue(k, out var rq) && rq.Family != fam)
+                        var other = ChoiceTree.Required(s, c).Where(k => !ChoiceTree.Picked(s, k) && DB.Choices.TryGetValue(k, out var rq) && rq.Family != fam)
                             .Select(ChoiceTree.ChoiceName).ToList();
                         if (other.Count > 0) label += " · " + string.Join(" + ", other) + " 필요";
                     }
@@ -1021,11 +1040,11 @@ namespace WoollyDefense.UI
             {
                 case "hp":
                     title = "영웅 체력";
-                    body = $"체력  {Mathf.CeilToInt(s.HeroHp)} / {Mathf.RoundToInt(s.HeroMaxHp)}\n방어력  {s.HeroDefence:0}\n받는 피해 감소  {(w != null ? w.HeroDtr : s.Player.R(StatKind.DamageTakenReduce)) * 100f:0}%\n울타리 내구도  {Mathf.CeilToInt(w != null ? w.Barricades[0].Hp : s.BarricadeHp)} / {Mathf.RoundToInt(w != null ? w.Barricades[0].Max : s.BarricadeMax)}";
+                    body = $"체력  {RunState.Gauge(s.HeroHp, s.HeroMaxHp)}\n방어력  {s.HeroDefence:0}\n받는 피해 감소  {(w != null ? w.HeroDtr : s.Player.R(StatKind.DamageTakenReduce)) * 100f:0}%\n울타리 내구도  {(w != null ? RunState.Gauge(w.Barricades[0].Hp, w.Barricades[0].Max) : RunState.Gauge(s.BarricadeHp, s.BarricadeMax))}";
                     break;
                 case "atk":
                     title = "영웅 공격";
-                    body = $"공격력  {(w != null ? w.HeroAtk : s.HeroAttack):0}\n공격 속도  {(w != null ? w.HeroAspd : s.HeroAttackSpeed):0.00}회/초\n치명타  {s.HeroCritChance * 100f:0}% · {s.HeroCritDamage * 100f:0}%\n사거리  {s.HeroDef.AttackRange / 10000f:0.#}m · 행운 {s.Luck / 100f:0.#}%";
+                    body = $"공격력  {(w != null ? w.HeroAtk : s.HeroAttack):0}\n공격 속도  {(w != null ? w.HeroAspd : s.HeroAttackSpeed):0.00}회/초\n치명타  {s.HeroCritChance * 100f:0}% · {s.HeroCritDamage * 100f:0}%\n사거리  {(w != null ? w.HeroRange : Mathf.Max(s.HeroDef.AttackRange / 10000f, WoollyDefense.Battle.BattleWorld.HeroReach(s))):0.#}m · 행운 {s.Luck / 100f:0.#}%";
                     break;
                 default:
                     title = "미니언";
@@ -1121,24 +1140,29 @@ namespace WoollyDefense.UI
                 "시간 초과 · 무리를 처리할 광역 공격을 보강하세요";
             UIK.Label(panel.transform, advice, 11, Pal.InkSoft).rectTransform.TopBand(158f, 24f);
             var box = UIK.Box(panel.transform, Pal.Hex("efe2c4"), 10f, "Rewards");
-            box.rectTransform.TopBand(185f, 168f, 14f, 14f);
+            bool chestRow = Outgame.ChestReady(Stage);   // 상자 버튼이 아래 '확인' 버튼에 가려지지 않게 보상 목록을 줄여 자리를 낸다
+            box.rectTransform.TopBand(185f, chestRow ? 130f : 168f, 14f, 14f);
             var content = UIK.VScroll(box.transform, out var sr, 3f, new RectOffset(8, 8, 6, 6));
             sr.GetComponent<RectTransform>().Fill();
             var claimedChests = new System.Collections.Generic.List<RewardLine>();
             UIButton doubleButton = null;
+            int drawn = 0;   // 이미 보여 준 줄은 다시 그릴 때 사라졌다 나타나지 않게
             string BonusButtonTitle()
             {
-                if (st.Doubled) return "추가 보상 수령 완료";
+                if (st.Doubled) return "받기 완료";
                 if (!Outgame.CanDoubleRunRewards(st)) return "재화 가득 참";
                 var limited = Outgame.TotalRewards(st.Rewards).Any(line =>
                     (line.Key == "Gold" || line.Key == "Gem") && (line.Amount == 0 || Outgame.RunBonusAmount(line) < line.Amount));
-                return limited ? "추가 보상 받기" : "보상 2배";
+                return limited ? "추가 보상 받기" : "재화 2배";
             }
             void DrawRows()
             {
                 UIK.Clear(content);
-                AddRewardRow(content, "Star", $"계정 경험치 +{st.AccountExp}" + (st.LevelUp ? $"  <color=#2f8a35>Lv.{Outgame.P.AccountLevel} 달성!</color>" : ""));
-                if (st.FirstClear) AddRewardRow(content, "Check", "<color=#c4902a>최초 클리어 보상</color>");
+                int n = 0;
+                void Row(string icon, string text) => AddRewardRow(content, icon, text, n++ >= drawn);
+                Row("Star", $"계정 경험치 +{st.AccountExp}" + (st.LevelUp ? $"  <color=#2f8a35>Lv.{Outgame.P.AccountLevel} 달성!</color>" : ""));
+                if (st.FirstClear) Row("Check", "<color=#c4902a>최초 클리어 보상</color>");
+                if (!r.Victory && st.Rewards.Count > 0) Row("Check", $"<color=#8a6a3a>진행 보상 · {r.SurvivedDays}/{RC.S.TotalDays}일 버틴 만큼</color>");
                 foreach (var line in Outgame.TotalRewards(st.Rewards))
                 {
                     long extra = Outgame.RunBonusAmount(line);
@@ -1147,7 +1171,7 @@ namespace WoollyDefense.UI
                         amount = $"+{UIK.Num(line.Amount + paid)}  (광고 +{UIK.Num(paid)})";
                     else if (!st.Doubled && extra > 0)
                         amount += $"  (광고 시 +{UIK.Num(extra)} 추가)";
-                    AddRewardRow(content, IconOf(line.Key), $"{DB.ItemName(line.Key)} {amount}");
+                    Row(IconOf(line.Key), $"{DB.ItemName(line.Key)} {amount}");
                 }
 
                 if (doubleButton != null)
@@ -1155,12 +1179,12 @@ namespace WoollyDefense.UI
                     doubleButton.SetEnabled(Outgame.CanDoubleRunRewards(st));
                     doubleButton.SetText(BonusButtonTitle());
                 }
-                foreach (var line in claimedChests) AddRewardRow(content, IconOf(line.Key), $"상자 · {DB.ItemName(line.Key)} +{line.Amount}");
-                if (!r.Victory && st.Rewards.Count == 0) AddRewardRow(content, "Coin", "<size=10>런 재화(양털)는 런이 끝나면 사라집니다</size>");
-
+                foreach (var line in claimedChests) Row(IconOf(line.Key), $"상자 · {DB.ItemName(line.Key)} +{line.Amount}");
+                if (!r.Victory && st.Rewards.Count == 0) Row("Coin", "<size=10>런 재화(양털)는 런이 끝나면 사라집니다</size>");
+                drawn = n;
             }
             DrawRows();
-            if (Outgame.ChestReady(Stage))
+            if (chestRow)
             {
                 UIButton chests = null;
                 chests = UIK.Button(panel.transform, "생존 상자 모두 받기", Pal.Orange, Pal.OrangeDark, 13, () =>
@@ -1172,7 +1196,7 @@ namespace WoollyDefense.UI
                     claimedChests.AddRange(claimed);
                     DrawRows();
                 });
-                chests.Rt.AtTop(0f, 355f, 200f, 30f);
+                chests.Rt.AtTop(0f, 322f, 200f, 34f);
             }
             float readTime = RepeatExpeditionClear ? 0f : 0.60f + Mathf.Min(6, content.childCount - 1) * 0.075f;
             bool reviewDeck = !r.Victory && !r.GaveUp;
@@ -1200,6 +1224,7 @@ namespace WoollyDefense.UI
                         if (!Outgame.DoubleRunRewards(st)) return;
                         Sound.Play("Coin");
                         GameRoot.I.Toast("추가 재화 보상을 받았습니다.");
+                        if (sr == null) return;   // 광고를 보는 동안 결과 창이 닫혔으면 다시 그릴 것이 없다
                         float scrollPosition = sr.verticalNormalizedPosition;
                         DrawRows();
                         Canvas.ForceUpdateCanvases();
@@ -1229,11 +1254,11 @@ namespace WoollyDefense.UI
             return "Star";
         }
 
-        static void AddRewardRow(RectTransform content, string icon, string text)
+        static void AddRewardRow(RectTransform content, string icon, string text, bool animate = true)
         {
             var row = UIK.Node("Row", content);
             UIK.Layout(row, 24f);
-            UIK.FadeUp(row, 12f, 0.22f, 0.32f + Mathf.Min(6, row.GetSiblingIndex()) * 0.075f);
+            if (animate) UIK.FadeUp(row, 12f, 0.22f, 0.32f + Mathf.Min(6, row.GetSiblingIndex()) * 0.075f);
             var ic = UIK.Pic(row, SpriteLib.Icon(icon));
             ic.rectTransform.At(0f, 2f, 20f, 20f);
             var t = UIK.Label(row, text, 12, Pal.Ink, TextAnchor.MiddleLeft);

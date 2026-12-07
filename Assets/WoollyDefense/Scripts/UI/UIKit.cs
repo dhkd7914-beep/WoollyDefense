@@ -644,16 +644,20 @@ namespace WoollyDefense.UI
         static IEnumerator ShakeCo(RectTransform rt, float amp, float dur)
         {
             if (rt == null) yield break;
-            var basePos = rt.anchoredPosition;
+            // 흔들리는 동안 배치가 바뀌어도(전투가 끝나 아래 띠 높이가 바뀌는 등) 새 자리를 되돌리지 않게, 더한 만큼만 빼면서 흔든다
+            yield return null;   // 같은 프레임에 이어지는 배치(전투 끝 → 아래 띠 높이)가 끝난 뒤부터 흔든다
+            float shift = 0f;
             float e = 0f;
             while (e < dur && rt != null)
             {
                 e += Time.unscaledDeltaTime;
-                float k = 1f - e / dur;
-                rt.anchoredPosition = basePos + new Vector2(Mathf.Sin(e * 70f) * amp * k, 0f);
+                float k = Mathf.Max(0f, 1f - e / dur);
+                float next = Mathf.Sin(e * 70f) * amp * k;
+                rt.anchoredPosition += new Vector2(next - shift, 0f);
+                shift = next;
                 yield return null;
             }
-            if (rt != null) rt.anchoredPosition = basePos;
+            if (rt != null) rt.anchoredPosition -= new Vector2(shift, 0f);
         }
 
         public static void Flash(Image img, Color c, float dur = 0.5f) { if (!(View.GameRoot.I?.Current is InGameScreen) || Meta.Outgame.P?.ReduceBattleEffects != true) Run(FlashCo(img, c, dur)); }

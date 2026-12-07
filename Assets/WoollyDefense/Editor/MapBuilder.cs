@@ -33,6 +33,7 @@ namespace WoollyDefense.EditorTools
             (MapBaker.Ground, -32000, false),
             (MapBaker.PathLayer, -31900, false),
             (MapBaker.SlotsLayer, -31800, false),
+            (MapBaker.ExtraSlotsLayer, -31800, false),
             (MapBaker.Deco, -25000, true),
             (MapBaker.Markers, -24000, false),
         };
@@ -49,7 +50,7 @@ namespace WoollyDefense.EditorTools
             public string key, theme;
             public float cell;
             public XY groundMin, groundMax, spawn, barricade, hero;
-            public XY[] path, slots;
+            public XY[] path, slots, extraSlots;
             public DecoXY[] deco;
         }
         [Serializable] class LayoutFile { public Layout[] maps; }
@@ -238,6 +239,8 @@ namespace WoollyDefense.EditorTools
             foreach (var p in l.path) layers[MapBaker.PathLayer].SetTile(C(p.x, p.y), path);
             var slot = T(l.theme, "Slot");
             foreach (var p in l.slots) layers[MapBaker.SlotsLayer].SetTile(C(p.x, p.y), slot);
+            foreach (var p in l.extraSlots ?? Array.Empty<XY>())
+                layers[MapBaker.ExtraSlotsLayer].SetTile(C(p.x, p.y), slot);
             foreach (var d in l.deco) layers[MapBaker.Deco].SetTile(C(d.x, d.y), T(l.theme, d.n));
             layers[MapBaker.Markers].SetTile(C(l.spawn.x, l.spawn.y), T("Common", "Mark_Spawn"));
             layers[MapBaker.Markers].SetTile(C(l.barricade.x, l.barricade.y), T("Common", "Mark_Barricade"));
@@ -278,7 +281,11 @@ namespace WoollyDefense.EditorTools
                 int need = stages.Count > 0 ? stages.Max(s => s.SlotCount) : 0;
                 string warn = info.Slots.Length < need ? $"  ✕ 칸 {info.Slots.Length}개 < 스테이지 칸 수 {need}" : "";
                 if (warn.Length > 0) ok = false;
-                if (info.Slots.Length != row.MaxSlot) warn += $"  (테이블 MaxSlot {row.MaxSlot} 과 다름)";
+                var baseSlots = MapBaker.Layer(prefab, MapBaker.SlotsLayer);
+                int baseCount = 0;
+                foreach (var cell in baseSlots.cellBounds.allPositionsWithin)
+                    if (baseSlots.HasTile(cell)) baseCount++;
+                if (baseCount != row.MaxSlot) warn += $"  (기본 칸 {baseCount}개, 테이블 MaxSlot {row.MaxSlot})";
                 sb.AppendLine($"· {row.Key}: 길 {info.HeroDist:0.0}m (스폰→바리케이드 {info.BarricadeDist:0.0}m) · 칸 {info.Slots.Length}개 · 스테이지 {string.Join("/", stages.Select(s => s.Key))}{warn}");
             }
             return sb.ToString();
