@@ -60,6 +60,7 @@ namespace WoollyDefense.UI
             all.Rt.name = "MissionClaimAll";
             all.Rt.AtBottom(-72f, 12f, 132f, 44f);
             all.SetEnabled(Outgame.AnyMissionClaimable(_tab));
+            all.Breathe();
             var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 15, p.Close);
             close.Rt.AtBottom(72f, 12f, 132f, 44f);
         }
@@ -111,6 +112,7 @@ namespace WoollyDefense.UI
                     Sound.Play("Coin");
                     GameRoot.I.Toast($"{LK.ItemName(m.RewardKey)} +{LK.Num(m.RewardValue)}", icon: LK.ItemSprite(m.RewardKey));
                 }, 10f);
+                b.Breathe(0.06f);
             }
             else
             {

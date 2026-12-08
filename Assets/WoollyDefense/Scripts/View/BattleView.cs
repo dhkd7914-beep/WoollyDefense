@@ -39,6 +39,8 @@ namespace WoollyDefense.View
         public Action<Vector2, string, Color, float> FloatText;      // 월드 위치, 문구, 색, 크기
         public Action<int, Vector2, int> NormalDamage;
         public Action WallBroken;
+        /// <summary>전투 중 재화 획득 (월드 위치, 양) — InGameScreen 이 아이콘을 재화 칸으로 날린다.</summary>
+        public Action<Vector2, int> CoinGained;
         public Action<int> LongPress;                                // 칸 → 미니언 정보
         public Action ReleasePress;
         public Action<int> SlotTapped;
@@ -68,6 +70,8 @@ namespace WoollyDefense.View
             public RunMinion FirstAction;
             public bool HasAim, AimLeft;
             public float Landing;
+            /// <summary>착지 뒤 찌그러졌다 튕기는 남은 시간 (소환 · 승급).</summary>
+            public float Squash;
             /// <summary>합성 재료가 날아오는 동안 보여 줄 예전 성급 (0 = 없음) — 도착 프레임에 풀린다.</summary>
             public int HoldStar;
             public Vector2 Pos;
@@ -77,6 +81,7 @@ namespace WoollyDefense.View
         {
             public GameObject Go;
             public SpriteRenderer Body, Shadow, HpBg, HpFill, EliteMark, GroundMark, HeadMark;
+            public readonly TrailV HpTrail = new TrailV { Ratio = 1f, Last = 1f };   // 늑대 체력바는 첫 타격 때 나타나므로 가득 찬 데서 시작
             public BuffKind? GroundStatus, HeadStatus;
             public float Dying = -1f;
             public bool Leaving;
@@ -144,6 +149,7 @@ namespace WoollyDefense.View
         {
             public GameObject Go;
             public SpriteRenderer Body, HpBg, HpFill, Crack;
+            public readonly TrailV HpTrail = new TrailV();
             public float Shake, LastHp;
             // 위기 (저체력 진입 → 기울며 삐걱) · 회복 (수리로 벗어남 → 다시 서며 맞물림)
             public bool Init, Crisis;
@@ -160,6 +166,15 @@ namespace WoollyDefense.View
         int _lastRepairSrc;
         readonly Dictionary<string, float> _procShown = new Dictionary<string, float>();
         readonly Dictionary<int, float> _multiShown = new Dictionary<int, float>();
+
+        /// <summary>체력바 잔상 — 깎인 만큼 밝은 띠가 잠깐 남았다가 따라 줄어든다 (얼마나 맞았는지 보이게).</summary>
+        class TrailV
+        {
+            public SpriteRenderer Sr;
+            public float Ratio = -1f, Last = -1f, Hold;
+        }
+
+        const float TrailHold = 0.22f, TrailSpeed = 1.6f, SquashTime = 0.32f;
 
         class FxV
         {
@@ -181,6 +196,7 @@ namespace WoollyDefense.View
         readonly BattleParticles _particles;
         readonly Stack<SpriteRenderer> _pool = new Stack<SpriteRenderer>();
         SpriteRenderer _backdrop, _hero, _heroShadow, _heroHpBg, _heroHpFill;
+        readonly TrailV _heroTrail = new TrailV();
         /// <summary>전투 맵 타일맵 (Resources/Map/&lt;Key&gt;.prefab). 없으면 예전 한 장짜리 배경을 쓴다.</summary>
         GameObject _mapGo;
         SpriteRenderer _regionArt;
@@ -266,7 +282,8 @@ namespace WoollyDefense.View
             _heroShadow.transform.localScale = new Vector3(1.1f, 1.1f, 1f);
             _hero = MakeSr("Hero", null, 0);
             _hero.transform.position = map.Hero;
-            _heroHpBg = MakeSr("HeroHpBg", SpriteLib.White, SortFx - 20);
+            _heroHpBg = MakeSr("HeroHpBg", SpriteLib.White, SortFx - 21);
+            _heroTrail.Sr = MakeSr("HeroHpTrail", SpriteLib.White, SortFx - 20);
             _heroHpFill = MakeSr("HeroHpFill", SpriteLib.White, SortFx - 19);
             SyncHero(0f);
             SyncSlots(0f);
@@ -497,10 +514,10 @@ namespace WoollyDefense.View
             }
             _hero.color = hurt > 0f && Meta.Outgame.P?.ReduceBattleEffects == true ? new Color(1f, 0.55f, 0.55f) : Color.white;
             float ratio = Mathf.Clamp01(S.HeroHp / Mathf.Max(1f, S.HeroMaxHp));
-            SetBar(_heroHpBg, _heroHpFill, S.Map.Hero + new Vector2(0f, -0.2f), 1.3f, 0.12f, ratio, WoollyDefense.UI.Pal.HeroHealth(ratio));
+            SetBar(_heroHpBg, _heroHpFill, S.Map.Hero + new Vector2(0f, -0.2f), 1.3f, 0.12f, ratio, WoollyDefense.UI.Pal.HeroHealth(ratio), _heroTrail, dt);
         }
 
-        void SetBar(SpriteRenderer bg, SpriteRenderer fill, Vector2 center, float w, float h, float ratio, Color c)
+        void SetBar(SpriteRenderer bg, SpriteRenderer fill, Vector2 center, float w, float h, float ratio, Color c, TrailV trail = null, float dt = 0f)
         {
             // SpriteLib.White = 1 월드 단위 정사각형 → 스케일이 곧 크기
             bg.transform.position = center;
@@ -509,6 +526,22 @@ namespace WoollyDefense.View
             fill.transform.position = center + new Vector2(-w * (1f - ratio) / 2f, 0f);
             fill.transform.localScale = new Vector3(Mathf.Max(0.0001f, w * ratio), h, 1f);
             fill.color = c;
+            if (trail?.Sr == null) return;
+            // 회복이면 바로 따라 오르고, 깎이면 잠깐 머물렀다가 줄어든다 (연달아 맞으면 머무는 시간을 다시 센다)
+            if (trail.Ratio < 0f || ratio >= trail.Ratio) { trail.Ratio = ratio; trail.Hold = 0f; }
+            else
+            {
+                if (ratio < trail.Last - 0.0001f) trail.Hold = 0f;
+                trail.Hold += dt;
+                if (trail.Hold >= TrailHold) trail.Ratio = Mathf.Max(ratio, trail.Ratio - TrailSpeed * dt);
+            }
+            trail.Last = ratio;
+            bool show = trail.Ratio > ratio + 0.002f && bg.enabled;
+            trail.Sr.enabled = show;
+            if (!show) return;
+            trail.Sr.transform.position = center + new Vector2(-w * (1f - trail.Ratio) / 2f, 0f);
+            trail.Sr.transform.localScale = new Vector3(Mathf.Max(0.0001f, w * trail.Ratio), h, 1f);
+            trail.Sr.color = new Color(1f, 0.94f, 0.8f, 0.95f);
         }
 
         void SyncSlots(float dt)
@@ -550,8 +583,21 @@ namespace WoollyDefense.View
                     sv.AimLeft = unit.BasicAim.x > sv.Pos.x;
                 }
                 sv.Minion.sprite = CurrentPose(m.UnitKey, attackPhase, skill, sv.Pop, i * 0.13f);
-                sv.Minion.transform.localScale = Vector3.one * sc;
                 sv.Landing = Mathf.Max(0f, sv.Landing - dt);
+                // 공중에서는 살짝 길쭉하게, 착지하면 납작하게 눌렸다가 두어 번 출렁이며 선다 (승급한 양이 '쿵' 하고 내려앉게)
+                float squash = 0f;
+                if (Meta.Outgame.P?.ReduceBattleEffects != true)
+                {
+                    if (sv.Landing > 0f) squash = -0.1f * Mathf.Sin(Mathf.PI * sv.Landing / 0.28f);
+                    else if (sv.Squash > 0f)
+                    {
+                        sv.Squash = Mathf.Max(0f, sv.Squash - dt);
+                        float t = 1f - sv.Squash / SquashTime;
+                        squash = 0.2f * (1f - t) * Mathf.Cos(t * Mathf.PI * 2.5f);
+                    }
+                }
+                else sv.Squash = 0f;
+                sv.Minion.transform.localScale = new Vector3(sc * (1f + squash), sc * (1f - squash), 1f);
                 float lift = Mathf.Sin(Mathf.PI * sv.Landing / 0.28f) * 0.46f;
                 Vector2 shift = attackPhase >= 0f && skill <= 0f ? AttackShift(attackPhase, unit.BasicAim - sv.Pos) : Vector2.zero;
                 sv.Minion.transform.position = sv.Pos + Vector2.up * lift + shift;
@@ -600,9 +646,11 @@ namespace WoollyDefense.View
                 var crack = new GameObject("Crack");
                 crack.transform.SetParent(bv.Body.transform, false);
                 bv.Crack = crack.AddComponent<SpriteRenderer>();
-                bv.HpBg = MakeSr("BarHpBg", SpriteLib.White, SortFx - 30);
+                bv.HpBg = MakeSr("BarHpBg", SpriteLib.White, SortFx - 31);
+                bv.HpTrail.Sr = MakeSr("BarHpTrail", SpriteLib.White, SortFx - 30);
                 bv.HpFill = MakeSr("BarHpFill", SpriteLib.White, SortFx - 29);
                 bv.HpBg.transform.SetParent(bv.Go.transform, true);
+                bv.HpTrail.Sr.transform.SetParent(bv.Go.transform, true);
                 bv.HpFill.transform.SetParent(bv.Go.transform, true);
                 bv.Shake = 0.3f;
                 _bars.Add(bv);
@@ -646,7 +694,7 @@ namespace WoollyDefense.View
                 bv.Crack.sprite = !alive || r > 0.66f ? null : SpriteLib.Unit(r > 0.33f ? "90001_Barricade_Crack1" : "90001_Barricade_Crack3");
                 bv.Crack.sortingOrder = bv.Body.sortingOrder + 1;
                 var c = r > 0.66f ? new Color(0.36f, 0.78f, 0.35f) : r > 0.33f ? new Color(0.98f, 0.8f, 0.25f) : new Color(0.9f, 0.3f, 0.28f);
-                SetBar(bv.HpBg, bv.HpFill, pos + new Vector2(0f, across ? 1.05f : 0.75f), TileMap ? 1.2f : 1.6f, 0.16f, r, c);
+                SetBar(bv.HpBg, bv.HpFill, pos + new Vector2(0f, across ? 1.05f : 0.75f), TileMap ? 1.2f : 1.6f, 0.16f, r, c, bv.HpTrail, dt);
             }
         }
 
@@ -673,9 +721,11 @@ namespace WoollyDefense.View
                         body.transform.SetParent(uv.Go.transform, false);
                         uv.Body = body.AddComponent<SpriteRenderer>();
                         uv.Body.sprite = SpriteLib.EnemyPose(e.Def.Key, SpriteLib.Pose.Idle, 0f);
-                        uv.HpBg = MakeSr("HpBg", SpriteLib.White, SortFx - 40);
+                        uv.HpBg = MakeSr("HpBg", SpriteLib.White, SortFx - 41);
+                        uv.HpTrail.Sr = MakeSr("HpTrail", SpriteLib.White, SortFx - 40);
                         uv.HpFill = MakeSr("HpFill", SpriteLib.White, SortFx - 39);
                         uv.HpBg.transform.SetParent(uv.Go.transform, true);
+                        uv.HpTrail.Sr.transform.SetParent(uv.Go.transform, true);
                         uv.HpFill.transform.SetParent(uv.Go.transform, true);
                         if (e.IsElite && !e.IsBoss)
                         {
@@ -742,7 +792,10 @@ namespace WoollyDefense.View
                 float recoil = Mathf.Clamp01(1f - (_viewTime - uv.ImpactTime) / 0.16f);
                 Vector2 offset = uv.ImpactOffset * (recoil * recoil);
                 uv.Body.transform.localPosition = offset + Vector2.up * hop;
-                uv.Body.transform.localScale = Vector3.one * baseScale;
+                // 맞는 순간 납작하게 눌렸다가 돌아온다 — 밀려난 거리(치명타 · 보스 반영)에 비례
+                float squash = Mathf.Clamp01(1f - (_viewTime - uv.ImpactTime) / 0.14f);
+                float flat = 0.45f * uv.ImpactOffset.magnitude * squash * squash;
+                uv.Body.transform.localScale = new Vector3(baseScale * (1f + flat), baseScale * (1f - flat), 1f);
                 // 가로로 걷는 구간에서는 걷는 쪽을 보게 뒤집는다 (후퇴 중엔 반대)
                 var heading = W.Map.Tangent(e.Dist) * (e.Retreating ? -1f : 1f);
                 if (Mathf.Abs(heading.x) > 0.5f) uv.Body.flipX = heading.x > 0f;
@@ -792,7 +845,8 @@ namespace WoollyDefense.View
                 }
                 bool showHp = r < 0.999f && !e.IsBoss && !e.Retreating;
                 uv.HpBg.enabled = uv.HpFill.enabled = showHp;
-                if (showHp) SetBar(uv.HpBg, uv.HpFill, e.Pos + new Vector2(0f, hpY), 0.8f, 0.1f, r, e.IsElite ? new Color(0.95f, 0.55f, 0.2f) : new Color(0.9f, 0.3f, 0.28f));
+                if (showHp) SetBar(uv.HpBg, uv.HpFill, e.Pos + new Vector2(0f, hpY), 0.8f, 0.1f, r, e.IsElite ? new Color(0.95f, 0.55f, 0.2f) : new Color(0.9f, 0.3f, 0.28f), uv.HpTrail, dt);
+                else uv.HpTrail.Sr.enabled = false;
             }
             foreach (var id in gone) _enemies.Remove(id);
             for (int i = _dying.Count - 1; i >= 0; i--)
@@ -808,7 +862,7 @@ namespace WoollyDefense.View
                     : SpriteLib.EnemyPose(uv.E.Def.Key, SpriteLib.Pose.Defeat, 1f - k);
                 uv.Body.color = new Color(1f, 1f, 1f, uv.Leaving ? uv.LeaveAlpha * k : k);
                 uv.Body.transform.localScale *= 1f - dt * 1.5f;
-                uv.HpBg.enabled = uv.HpFill.enabled = false;
+                uv.HpBg.enabled = uv.HpFill.enabled = uv.HpTrail.Sr.enabled = false;
                 uv.Shadow.color = new Color(1f, 1f, 1f, k);
                 if (uv.EliteMark != null) uv.EliteMark.enabled = false;
                 if (uv.GroundMark != null) uv.GroundMark.enabled = false;
@@ -998,6 +1052,7 @@ namespace WoollyDefense.View
                     case FxKind.BossAppear:
                         Sound.Play("BossRoar", 1f, 1f);
                         Haptics.Heavy();
+                        ShakeCamera(0.16f, 0.5f);
                         BossAppear?.Invoke(ev.Key, DB.UnitName(ev.Key));
                         _shots.Play("PJ_Shockwave", ev.Pos + new Vector2(0f, 1f), 0.6f, 0.5f, 4f, Vector2.zero, new Color(0.8f, 0.4f, 1f, 0.8f));
                         break;
@@ -1010,6 +1065,7 @@ namespace WoollyDefense.View
                         WallBroken?.Invoke();
                         Sound.Play("FenceBreak", 1f, 0.3f);
                         Haptics.Heavy();
+                        ShakeCamera(0.13f, 0.35f);
                         for (int i = 0; i < 6; i++)
                             Spawn("Icon:Fence", ev.Pos + new Vector2(UnityEngine.Random.Range(-1f, 1f), 0.3f), 0.6f, 0.4f, 0.1f,
                                 new Vector2(UnityEngine.Random.Range(-2f, 2f), UnityEngine.Random.Range(1f, 3f)));
@@ -1027,6 +1083,7 @@ namespace WoollyDefense.View
                         break;
                     case FxKind.Roar:
                         Sound.Play("BossRoar", 0.8f, 0.8f);
+                        ShakeCamera(0.1f, 0.4f);
                         _shots.Play("PJ_Shockwave", ev.Pos + new Vector2(0f, 1.2f), 0.6f, 1f, 7f, Vector2.zero, new Color(1f, 0.4f, 0.35f, 0.7f));
                         FloatText?.Invoke(ev.Pos + new Vector2(0f, 2.8f), "포효!", new Color(1f, 0.45f, 0.4f), 15f);
                         break;
@@ -1049,6 +1106,7 @@ namespace WoollyDefense.View
                     case FxKind.Coin:
                         Sound.Play("Coin", 0.7f, 0.15f);
                         FloatText?.Invoke(ev.Pos, "양털 +" + ev.Value, new Color(1f, 0.85f, 0.3f), 13f);
+                        CoinGained?.Invoke(ev.Pos, Mathf.RoundToInt(ev.Value));
                         break;
                     case FxKind.SkillProc:
                         ShowSkillProc(ev);
@@ -1285,6 +1343,26 @@ namespace WoollyDefense.View
                 repair ? new Color32(163, 194, 143, 255) : new Color32(220, 140, 125, 255));
         }
 
+        /// <summary>
+        /// 전투 카메라 흔들림 (보스 등장 · 울타리 붕괴 · 포효). '전투 효과 줄이기'면 흔들지 않는다.
+        /// 배치가 카메라 위치를 다시 잡아도 어긋나지 않게, 더한 만큼만 빼면서 흔든다 (UIK.Shake 와 같은 방식).
+        /// </summary>
+        public static void ShakeCamera(float amp, float dur)
+        {
+            if (Meta.Outgame.P?.ReduceBattleEffects == true || dur <= 0f) return;
+            var cam = GameRoot.I != null ? GameRoot.I.Cam : null;
+            if (cam == null) return;
+            Vector3 shift = Vector3.zero;
+            float seed = UnityEngine.Random.value * 10f;
+            PrimeTween.Tween.Custom(cam.transform, 0f, dur, dur, (t, e) =>
+            {
+                float k = e >= dur ? 0f : 1f - e / dur;
+                var next = new Vector3(Mathf.Sin((e + seed) * 63f), Mathf.Sin((e + seed) * 47f + 1.3f) * 0.7f, 0f) * (amp * k * k);
+                t.position += next - shift;
+                shift = next;
+            }, PrimeTween.Ease.Linear, useUnscaledTime: true);
+        }
+
         public void WarnApproach(string bossKey)
         {
             for (int i = 0; i < 3; i++)
@@ -1414,8 +1492,18 @@ namespace WoollyDefense.View
                 new Color(1f, 0.76f, 0.24f), Mathf.Min(8 + toStar * 2, 20), 155f, 4f, 0.17f);
             Haptics.Medium();
             sv.Landing = 0.28f;
+            sv.Squash = SquashTime;
             sv.MergeFlash = 0.6f;
             sv.Pop = 0.35f;
+            // 오른 성급만큼 별이 머리 위로 튀어 오른다 (몇 성이 됐는지 한눈에)
+            if (Meta.Outgame.P?.ReduceBattleEffects != true)
+                for (int i = 0; i < toStar; i++)
+                {
+                    float spread = toStar <= 1 ? 0f : (i / (float)(toStar - 1) - 0.5f) * 2.2f;
+                    var star = SpawnSprite(SpriteLib.Icon("Star"), sv.Pos + Vector2.up * 1.1f, 0.62f, 0.2f, 0.42f,
+                        new Vector2(spread, 3.2f - Mathf.Abs(spread) * 0.4f), new Color(1f, 0.9f, 0.35f), true, 0.12f + i * 0.04f);
+                    star.sortingOrder = SortFx + 6;
+                }
             _shots.Play("PJ_ShieldBash", sv.Pos + new Vector2(0f, 0.6f), 0.45f, 0.4f, 2.6f, Vector2.zero, new Color(1f, 1f, 0.8f));
             _shots.Play("SelectRing", sv.Pos, 0.52f, 0.5f, 1.35f, Vector2.zero,
                 RoleColor(result.Type.SkillTag), delay: 0.10f);
@@ -1430,6 +1518,7 @@ namespace WoollyDefense.View
             var unit = S.Board.Slots[slot];
             if (unit == null) return;
             sv.Landing = 0.28f;
+            sv.Squash = SquashTime;
             SyncSlot(slot, 0f);
             _particles.Burst(BattleParticles.Shape.Mote, sv.Pos + Vector2.up * 0.2f, Vector2.up,
                 RoleColor(unit.Type.SkillTag), 8, 62f, 2.7f, 0.16f);

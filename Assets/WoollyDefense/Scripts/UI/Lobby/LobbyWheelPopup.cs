@@ -179,7 +179,10 @@ namespace WoollyDefense.UI
             System.Action onSpin = () => OnSpin(p, wheel, lights, buttons);
             UIButton spin;
             if (LuckyWheel.HasFree())
+            {
                 spin = UIK.Button(body, "무료로 돌리기", Pal.Green, Pal.GreenDark, 17, onSpin);
+                spin.Breathe();
+            }
             else if (LuckyWheel.AdLeft > 0)
                 spin = UIK.Button(body, LuckyWheel.AdLimit > 0 ? $"광고 보고 돌리기 ({LuckyWheel.AdLeft}/{LuckyWheel.AdLimit})" : "광고 보고 돌리기",
                                   Pal.Orange, Pal.OrangeDark, 15, onSpin);
@@ -266,6 +269,10 @@ namespace WoollyDefense.UI
                     t += Time.unscaledDeltaTime;
                     float k = Mathf.Clamp01(t / SpinSeconds);
                     _angle = start - total * (1f - Mathf.Pow(1f - k, 4f));
+                    // 출발할 때 반대로 살짝 젖혔다가 돌고, 멈추기 직전 칸 끝을 조금 넘었다가 되돌아와 선다
+                    float windup = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.2f)) * 7f;
+                    float settle = Mathf.Sin(Mathf.PI * Mathf.Clamp01((k - 0.86f) / 0.14f)) * step * 0.16f;
+                    _angle += windup - settle;
                     wheel.localEulerAngles = new Vector3(0f, 0f, _angle);
                     int tick = Mathf.FloorToInt((_angle + step * 0.5f) / step);
                     if (tick != lastTick)

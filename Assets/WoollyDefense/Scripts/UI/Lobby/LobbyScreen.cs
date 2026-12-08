@@ -39,6 +39,7 @@ namespace WoollyDefense.UI
 
         readonly LobbyPage[] _pages;
         Tab _tab = Tab.Adventure;
+        Tab? _poppedTab;
         readonly Image _bg;
         readonly RectTransform _content, _tabs;
         RectTransform _pageRoot, _avatarHolder;
@@ -204,12 +205,30 @@ namespace WoollyDefense.UI
             return label;
         }
 
+        long _shownGem = -1, _shownGold = -1;
+
+        /// <summary>보석 · 골드가 늘면 방금 누른 자리(없으면 화면 가운데)에서 아이콘이 위쪽 재화 칸으로 날아가 꽂힌다.</summary>
+        static void FlyGain(Text label, ref long shown, long now, string icon)
+        {
+            long gain = shown < 0 ? 0 : now - shown;
+            shown = now;
+            if (gain <= 0 || label == null || GameRoot.I == null) return;
+            var pill = label.transform.parent as RectTransform;
+            var pointer = UnityEngine.InputSystem.Pointer.current;
+            Vector2 sp = pointer != null ? pointer.position.ReadValue() : Vector2.zero;
+            if (sp.sqrMagnitude < 1f || sp.x > Screen.width || sp.y > Screen.height) sp = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            int count = Mathf.Clamp(Mathf.RoundToInt(2f + Mathf.Log10(gain) * 1.6f), 3, 8);
+            UIK.FlyIcons(GameRoot.I.ToastLayer, icon, sp, pill, count, 22f);
+        }
+
         void RefreshTop(bool full)
         {
             var p = Outgame.P;
             _stamina.text = p.Stamina + "/" + Outgame.StaminaNaturalMax;
             int sec = Outgame.StaminaNextSeconds();
             _stTimer.text = sec > 0 ? $"+1  {sec / 60:00}:{sec % 60:00}" : "";
+            FlyGain(_gem, ref _shownGem, p.Gem, "Gem");
+            FlyGain(_gold, ref _shownGold, p.Gold, "Coin");
             _gemCount.Set(p.Gem);
             _goldCount.Set(p.Gold);
             if (_cmdLv != null) _cmdLv.text = p.AccountLevel.ToString();
@@ -282,6 +301,12 @@ namespace WoollyDefense.UI
             float size = _tab == t ? 39f : 32f;
             var symbol = UIK.Icon(parent, "Tab" + t, size);
             symbol.rectTransform.AtTop(0f, y, size, size);
+            // 새로 고른 탭 아이콘이 톡 튀어 오른다 (같은 탭을 다시 그릴 때는 가만히)
+            if (_tab == t && _poppedTab != t)
+            {
+                _poppedTab = t;
+                UIK.Pop(symbol.rectTransform, 0.62f, 0.3f);
+            }
             if (t == Tab.Talent && !Outgame.LobbyTalentOpen)
             {
                 symbol.color = new Color(1f, 1f, 1f, 0.55f);

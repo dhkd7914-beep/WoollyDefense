@@ -283,6 +283,22 @@ namespace WoollyDefense.UI
                 }
                 const float d = 0.07f;
                 float e = 0f;
+                if (s.Big)
+                {
+                    // 높은 등급은 뒤집기 전에 덜컹덜컹 흔들리며 뜸을 들인다
+                    const float wobble = 0.34f;
+                    for (float w = 0f; w < wobble && !st.Skip; w += Time.unscaledDeltaTime)
+                    {
+                        if (s.Root == null) yield break;
+                        float k = w / wobble;
+                        s.Root.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(w * 55f) * 9f * k);
+                        s.Root.localScale = Vector3.one * (1f + 0.08f * k);
+                        yield return null;
+                    }
+                    if (s.Root == null) yield break;
+                    s.Root.localRotation = Quaternion.identity;
+                    if (st.Skip) { Open(s); continue; }
+                }
                 while (e < d)
                 {
                     if (s.Root == null) yield break;
@@ -302,6 +318,7 @@ namespace WoollyDefense.UI
                 }
                 if (s.Root == null) yield break;
                 s.Root.localScale = Vector3.one;
+                UIK.FadeUp(s.Label, 8f, 0.2f);
                 if (s.Big)
                 {
                     Sound.Play("Legendary", 0.75f, 0.3f);
@@ -309,7 +326,11 @@ namespace WoollyDefense.UI
                     UIK.Pop(s.Root, 1.35f, 0.3f);
                     yield return Wait(0.6f, st);
                 }
-                else yield return Wait(0.1f, st);
+                else
+                {
+                    UIK.Pop(s.Root, 1.14f, 0.18f);   // 뒤집힌 카드가 톡 튀어 자리 잡는다
+                    yield return Wait(0.1f, st);
+                }
             }
             if (after == null) yield break;
             st.Done = true;

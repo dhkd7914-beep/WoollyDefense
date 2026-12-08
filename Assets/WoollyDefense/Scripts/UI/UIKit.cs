@@ -94,11 +94,17 @@ namespace WoollyDefense.UI
             _enabled = on;
             // 팝업이 닫혀 버튼이 이미 지워졌으면 (늦게 온 광고 콜백 등) 아무것도 하지 않는다
             if (Btn == null) return;
+            // 꺼지면 숨쉬기를 멈춘다 (돌림판이 도는 중 · 이미 받은 보상)
+            if (!on && Breath.isAlive) { Breath.Stop(); if (Rt != null) Rt.localScale = Vector3.one; }
             Btn.interactable = on;
             Apply();
         }
 
         public bool Enabled => _enabled;
+
+        /// <summary>받을 수 있는 버튼 — 숨 쉬듯 커졌다 작아진다 (SetEnabled(false) 면 멈춤).</summary>
+        public Tween Breath;
+        public void Breathe(float amount = 0.05f) { if (_enabled) Breath = UIK.Breathe(Rt, amount); }
 
         void Apply()
         {
@@ -202,6 +208,8 @@ namespace WoollyDefense.UI
                 return;
             }
             if (_goal == value) return;
+            // 늘어날 때만 숫자가 톡 커졌다 돌아온다 (쓸 때는 조용히 줄어든다)
+            if (value > _goal && _label != null) UIK.Pop(_label.transform, 1.28f, 0.26f);
             _from = _shown;
             _goal = value;
             _elapsed = 0f;
@@ -644,6 +652,62 @@ namespace WoollyDefense.UI
             if (dur <= 0f) { img.gameObject.SetActive(false); return; }
             Tween.Alpha(img, c.a, 0f, dur, Ease.Linear, useUnscaledTime: true)
                 .OnComplete(img, i => i.gameObject.SetActive(false), warnIfTargetDestroyed: false);
+        }
+
+        /// <summary>
+        /// 아이콘이 from(월드 좌표)에서 튀어나와 활 모양으로 target 까지 날아가 꽂힌다 (재화 획득).
+        /// 도착하면 target 이 톡 커지고 arrive 를 부른다. 연출용이라 누를 수 없다.
+        /// </summary>
+        public static void FlyIcon(Transform layer, string icon, Vector3 from, RectTransform target, float size = 22f, float delay = 0f, Action arrive = null)
+        {
+            if (layer == null || target == null) return;
+            var img = Icon(layer, icon, size);
+            img.name = "FlyIcon";
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            // 터진 자리 둘레로 조금 흩어진 뒤 날아간다
+            float scale = rt.lossyScale.x > 0f ? rt.lossyScale.x : 1f;
+            Vector3 burst = from + (Vector3)(UnityEngine.Random.insideUnitCircle * 26f * scale);
+            rt.position = from;
+            rt.localScale = Vector3.zero;
+            var seq = Sequence.Create(useUnscaledTime: true)
+                .Group(Tween.Scale(rt, 0f, 1.15f, 0.16f, Ease.OutBack, startDelay: delay))
+                .Group(Tween.Position(rt, from, burst, 0.16f, Ease.OutQuad, startDelay: delay))
+                .Chain(Tween.Custom(rt, 0f, 1f, 0.42f, (r, k) =>
+                {
+                    if (target == null) return;
+                    Vector3 to = target.TransformPoint(target.rect.center);
+                    Vector3 mid = Vector3.Lerp(burst, to, 0.5f) + Vector3.up * (Vector3.Distance(burst, to) * 0.25f);
+                    float u = 1f - k;
+                    r.position = u * u * burst + 2f * u * k * mid + k * k * to;
+                    r.localScale = Vector3.one * Mathf.Lerp(1.15f, 0.7f, k);
+                }, Ease.InQuad));
+            seq.OnComplete(rt, r =>
+            {
+                UnityEngine.Object.Destroy(r.gameObject);
+                if (target != null) Pop(target, 1.14f, 0.2f);
+                arrive?.Invoke();
+            }, warnIfTargetDestroyed: false);
+        }
+
+        /// <summary>
+        /// 숨 쉬듯 천천히 커졌다 작아지기를 되풀이한다 (받을 수 있는 보상 버튼 · 알림 점).
+        /// 버튼은 눌림(PressScale)이 안쪽 테두리 크기를 바꾸므로 바깥 Rt 에 건다. 오브젝트가 지워지면 저절로 멈춘다.
+        /// </summary>
+        public static Tween Breathe(Transform t, float amount = 0.05f, float period = 0.85f)
+        {
+            if (t == null) return default;
+            t.localScale = Vector3.one;
+            return Tween.Scale(t, 1f, 1f + amount, period, Ease.InOutSine, cycles: -1, cycleMode: CycleMode.Yoyo, useUnscaledTime: true);
+        }
+
+        /// <summary>FlyIcon 여러 개를 조금씩 늦게 날린다 (count 는 1~8).</summary>
+        public static void FlyIcons(Transform layer, string icon, Vector3 from, RectTransform target, int count, float size = 22f, Action firstArrive = null)
+        {
+            count = Mathf.Clamp(count, 1, 8);
+            for (int i = 0; i < count; i++)
+                FlyIcon(layer, icon, from, target, size, i * 0.05f, i == 0 ? firstArrive : null);
         }
 
         public static void After(float seconds, Action a) => Run(AfterCo(seconds, a));

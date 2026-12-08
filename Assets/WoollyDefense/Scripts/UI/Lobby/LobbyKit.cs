@@ -255,6 +255,7 @@ namespace WoollyDefense.UI
             rt.sizeDelta = new Vector2(13f, 13f);
             var i = UIK.Box(o.transform, Pal.Red, 5f, "In");
             i.rectTransform.Fill(2f, 2f, 2f, 2f);
+            UIK.Breathe(rt, 0.2f, 0.55f);
             return rt;
         }
 

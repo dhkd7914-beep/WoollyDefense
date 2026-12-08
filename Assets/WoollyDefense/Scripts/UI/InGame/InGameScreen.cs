@@ -99,6 +99,12 @@ namespace WoollyDefense.UI
             View.FloatText = SpawnFloat;
             View.NormalDamage = SpawnNormalDamage;
             View.WallBroken = () => UIK.Flash(_flash, new Color(1f, 0.45f, 0.15f, 0.24f), 0.28f);
+            View.CoinGained = (world, amount) =>
+            {
+                if (Outgame.P.ReduceBattleEffects || _coinCell == null) return;
+                var from = _floatLayer.TransformPoint(WorldToLocal(world));
+                UIK.FlyIcons(GameRoot.I.ToastLayer, "Coin", from, _coinCell, Mathf.Clamp(2 + amount / 10, 3, 6), 18f);
+            };
             View.LongPress = ShowMinionInfo;
             View.ReleasePress = HideMinionInfo;
             View.SlotTapped = slot =>
@@ -1209,7 +1215,7 @@ namespace WoollyDefense.UI
             switch (kind)
             {
                 case "fail": Haptics.Medium(); break;
-                case "hurt": if (RC.S.HeroHp > RC.S.HeroMaxHp * 0.25f) break; UIK.Flash(_flash, new Color(1f, 0.1f, 0.1f, 0.35f), 0.5f); UIK.Shake(_battleArea, 6f, 0.3f); Sound.Play("Hurt"); Haptics.Heavy(); break;
+                case "hurt": if (RC.S.HeroHp > RC.S.HeroMaxHp * 0.25f) break; UIK.Flash(_flash, new Color(1f, 0.1f, 0.1f, 0.35f), 0.5f); UIK.Shake(_battleArea, 6f, 0.3f); BattleView.ShakeCamera(0.1f, 0.3f); Sound.Play("Hurt"); Haptics.Heavy(); break;
                 case "great": UIK.Flash(_flash, new Color(1f, 0.85f, 0.3f, 0.25f), 0.4f); break;
                 case "boss": break;
             }

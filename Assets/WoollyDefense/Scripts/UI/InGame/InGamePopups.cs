@@ -193,9 +193,13 @@ namespace WoollyDefense.UI
             {
                 if (outlines[i] == null) yield break;
                 outlines[i].color = i == target ? (great ? Pal.Hex("fff07a") : fail ? Pal.Red : Pal.Green) : Pal.Outline;
-                tiles[i].localScale = Vector3.one * (i == target ? (great ? 1.19f : 1.10f) : 0.92f);
+                float size = i == target ? (great ? 1.19f : 1.10f) : 0.92f;
+                tiles[i].localScale = Vector3.one * size;
+                // 고른 칸은 크게 떴다가 '쾅' 찍히듯 내려앉는다 (OutBack 으로 살짝 눌렸다 제 크기)
+                if (i == target) PrimeTween.Tween.Scale(tiles[i], size * 1.32f, size, great ? 0.24f : 0.2f, PrimeTween.Ease.OutBack, useUnscaledTime: true);
                 if (i != target) UIK.Group(tiles[i]).alpha = 0.55f;
             }
+            if (!fail) UIK.Shake(_judge, great ? 4f : 2.5f, 0.2f);
             string glyph = ResultIcon(jp.Result == JudgeResult.Fail ? LogBadge.Fail :
                 jp.Result == JudgeResult.Great ? LogBadge.Great : LogBadge.Normal);
             var seal = UIK.Icon(tiles[target], glyph, 17f);
@@ -755,13 +759,24 @@ namespace WoollyDefense.UI
             {
                 if (ReadingOrPaused) { yield return null; continue; }
                 e += Time.unscaledDeltaTime;
-                float exit = Mathf.Clamp01((e - (BossBannerDuration - 0.18f)) / 0.18f);
-                float x = e < 0.18f ? Mathf.Lerp(-420f, 0f, e / 0.18f) : 420f * exit;
+                // 들어올 때는 살짝 지나쳤다가 제자리에 박히고(OutBack), 박히는 순간 크게 한 번 출렁, 나갈 때는 가속하며 빠진다
+                const float enter = 0.24f;
+                float exit = Mathf.Clamp01((e - (BossBannerDuration - 0.2f)) / 0.2f);
+                float x = e < enter ? Mathf.LerpUnclamped(-420f, 0f, OutBack(e / enter)) : 420f * exit * exit;
                 root.anchoredPosition = new Vector2(x, 40f);
+                float hit = Mathf.Clamp01(1f - Mathf.Abs(e - enter) / 0.14f);
+                root.localScale = Vector3.one * (1f + 0.09f * hit * hit);
                 cg.alpha = 1f - exit;
                 yield return null;
             }
             if (root != null) Object.Destroy(root.gameObject);
+        }
+
+        static float OutBack(float t)
+        {
+            const float c1 = 1.70158f, c3 = c1 + 1f;
+            float u = t - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
         }
 
         // ------------------------------------------------------------------ 미니언 정보 (길게 누르기, UI 기획서 p.16)
