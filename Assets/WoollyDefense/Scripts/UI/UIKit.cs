@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using PrimeTween;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -111,12 +112,12 @@ namespace WoollyDefense.UI
         public void Show(bool on) { if (Rt != null) Rt.gameObject.SetActive(on); }
     }
 
-    /// <summary>누르면 0.92배로 눌렸다가 돌아옴 (UI 기획서 p.06).</summary>
+    /// <summary>누르면 0.92배로 눌렸다가 살짝 튕기며 돌아옴 (UI 기획서 p.06, PrimeTween).</summary>
     public class PressScale : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         float _depth;
         bool _pressed;
-        Coroutine _motion;
+        Sequence _motion;
         public RectTransform Visual;
         RectTransform _movingFace;
         Vector2 _rest;
@@ -129,30 +130,39 @@ namespace WoollyDefense.UI
 
         void OnDisable()
         {
-            if (_motion != null) StopCoroutine(_motion);
+            _motion.Stop();
             if (_depth != 0f) ApplyDepth(0f);
             _pressed = false;
-            _motion = null;
         }
         public void OnPointerDown(PointerEventData e)
         {
             var s = GetComponent<Selectable>();
             if (e.button != PointerEventData.InputButton.Left || _pressed || (s != null && !s.IsInteractable())) return;
             _pressed = true;
-            if (_motion == null) _motion = StartCoroutine(Animate());
+            _motion.Stop();
+            _motion = Sequence.Create(useUnscaledTime: true)
+                .Group(Tween.Custom(this, _depth, 1f, Mathf.Max(0.01f, 0.07f * (1f - _depth)), (p, v) => p.ApplyDepth(v), Ease.OutQuad));
             Sound.Play("Click", 0.55f);
             Haptics.Light();
         }
-        public void OnPointerUp(PointerEventData e) => _pressed = false;
-        public void OnPointerExit(PointerEventData e) => _pressed = false;
-        IEnumerator Animate()
+        public void OnPointerUp(PointerEventData e) => Release();
+        public void OnPointerExit(PointerEventData e) => Release();
+
+        // 손을 떼면 살짝 부풀었다가 제자리로 (Overshoot). 아주 짧게 톡 친 경우에도 눌림이 보이게 끝까지 눌렀다가 놓는다.
+        void Release()
         {
-            do
+            if (!_pressed) return;
+            _pressed = false;
+            _motion.Stop();
+            var seq = Sequence.Create(useUnscaledTime: true);
+            float from = _depth;
+            if (from < 0.7f)
             {
-                ApplyDepth(Mathf.MoveTowards(_depth, _pressed ? 1f : 0f, Time.unscaledDeltaTime / (_pressed ? 0.07f : 0.11f)));
-                yield return null;
-            } while (_pressed || _depth > 0f);
-            _motion = null;
+                seq.Chain(Tween.Custom(this, from, 1f, 0.05f, (p, v) => p.ApplyDepth(v), Ease.OutQuad));
+                from = 1f;
+            }
+            seq.Chain(Tween.Custom(this, from, 0f, 0.22f, (p, v) => p.ApplyDepth(v), Easing.Overshoot(3f)));
+            _motion = seq;
         }
 
         void ApplyDepth(float value)
@@ -219,7 +229,13 @@ namespace WoollyDefense.UI
         public static void Init(MonoBehaviour runner)
         {
             Runner = runner;
-            Font = Resources.Load<Font>("Fonts/neodgm");
+            // UI 연출은 PrimeTween. 화면 하나에 수십 개가 동시에 돌아서 처음부터 넉넉히 잡고,
+            // 꺼진 UI·이미 같은 값인 대상에 거는 일이 흔해 그 경고는 끈다.
+            PrimeTweenConfig.SetTweensCapacity(256);
+            PrimeTweenConfig.warnTweenOnDisabledTarget = false;
+            PrimeTweenConfig.warnEndValueEqualsCurrent = false;
+            PrimeTweenConfig.warnZeroDuration = false;
+            Font =Resources.Load<Font>("Fonts/neodgm");
             FontBold = Font;
             if (Font == null) Font = FontBold = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             _bodyFont = Resources.Load<Font>("Fonts/NanumSquareRoundB") ?? Font;
@@ -546,33 +562,20 @@ namespace WoollyDefense.UI
         // 레이아웃 그룹이 위치를 관리하지 않는 화면·패널에만 사용한다.
         public static void SlideIn(RectTransform rt, Vector2 offset, float duration)
         {
-            Run(SlideInCo(rt, offset, duration));
-        }
-
-        static IEnumerator SlideInCo(RectTransform rt, Vector2 offset, float duration)
-        {
+            if (rt == null) return;
             var group = Group(rt);
             var end = rt.anchoredPosition;
-            for (float time = 0f; time < duration && rt != null; time += Time.unscaledDeltaTime)
-            {
-                float left = 1f - time / duration;
-                group.alpha = 1f - left * left;
-                rt.anchoredPosition = end + offset * (left * left);
-                yield return null;
-            }
-            if (rt == null) yield break;
-            group.alpha = 1f;
-            rt.anchoredPosition = end;
+            if (duration <= 0f) { group.alpha = 1f; return; }
+            Tween.UIAnchoredPosition(rt, end + offset, end, duration, Ease.OutCubic, useUnscaledTime: true);
+            Tween.Alpha(group, 0f, 1f, duration, Ease.OutQuad, useUnscaledTime: true);
         }
 
+        /// <summary>코루틴 안에서 기다릴 수 있는 알파 전환 (PrimeTween).</summary>
         public static IEnumerator Fade(CanvasGroup group, float target, float duration)
         {
-            float start = group.alpha;
-            for (float t = 0f; t < duration && group != null; t += Time.unscaledDeltaTime)
-            {
-                group.alpha = Mathf.Lerp(start, target, t / duration);
-                yield return null;
-            }
+            if (group == null) yield break;
+            if (duration <= 0f) { group.alpha = target; yield break; }
+            yield return Tween.Alpha(group, target, duration, Ease.Linear, useUnscaledTime: true).ToYieldInstruction();
             if (group != null) group.alpha = target;
         }
 
@@ -593,87 +596,54 @@ namespace WoollyDefense.UI
             if (group != null) group.interactable = true;
         }
 
-        public static void Pop(Transform t, float from = 0.6f, float dur = 0.25f, float delay = 0f) => Run(PopCo(t, from, dur, delay));
-
-        static IEnumerator PopCo(Transform t, float from, float dur, float delay)
+        /// <summary>작게 시작해 살짝 넘쳤다가 제자리로 튕겨 들어온다 (OutBack).</summary>
+        public static void Pop(Transform t, float from = 0.6f, float dur = 0.25f, float delay = 0f)
         {
-            if (t == null) yield break;
+            if (t == null) return;
             t.localScale = Vector3.one * from;
-            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
-            float e = 0f;
-            while (e < dur && t != null)
-            {
-                e += Time.unscaledDeltaTime;
-                float k = Mathf.Clamp01(e / dur);
-                float s = Mathf.LerpUnclamped(from, 1f, 1f + 2.2f * Mathf.Pow(k - 1f, 3) + 1.2f * Mathf.Pow(k - 1f, 2));
-                t.localScale = Vector3.one * s;
-                yield return null;
-            }
-            if (t != null) t.localScale = Vector3.one;
+            if (dur <= 0f) { t.localScale = Vector3.one; return; }
+            Tween.Scale(t, from, 1f, dur, Ease.OutBack, startDelay: delay, useUnscaledTime: true);
         }
 
         /// <summary>아래에서 위로 올라오며 페이드 (로그 카드 등장 — 14dp, 0.35초).</summary>
-        public static void FadeUp(RectTransform rt, float dist = 14f, float dur = 0.35f, float delay = 0f) => Run(FadeUpCo(rt, dist, dur, delay));
-
-        static IEnumerator FadeUpCo(RectTransform rt, float dist, float dur, float delay)
+        public static void FadeUp(RectTransform rt, float dist = 14f, float dur = 0.35f, float delay = 0f)
         {
-            // 레이아웃 그룹이 위치를 잡는 요소라 위치 대신 알파 + 아래쪽 기준 스케일로 '올라오는' 느낌을 낸다
-            if (rt == null) yield break;
+            // 레이아웃 그룹이 위치를 잡는 요소라 위치 대신 알파 + 스케일로 '올라오는' 느낌을 낸다
+            if (rt == null) return;
             var cg = Group(rt);
             cg.alpha = 0f;
-            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
-            float e = 0f;
-            while (e < dur && rt != null)
-            {
-                e += Time.unscaledDeltaTime;
-                float k = Mathf.Clamp01(e / dur);
-                cg.alpha = k;
-                float s = 1f - 0.06f * (1f - k) * (1f - k) * Mathf.Clamp01(dist / 14f);
-                rt.localScale = new Vector3(s, s, 1f);
-                yield return null;
-            }
-            if (rt != null)
-            {
-                cg.alpha = 1f;
-                rt.localScale = Vector3.one;
-            }
+            float from = 1f - 0.06f * Mathf.Clamp01(dist / 14f);
+            rt.localScale = new Vector3(from, from, 1f);
+            if (dur <= 0f) { cg.alpha = 1f; rt.localScale = Vector3.one; return; }
+            Tween.Alpha(cg, 0f, 1f, dur, Ease.Linear, startDelay: delay, useUnscaledTime: true);
+            Tween.Scale(rt, new Vector3(from, from, 1f), Vector3.one, dur, Ease.OutQuad, startDelay: delay, useUnscaledTime: true);
         }
 
-        public static void Shake(RectTransform rt, float amp = 6f, float dur = 0.3f) { if (!(View.GameRoot.I?.Current is InGameScreen) || Meta.Outgame.P?.ReduceBattleEffects != true) Run(ShakeCo(rt, amp, dur)); }
-
-        static IEnumerator ShakeCo(RectTransform rt, float amp, float dur)
+        public static void Shake(RectTransform rt, float amp = 6f, float dur = 0.3f)
         {
-            if (rt == null) yield break;
-            // 흔들리는 동안 배치가 바뀌어도(전투가 끝나 아래 띠 높이가 바뀌는 등) 새 자리를 되돌리지 않게, 더한 만큼만 빼면서 흔든다
-            yield return null;   // 같은 프레임에 이어지는 배치(전투 끝 → 아래 띠 높이)가 끝난 뒤부터 흔든다
+            if ((View.GameRoot.I?.Current is InGameScreen) && Meta.Outgame.P?.ReduceBattleEffects == true) return;
+            if (rt == null || dur <= 0f) return;
+            // 흔들리는 동안 배치가 바뀌어도(전투가 끝나 아래 띠 높이가 바뀌는 등) 새 자리를 되돌리지 않게, 더한 만큼만 빼면서 흔든다.
+            // 같은 프레임에 이어지는 배치(전투 끝 → 아래 띠 높이)가 끝난 뒤부터 흔들도록 한 프레임 늦게 시작한다.
             float shift = 0f;
-            float e = 0f;
-            while (e < dur && rt != null)
+            Tween.Custom(rt, 0f, dur, dur, (r, e) =>
             {
-                e += Time.unscaledDeltaTime;
-                float k = Mathf.Max(0f, 1f - e / dur);
-                float next = Mathf.Sin(e * 70f) * amp * k;
-                rt.anchoredPosition += new Vector2(next - shift, 0f);
+                float next = e >= dur ? 0f : Mathf.Sin(e * 70f) * amp * Mathf.Max(0f, 1f - e / dur);
+                r.anchoredPosition += new Vector2(next - shift, 0f);
                 shift = next;
-                yield return null;
-            }
-            if (rt != null) rt.anchoredPosition -= new Vector2(shift, 0f);
+            }, Ease.Linear, startDelay: 0.0001f, useUnscaledTime: true);
         }
 
-        public static void Flash(Image img, Color c, float dur = 0.5f) { if (!(View.GameRoot.I?.Current is InGameScreen) || Meta.Outgame.P?.ReduceBattleEffects != true) Run(FlashCo(img, c, dur)); }
-
-        static IEnumerator FlashCo(Image img, Color c, float dur)
+        public static void Flash(Image img, Color c, float dur = 0.5f)
         {
-            if (img == null) yield break;
+            if ((View.GameRoot.I?.Current is InGameScreen) && Meta.Outgame.P?.ReduceBattleEffects == true) return;
+            if (img == null) return;
+            Tween.StopAll(onTarget: img);   // 앞선 번쩍임이 끝나며 새 번쩍임을 꺼 버리지 않게
             img.gameObject.SetActive(true);
-            float e = 0f;
-            while (e < dur && img != null)
-            {
-                e += Time.unscaledDeltaTime;
-                img.color = c.A(c.a * (1f - e / dur));
-                yield return null;
-            }
-            if (img != null) img.gameObject.SetActive(false);
+            img.color = c;
+            if (dur <= 0f) { img.gameObject.SetActive(false); return; }
+            Tween.Alpha(img, c.a, 0f, dur, Ease.Linear, useUnscaledTime: true)
+                .OnComplete(img, i => i.gameObject.SetActive(false), warnIfTargetDestroyed: false);
         }
 
         public static void After(float seconds, Action a) => Run(AfterCo(seconds, a));

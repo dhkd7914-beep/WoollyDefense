@@ -651,6 +651,7 @@ namespace WoollyDefense.UI
             Opened.Add(p);
             p.Rebuild();
             UIK.SlideIn(p.Panel, Vector2.down * 14f, 0.2f);
+            UIK.Pop(p.Panel, 0.9f, 0.24f);   // 살짝 작게 시작해 튕기며 열린다
             return p;
         }
 
@@ -691,6 +692,7 @@ namespace WoollyDefense.UI
             {
                 var group = UIK.Group(Root);
                 group.interactable = false;
+                if (Panel != null) PrimeTween.Tween.Scale(Panel, 0.94f, 0.12f, PrimeTween.Ease.InQuad, useUnscaledTime: true);
                 UIK.Run(CloseVisual(group));
             }
             OnClosed?.Invoke();
