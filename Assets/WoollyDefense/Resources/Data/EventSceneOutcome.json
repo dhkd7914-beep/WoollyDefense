@@ -495,6 +495,45 @@
    "EffectKeys": [],
    "TextKey": "OG_Wheel_8_Text",
    "LabelKey": "OG_Wheel_8_Label"
+  },
+  {
+   "Key": "OG_Weaver_Cloak_1",
+   "OutcomeGroup": "OG_Weaver_Cloak",
+   "Slot": 1,
+   "Weight": 10000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_MaxHp_15"
+   ],
+   "TextKey": "OG_Weaver_Cloak_1_Text",
+   "LabelKey": "OG_Weaver_Cloak_1_Label"
+  },
+  {
+   "Key": "OG_Weaver_Fence_1",
+   "OutcomeGroup": "OG_Weaver_Fence",
+   "Slot": 1,
+   "Weight": 10000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_BarricadeMax_20"
+   ],
+   "TextKey": "OG_Weaver_Fence_1_Text",
+   "LabelKey": "OG_Weaver_Fence_1_Label"
+  },
+  {
+   "Key": "OG_Weaver_Banner_1",
+   "OutcomeGroup": "OG_Weaver_Banner",
+   "Slot": 1,
+   "Weight": 10000,
+   "LuckMul": 0,
+   "Tone": "Good",
+   "EffectKeys": [
+    "RE_MinionAtk_12"
+   ],
+   "TextKey": "OG_Weaver_Banner_1_Text",
+   "LabelKey": "OG_Weaver_Banner_1_Label"
   }
  ]
 }

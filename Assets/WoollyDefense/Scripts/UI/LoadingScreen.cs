@@ -26,8 +26,6 @@ namespace WoollyDefense.UI
                 .SetBanner(Resources.Load<Texture2D>("Sprites/UI/Loading_Banner"));
 
             var heading = UIK.Label(_column, title, 40f, Pal.Hex("ffe9b8"));
-            var titleFont = Resources.Load<Font>("Fonts/NanumSquareRoundEB");
-            if (titleFont != null) { heading.font = titleFont; heading.fontStyle = FontStyle.Normal; }
             heading.OneLine().rectTransform.AtAnchor(0.5f, 0.85f, 0f, 0f, 300f, 60f);
             var shadow = heading.gameObject.AddComponent<Shadow>();
             shadow.effectColor = Pal.Hex("674a40");

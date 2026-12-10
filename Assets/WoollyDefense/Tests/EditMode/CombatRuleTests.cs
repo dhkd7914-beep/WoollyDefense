@@ -33,10 +33,11 @@ namespace WoollyDefense.Tests
             // 2026-11-28 늑대 16종 (정예 · 보스 변종, Tools/WolfRoster.json) 추가 35 → 51
             Assert.AreEqual(52, DB.T.UnitData.Length); // 버섯지기 램 포함
             // 2026-11-28 지역 7곳 (S_04 ~ S_10, Tools/chapter_maps.py — 그림자 숲 30일을 복사) 추가 55 → 55 + 7 × 30
-            Assert.AreEqual(265, DB.T.StageDay.Length);
+            Assert.AreEqual(100, DB.StageList.Count);
+            Assert.AreEqual(2650, DB.T.StageDay.Length);
             // v0.7 — 모든 스테이지 1~3일차를 무리 출현 (무리마다 한 행) + 3일차 갑옷 늑대로 바꿔 154 → 175
             // + 새 지역 7곳의 30일 최종 보스 웨이브 (WG_03_30 4행씩) 175 → 203
-            Assert.AreEqual(252, DB.T.WaveGroup.Length); // 지역별 8 · 15일차 무리 포함
+            Assert.AreEqual(2520, DB.T.WaveGroup.Length); // 지역별 8 · 15일차 무리 포함
             // 선택지 트리 v0.5 — 미니언 계열 강화 · 보조 · 완성 · 조합 기술 15종, 기술 트리 카드 · 타입 소환 카드 추가
             // + 새 늑대 기술 (WolfRoster.json) 107 → 123 · 효과 131 → 143
             Assert.AreEqual(123, DB.T.PassiveSkill.Length);
@@ -49,8 +50,15 @@ namespace WoollyDefense.Tests
         public void Campaign_BossHealthRisesThroughEachThirtyDayStageAndBetweenFinals()
         {
             float previousFinalMax = 0f;
+            int previousSet = -1;
             foreach (var stage in DB.StageList.Where(s => s.TotalDays == 30).OrderBy(s => s.StageIndex))
             {
+                int stageSet = (stage.StageIndex - 1) / 10;
+                if (stageSet != previousSet)
+                {
+                    previousFinalMax = 0f;
+                    previousSet = stageSet;
+                }
                 float previousBossMax = 0f;
                 foreach (var day in DB.T.StageDay.Where(d => d.StageKey == stage.Key).OrderBy(d => d.Day))
                 {
@@ -266,14 +274,14 @@ namespace WoollyDefense.Tests
         [Test]
         public void Timeout_Day7_RemainingDamageMatchesSpec()
         {
-            // 7일차 (AtkMag 1.3401) · 늑대 2 + 붉은 늑대 1 → (30 + 30 + 90) × 1.3401 = 201
+            // 7일차 · 늑대 2 + 붉은 늑대 1 → (30 + 30 + 90) × 그날 AtkMag (기획서 예시: 1.3401 → 201, 2026-12-08 1지역 배율 1.13 뒤에는 약 227)
             var s = NewRun(day: 7);
             var w = new BattleWorld(s);
             float sum = 0f;
             sum += w.SpawnEnemy(DB.Units["70001_Wolf"], 1, 1, 0f).TimeoutDamage;
             sum += w.SpawnEnemy(DB.Units["70001_Wolf"], 1, 1, 0f).TimeoutDamage;
             sum += w.SpawnEnemy(DB.Units["71001_RedWolf"], 1, 1, 0f).TimeoutDamage;
-            Assert.AreEqual(201f, Mathf.Round(sum));
+            Assert.AreEqual(Mathf.Round(150f * DB.StageDay("S_01", 7).AtkMag / 10000f), Mathf.Round(sum));
         }
 
         [Test]

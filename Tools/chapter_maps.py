@@ -5,7 +5,7 @@ from copy import deepcopy
 # Proposed encounter multipliers (10,000 = 1x). The same unit can appear in other regions.
 # Each tuple holds the day-15 HP, final HP and final attack magnitudes.
 REGIONAL_BOSS_MAG = {
-    '80006_OakCrown':       (14500, 23500, 10000),
+    '80006_OakCrown':       (14500, 26100, 16100),   # 2026-12-08 26100·16100: 최종 보스 초당 피해가 지역 순서대로 오르게 (사용자 결정 '순서대로 맞춤')
     '80008_StormMask':      (16400, 29000, 12800),
     '80009_SiegeWolf':      (7400,  12000,  8700),
     '80010_MoonOracle':     (8600,  14100, 10000),
@@ -21,6 +21,17 @@ PLC_BOSS_WAVE_PERCENT = {
     (3, 30): (87, 89),
     **{(chapter, 25): (90, 88) for chapter in range(3, 11)},
 }
+
+# 2026-12-08 사용자 결정 '다 적정 수준으로 난이도를 낮춰봐' · 목표 '첫 도전 승률 40~50%'.
+# 값은 Claude 제안값: 그 지역에 처음 왔을 때의 성장(BalanceSimulator.RunArrivalBatch 가정)으로 자동 런 12판 × 열린 영웅을 돌려
+# 승률이 45% 근처가 되는 배율을 골랐다. 그 지역 모든 날의 늑대 체력·공격력에 곱한다 (1.0 = 그대로). 1지역은 '너무 쉽다'(사용자) 해서 올림.
+REGION_DIFFICULTY = {1: 1.10, 2: 0.82, 3: 0.74, 4: 0.61, 5: 0.83, 6: 0.83, 7: 0.95}
+
+# 2026-12-08 사용자 요청 '소환을 더 빠르게 · 마리 수를 늘리고 · 전투 시간을 조금 줄이자' (한 마리씩 나오는 것을 기다리는 시간이 길다).
+# 모든 스테이지 · 모든 웨이브에 적용한다. 값은 Claude 제안값.
+SPAWN_TIME_SCALE = 0.6       # 등장 시각 · 간격 — 마지막 늑대가 40% 일찍 나온다
+WOLF_COUNT_SCALE = 1.3       # 일반 늑대(70xxx) 마리 수. 정예 · 보스는 그대로. 늘어난 무리도 같은 시간 안에 다 나온다
+WAVE_DURATION = {'WR_Normal': 34, 'WR_Elite': 38, 'WR_Boss': 52, 'WR_FinalBoss': 65}   # 제한 시간 (전 40 · 45 · 60 · 75초)
 
 # 30일 지역이 공유하는 11일차 이후 일반 웨이브. 5일 단위 보스전은 별도 편성이다.
 PLC_REINFORCEMENT_GROUPS = {f'WG_03_{day:02}' for day in range(11, 30) if day % 5 != 0}
@@ -135,6 +146,9 @@ def tune_campaign(name, rows):
                 r['AtkMag'] = round(r['AtkMag'] * attack / 100)
             if chapter >= 4 and day in (8, 15):
                 r['WaveGroupKey'] = f'WG_{chapter:02}_{day:02}'
+            if chapter in REGION_DIFFICULTY:
+                for field in ('HpMag', 'AtkMag'):
+                    r[field] = round(r[field] * REGION_DIFFICULTY[chapter])
     elif name == 'Stage':
         for s in rows:
             chapter = s['StageIndex']
@@ -176,6 +190,18 @@ def tune_campaign(name, rows):
                         r.update(UnitKey=boss, HpMag=preview_hp, AtkMag=6200)
                         r.pop('UnitVariants', None)
                     rows.append(r)
+        for r in rows:
+            r['SpawnTime'] = round(r['SpawnTime'] * SPAWN_TIME_SCALE, 2)
+            count = r['SpawnCount']
+            span = r['SpawnInterval'] * max(0, count - 1) * SPAWN_TIME_SCALE
+            if r['UnitKey'].startswith('70') and count > 1:
+                count = round(count * WOLF_COUNT_SCALE)
+                r['SpawnCount'] = count
+            r['SpawnInterval'] = round(span / (count - 1), 2) if count > 1 else round(r['SpawnInterval'] * SPAWN_TIME_SCALE, 2)
+    elif name == 'WaveRule':
+        for r in rows:
+            if r['Key'] in WAVE_DURATION:
+                r['Duration'] = WAVE_DURATION[r['Key']]
     elif name == 'Reward':
         originals = list(rows)
         for chapter, (_, _, focus) in enumerate(CHAPTER_ENCOUNTERS, 4):

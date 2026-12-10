@@ -150,12 +150,18 @@ namespace WoollyDefense.UI
                 ring.rectTransform.AtTop(0f, 4f, 44f, 44f);
                 if (key != null)
                 {
-                    var av = LK.CircleAvatar(ring.transform, key, 38f, Pal.Hex("93d07e"), out _);
+                    var av = LK.CircleAvatar(ring.transform, key, 38f, Color.Lerp(GradeColor(key), Pal.Cream, 0.75f), out _);
                     av.AtCenter(0f, 0f, 38f, 38f);
                     LK.Txt(slot, "Lv." + Outgame.MinionLevel(key), 10.5f, LK.Brown, TextAnchor.MiddleCenter).rectTransform.TopBand(51f, 14f);
                     var nm = LK.Txt(slot, DB.UnitName(key), 9, LK.BrownSoft, TextAnchor.MiddleCenter);
                     nm.rectTransform.TopBand(65f, 16f, 2f, 2f);
                     nm.OneLine();
+                }
+                if (key != null && UIFx.Is("Deck:" + i))
+                {
+                    // 편성 — 새 램이 위에서 찍히듯 내려앉고 빛이 번진다 (빠진 램은 DropGhost 로 아래로 떨어진다)
+                    UIFx.Burst(ring.transform, new Color(0.7f, 1f, 0.55f, 0.85f), 96f, 0.5f, 0.16f);
+                    UIFx.Stamp(ring.transform, 1.9f, 0.2f, 0f, () => UIFx.Sparkle(ring.transform, 6, 36f, 0f, size: 11f));
                 }
                 if (swapping)
                 {
@@ -169,7 +175,12 @@ namespace WoollyDefense.UI
                     {
                         string k = _swapKey;
                         _swapKey = null;
-                        if (Outgame.SetDeckSlot(idx, k)) { Sound.Play("Coin"); GameRoot.I.Toast($"{DB.UnitName(k)} 편성!", icon: SpriteLib.Portrait(k)); }
+                        string old = key;
+                        Vector3 at = ring.rectTransform.TransformPoint(ring.rectTransform.rect.center);
+                        bool set = false;
+                        UIFx.With("Deck:" + idx, () => set = Outgame.SetDeckSlot(idx, k));
+                        if (set && old != null && old != k) UIFx.DropGhost(GameRoot.I.ToastLayer, SpriteLib.Portrait(old), at, 38f);
+                        if (set) { Sound.Play("Coin"); GameRoot.I.Toast($"{DB.UnitName(k)} 편성!", icon: SpriteLib.Portrait(k)); }
                         else L.RebuildPage();
                         return;
                     }
@@ -196,10 +207,7 @@ namespace WoollyDefense.UI
                 owned ? GradeColor(key) : Pal.CardCreamLine, 8f, 1.5f, "Card");
             LK.Outer(panel).Fill();
             var frame = panel.rectTransform;
-            var portrait = UIK.Node("Portrait", frame).TopBand(2f, 64f, 3f, 3f);
-            portrait.gameObject.AddComponent<RectMask2D>();
-            var pic = UIK.Pic(portrait, SpriteLib.Portrait(key), "Face");
-            pic.rectTransform.AtCenter(0f, 0f, 82f, 82f);
+            LK.LamPortrait(frame, key, out var pic).TopBand(3f, 59f, 5f, 5f);
             if (!owned) pic.color = Pal.Hex("877c79");
 
             var nm = UIK.Label(frame, DB.UnitName(key), 11, Pal.Ink);

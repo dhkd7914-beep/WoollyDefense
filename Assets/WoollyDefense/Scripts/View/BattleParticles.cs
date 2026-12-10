@@ -36,8 +36,15 @@ namespace WoollyDefense.View
                 var shrink = ps.sizeOverLifetime;
                 shrink.enabled = true;
                 shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
-                    new Keyframe(0f, 1f), new Keyframe(.45f, 1f), new Keyframe(.65f, .68f),
-                    new Keyframe(.78f, .68f), new Keyframe(1f, .18f)));
+                    new Keyframe(0f, 1f), new Keyframe(.42f, .96f), new Keyframe(1f, .2f)));
+                var fade = ps.colorOverLifetime;
+                fade.enabled = true;
+                var gradient = new Gradient();
+                gradient.SetKeys(
+                    new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                    new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, .55f),
+                            new GradientAlphaKey(0f, 1f) });
+                fade.color = gradient;
                 var sprite = SpriteLib.Fx(textureKey);
                 var material = new Material(spriteMaterial) { mainTexture = sprite.texture };
                 materials[(int)shape] = material;

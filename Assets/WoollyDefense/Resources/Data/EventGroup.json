@@ -406,6 +406,39 @@
    "MaxPerRun": 0,
    "Condition": "None",
    "ConditionValue": 0
+  },
+  {
+   "Key": "EG_Normal_N_Weaver",
+   "GroupKey": "EG_Normal",
+   "EventKey": "EV_N_Weaver",
+   "Weight": 900,
+   "MinDay": 4,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_BeforeBoss_N_Weaver",
+   "GroupKey": "EG_BeforeBoss",
+   "EventKey": "EV_N_Weaver",
+   "Weight": 1200,
+   "MinDay": 4,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
+  },
+  {
+   "Key": "EG_AfterBoss_N_Weaver",
+   "GroupKey": "EG_AfterBoss",
+   "EventKey": "EV_N_Weaver",
+   "Weight": 2000,
+   "MinDay": 1,
+   "MaxDay": 99,
+   "MaxPerRun": 0,
+   "Condition": "None",
+   "ConditionValue": 0
   }
  ]
 }

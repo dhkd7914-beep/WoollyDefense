@@ -415,7 +415,7 @@ namespace WoollyDefense.Battle
                         float baseDist = si.Enemy != null ? si.Enemy.Dist : 0f;
                         for (int i = 0; i < Mathf.Max(1, fx.SummonCount); i++)
                         {
-                            SpawnEnemy(def, 1f, 1f, baseDist - Rng.Range(0.3f, 0.9f));
+                            SpawnEnemy(def, 1f, 1f, baseDist - Rng.Range(0.3f, 0.9f), si.Enemy?.AlternateRoute ?? false);
                             TotalEnemies++;
                         }
                         Emit(FxKind.Summon, from, fx.SummonCount);

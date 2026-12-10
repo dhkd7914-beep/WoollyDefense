@@ -556,7 +556,8 @@ namespace WoollyDefense.View
             t.rectTransform.Fill(left, 5f, 12f, 5f);
             float height = t.cachedTextGeneratorForLayout.GetPreferredHeight(msg,
                 t.GetGenerationSettings(new Vector2(width - left - 12f, 0f))) / t.pixelsPerUnit;
-            rt.AtTop(0f, 54f, width, Mathf.Max(40f, height + 14f));
+            // 전투 화면은 왼쪽 위 웨이브 · 보스 띠 (위에서 43~66) 아래로 내린다 — 부활 알림이 보스 띠를 덮던 문제 (2026-12-10)
+            rt.AtTop(0f, _screen is InGameScreen ? 74f : 54f, width, Mathf.Max(40f, height + 14f));
             if (icon != null)
             {
                 var pic = UIK.Pic(box.transform, icon, "Item");

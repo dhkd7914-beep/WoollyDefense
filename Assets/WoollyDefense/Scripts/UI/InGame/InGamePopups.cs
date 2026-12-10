@@ -16,6 +16,7 @@ namespace WoollyDefense.UI
         RectTransform _judge, _choice, _overflow, _result, _pause, _giveUpConfirm, _acquired, _minionInfo, _detail;
         UIButton _confirmChoice;
         Text _choiceHint, _replaceHint;
+        RectTransform _choiceHintBg;
         RectTransform _selectedChoiceIcon;
         ChoicePrompt _shownChoice;
         UIButton _confirmReplace;
@@ -28,10 +29,29 @@ namespace WoollyDefense.UI
         {
             var root = UIK.Node(name, GameRoot.I.PopupLayer);
             root.Fill();
-            var shade = UIK.Group(UIK.Dim(root, alpha));
+            var dim = UIK.Dim(root, alpha);
+            FitPopupShade(dim);
+            var shade = UIK.Group(dim);
             shade.alpha = 0f;
             UIK.Run(UIK.Fade(shade, 1f, 0.14f));
             return root;
+        }
+
+        void LayoutPopupShades()
+        {
+            foreach (RectTransform popup in GameRoot.I.PopupLayer)
+                if (popup.childCount > 0 && popup.GetChild(0) is RectTransform dim && dim.name == "Dim")
+                    FitPopupShade(dim);
+        }
+
+        static void FitPopupShade(RectTransform dim)
+        {
+            var canvas = GameRoot.I.UiRoot;
+            var parent = (RectTransform)dim.parent;
+            Vector2 min = parent.InverseTransformPoint(canvas.TransformPoint(canvas.rect.min));
+            Vector2 max = parent.InverseTransformPoint(canvas.TransformPoint(canvas.rect.max));
+            dim.offsetMin = min - parent.rect.min;
+            dim.offsetMax = max - parent.rect.max;
         }
 
         static void Close(ref RectTransform rt)
@@ -92,7 +112,7 @@ namespace WoollyDefense.UI
             _judgeShown = true;
             SetJournalOpen(true);
             _judge = UIK.Node("Judge", _bottom);
-            _judge.BottomBand(BottomH + LogH + 2f, 88f);
+            Layout();
             var back = UIK.Box(_judge, Pal.PanelDark, 8f, "JudgeBand");
             back.rectTransform.Fill(4, 0, 4, 0);
             var tiles = new RectTransform[3];
@@ -230,6 +250,7 @@ namespace WoollyDefense.UI
             if (_judge == null) yield break;
             Close(ref _judge);
             _judgeShown = false;
+            Layout();
             RefreshAll();
         }
 
@@ -336,9 +357,23 @@ namespace WoollyDefense.UI
                 var pl = UIK.Icon(rr.Face.transform, "Play", 18f);
                 pl.rectTransform.At(8f, 7f, 18f, 18f);
             }
-            _choiceHint = UIK.BodyLabel(_choice, Outgame.P.ChoiceCoachSeen ? "" : "함께 싸울 카드를 한 장 고르세요", 12, Pal.Cream);
-            _choiceHint.rectTransform.AtCenter(0f, -200f, 312f, 30f);
+            // 안내 문구 — 어두운 바탕 위에 (바탕 없이 아래 영웅 체력 줄과 겹쳐 읽기 어렵던 문제 · 2026-12-10)
+            _choiceHintBg = UIK.Box(_choice, new Color(0.13f, 0.10f, 0.08f, 0.9f), 8f, "HintBg").rectTransform;
+            _choiceHintBg.AtCenter(0f, -201f, 316f, 22f);
+            _choiceHint = UIK.BodyLabel(_choiceHintBg, "", 12, Pal.Cream);
+            _choiceHint.rectTransform.Fill(6f, 1f, 6f, 1f);
+            SetChoiceHint(Outgame.P.ChoiceCoachSeen ? "" : "함께 싸울 카드를 한 장 고르세요");
             UIK.Run(DealRewardHand(_choice, controls, cp, hand, rr, chest, reroll));
+        }
+
+        /// <summary>선택지 아래 안내 — 비면 바탕까지 숨기고, 두 줄이면 바탕을 키운다.</summary>
+        void SetChoiceHint(string text)
+        {
+            if (_choiceHint == null || _choiceHintBg == null) return;
+            _choiceHint.text = text ?? "";
+            bool show = !string.IsNullOrEmpty(_choiceHint.text);
+            _choiceHintBg.gameObject.SetActive(show);
+            if (show) _choiceHintBg.sizeDelta = new Vector2(316f, Mathf.Clamp(_choiceHint.preferredHeight + 6f, 22f, 34f));
         }
 
         static Sprite _choiceHalo;
@@ -396,10 +431,19 @@ namespace WoollyDefense.UI
             outer.rectTransform.AtCenter(0f, 78f - i * 108f, 320f, 104f);
             var face = UIK.Box(outer.transform, upper ? Pal.Hex("fff4cf") : Pal.CardCream, 10f, "Face");
             face.rectTransform.Fill(3, 3, 3, 3);
-            var iconBg = UIK.Box(face.transform, Pal.Hex("e5d2a9"), 7f, "IconBg");
-            iconBg.rectTransform.At(9f, 9f, 66f, 66f);
-            var ic = UIK.Pic(iconBg.transform, ChoiceIcon(c));
-            ic.rectTransform.Fill(5, 5, 5, 5);
+            Image ic;
+            var lam = ChoiceMinionKey(c);
+            if (lam != null)
+                LobbyKit.LamPortrait(face.transform, lam, out ic).At(9f, 9f, 66f, 66f);
+            else
+            {
+                var iconBg = UIK.Box(face.transform, Pal.Hex("e5d2a9"), 7f, "IconBg");
+                iconBg.rectTransform.At(9f, 9f, 66f, 66f);
+                ic = UIK.Pic(iconBg.transform, ChoiceIcon(c));
+                ic.rectTransform.Fill(5, 5, 5, 5);
+                // 충격파 그림은 연한 살구색 고리라 베이지 카드 위에서 빈 원처럼 보였다 — 카드에서만 진한 파랑으로 (2026-12-10)
+                if (ic.sprite != null && ic.sprite.name.Contains("Shockwave")) ic.color = Pal.Hex("2f6fb0");
+            }
             var name = UIK.Label(face.transform, DB.Text(c.NameKey, c.Key), 14, Pal.Ink, TextAnchor.UpperLeft);
             name.rectTransform.At(84f, 7f, 160f, 20f);
             name.OneLine();
@@ -437,13 +481,14 @@ namespace WoollyDefense.UI
             {
                 _confirmChoice.SetEnabled(true);
                 if (!Outgame.P.ChoiceCoachSeen) UIK.Pop(_confirmChoice.Rt, 0.86f, 0.22f);
-                _choiceHint.text = Outgame.P.ChoiceCoachSeen ? "" : "선택 확정을 눌러 데려가세요";
+                SetChoiceHint(Outgame.P.ChoiceCoachSeen ? "" : "선택 확정을 눌러 데려가세요");
                 _selectedChoiceIcon = ic.rectTransform;
                 _selectedCard = idx;
                 var preview = StatPreview(c);
                 var replaced = RC.ReplaceTargetName(c);
-                _choiceHint.text = preview ?? ChoiceChainLine(c) ?? DB.Text(c.DescKey, "");
-                if (replaced != null) _choiceHint.text = "교체 · " + replaced + (preview == null ? "" : "\n" + preview);
+                string hint = preview ?? ChoiceChainLine(c) ?? DB.Text(c.DescKey, "");
+                if (replaced != null) hint = "교체 · " + replaced + (preview == null ? "" : "\n" + preview);
+                SetChoiceHint(hint);
                 foreach (Transform ch in _choice)
                     if (ch.name == "Card") ch.GetComponent<Image>().color = upper ? Pal.GoldDark : Pal.CardCreamLine;
                 outer.color = Pal.Green;
@@ -484,7 +529,7 @@ namespace WoollyDefense.UI
             bool fastForward = false;
             rerollButton.Show(false);
             _confirmChoice.Show(false);
-            _choiceHint.gameObject.SetActive(false);
+            _choiceHintBg.gameObject.SetActive(false);
             var skip = UIK.Button(popup, "한 번에 보기", Pal.Gray, Pal.GrayDark, 13f, () => fastForward = true).Rt;
             skip.name = "RevealHand";
             skip.AtCenter(0f, -234f, 146f, 44f);
@@ -542,7 +587,7 @@ namespace WoollyDefense.UI
             Object.Destroy(prop.gameObject);
             rerollButton.Show(true);
             _confirmChoice.Show(true);
-            _choiceHint.gameObject.SetActive(true);
+            SetChoiceHint(_choiceHint.text);
             controls.interactable = true;
         }
 
@@ -617,10 +662,14 @@ namespace WoollyDefense.UI
             return parts.Count > 0 ? string.Join("   ", parts) : null;
         }
 
+        static string ChoiceMinionKey(ChoiceRow c) =>
+            (c.Category == "MinionSkill" || c.Category == "Fusion" || c.Category == "Summon") &&
+            DB.MinionTypeByTag.TryGetValue(c.TagTarget ?? "", out var type) ? type.MinionKey : null;
+
         public static Sprite ChoiceIcon(ChoiceRow c)
         {
-            if (c.Category == "MinionSkill" || c.Category == "Fusion" || (c.Category == "Summon" && DB.MinionTypeByTag.ContainsKey(c.TagTarget ?? "")))
-                return SpriteLib.Portrait(DB.MinionTypeByTag[c.TagTarget].MinionKey);
+            string lam = ChoiceMinionKey(c);
+            if (lam != null) return SpriteLib.Portrait(lam);
             var k = (c.SkillKey ?? "") + "|" + string.Join(",", c.EffectKeys);
             if (k.Contains("Lightning")) return SpriteLib.Fx("PJ_Lightning");
             if (k.Contains("Explosion")) return SpriteLib.Fx("PJ_Explosion");
@@ -654,8 +703,7 @@ namespace WoollyDefense.UI
             prt.AtCenter(0f, 10f, 300f, 250f);
             var rib = UIK.Ribbon(_overflow, "칸이 가득 찼어요", Pal.Orange, Pal.OrangeDark, 220f);
             rib.AtCenter(0f, 135f, 220f, 42f);
-            var p = UIK.Pic(panel.transform, SpriteLib.Portrait(m.UnitKey));
-            p.rectTransform.AtTop(0f, 26f, 90f, 90f);
+            LobbyKit.LamPortrait(panel.transform, m.UnitKey, out _).AtTop(0f, 26f, 90f, 90f);
             var n = UIK.Label(panel.transform, $"{m.Name}  ★{m.Star}", 15, Pal.Ink);
             n.rectTransform.TopBand(118f, 22f);
             var d = UIK.Label(panel.transform, "같은 타입 · 같은 성급 미니언이 부족해 머지할 수 없습니다.\n기존 미니언과 교체하거나, 새 미니언을 판매하세요.", 10.5f, Pal.InkSoft, TextAnchor.MiddleCenter, false);
@@ -695,7 +743,7 @@ namespace WoollyDefense.UI
             b.raycastTarget = true;   // 배너를 눌러도 뒤의 스탯 창 · 기록 줄이 열리지 않게
             var incoming = RC.Overflow.NewMinion;
             _replaceSlot = -1;
-            UIK.Pic(b.transform, SpriteLib.Portrait(incoming.UnitKey)).rectTransform.At(8f, 4f, 38f, 38f);
+            LobbyKit.LamPortrait(b.transform, incoming.UnitKey, out _).At(8f, 4f, 38f, 38f);
             _replaceHint = UIK.Label(b.transform, $"{incoming.Name} ★{incoming.Star} · 교체할 양을 고르세요", 12, Color.white);
             _replaceHint.rectTransform.TopBand(4f, 36f, 48f, 4f);
             _confirmReplace = UIK.Button(b.transform, "교체 확정", Pal.Green, Pal.GreenDark, 13, () =>
@@ -726,6 +774,35 @@ namespace WoollyDefense.UI
         // ------------------------------------------------------------------ 보스 등장 (UI 기획서 p.23)
 
         const float BossBannerDuration = 1.36f;
+
+        /// <summary>
+        /// 전투 시작 — 'N일차 · 늑대 ×M' 글씨가 크게 찍혔다가 위로 빠진다 (보스 날은 보스 배너가 대신한다).
+        /// 누를 수 없는 겉모습만이라 전투는 그대로 흘러간다.
+        /// </summary>
+        void ShowDayBanner()
+        {
+            var w = RC.Battle;
+            if (w == null || _battleArea == null || w.IsBossWave) return;
+            var root = UIK.Node("DayBanner", _battleArea);
+            root.AtCenter(0f, 56f, 260f, 64f);
+            var cg = UIK.Group(root);
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
+            var t1 = UIK.Label(root, $"{RC.S.Day}일차", 30, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 2f);
+            t1.raycastTarget = false;
+            t1.rectTransform.AtCenter(0f, 10f, 260f, 38f);
+            var t2 = UIK.Label(root, $"늑대 ×{w.TotalEnemies}", 13, Pal.Hex("ffe2a8"), TextAnchor.MiddleCenter, true, Pal.Outline);
+            t2.raycastTarget = false;
+            t2.rectTransform.AtCenter(0f, -18f, 200f, 18f);
+            UIFx.Stamp(t1.transform, 1.9f, 0.18f);
+            UIK.FadeUp(t2.rectTransform, 8f, 0.18f, 0.14f);
+            var start = root.anchoredPosition;
+            PrimeTween.Sequence.Create(useUnscaledTime: true)
+                .Chain(PrimeTween.Tween.Delay(0.75f))
+                .Chain(PrimeTween.Tween.UIAnchoredPosition(root, start, start + Vector2.up * 34f, 0.28f, PrimeTween.Ease.InQuad))
+                .Group(PrimeTween.Tween.Alpha(cg, 1f, 0f, 0.28f, PrimeTween.Ease.InQuad))
+                .OnComplete(root, x => Object.Destroy(x.gameObject), warnIfTargetDestroyed: false);
+        }
 
         void ShowBossBanner(string unitKey, string name)
         {
@@ -820,8 +897,7 @@ namespace WoollyDefense.UI
             float h = 150f + intrinsicHeight + (skills.Count > 0 ? 24f * skills.Count + 6f : 0f);
             _minionInfo.sizeDelta = new Vector2(230f, h);
 
-            var por = UIK.Pic(panel.transform, SpriteLib.Portrait(m.UnitKey));
-            por.rectTransform.At(6f, 4f, 50f, 50f);
+            LobbyKit.LamPortrait(panel.transform, m.UnitKey, out _).At(6f, 4f, 50f, 50f);
             var nm = UIK.Label(panel.transform, $"{m.Name}  <color=#c4902a>★{m.Star}</color>", 14, Pal.Ink, TextAnchor.MiddleLeft);
             nm.rectTransform.At(60f, 6f, 160f, 20f);
             string atkType = m.Type.SplashRadius > 0 ? (m.Def.AttackType == "Melee" ? "근거리 범위" : "원거리 범위") : m.Def.AttackType == "Melee" ? "근거리 단일" : m.Def.AttackType == "Area" ? "원거리 범위" : m.Def.AttackType == "Support" ? "보조 (회복)" : "원거리 단일";
@@ -1093,7 +1169,7 @@ namespace WoollyDefense.UI
             var hero = UIK.Pic(panel.transform, SpriteLib.Portrait(RC.S.HeroDef.Key));
             hero.rectTransform.AtTop(0f, 26f, 86f, 86f);
             hero.color = new Color(0.7f, 0.7f, 0.75f);
-            var t = UIK.Label(panel.transform, $"{RC.S.Day}일차 · {(OutcomeName(RC.LastOutcome))}\n생존 {Mathf.Max(0, RC.S.Day - 1)}일 · 처치 {RC.S.Kills}마리", 13, Pal.Ink);
+            var t = UIK.Label(panel.transform, $"{RC.S.Day}일차 · {(OutcomeName(RC.LastOutcome))}\n생존 {Mathf.Max(0, RC.S.Day - 1)}일 · {DefeatKillText()}", 13, Pal.Ink);
             t.rectTransform.TopBand(116f, 40f);
             var rev = UIK.Button(panel.transform, "광고 보고 부활", Pal.Green, Pal.GreenDark, 15, () =>
                 Ads.ShowRewarded("AD_Revive", () =>
@@ -1117,6 +1193,16 @@ namespace WoollyDefense.UI
             UIK.Pop(prt, 0.8f);
         }
 
+        /// <summary>
+        /// 패배 창 처치 수 — 부활하면 이번 웨이브를 처음부터 다시 하며 그 웨이브 처치 수가 빠지므로 나눠 보인다
+        /// ("처치 240" 을 보고 부활했는데 결과에 "처치 219" 가 떠 숫자가 줄어 보이던 문제 · 2026-12-10).
+        /// </summary>
+        string DefeatKillText()
+        {
+            int wave = RC.S.Kills - RC.WaveStartKills;
+            return RC.AwaitingRevive && wave > 0 ? $"처치 {RC.WaveStartKills}마리 (이번 웨이브 +{wave})" : $"처치 {RC.S.Kills}마리";
+        }
+
         void ShowResult()
         {
             Close(ref _result);
@@ -1133,18 +1219,46 @@ namespace WoollyDefense.UI
             Sound.Bgm(null);
             rib.AtCenter(0f, 218f, 220f, 46f);
             UIK.SlideIn(rib, Vector2.up * 12f, 0.22f);
+            var heroSpot = UIK.Node("HeroSpot", panel.transform);
+            heroSpot.AtTop(0f, 22f, 90f, 90f);
             if (r.Victory)
             {
+                // 승리 — 대장 뒤로 빛살이 천천히 돌고, 등장 순간 빛이 터진다
+                UIFx.Rays(heroSpot, new Color(1f, 0.85f, 0.3f, 0.55f), 170f, 0f, 0f, 7f);
                 var halo = UIK.Pic(panel.transform, SpriteLib.Fx("Glow"));
                 halo.color = new Color(1f, 0.85f, 0.3f, 0.7f);
                 halo.rectTransform.AtTop(0f, 6f, 130f, 130f);
+                UIK.Breathe(halo.transform, 0.08f, 1.1f);
+                UIFx.Burst(heroSpot, new Color(1f, 0.9f, 0.5f, 0.9f), 190f, 0.55f, 0.1f);
             }
             var hero = UIK.Pic(panel.transform, SpriteLib.Portrait(RC.S.HeroDef.Key));
             hero.rectTransform.AtTop(0f, 22f, 90f, 90f);
             if (!r.Victory) hero.color = new Color(0.7f, 0.7f, 0.75f);
+            if (r.Victory) UIK.Pop(hero.rectTransform, 0.5f, 0.34f, 0.08f);
+            else PrimeTween.Tween.UIAnchoredPosition(hero.rectTransform, hero.rectTransform.anchoredPosition + Vector2.up * 10f, hero.rectTransform.anchoredPosition, 0.45f, PrimeTween.Ease.OutBounce, useUnscaledTime: true);
             var days = UIK.Label(panel.transform, $"생존 {r.SurvivedDays}일 / {RC.S.TotalDays}일", 16, Pal.Ink);
             days.rectTransform.TopBand(114f, 24f);
             UIK.FadeUp(days.rectTransform, 12f, 0.24f, 0.12f);
+            // 버틴 날이 0일부터 차오른다
+            int survived = r.SurvivedDays, totalDays = RC.S.TotalDays;
+            UIFx.CountUp(days, 0, survived, d => $"생존 {d}일 / {totalDays}일", Mathf.Clamp(0.12f + survived * 0.05f, 0.3f, 0.7f), 0.14f);
+            float stampAt = 0.34f + Mathf.Clamp(0.12f + survived * 0.05f, 0.3f, 0.7f);
+            if (st.NewBest)
+            {
+                // 최고 기록 — 대장 오른쪽에 도장
+                var seal = ResultSeal(panel.transform, "최고 기록!", Pal.Hex("e8a21a"), 76f);
+                seal.AtTop(86f, 70f, 76f, 22f);
+                seal.localRotation = Quaternion.Euler(0f, 0f, -12f);
+                UIFx.Stamp(seal, 1.7f, 0.2f, stampAt, () => { Sound.Play("Coin", 0.8f); UIK.Shake(prt, 3f, 0.16f); });
+            }
+            if (st.LevelUp)
+            {
+                // 계정 레벨업 — 대장 왼쪽에 배지
+                var lvSeal = ResultSeal(panel.transform, $"Lv.{Outgame.P.AccountLevel} 달성!", Pal.Hex("3f9a45"), 76f);
+                lvSeal.AtTop(-86f, 70f, 76f, 22f);
+                lvSeal.localRotation = Quaternion.Euler(0f, 0f, 10f);
+                UIFx.Stamp(lvSeal, 1.7f, 0.2f, stampAt + (st.NewBest ? 0.22f : 0f), () => { Sound.Play("LevelUp", 0.6f); UIFx.Sparkle(lvSeal, 6, 40f, 0f, size: 10f); });
+            }
             var best = UIK.Label(panel.transform, st.NewBest ? $"<color=#e8a21a>최고 기록 갱신!</color> (이전 {st.PrevBest}일) · 처치 {r.Kills}마리" : $"최고 기록 {Outgame.StageSave(Stage.Key).BestDay}일 · 처치 {r.Kills}마리", 11, Pal.InkSoft, TextAnchor.MiddleCenter, false);
             best.rectTransform.TopBand(138f, 18f);
             UIK.FadeUp(best.rectTransform, 10f, 0.20f, 0.23f);
@@ -1255,6 +1369,22 @@ namespace WoollyDefense.UI
             else ok.Rt.AtBottom(0f, 14f, 170f, 48f);
             UIK.RevealActionAfter(ok.Rt, readTime);
             UIK.Pop(prt, 0.8f);
+        }
+
+        /// <summary>결과 창 도장 딱지 — 테두리 있는 작은 색 띠에 흰 글씨.</summary>
+        static RectTransform ResultSeal(Transform parent, string text, Color face, float w)
+        {
+            var edge = UIK.Box(parent, Pal.Outline, 6f, "Seal");
+            var rt = edge.rectTransform;
+            rt.sizeDelta = new Vector2(w, 22f);
+            edge.raycastTarget = false;
+            var fill = UIK.Box(rt, face, 5f, "Face");
+            fill.rectTransform.Fill(2f, 2f, 2f, 2f);
+            fill.raycastTarget = false;
+            var t = UIK.Label(rt, text, 11, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
+            t.rectTransform.Fill(3f, 0f, 3f, 1f);
+            t.raycastTarget = false;
+            return rt;
         }
 
         static string IconOf(string key)

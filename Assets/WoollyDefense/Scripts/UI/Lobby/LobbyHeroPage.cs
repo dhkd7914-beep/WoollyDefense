@@ -20,6 +20,7 @@ namespace WoollyDefense.UI
             _guideSlot = slot;
         }
         string _view;
+        static int _powerBefore = -1;   // 레벨업 직전 전투력 — 다시 그린 숫자가 여기서부터 차오른다
 
         static readonly Color PanelDark = Pal.Hex("40404d");
         static readonly Color PanelDarkLine = Pal.Hex("302a34");
@@ -99,6 +100,14 @@ namespace WoollyDefense.UI
             shadow.rectTransform.AtBottom(0f, 5f, 94f, 12f);
             var pic = UIK.Pic(picRow, SpriteLib.Portrait(h.Key), "Hero");
             pic.rectTransform.AtCenter(0f, 12f, 174f, 174f);
+            bool leveled = UIFx.Is("HeroLevel:" + h.Key);
+            if (leveled)
+            {
+                // 레벨업 — 초상화가 톡 튀고 뒤로 빛이 번지며 별 조각이 흩어진다
+                UIFx.Burst(picRow, new Color(1f, 0.86f, 0.38f, 0.85f), 230f, 0.6f, 0f, 0f, 12f);
+                UIK.Pop(pic.rectTransform, 0.84f, 0.32f);
+                UIFx.Sparkle(pic.transform, 7, 92f, 0.05f);
+            }
             if (!h.Unlocked)
             {
                 pic.color = new Color(0.25f, 0.22f, 0.32f, 1f);
@@ -126,7 +135,12 @@ namespace WoollyDefense.UI
             var prow = LK.HRow(pb.transform, 6f);
             LK.RowIcon(prow, SpriteLib.Icon("Sword"), 22f);
             int power = Outgame.LobbyPowerIfLevel(h, h.Level);
-            LK.RowText(prow, LK.Num(power), 21, Color.white, true);
+            var powerText = LK.RowText(prow, LK.Num(power), 21, Color.white, true);
+            if (leveled && _powerBefore >= 0 && _powerBefore < power)
+            {
+                UIFx.CountUp(powerText, _powerBefore, power, LK.Num, 0.45f, 0.05f);
+                UIK.Pop(pb.transform, 1.1f, 0.3f, 0.05f);
+            }
             if (hasNext && h.Level < cap)
             {
                 int gain = Outgame.LobbyPowerIfLevel(h, h.Level + 1) - power;
@@ -138,7 +152,9 @@ namespace WoollyDefense.UI
             var na = Outgame.NextAwaken(h);
             var lvRow = LK.Row(content, 34f);
             LK.Bar(lvRow, (float)h.Level / Mathf.Max(1, cap), Pal.Gold, Pal.Hex("302a34"), 9f).AtTop(0f, 2f, 300f, 11f);
-            LK.Txt(lvRow, $"Lv.{h.Level} / {cap}", 11, Color.white, TextAnchor.MiddleLeft, true).rectTransform.At(20f, 15f, 150f, 16f);
+            var lvText = LK.Txt(lvRow, $"Lv.{h.Level} / {cap}", 11, Color.white, TextAnchor.MiddleLeft, true);
+            lvText.rectTransform.At(20f, 15f, 150f, 16f);
+            if (leveled) UIK.Pop(lvText.transform, 1.6f, 0.3f);
             string right = na != null ? $"Lv.{na.RequireLevel} · {na.Step}성 각성" : (h.Awaken > 0 ? $"{h.Awaken}성 각성 완료" : "");
             LK.Txt(lvRow, right, 10, LK.Lavender, TextAnchor.MiddleRight, true).rectTransform.At(170f, 15f, 150f, 16f);
 
@@ -152,7 +168,11 @@ namespace WoollyDefense.UI
                 {
                     var hh = Outgame.GetHero(key);
                     if (hh == null || !Outgame.CanLevelUpHero(hh)) return;
-                    if (Outgame.LevelUpHero(hh)) GameRoot.I.Toast($"Lv.{hh.Level - 1} → {hh.Level} · 전투력 {LK.Num(power)} → {LK.Num(Outgame.LobbyPowerIfLevel(hh, hh.Level))}", icon: SpriteLib.Portrait(key));
+                    bool ok = false;
+                    _powerBefore = power;
+                    UIFx.With("HeroLevel:" + key, () => ok = Outgame.LevelUpHero(hh));
+                    _powerBefore = -1;
+                    if (ok) GameRoot.I.Toast($"Lv.{hh.Level - 1} → {hh.Level} · 전투력 {LK.Num(power)} → {LK.Num(Outgame.LobbyPowerIfLevel(hh, hh.Level))}", icon: SpriteLib.Portrait(key));
                     else GameRoot.I.Toast("성장을 저장하지 못했습니다. 공간을 확인한 뒤 다시 시도해 주세요.");
                 }, 15f, true, ShowMaterialSource);
                 b.Rt.AtTop(0f, 2f, 210f, 54f);
@@ -174,7 +194,7 @@ namespace WoollyDefense.UI
                 var b = LK.CostButton(btnRow, $"{na.Step}성 각성", cost, Pal.Orange, Pal.OrangeDark, () =>
                 {
                     var hh = Outgame.GetHero(key);
-                    if (hh != null && Outgame.Awaken(hh)) LK.ShowGrowth("영웅 각성", SpriteLib.Portrait(key), DB.UnitName(key), $"{hh.Awaken - 1}성 → {hh.Awaken}성 · 레벨 상한 {cap} → {Outgame.HeroLevelCap(hh)}");
+                    if (hh != null && Outgame.Awaken(hh)) LK.ShowGrowth("영웅 각성", SpriteLib.Portrait(key), DB.UnitName(key), $"{hh.Awaken - 1}성 → {hh.Awaken}성 · 레벨 상한 {cap} → {Outgame.HeroLevelCap(hh)}", stars: hh.Awaken);
                 }, 15f, true);
                 b.Rt.AtTop(0f, 2f, 210f, 54f);
                 b.SetEnabled(Outgame.CanAwaken(h));
@@ -377,6 +397,13 @@ namespace WoollyDefense.UI
             var chip = UIK.Box(card.transform, Pal.Hex("c7ad86"), 8f, "Lv");
             chip.rectTransform.AtTop(0f, 6f, 50f, 17f);
             LK.Txt(chip.transform, max ? "MAX" : "Lv." + lv, 10, Color.white, TextAnchor.MiddleCenter, true).rectTransform.Fill();
+            if (UIFx.Is("Train:" + t.Key))
+            {
+                // 훈련 — 그 카드가 눌렸다 튀고 레벨 칩이 찍힌다
+                UIK.Pop(LK.Outer(card), 0.9f, 0.28f);
+                UIFx.Stamp(chip.transform, 1.7f, 0.18f);
+                UIFx.Sparkle(chip.transform, 5, 40f, 0.12f, size: 11f);
+            }
 
             UIK.Icon(card.transform, TrainIcon(t.StatType), 34f).rectTransform.AtTop(0f, 26f, 34f, 34f);
             var val = LK.Txt(card.transform, Outgame.FormatStat(t.StatType, t.ApplyType, t.ValuePerLevel * lv), 16, LK.GreenText);
@@ -407,7 +434,9 @@ namespace WoollyDefense.UI
                 b = LK.IconButton(card.transform, SpriteLib.Icon("Coin"), LK.Num(cost.GoldCost), LK.DarkBtn, LK.DarkBtnBand, () =>
                 {
                     var hh = Outgame.GetHero(key);
-                    if (hh == null || !Outgame.Train(hh, t)) return;
+                    bool trained = false;
+                    if (hh != null) UIFx.With("Train:" + t.Key, () => trained = Outgame.Train(hh, t));
+                    if (!trained) return;
                     int next = Outgame.TrainLevel(hh, t.Key);
                     string before = Outgame.FormatStat(t.StatType, t.ApplyType, t.ValuePerLevel * lv);
                     string after = Outgame.FormatStat(t.StatType, t.ApplyType, t.ValuePerLevel * next);

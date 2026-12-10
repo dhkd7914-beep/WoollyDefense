@@ -136,7 +136,17 @@ namespace WoollyDefense.UI
             string sub = !open ? LK.C($"Lv.{t.RequireAccountLevel} 필요", LK.RedLight)
                        : lv >= t.MaxLevel ? LK.C("MAX", LK.GoldText)
                        : LK.C($"Lv.{lv}/{t.MaxLevel}", LK.GoldText);
-            LK.Txt(parent, sub, 10, Color.white, TextAnchor.MiddleCenter, true).rectTransform.AtAnchor(0.5f, ay, x, -46f, 104f, 14f);
+            var subText = LK.Txt(parent, sub, 10, Color.white, TextAnchor.MiddleCenter, true);
+            subText.rectTransform.AtAnchor(0.5f, ay, x, -46f, 104f, 14f);
+            if (UIFx.Is("Talent:" + t.Key))
+            {
+                // 강화 — 노드 뒤로 그 색 빛이 번지고, 노드가 튀며 레벨 글자가 찍힌다
+                var c = NodeColor(t);
+                UIFx.Burst(holder, new Color(c.r, c.g, c.b, 0.9f), 150f, 0.55f);
+                UIK.Pop(outer.rectTransform, 0.78f, 0.32f);
+                UIFx.Sparkle(holder, 7, 56f, 0.04f);
+                UIFx.Stamp(subText.transform, 1.9f, 0.18f, 0.08f);
+            }
 
             if (open && Outgame.CanTalent(t)) LK.Dot(outer.rectTransform, -4f, -4f);
             string key = t.Key;
@@ -170,6 +180,7 @@ namespace WoollyDefense.UI
             var et = LK.Txt(fill.transform, eff, 11.5f, LK.Brown, TextAnchor.MiddleLeft);
             et.rectTransform.At(14f, 36f, 300f, 24f);
             et.OneLine();
+            if (UIFx.Is("Talent:" + t.Key)) UIK.Pop(et.transform, 1.15f, 0.28f, 0.1f);
 
             LK.Txt(fill.transform, $"계정 Lv.{t.RequireAccountLevel}부터 · 최대 Lv.{t.MaxLevel}", 9.5f, LK.BrownSoft, TextAnchor.MiddleLeft)
               .rectTransform.At(14f, 78f, 180f, 16f);
@@ -193,7 +204,9 @@ namespace WoollyDefense.UI
                 {
                     TalentRow row = null;
                     foreach (var x in DB.Talents) if (x.Key == key) row = x;
-                    if (row != null && Outgame.UpgradeTalent(row))
+                    bool upgraded = false;
+                    if (row != null) UIFx.With("Talent:" + key, () => upgraded = Outgame.UpgradeTalent(row));
+                    if (upgraded)
                     {
                         int newLevel = Outgame.TalentLevel(key);
                         GameRoot.I.Toast($"{name} Lv.{newLevel - 1} → {newLevel} · {Outgame.TalentEffectText(row, newLevel)}", icon: SpriteLib.Icon("TabTalent"));

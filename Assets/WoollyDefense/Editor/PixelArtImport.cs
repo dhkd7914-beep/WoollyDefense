@@ -21,16 +21,18 @@ namespace WoollyDefense.EditorTools
             path.Contains("/UnitMotion/") ||
             (path.Contains("/Units/") && !path.Contains("/90001_Barricade"));
 
+        internal static bool UsesSmoothArt(string path) =>
+            IsCharacterArt(path) || path.Contains("/UI/") || path.Contains("/FX/") ||
+            path.Contains("/Battle/Slot") || path.Contains("/Battle/Bg_") ||
+            path.EndsWith("/Shadow.png", StringComparison.Ordinal);
+
         internal static void Apply(Texture2D texture, string path)
         {
-            // Character ink and authored FX are complete before the Unity import.
-            if (IsCharacterArt(path) || path.Contains("/FX/") || path.Contains("/UI/Icon_Tab") ||
-                path.EndsWith("/White.png", StringComparison.Ordinal)) return;
+            // Keep the outline, colour ramps and soft alpha supplied by the artwork.
+            if (UsesSmoothArt(path)) return;
 
             int width = texture.width, height = texture.height;
-            bool terrain = path.Contains("/Art/Tiles/") || path.Contains("/Bg_");
-            bool effect = path.Contains("/Battle/Slot") ||
-                          path.EndsWith("/Shadow.png", StringComparison.Ordinal);
+            bool terrain = path.Contains("/Art/Tiles/");
             int block = path.EndsWith("/PathEdges.png", StringComparison.Ordinal) ? 1 : path.Contains("/Units/") ? 8 : 4;
             block = Math.Min(block, Math.Max(1, Math.Min(width, height) / 12));
             var pixels = texture.GetPixels32();
@@ -61,8 +63,7 @@ namespace WoollyDefense.EditorTools
                         b = (b * 4 + 120) / 5;
                     }
                     color = Nearest(r, g, b);
-                    color.a = (byte)(effect ? Math.Min(255, (a + 16) / 32 * 32) :
-                        a < 48 ? 0 : a > 215 ? 255 : (a + 16) / 32 * 32);
+                    color.a = (byte)(a < 48 ? 0 : a > 215 ? 255 : (a + 16) / 32 * 32);
                 }
                 for (int j = y; j < top; j++)
                 for (int i = x; i < right; i++)

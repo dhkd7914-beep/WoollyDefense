@@ -231,7 +231,6 @@ namespace WoollyDefense.UI
     public static class UIK
     {
         public static Font Font, FontBold;
-        static Font _bodyFont;
         public static MonoBehaviour Runner;
 
         public static void Init(MonoBehaviour runner)
@@ -243,10 +242,8 @@ namespace WoollyDefense.UI
             PrimeTweenConfig.warnTweenOnDisabledTarget = false;
             PrimeTweenConfig.warnEndValueEqualsCurrent = false;
             PrimeTweenConfig.warnZeroDuration = false;
-            Font =Resources.Load<Font>("Fonts/neodgm");
-            FontBold = Font;
-            if (Font == null) Font = FontBold = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            _bodyFont = Resources.Load<Font>("Fonts/NanumSquareRoundB") ?? Font;
+            Font = Resources.Load<Font>("Fonts/NanumSquareRoundB") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            FontBold = Resources.Load<Font>("Fonts/NanumSquareRoundEB") ?? Font;
         }
 
         // ------------------------------------------------------------------ 노드 · 배치
@@ -398,7 +395,7 @@ namespace WoollyDefense.UI
             var rt = Node("Text", parent);
             var t = rt.gameObject.AddComponent<Text>();
             t.font = bold ? FontBold : Font;
-            t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            t.fontStyle = FontStyle.Normal;
             t.fontSize = Mathf.Max(6, Mathf.RoundToInt(size));
             t.color = color;
             t.alignment = anchor;
@@ -421,9 +418,7 @@ namespace WoollyDefense.UI
         public static Text BodyLabel(Transform parent, string text, float size, Color color,
                                      TextAnchor anchor = TextAnchor.MiddleCenter)
         {
-            var label = Label(parent, text, size, color, anchor, false);
-            label.font = _bodyFont;
-            return label;
+            return Label(parent, text, size, color, anchor, false);
         }
 
         /// <summary>한 줄 유지 + 자동 축소 (최소 80%, GameRule TextAutoShrinkMin).</summary>

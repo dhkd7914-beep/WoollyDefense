@@ -35,7 +35,7 @@ namespace WoollyDefense.Tests
         [Test]
         public void Data_ScenesResolveAndWeightsSum()
         {
-            Assert.AreEqual(8, DB.T.EventScene.Length);
+            Assert.AreEqual(9, DB.T.EventScene.Length);
             foreach (var sc in DB.T.EventScene)
             {
                 Assert.IsTrue(DB.EventSceneOptions.TryGetValue(sc.Key, out var opts) && opts.Count > 0, sc.Key + " 버튼 없음");
@@ -105,6 +105,24 @@ namespace WoollyDefense.Tests
             var altar = Open(rc, "Altar");
             Assert.AreEqual("체력 부족", altar.Options[0].LockReason, "체력 15% 를 내면 1 아래");
             Assert.IsFalse(altar.Options[1].Locked, "울타리는 그대로");
+        }
+
+        [Test]
+        public void Weaver_SpendsWoolForSureUpgrade()
+        {
+            var rc = NewRun();
+            rc.S.Coin = 5000;
+            var sp = Open(rc, "Weaver");
+            Assert.AreEqual(3, sp.Options.Count, "털 망토 · 털 덧대기 · 털 깃발");
+            Assert.IsTrue(sp.Options.All(o => o.Row.CostType == "RunCoin" && o.Cost > 0), "양털로 산다");
+            Assert.IsTrue(sp.Options[0].Cost < sp.Options[2].Cost, "깃발이 가장 비쌈");
+            int before = rc.S.Coin;
+            Assert.IsTrue(rc.PickScene(0));
+            Assert.AreNotEqual("Bad", sp.Outcome.Tone, "돈 내고 사는 것 — 꽝 없음 (도박 아님)");
+            rc.ConfirmScene();
+            Assert.IsNull(rc.Scene);
+            Assert.AreEqual(before - sp.Options[0].Cost, rc.S.Coin);
+            Assert.IsTrue(rc.S.Mods.Any(m => m.SourceKey == "RE_MaxHp_15" && m.DaysLeft == 0), "털 망토 → 대장 최대 체력 +15% (런 끝까지)");
         }
 
         [Test]

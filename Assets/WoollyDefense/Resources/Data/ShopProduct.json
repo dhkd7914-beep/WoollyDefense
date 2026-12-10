@@ -107,7 +107,7 @@
    "RewardType": "Fund",
    "RewardKey": "Stamina",
    "RewardValue": 12,
-   "LimitCount": 0,
+   "LimitCount": 5,
    "ResetInterval": "Daily",
    "Order": 11,
    "ProductNameKey": "SP_S_AdStamina_Name"

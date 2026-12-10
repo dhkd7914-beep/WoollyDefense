@@ -52,12 +52,15 @@ namespace WoollyDefense.UI
 
         public static void Show(GachaProductRow prod, List<GachaItem> items)
         {
+            // 이전 결과가 남아 있으면 닫는다 (다시 뽑기를 바로 이어 누를 때 옛 버튼이 비쳐 보이던 문제 · 2026-12-10)
+            if (_root != null) LK.Kill(_root);
             var root = UIK.Node("GachaResult", GameRoot.I.PopupLayer);
             root.Fill();
             var st = new State();
             _root = root;
             _state = st;
-            var dim = UIK.Box(root, new Color(0.09f, 0.06f, 0.04f, 0.95f), 0f, "Dim");
+            // 불투명 — 선형 색 공간이라 알파 0.95 로도 뒤 상점 글자가 25% 밝기로 비쳐 결과 글자와 겹쳤다 (2026-12-10)
+            var dim = UIK.Box(root, new Color(0.09f, 0.06f, 0.04f, 1f), 0f, "Dim");
             dim.rectTransform.Fill();
             dim.raycastTarget = true;
             UIK.Hit(dim.rectTransform, () => st.Skip = true, false);
@@ -121,11 +124,13 @@ namespace WoollyDefense.UI
                 if (lines.Count > 0)
                 {
                     var area = UIK.Box(inner, Pal.Hex("554735"), 6f).rectTransform;
-                    area.AtCenter(0f, byy - 4f, 296f, 60f);
+                    // 줄 수에 맞춘 높이 (1줄인데 60 높이 상자가 비어 보이던 문제 · 2026-12-10) — 3줄 넘으면 스크롤
+                    float areaH = Mathf.Min(60f, lines.Count * 18f + 6f);
+                    area.AtCenter(0f, byy + 26f - areaH * 0.5f, 296f, areaH);
                     var list = UIK.VScroll(area, out var scroll, 1f, new RectOffset(6, 6, 2, 2));
                     scroll.GetComponent<RectTransform>().Fill();
                     foreach (var line in lines) UIK.Layout(LK.Txt(list, line, 12, Color.white), 18f);
-                    byy -= 73f;
+                    byy -= areaH + 13f;
                     var ready = duplicates.Select(gp => Outgame.CardUnit(gp.Key)).FirstOrDefault(Outgame.CanLevelUpMinion);
                     if (ready != null)
                         UIK.Button(inner, "레벨업 보기", Pal.Green, Pal.GreenDark, 13, () => { LK.Kill(root); if (GameRoot.I.Current is LobbyScreen lobby) LobbyLamPopup.Show(ready, lobby.ChooseMinionSlot); }).Rt.AtCenter(0f, byy - 49f, 156f, 36f);
@@ -238,7 +243,8 @@ namespace WoollyDefense.UI
             {
                 var fr = LK.GradeFrame(front, Pal.Green, r);
                 fr.Fill();
-                LK.Avatar(fr, LK.PortraitUnit(it.Key), size * 0.7f, Pal.Hex("c9efb5"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
+                string unit = LK.PortraitUnit(it.Key);
+                LK.Avatar(fr, unit, size * 0.7f, Pal.Hex("c9efb5"), LobbyMinionPage.GradeColor(unit)).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
                 LK.Txt(fr, "카드 x" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
                 label = DB.UnitName(LK.PortraitUnit(it.Key));
                 labelColor = LK.GreenLight;
@@ -249,7 +255,7 @@ namespace WoollyDefense.UI
             if (Outgame.CardUnit(it.Key) is string lam && DB.MinionTypeOf(lam) != null)
             {
                 // 램 모집 (v0.8) — 처음이면 NEW · 보유, 아니면 레벨업 재료 +1
-                LK.Avatar(f2, lam, size * 0.7f, Pal.Hex("e8f5dc"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
+                LK.Avatar(f2, lam, size * 0.7f, Pal.Hex("e8f5dc"), LobbyMinionPage.GradeColor(lam)).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
                 LK.Txt(f2, it.IsNew ? "획득!" : "+" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
                 if (it.IsNew) LK.Badge(f2, "NEW", Pal.Green, 34f, 16f).AtAnchor(1f, 1f, -8f, 0f, 34f, 16f);
                 label = DB.UnitName(lam);

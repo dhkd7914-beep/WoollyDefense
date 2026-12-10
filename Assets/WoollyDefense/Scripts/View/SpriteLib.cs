@@ -27,7 +27,14 @@ namespace WoollyDefense.View
                 return null;
             }
             tex.wrapMode = TextureWrapMode.Clamp;
-            if (path.StartsWith("Sprites/FX/", System.StringComparison.Ordinal))
+            bool icon = path.StartsWith("Sprites/UI/Icon_", System.StringComparison.Ordinal);
+            bool portrait = path.StartsWith("Sprites/Units/", System.StringComparison.Ordinal);
+            if ((icon || portrait) && tex.mipmapCount > 1)
+                tex.filterMode = FilterMode.Trilinear;
+            else if (icon || path.StartsWith("Sprites/FX/", System.StringComparison.Ordinal) ||
+                     path.StartsWith("Camp/", System.StringComparison.Ordinal) ||
+                     path.StartsWith("LobbyCamp/", System.StringComparison.Ordinal) ||
+                     path.StartsWith("Routes/", System.StringComparison.Ordinal))
                 tex.filterMode = FilterMode.Bilinear;
             s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, ppu, 0, SpriteMeshType.FullRect, border);
             s.name = path;
@@ -147,7 +154,7 @@ namespace WoollyDefense.View
 
         public static Sprite Background(string theme) => Load("Sprites/Battle/Bg_" + theme, Vector2.zero, 50f);
 
-        public static Sprite RegionRoute(string theme) => Load("Routes/" + theme, new Vector2(0.5f, 0.5f), 32f);
+        public static Sprite RegionRoute(string theme) => Load("Routes/" + theme, new Vector2(0.5f, 0.5f), 64f);
 
         public static Sprite RegionArt(string theme) => Load("Camp/" + theme, new Vector2(0.5f, 0.5f), 100f);
 
@@ -176,78 +183,98 @@ namespace WoollyDefense.View
             radius = Mathf.Clamp(radius, 2, 10);
             var key = "round|" + radius;
             if (Cache.TryGetValue(key, out var s) && s != null) return s;
-            int r = Mathf.Max(2, radius);
-            int size = r * 2 + 4;
-            var t = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
-            var px = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    int insetX = Mathf.Min(x, size - 1 - x) / 2;
-                    int insetY = Mathf.Min(y, size - 1 - y) / 2;
-                    byte alpha = (byte)(insetX + insetY >= (r + 1) / 3 ? 255 : 0);
-                    px[y * size + x] = new Color32(255, 255, 255, alpha);
-                }
-            t.SetPixels32(px);
-            t.Apply();
-            float b = r + 1;
-            // PPU 200 (캔버스 기준 100) → 텍스처 2px = UI 1단위
-            s = Sprite.Create(t, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 200f, 0, SpriteMeshType.FullRect, new Vector4(b, b, b, b));
-            Cache[key] = s;
-            return s;
-        }
-
-        // One sliced plate for paint and one for paper. Only the quiet centre stretches.
-        public static Sprite PanelSurface(bool paper)
-        {
-            string key = paper ? "surface-paper" : "surface-paint";
-            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
-            const int edge = 8, size = 18;
+            const int scale = 3;
+            int r = radius * scale;
+            int size = r * 2 + 4 * scale;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
-                name = key, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
             };
             var pixels = new Color32[size * size];
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
             {
-                int u = Mathf.Min(x, size - 1 - x), v = Mathf.Min(y, size - 1 - y);
-                if (u + v < 3) continue;
-                int depth = Mathf.Min(u, v);
-                byte level = 242;
-                if (y == 0 || x == size - 1 || (u + v == 3 && y < size / 2)) level = 161;
-                else if (y == size - 1 || x == 0) level = 255;
-                else if (depth == 1 && (y == 1 || x == size - 2)) level = 206;
-                else if (paper && u == 3 && (v == 3 || v == 4)) level = 191;
-                else if (!paper && (u == 3 || u == 4) && v == 3) level = 255;
-                pixels[y * size + x] = new Color32(level, level, level, 255);
+                float insetX = Mathf.Min(x, size - 1 - x) + .5f;
+                float insetY = Mathf.Min(y, size - 1 - y) + .5f;
+                float distance = CornerDistance(insetX, insetY, r);
+                pixels[y * size + x] = new Color32(255, 255, 255, Coverage(distance));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            float border = (radius + 1) * scale;
+            s = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f,
+                200f * scale, 0, SpriteMeshType.FullRect, Vector4.one * border);
+            Cache[key] = s;
+            return s;
+        }
+
+        // The sliced edges carry the outline and highlight. The centre stays flat when stretched.
+        public static Sprite PanelSurface(bool paper)
+        {
+            string key = paper ? "surface-paper" : "surface-paint";
+            if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;
+            const int scale = 4, edge = 8 * scale, size = 18 * scale;
+            const float radius = 6 * scale;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = key, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float u = Mathf.Min(x, size - 1 - x) + .5f;
+                float v = Mathf.Min(y, size - 1 - y) + .5f;
+                float distance = CornerDistance(u, v, radius);
+                float depth = -distance / scale;
+                float light = Mathf.Lerp(221f, y >= size / 2 ? 253f : 194f, Mathf.Clamp01(1f - v / radius));
+                float tone = Mathf.Lerp(145f, light, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.55f, 1.65f, depth)));
+                float face = paper ? 251f : 235f;
+                tone = Mathf.Lerp(tone, face, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.65f, 4f, depth)));
+                byte level = (byte)Mathf.RoundToInt(tone);
+                pixels[y * size + x] = new Color32(level, level, level, Coverage(distance));
             }
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
             var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f,
-                100f, 0, SpriteMeshType.FullRect, Vector4.one * edge);
+                100f * scale, 0, SpriteMeshType.FullRect, Vector4.one * edge);
             Cache[key] = sprite;
             return sprite;
         }
+
+        static float CornerDistance(float insetX, float insetY, float radius)
+        {
+            float x = radius - insetX, y = radius - insetY;
+            return new Vector2(Mathf.Max(0f, x), Mathf.Max(0f, y)).magnitude
+                + Mathf.Min(0f, Mathf.Max(x, y)) - radius;
+        }
+
+        static byte Coverage(float distance) =>
+            (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(.5f - distance));
 
         public static Sprite Circle(int radius = 64)
         {
             radius = Mathf.Clamp(radius, 2, 12);
             var key = "circle|" + radius;
             if (Cache.TryGetValue(key, out var s) && s != null) return s;
-            int size = radius * 2;
-            var t = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
-            var px = new Color32[size * size];
+            const int scale = 4;
+            int r = radius * scale;
+            int size = r * 2;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
+            };
+            var pixels = new Color32[size * size];
+            var center = new Vector2(r, r);
             for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(radius, radius));
-                    float a = d <= radius ? 1f : 0f;
-                    px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255));
-                }
-            t.SetPixels32(px);
-            t.Apply();
-            s = Sprite.Create(t, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+            for (int x = 0; x < size; x++)
+            {
+                float distance = Vector2.Distance(new Vector2(x + .5f, y + .5f), center) - r;
+                pixels[y * size + x] = new Color32(255, 255, 255, Coverage(distance));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            s = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, size);
             Cache[key] = s;
             return s;
         }

@@ -84,6 +84,7 @@ namespace WoollyDefense.View
             public readonly TrailV HpTrail = new TrailV { Ratio = 1f, Last = 1f };   // 늑대 체력바는 첫 타격 때 나타나므로 가득 찬 데서 시작
             public BuffKind? GroundStatus, HeadStatus;
             public float Dying = -1f;
+            public float Born = -1f;   // 굴에서 나온 시각 — 처음 0.22초는 흐릿하게 앞으로 쏠리며 달려 나온다
             public bool Leaving;
             public float LeaveAlpha = 1f;
             public Enemy E;
@@ -200,6 +201,17 @@ namespace WoollyDefense.View
         /// <summary>전투 맵 타일맵 (Resources/Map/&lt;Key&gt;.prefab). 없으면 예전 한 장짜리 배경을 쓴다.</summary>
         GameObject _mapGo;
         SpriteRenderer _regionArt;
+        // Slot 텍스처의 밝은 바탕 위에 입히는 색. 가로·세로로 붙은 칸은 서로 다른 색을 쓴다.
+        static readonly Color[] SlotColors =
+        {
+            new Color(1f, 0.68f, 0.97f),      // 장밋빛
+            new Color(0.66f, 0.75f, 1f),      // 하늘빛
+            new Color(1f, 0.88f, 0.56f),      // 꿀빛
+            new Color(0.86f, 0.68f, 1f),      // 라벤더
+            new Color(0.76f, 1f, 0.86f),      // 민트
+            new Color(1f, 0.77f, 0.62f),      // 살구
+        };
+
         bool TileMap => _mapGo != null;
         HashSet<int> _previousShots = new HashSet<int>();
         HashSet<int> _seenProj = new HashSet<int>();
@@ -227,6 +239,7 @@ namespace WoollyDefense.View
                 bool usable = S.Board.IsUsable(i);
                 // 타일맵이면 칸 바닥은 Slots 레이어 타일이 그린다 (여기서는 터치 영역만)
                 sv.Plate = MakeSr("Slot" + i, TileMap ? null : SpriteLib.Battle("SlotEmpty", new Vector2(0.5f, 0.45f), 100f), SortPlate);
+                if (!TileMap) sv.Plate.color = SlotColors[i % SlotColors.Length];
                 sv.Plate.transform.position = sv.Pos;
                 sv.Plate.transform.localScale = Vector3.one * (TileMap ? 1f : PlateScale);
                 if (!usable) sv.Plate.gameObject.SetActive(false);
@@ -240,8 +253,8 @@ namespace WoollyDefense.View
                 sv.Shadow.enabled = false;
                 sv.Minion = MakeSr("Minion", null, 0);
                 sv.Minion.transform.position = sv.Pos;
-                sv.Ring = MakeSr("Ring", SpriteLib.Fx("SelectRing"), SortPlate + 3);
-                sv.Ring.transform.position = sv.Pos + new Vector2(0f, 0.08f);
+                sv.Ring = MakeSr("Ring", SpriteLib.Fx("SlotSelect"), SortPlate + 3);
+                sv.Ring.transform.position = sv.Pos + new Vector2(0f, TileMap ? -MapBaker.FootOffset : 0.08f);
                 sv.Ring.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
                 sv.Ring.enabled = false;
                 if (TileMap && usable)
@@ -261,9 +274,9 @@ namespace WoollyDefense.View
                     var col = sv.Plate.gameObject.AddComponent<BoxCollider2D>();
                     if (TileMap)
                     {
-                        // 칸 한 장 + 위로 솟은 미니언 몸통
-                        col.size = new Vector2(map.CellSize * 0.96f, map.CellSize * 1.3f);
-                        col.offset = new Vector2(0f, map.CellSize * 0.42f);
+                        // 인접한 발판의 터치 범위가 겹치지 않도록 타일 중앙에 맞춘다.
+                        col.size = Vector2.one * (map.CellSize * 0.98f);
+                        col.offset = new Vector2(0f, -MapBaker.FootOffset);
                     }
                     else
                     {
@@ -345,6 +358,8 @@ namespace WoollyDefense.View
                     var road = MakeSr("RegionRoute", route, -31900);
                     road.transform.position = new Vector3(0f, 4f * map.CellSize, 0f);
                     path.GetComponent<TilemapRenderer>().enabled = false;
+                    var branch = MapBaker.Layer(_mapGo, MapBaker.AlternatePathLayer);
+                    if (branch != null) branch.GetComponent<TilemapRenderer>().enabled = false;
                 }
             }
             else if (decor != null)
@@ -362,19 +377,71 @@ namespace WoollyDefense.View
                     decor.SetColor(cell, tint);
                 }
             }
+            if (map.HasPortal)
+            {
+                var portalTiles = MapBaker.Layer(_mapGo, MapBaker.PortalLayer);
+                if (portalTiles != null) portalTiles.GetComponent<TilemapRenderer>().enabled = false;
+                DrawPortal(map, map.PortalEntryDist, false);
+                DrawPortal(map, map.PortalExitDist, true);
+            }
+            if (map.HasAlternatePath)
+            {
+                DrawEntrance(map);
+                DrawEntrance(map.Route(true));
+            }
             var marks = MapBaker.Layer(_mapGo, MapBaker.Markers);
             if (marks != null)
             {
                 var r = marks.GetComponent<TilemapRenderer>();
                 if (r != null) r.enabled = false;
             }
-            var slots = MapBaker.Layer(_mapGo, MapBaker.SlotsLayer);
-            if (slots != null && map.SlotCells != null)
-                for (int i = 0; i < map.SlotCells.Length; i++)
-                    if (!S.Board.IsUsable(i)) slots.SetTile(map.SlotCells[i], null);
+            ColorSlotLayer(MapBaker.Layer(_mapGo, MapBaker.SlotsLayer), map);
+            ColorSlotLayer(MapBaker.Layer(_mapGo, MapBaker.ExtraSlotsLayer), map);
         }
 
-        public void FitBackdrop(float bottom, float top)
+        void ColorSlotLayer(Tilemap tiles, BattleMapInfo map)
+        {
+            if (tiles == null || map.SlotCells == null) return;
+            for (int i = 0; i < map.SlotCells.Length; i++)
+            {
+                var cell = map.SlotCells[i];
+                if (!tiles.HasTile(cell)) continue;
+                if (!S.Board.IsUsable(i))
+                {
+                    tiles.SetTile(cell, null);
+                    continue;
+                }
+
+                int colorIndex = (cell.x + 2 * cell.y) % SlotColors.Length;
+                if (colorIndex < 0) colorIndex += SlotColors.Length;
+                tiles.RemoveTileFlags(cell, TileFlags.LockColor);
+                tiles.SetColor(cell, SlotColors[colorIndex]);
+            }
+        }
+
+        void DrawPortal(BattleMapInfo map, float dist, bool exit)
+        {
+            var pos = map.Eval(dist);
+            var gate = MakeSr(exit ? "PortalExit" : "PortalEntry", SpriteLib.Icon("Altar"), SortPlate + 1);
+            gate.transform.position = pos + Vector2.up * 0.27f;
+            gate.transform.localScale = Vector3.one * 1.06f;
+            gate.color = exit ? new Color(0.73f, 0.98f, 1f) : new Color(0.89f, 0.63f, 1f);
+            var dir = map.Tangent(exit ? dist + 0.1f : dist - 0.1f);
+            var arrow = MakeSr(exit ? "PortalExitArrow" : "PortalEntryArrow", SpriteLib.Icon("ArrowDown"), SortPlate + 2);
+            arrow.transform.position = pos + dir * (exit ? 0.66f : -0.66f);
+            arrow.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 90f);
+            arrow.transform.localScale = Vector3.one * 0.42f;
+            arrow.color = gate.color;
+        }
+
+        void DrawEntrance(BattleMapInfo route)
+        {
+            var den = MakeSr("WolfEntrance", SpriteLib.Icon("Cave"), SortBg + 10);
+            den.transform.position = route.Eval(-0.68f);
+            den.transform.localScale = Vector3.one * 1.2f;
+        }
+
+        public void FitBackdrop(float bottom, float top, float width)
         {
             if (_regionArt != null)
             {
@@ -382,7 +449,7 @@ namespace WoollyDefense.View
                 float height = top - bottom;
                 var artSize = _regionArt.sprite.bounds.size;
                 _regionArt.transform.position = new Vector3(cam.transform.position.x, (top + bottom) * 0.5f);
-                float scale = Mathf.Max(height * cam.aspect / artSize.x, height / artSize.y);
+                float scale = Mathf.Max(width / artSize.x, height / artSize.y);
                 _regionArt.transform.localScale = new Vector3(scale, scale, 1f);
                 return;
             }
@@ -734,6 +801,10 @@ namespace WoollyDefense.View
                             uv.EliteMark.transform.localScale = Vector3.one * 0.32f;
                         }
                         _enemies[e.Id] = uv;
+                        // 등장 — 굴 입구에서 흙먼지가 한 번 터진다 (튀어나오는 게 아니라 달려 나오는 것이 보이게)
+                        uv.Born = _viewTime;
+                        if (Meta.Outgame.P?.ReduceBattleEffects != true)
+                            _shots.Play("Dust", e.Pos + new Vector2(0f, 0.08f), 0.4f, 0.55f, 1.25f, Vector2.up * 0.35f, new Color(0.78f, 0.66f, 0.5f, 0.7f));
                     }
                 }
             }
@@ -795,9 +866,11 @@ namespace WoollyDefense.View
                 // 맞는 순간 납작하게 눌렸다가 돌아온다 — 밀려난 거리(치명타 · 보스 반영)에 비례
                 float squash = Mathf.Clamp01(1f - (_viewTime - uv.ImpactTime) / 0.14f);
                 float flat = 0.45f * uv.ImpactOffset.magnitude * squash * squash;
-                uv.Body.transform.localScale = new Vector3(baseScale * (1f + flat), baseScale * (1f - flat), 1f);
+                float born = uv.Born < 0f ? 1f : Mathf.Clamp01((_viewTime - uv.Born) / 0.22f);
+                float lean = Meta.Outgame.P?.ReduceBattleEffects == true ? 0f : 0.22f * (1f - born) * (1f - born);
+                uv.Body.transform.localScale = new Vector3(baseScale * (1f + flat + lean), baseScale * (1f - flat - lean * 0.5f), 1f);
                 // 가로로 걷는 구간에서는 걷는 쪽을 보게 뒤집는다 (후퇴 중엔 반대)
-                var heading = W.Map.Tangent(e.Dist) * (e.Retreating ? -1f : 1f);
+                var heading = W.HeadingOf(e) * (e.Retreating ? -1f : 1f);
                 if (Mathf.Abs(heading.x) > 0.5f) uv.Body.flipX = heading.x > 0f;
                 // 등장 돌진 — 굴에서 달려 나오는 동안 발밑 흙먼지 (튀어나오는 게 아니라 달려오는 게 보이게)
                 if (rushing && (uv.DustT -= dt) <= 0f)
@@ -835,17 +908,20 @@ namespace WoollyDefense.View
                 }
                 if (e.HitFlash > 0f && (hitPhase >= 1f || uv.HitFrames == null)) tint = Color.Lerp(tint, new Color32(255, 188, 171, 255), 0.8f);
                 if (e.Retreating) tint.a = Mathf.Clamp01(1f - e.RetreatT * 0.6f);
+                if (born < 1f) tint.a *= Mathf.Lerp(0.25f, 1f, born);
                 uv.Body.color = tint;
                 float r = e.HpRatio;
-                const float hpY = -0.2f;
+                Bounds body = uv.Body.bounds;
+                var barCenter = new Vector2(body.center.x, body.min.y - 0.23f);
+                bool showHp = (r < 0.999f || uv.EliteMark != null) && !e.IsBoss && !e.Retreating;
                 if (uv.EliteMark != null)
                 {
-                    uv.EliteMark.transform.localPosition = new Vector3(-0.59f, hpY, 0f);
+                    uv.EliteMark.enabled = showHp;
+                    uv.EliteMark.transform.position = barCenter + Vector2.down * 0.25f;
                     uv.EliteMark.color = new Color(1f, 1f, 1f, tint.a);
                 }
-                bool showHp = r < 0.999f && !e.IsBoss && !e.Retreating;
                 uv.HpBg.enabled = uv.HpFill.enabled = showHp;
-                if (showHp) SetBar(uv.HpBg, uv.HpFill, e.Pos + new Vector2(0f, hpY), 0.8f, 0.1f, r, e.IsElite ? new Color(0.95f, 0.55f, 0.2f) : new Color(0.9f, 0.3f, 0.28f), uv.HpTrail, dt);
+                if (showHp) SetBar(uv.HpBg, uv.HpFill, barCenter, 0.8f, 0.1f, r, e.IsElite ? new Color(0.95f, 0.55f, 0.2f) : new Color(0.9f, 0.3f, 0.28f), uv.HpTrail, dt);
                 else uv.HpTrail.Sr.enabled = false;
             }
             foreach (var id in gone) _enemies.Remove(id);
@@ -901,6 +977,8 @@ namespace WoollyDefense.View
             }
         }
 
+        static readonly Color MagicMissileTint = new Color32(189, 153, 255, 255);
+
         void SyncProjectiles()
         {
             _seenProj.Clear();
@@ -940,38 +1018,59 @@ namespace WoollyDefense.View
                     }
                     var pos = p.Pos;
                     var dir = p.Dir;
-                    float angle;
-                    if (p.Move == "Arc" || p.Move == "GroundArc")
+                    bool arcing = p.Move == "Arc" || p.Move == "GroundArc";
+                    if (arcing)
                     {
                         float total = Mathf.Max(0.5f, (p.TargetPos - p.Origin).magnitude);
                         float k = Mathf.Clamp01(p.Traveled / total);
                         pos += new Vector2(0f, Mathf.Sin(k * Mathf.PI) * total * 0.25f);
                         dir = (dir + Vector2.up * (0.25f * Mathf.PI * Mathf.Cos(k * Mathf.PI))).normalized;
-                        angle = -p.Life * 900f;
                     }
-                    else
-                    {
-                        angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-                    }
-                    float s = p.Def.Key == "PJ_MagicOrb" ? 0.95f : p.Def.Key.StartsWith("PJ_SwordWave") ? 1.2f : 1f;
+                    float heading = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+                    float angle = arcing && p.Def.Key != "PJ_Meteor" ? -p.Life * 900f : heading;
+                    bool magicMissile = p.Def.Key == "PJ_MagicOrb";
+                    float s = magicMissile ? 0.95f : p.Def.Key.StartsWith("PJ_SwordWave") ? 1.2f : 1f;
                     if (p.Src.Minion != null)
                         s *= 1.12f + 0.09f * (p.Src.Minion.Data.Star - 1);
                     // 승급한 양의 첫 공격 — 탄을 키우고 꼬리를 남겨 그 양에서 늑대까지 눈으로 이어지게
                     bool promotedShot = p.Src.Minion != null && !HighlightsSupport(p.Src.Minion.Tag) &&
                         p.Src.Minion.Slot >= 0 && p.Src.Minion.Slot < _slots.Length &&
                         _slots[p.Src.Minion.Slot].FirstAction == p.Src.Minion.Data;
-                    Color bodyTint = promotedShot ? RoleColor(p.Src.Minion.Tag) : Color.white;
+                    Color bodyTint = promotedShot ? RoleColor(p.Src.Minion.Tag)
+                        : magicMissile ? MagicMissileTint : Color.white;
                     if (promotedShot) s *= 1.45f;
                     float scale = s * p.Scale;
                     _shots.Draw(p.Def.Key, pos, Vector2.one * scale, angle, bodyTint);
                     float length = Mathf.Min(p.Traveled, Mathf.Clamp(p.Speed * 0.065f, 0.32f, 1.05f)
                         * scale * (promotedShot ? 1.65f : 1f));
-                    float heading = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-                    bool arrow = p.Def.Key == "PJ_Arrow";
-                    float width = arrow ? 0.46f : p.Def.Key == "PJ_FrostShard" ? 0.65f : 1f;
-                    if (arrow) length *= 0.78f;
+                    float width = 1f;
+                    Color wakeTint = promotedShot || magicMissile ? bodyTint : ShotTint(ShotAccent(p.Def.Key));
+                    switch (p.Def.Key)
+                    {
+                        case "PJ_Arrow":
+                            width = 0.46f;
+                            length *= 0.78f;
+                            break;
+                        case "PJ_Bullet":
+                            width = 0.38f;
+                            break;
+                        case "PJ_MagicOrb":
+                            width = 0.72f;
+                            break;
+                        case "PJ_FrostShard":
+                            width = 0.65f;
+                            break;
+                        case "PJ_SwordWave":
+                        case "PJ_SwordWavePierce":
+                        case "PJ_SwordWaveSkill":
+                        case "PJ_HeroSlash":
+                        case "PJ_Illusion":
+                            length *= 0.65f;
+                            wakeTint.a *= 0.65f;
+                            break;
+                    }
                     _shots.Draw("ShotWake", pos - dir * (length * 0.5f), new Vector2(scale * width, length / 0.64f),
-                        heading, promotedShot ? bodyTint : ShotTint(ShotAccent(p.Def.Key)));
+                        heading, wakeTint);
                 }
             }
             var reusable = _previousShots;
@@ -1049,6 +1148,13 @@ namespace WoollyDefense.View
                             Sound.Play("Bell", 0.65f);
                         }
                         break;
+                    case FxKind.Portal:
+                    {
+                        var tint = ev.Value > 0f ? new Color(0.55f, 0.92f, 1f) : new Color(0.81f, 0.57f, 1f);
+                        Spawn("Glow", ev.Pos + Vector2.up * 0.45f, 0.28f, 0.65f, 1.8f, Vector2.zero, tint);
+                        PlayCast("ImpactArcane", ev.Pos + Vector2.up * 0.42f, 0.28f, 0.9f);
+                        break;
+                    }
                     case FxKind.BossAppear:
                         Sound.Play("BossRoar", 1f, 1f);
                         Haptics.Heavy();
@@ -1070,6 +1176,11 @@ namespace WoollyDefense.View
                             Spawn("Icon:Fence", ev.Pos + new Vector2(UnityEngine.Random.Range(-1f, 1f), 0.3f), 0.6f, 0.4f, 0.1f,
                                 new Vector2(UnityEngine.Random.Range(-2f, 2f), UnityEngine.Random.Range(1f, 3f)));
                         FloatText?.Invoke(ev.Pos + new Vector2(0f, 1.2f), "울타리가 무너졌다!", new Color(1f, 0.45f, 0.4f), 13f);
+                        // 마지막 울타리까지 무너지면 늑대가 대장을 직접 문다 — 피해가 커진다는 것을 한 번 알려 준다
+                        bool anyStanding = false;
+                        foreach (var b in W.Barricades) if (b.Alive) { anyStanding = true; break; }
+                        if (!anyStanding && W.FenceDownHeroDamage > 1.001f)
+                            FloatText?.Invoke(S.Map.Hero + new Vector2(0f, 2.2f), $"대장이 받는 피해 ×{W.FenceDownHeroDamage:0.#}", new Color(1f, 0.45f, 0.4f), 13f);
                         break;
                     case FxKind.CastWarning:
                         FloatText?.Invoke(ev.Pos + Vector2.up * 1.6f, ev.Key, new Color(1f, 0.77f, 0.25f), 13f);
@@ -1169,9 +1280,11 @@ namespace WoollyDefense.View
                     PlayCast(ev.Key, pos, 0.32f, 1.15f);
                     return;
             }
-            float angle = ev.Key == "Bow" || ev.Key == "Sword"
+            bool magicMissile = ev.Key == "Mage";
+            float angle = ev.Key == "Bow" || ev.Key == "Sword" || magicMissile
                 ? Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f : 0f;
-            _shots.Play(sprite, pos, 0.26f, 0.4f, 0.75f, direction * 0.8f, Color.white, angle);
+            _shots.Play(sprite, pos, 0.26f, 0.4f, 0.75f, direction * 0.8f,
+                magicMissile ? MagicMissileTint : Color.white, angle);
         }
 
         static void PlayWeaponImpact(string projectile, bool area = false)
@@ -1365,20 +1478,31 @@ namespace WoollyDefense.View
 
         public void WarnApproach(string bossKey)
         {
-            for (int i = 0; i < 3; i++)
-            {
-                Vector2 pos = S.Map.Eval(0.2f + 0.42f * i) + Vector2.right * (i % 2 == 0 ? 0.1f : -0.1f);
-                SpawnSprite(SpriteLib.Icon("WolfPrint"), pos, 0.48f, 0.28f, 0.32f, Vector2.zero,
-                    new Color(0.26f, 0.17f, 0.13f), false, i * 0.07f);
-            }
+            ShowWolfTracks(S.Map);
+            if (S.Map.HasAlternatePath) ShowWolfTracks(S.Map.Route(true));
             if (bossKey != null)
                 SpawnSprite(SpriteLib.Unit(bossKey), S.Map.Eval(0.65f), 0.8f, 1.45f, 1.5f, Vector2.zero,
                     new Color(0.17f, 0.1f, 0.18f), false);
         }
 
+        void ShowWolfTracks(BattleMapInfo route)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                Vector2 pos = route.Eval(0.2f + 0.42f * i) + Vector2.right * (i % 2 == 0 ? 0.1f : -0.1f);
+                SpawnSprite(SpriteLib.Icon("WolfPrint"), pos, 0.48f, 0.28f, 0.32f, Vector2.zero,
+                    new Color(0.26f, 0.17f, 0.13f), false, i * 0.07f);
+            }
+        }
+
         void WarnSpawn()
         {
-            var map = S.Map;
+            WarnEntrance(S.Map);
+            if (S.Map.HasAlternatePath) WarnEntrance(S.Map.Route(true));
+        }
+
+        void WarnEntrance(BattleMapInfo map)
+        {
             var dir = map.Tangent(0f);
             var pos = map.Eval(0.35f) + new Vector2(0f, 0.45f);
             for (int i = 0; i < 2; i++)
@@ -1882,6 +2006,15 @@ namespace WoollyDefense.View
         }
 
         public Vector2 SlotWorld(int slot) => _slots[slot].Pos;
+
+        public Bounds SlotBounds(int slot)
+        {
+            if (!TileMap) return _slots[slot].Plate.bounds;
+            var center = SlotWorld(slot) - Vector2.up * MapBaker.FootOffset;
+            return new Bounds(center, Vector2.one * S.Map.CellSize);
+        }
+
+        public Bounds MinionBounds(int slot) => _slots[slot].Minion.bounds;
         public bool SlotUsable(int slot) => slot >= 0 && slot < _slots.Length && S.Board.IsUsable(slot);
 
         // ------------------------------------------------------------------ input

@@ -16,6 +16,7 @@ Woolly Defense 데이터 테이블 추출 툴
 import sys, os, json, re
 import openpyxl
 from chapter_maps import extend_table
+from campaign_repeats import repeat_campaign
 from economy import apply_economy, TEXT as ECONOMY_TEXT
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else r'D:\기획서\WoollyDefense_DataTable'
@@ -228,6 +229,7 @@ def main():
                 if name == 'ShopProduct':
                     loc.update(ECONOMY_TEXT)
                 apply_economy(name, data)
+            data = repeat_campaign(name, data)
             tables.append((name, cols))
             with open(os.path.join(OUT_JSON, name + '.json'), 'w', encoding='utf-8') as f:
                 json.dump({'rows': data}, f, ensure_ascii=False, indent=1)

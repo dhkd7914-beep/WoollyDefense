@@ -5,7 +5,7 @@ SHOP = {
     'SP_G_AdBig': dict(RewardValue=350),
     'SP_D_FreeGold': dict(RewardValue=900),
     'SP_D_HeroScroll': dict(CostValue=600, RewardValue=10),
-    'SP_S_AdStamina': dict(RewardValue=12, LimitCount=0),
+    'SP_S_AdStamina': dict(RewardValue=12, LimitCount=5),   # 2026-12-08 사용자 결정: 하루 5회 (이전 무제한)
 }
 
 GOLD_CRATE = dict(Key='SP_D_GoldCrate', Tab='Daily', CostType='Fund', CostKey='Gem',
@@ -26,7 +26,7 @@ TEXT = {
     'SP_D_GoldCrate_Desc': '하루 한 번 보석을 골드로 교환합니다.',
     'SP_G_AdSmall_Desc': '광고 1회당 보석 200개 · 하루 1회',
     'SP_G_AdBig_Desc': '광고 1회당 보석 350개 · 하루 2회 · 30분마다 이용 가능',
-    'SP_S_AdStamina_Desc': '광고 1회당 스태미나 12개 · 횟수 제한 없음',
+    'SP_S_AdStamina_Desc': '광고 1회당 스태미나 12개 · 하루 5회',
     'MS_D_All_Desc': '일일 미션 5개의 보상을 받으세요.',
 }
 

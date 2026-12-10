@@ -63,6 +63,14 @@ namespace WoollyDefense.UI
             var main = LK.Txt(b, $"{Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, v)}", 19, LK.Brown, TextAnchor.MiddleLeft);
             main.rectTransform.At(110f, 50f, 192f, 28f);
             main.OneLine();
+            if (UIFx.Is("Enhance:" + uid))
+            {
+                // 강화 — 장비 칸 뒤로 빛이 번지고, 오른 능력치가 톡 커진다
+                UIFx.Burst(tile, new Color(0.55f, 1f, 0.55f, 0.8f), 130f, 0.5f);
+                UIK.Pop(tile, 0.86f, 0.28f);
+                UIFx.Sparkle(tile, 6, 52f, 0.04f);
+                UIK.Pop(main.transform, 1.25f, 0.3f, 0.06f);
+            }
             string next = maxLv ? "최대 레벨" : "다음 레벨 " + Outgame.FormatStat(stat, apply, Outgame.LobbyMainValue(r, e.Level + 1) - Outgame.LobbyMainValue(r, e.Level));
             LK.Txt(b, $"Lv.{e.Level} / {r.MaxLevel} · {next}", 10.5f, LK.BrownSoft, TextAnchor.MiddleLeft).rectTransform.At(110f, 80f, 192f, 16f);
             if (r.MainOptions.Length > 1)
@@ -113,7 +121,9 @@ namespace WoollyDefense.UI
             var en = UIK.Button(b, maxLv ? "최대 레벨" : "강화", Pal.Green, Pal.GreenDark, 17, () =>
             {
                 var ee = Outgame.EquipByUid(uid);
-                if (ee != null && Outgame.Enhance(ee)) GameRoot.I.Toast($"{Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, v)} → {Outgame.FormatStat(stat, apply, Outgame.EquipMainValue(ee))}", icon: LK.ItemSprite(r.Key));
+                bool enhanced = false;
+                if (ee != null) UIFx.With("Enhance:" + uid, () => enhanced = Outgame.Enhance(ee));
+                if (enhanced) GameRoot.I.Toast($"{Outgame.StatLabel(stat)} {Outgame.FormatStat(stat, apply, v)} → {Outgame.FormatStat(stat, apply, Outgame.EquipMainValue(ee))}", icon: LK.ItemSprite(r.Key));
             });
             en.Rt.At(14f, 272f, 136f, 48f);
             en.SetEnabled(!maxLv && Outgame.CanEnhance(e));
@@ -133,7 +143,8 @@ namespace WoollyDefense.UI
                     if (res != null)
                     {
                         var result = Outgame.Row(res);
-                        LK.ShowGrowth("장비 머지", LK.ItemSprite(result.Key), DB.Text(result.NameKey), $"{from} → {GradeUtil.Ko(result.GradeType)} Lv.{res.Level}");
+                        LK.ShowGrowth("장비 머지", LK.ItemSprite(result.Key), DB.Text(result.NameKey), $"{from} → {GradeUtil.Ko(result.GradeType)} Lv.{res.Level}",
+                            absorb: rule.NeedSameCount, absorbSprite: LK.ItemSprite(r.Key));
                     }
                 }, 14f);
                 mg.SetEnabled(Outgame.CanMerge(e));
@@ -292,7 +303,7 @@ namespace WoollyDefense.UI
                 {
                     p.Close();
                     var done = Outgame.BulkMerge(false, out _);
-                    if (done.Count > 0) LK.ShowGrowth("일괄 머지", SpriteLib.Icon("Hammer"), $"{done.Count}회 머지 완료", ColorizeMergeLine(done[done.Count - 1]));
+                    if (done.Count > 0) LK.ShowGrowth("일괄 머지", SpriteLib.Icon("Hammer"), $"{done.Count}회 머지 완료", ColorizeMergeLine(done[done.Count - 1]), absorb: Mathf.Clamp(done.Count + 2, 3, 6), absorbSprite: SpriteLib.Icon("Hammer"));
                     else GameRoot.I.Toast("골드가 부족해 머지하지 못했습니다");
                 });
                 ok.Rt.AtBottom(70f, 12f, 124f, 46f);

@@ -92,6 +92,7 @@ namespace WoollyDefense.UI
                 var nm = UIK.Label(b.Face.transform, DB.Text(o.Row.TextKey, o.Row.Key), 15f, Color.white, TextAnchor.MiddleLeft, true, Pal.Outline);
                 nm.rectTransform.TopBand(5f, 24f, 14f, free ? 14f : 92f);
                 nm.OneLine();
+                nm.resizeTextMinSize = 10;   // "털 덧대기 · 울타리 최대 내구도 +20%" 처럼 긴 이름도 끝 수치까지 보이게 (2026-12-10)
                 var odds = UIK.Label(b.Face.transform, o.Locked ? o.LockReason : OddsText(o), 10.5f, o.Locked ? Pal.Hex("ffd0c8") : Pal.Cream, TextAnchor.MiddleLeft);
                 odds.rectTransform.TopBand(29f, 16f, 14f, free ? 14f : 92f);
                 odds.OneLine();
@@ -140,8 +141,7 @@ namespace WoollyDefense.UI
                 rt.AtTop(x0 + i * (w + gap), SceneTop + 4f, w, 100f);
                 if (open)
                 {
-                    var ic = UIK.Icon(tile.transform, OutcomeIcon(o), 38f);
-                    ic.rectTransform.AtCenter(0f, 12f, 38f, 38f);
+                    OutcomeImage(tile.transform, o, 38f).AtCenter(0f, 12f, 38f, 38f);
                     var lb = UIK.Label(tile.transform, DB.Text(o.LabelKey, ""), 12f, ToneInk(o), TextAnchor.MiddleCenter);
                     lb.rectTransform.BottomBand(10f, 20f, 4f, 4f);
                     lb.OneLine();
@@ -214,8 +214,7 @@ namespace WoollyDefense.UI
                 c.localEulerAngles = new Vector3(0f, 0f, -i * step);
                 var f = UIK.Node("Face", c);
                 f.AtCenter(0f, size * 0.5f * 0.62f, 58f, 58f);
-                var ic = UIK.Icon(f, OutcomeIcon(o), 26f);
-                ic.rectTransform.AtCenter(0f, 8f, 26f, 26f);
+                OutcomeImage(f, o, 26f).AtCenter(0f, 8f, 26f, 26f);
                 var lb = UIK.Label(f, DB.Text(o.LabelKey, ""), 9.5f, o.Tone == "Jackpot" ? Pal.RedDark : Pal.Ink, TextAnchor.MiddleCenter);
                 lb.rectTransform.AtCenter(0f, -15f, 58f, 13f);
                 lb.OneLine();
@@ -291,8 +290,7 @@ namespace WoollyDefense.UI
             var pk = UIK.Label(p.transform, picked, 10.5f, Pal.InkSoft, TextAnchor.MiddleCenter, false);
             pk.rectTransform.TopBand(6f, 15f, 10f, 10f);
             pk.OneLine();
-            var ic = UIK.Icon(p.transform, OutcomeIcon(o), 30f);
-            ic.rectTransform.AtTop(0f, 22f, 30f, 30f);
+            OutcomeImage(p.transform, o, 30f).AtTop(0f, 22f, 30f, 30f);
             var lb = UIK.Label(p.transform, DB.Text(o.LabelKey, ""), 16f, ToneInk(o));
             lb.rectTransform.TopBand(54f, 20f, 10f, 10f);
             lb.OneLine();
@@ -455,6 +453,14 @@ namespace WoollyDefense.UI
                 case "Bad": return Pal.RedDark;
                 default: return Pal.InkSoft;
             }
+        }
+
+        RectTransform OutcomeImage(Transform parent, EventSceneOutcomeRow outcome, float size)
+        {
+            string icon = OutcomeIcon(outcome);
+            return icon.StartsWith("Sheep:")
+                ? LobbyKit.LamPortrait(parent, icon.Substring("Sheep:".Length), out _)
+                : UIK.Icon(parent, icon, size).rectTransform;
         }
 
         /// <summary>결과 그림 — 첫 효과의 종류로 (효과 없음 = 꽝 · 나쁨은 해골).</summary>

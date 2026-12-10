@@ -67,14 +67,21 @@ def fonts():
 
 def slot_plate():
     for name, plus in (('SlotEmpty', True), ('SlotPlate', False)):
-        im = canvas(160, 80)
+        im = canvas(160, 120)
         d = ImageDraw.Draw(im)
-        ellipse(d, 80, 43, 53, 16, (57, 45, 30, 38), outline=None)
+        rrect(d, 38, 18, 122, 105, 8, (126, 105, 72), width=3)
+        rrect(d, 38, 13, 122, 98, 8, (208, 192, 152), width=3)
+        rrect(d, 43, 18, 117, 93, 6, (227, 212, 177), outline=None)
         if plus:
-            ellipse(d, 80, 40, 23, 14, (238, 226, 182, 200), outline=OUT, width=3)
-            d.line([(S(72), S(40)), (S(88), S(40))], fill=OUT, width=S(3))
-            d.line([(S(80), S(34)), (S(80), S(46))], fill=OUT, width=S(3))
-        finish(im, 160, 80, os.path.join(RES, 'Sprites', 'Battle', name + '.png'))
+            d.line([(S(71), S(56)), (S(89), S(56))], fill=OUT, width=S(4))
+            d.line([(S(80), S(47)), (S(80), S(65))], fill=OUT, width=S(4))
+        finish(im, 160, 120, os.path.join(RES, 'Sprites', 'Battle', name + '.png'))
+    ring = canvas(111, 111)
+    d = ImageDraw.Draw(ring)
+    for inset, color, width in ((3, (117, 76, 40, 135), 6), (4, (255, 240, 181, 255), 3)):
+        d.rounded_rectangle((S(inset), S(inset), S(110-inset), S(110-inset)),
+                            radius=S(9), outline=color, width=S(width))
+    finish(ring, 111, 111, os.path.join(RES, 'Sprites', 'FX', 'SlotSelect.png'))
     im = canvas(128, 48)
     d = ImageDraw.Draw(im)
     ellipse(d, 64, 24, 60, 20, (57, 41, 26, 72), outline=None)
@@ -322,14 +329,6 @@ def fx(name, w, h, fn, blur=0):
     finish(im, w, h, os.path.join(RES, 'Sprites', 'FX', name + '.png'))
 
 
-def crescent(color, inner=(255, 255, 255)):
-    def f(d, w, h):
-        d.pieslice([S(4), S(10), S(w - 4), S(h + 40)], 200, 340, fill=OUT)
-        d.pieslice([S(8), S(14), S(w - 8), S(h + 36)], 202, 338, fill=color)
-        d.pieslice([S(14), S(26), S(w - 14), S(h + 48)], 195, 345, fill=(0, 0, 0, 0))
-    return f
-
-
 def projectile_accents():
     folder = os.path.join(RES, 'Sprites', 'FX')
     wake = Image.new('RGBA', (24, 64))
@@ -371,44 +370,53 @@ def projectile_accents():
 
 def fx_all():
     projectile_accents()
-    fx('PJ_HeroSlash', 96, 48, crescent((255, 214, 80)))
-    fx('PJ_SwordWave', 80, 40, crescent((170, 220, 255)))
-    fx('PJ_SwordWaveSkill', 112, 52, crescent((120, 200, 255)))
-    fx('PJ_SwordWavePierce', 128, 56, crescent((90, 170, 255)))
-    fx('PJ_Illusion', 80, 40, crescent((200, 160, 255)))
+    from projectile_art import generate
+    generate(fx, poly, ellipse, S)
 
-    def arrow(d, w, h):
-        d.line([(S(w / 2), S(12)), (S(w / 2), S(h - 6))], fill=OUT, width=S(8))
-        d.line([(S(w / 2), S(12)), (S(w / 2), S(h - 6))], fill=(170, 120, 70), width=S(4))
-        poly(d, [(w / 2, 2), (w / 2 + 8, 16), (w / 2 - 8, 16)], (210, 214, 224), width=3)
-        poly(d, [(w / 2, h - 16), (w / 2 + 7, h - 2), (w / 2 - 7, h - 2)], (240, 240, 240), width=3)
-    fx('PJ_Arrow', 24, 64, arrow)
-
-    def bullet(d, w, h):
-        rrect(d, 4, 4, w - 4, h - 4, (w - 8) / 2, (255, 196, 70), width=4)
-    fx('PJ_Bullet', 20, 36, bullet)
-
-    def hammer(d, w, h):
-        poly(d, [(w / 2 - 4, 20), (w / 2 + 4, 20), (w / 2 + 4, h - 4), (w / 2 - 4, h - 4)], (170, 116, 66), width=4)
-        rrect(d, 6, 4, w - 6, 24, 4, (190, 196, 210), width=5)
-    fx('PJ_Hammer', 48, 56, hammer)
-
-    def orb(d, w, h):
-        ellipse(d, w / 2, h / 2, w / 2 - 6, h / 2 - 6, (170, 90, 240), width=5)
-        ellipse(d, w / 2 - 5, h / 2 - 5, 7, 7, (240, 210, 255), outline=None)
-    fx('PJ_MagicOrb', 48, 48, orb)
+    def magic_missile(d, w, h):
+        # Grayscale layers let the projectile tint carry the element color.
+        poly(d, [(24, 4), (34, 10), (39, 18), (37, 27), (30, 35),
+                 (22, 52), (20, 36), (12, 45), (15, 32), (9, 23),
+                 (10, 16), (15, 9)], (235, 235, 235, 100), outline=None)
+        poly(d, [(24, 9), (32, 13), (35, 20), (32, 27), (26, 32),
+                 (21, 43), (20, 33), (14, 27), (13, 20), (17, 13)],
+             (218, 218, 218), outline=(91, 91, 91), width=2)
+        poly(d, [(24, 12), (30, 16), (32, 20), (28, 25), (23, 29),
+                 (18, 24), (17, 19), (20, 15)], (255, 255, 255), outline=None)
+    fx('PJ_MagicOrb', 48, 56, magic_missile)
 
     def bolt(d, w, h):
-        poly(d, [(w * 0.62, 0), (w * 0.2, h * 0.56), (w * 0.48, h * 0.56), (w * 0.36, h), (w * 0.86, h * 0.38), (w * 0.56, h * 0.38), (w * 0.74, 0)], (255, 236, 90), width=5)
+        points = [(42, 2), (14, 77), (27, 74), (8, 133), (26, 122), (17, 158),
+                  (56, 89), (38, 94), (59, 42), (44, 48), (54, 2)]
+        poly(d, points, (255, 153, 47, 120), outline=None)
+        poly(d, [(46, 3), (24, 70), (35, 66), (18, 123), (32, 113), (21, 148),
+                 (48, 96), (34, 101), (51, 51), (38, 58), (50, 4)], '#ffe685', outline=None)
+        poly(d, [(47, 10), (30, 64), (39, 60), (26, 109), (37, 103),
+                 (27, 133), (43, 100), (31, 106), (44, 60), (33, 65)], '#fffbd5', outline=None)
     fx('PJ_Lightning', 64, 160, bolt)
+
+    def explosion(d, w, h):
+        cx, cy = w / 2, h / 2
+        poly(d, star_pts(cx, cy, 49, 34, 7, -90), (185, 62, 53, 170), outline=None)
+        poly(d, star_pts(cx, cy, 39, 26, 7, -76), '#ed7b43', outline=None)
+        poly(d, star_pts(cx, cy, 30, 19, 6, -90), '#ffbc68', outline=None)
+        poly(d, star_pts(cx, cy, 21, 14, 5, -78), '#fff2b8', outline=None)
+        for x, y in ((32, 23), (95, 25), (106, 72), (79, 108), (22, 80)):
+            poly(d, [(x, y - 5), (x + 3, y), (x, y + 5), (x - 3, y)], '#ffd692', outline=None)
+
+    def small_blast(d, w, h):
+        cx, cy = w / 2, h / 2
+        poly(d, star_pts(cx, cy, 35, 14, 7, -105), (238, 112, 53, 165), outline=None)
+        poly(d, star_pts(cx, cy, 28, 12, 6, -95), '#ffd17a', outline=None)
+        poly(d, star_pts(cx, cy, 19, 8, 5, -93), '#fff7cf', outline=None)
 
     def burst(color, spikes=6):
         def f(d, w, h):
             poly(d, star_pts(w / 2, h / 2, w / 2 - 4, w / 2 * 0.46, spikes, -90), color, width=5)
             ellipse(d, w / 2, h / 2, w * 0.24, h * 0.24, (255, 250, 220), outline=None)
         return f
-    fx('PJ_Explosion', 128, 128, burst((255, 150, 60)))
-    fx('PJ_SmallBlast', 96, 96, burst((255, 190, 70), 8))
+    fx('PJ_Explosion', 128, 128, explosion)
+    fx('PJ_SmallBlast', 96, 96, small_blast)
     fx('PJ_ShieldBash', 72, 72, burst((240, 240, 255), 8))
     fx('Hit', 64, 64, burst((255, 255, 255), 6))
 

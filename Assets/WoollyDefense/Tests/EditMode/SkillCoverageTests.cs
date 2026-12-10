@@ -124,7 +124,7 @@ namespace WoollyDefense.Tests
             // 공격형 · 수복형 영웅으로 보스 · 정예 · 최종 보스 날을 돈다
             foreach (var hero in new[] { "10001_Captain", "10003_Carpenter", "10002_Shield" })
                 foreach (var day in new[] { 20, 25, 30 })
-                    RunWave(LoadedRun(hero, "S_03", day, 3 + day), fired, events, buffs, lowHpAt: 6f);
+                    RunWave(LoadedRun(hero, "S_03", day, 3 + day), fired, events, buffs, lowHpAt: 1f, durableTarget: true);   // 성장을 넉넉히 줘서 웨이브가 3~5초에 끝난다 (2026-12-08 등장 시각 0.6배) — 오래 버티는 과녁을 둬서 쿨타임 기술도 돌게
             // 망치질 충격파의 기절은 수리할 때 바리케이드 앞 늑대에게만 걸린다 — 런 기술을 전부 넣으면
             // (선택지 트리 v0.5 의 조합 기술까지) 늑대가 바리케이드에 닿기 전에 쓰러지므로 성장 없는 목수 양으로 따로 확인
             RunWave(StunRun(), fired, events, buffs);

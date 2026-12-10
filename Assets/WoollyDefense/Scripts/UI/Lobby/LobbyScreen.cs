@@ -180,8 +180,8 @@ namespace WoollyDefense.UI
 
             // 재화 — 스태미나는 충전 팝업, 보석 · 골드는 상점
             _stamina = Pill(col, "Bolt", 150f, 62f, () => LobbyShopPage.ShowStaminaPopup());
-            _stTimer = LK.Txt(col, "", 8, LK.SkyText, TextAnchor.MiddleCenter);
-            _stTimer.rectTransform.At(150f, 32f, 62f, 11f);
+            _stTimer = LK.Txt(col, "", 8, LK.SkyText, TextAnchor.MiddleRight);
+            _stTimer.rectTransform.At(150f, 32f, 57f, 11f);
             _gem = Pill(col, "Gem", 216f, 62f, () => ShowTab(Tab.Shop));
             _gold = Pill(col, "Coin", 282f, 72f, () => ShowTab(Tab.Shop));
             _gemCount = new UICounter(_gem, LK.Short);
@@ -196,8 +196,8 @@ namespace WoollyDefense.UI
             p.rectTransform.At(x, 9f, w, 22f);
             var ic = UIK.Icon(p.transform, icon, 18f);
             ic.rectTransform.AtAnchor(0f, 0.5f, 11f, 0f, 19f, 19f);
-            var label = LK.Txt(p.transform, "", 11, Color.white, TextAnchor.MiddleCenter, true);
-            label.rectTransform.Fill(20f, 0f, 4f, 0f);
+            var label = LK.Txt(p.transform, "", 11, Color.white, TextAnchor.MiddleRight, true);
+            label.rectTransform.Fill(21f, 0f, 5f, 0f);
             label.OneLine();
             var hit = UIK.Node("CurrencyHit", parent);
             hit.At(x, 1f, w, 44f);
@@ -255,11 +255,60 @@ namespace WoollyDefense.UI
             switch (t)
             {
                 case Tab.Shop: return Outgame.LobbyShopDot;
-                case Tab.Hero: return Outgame.LobbyHeroDot;
+                case Tab.Hero:
+                    // 새 영웅 해금은 받을 보상처럼 늘 알린다
+                    if (DB.Heroes.Any(x => Outgame.CanUnlockHero(x.Key, out _))) return true;
+                    return Outgame.LobbyHeroDot && HasUnseen(t);
                 case Tab.Adventure: return Outgame.LobbyAdventureDot;
-                case Tab.Minion: return Outgame.LobbyMinionDot;
-                default: return Outgame.LobbyTalentOpen && Outgame.LobbyTalentDot;
+                case Tab.Minion: return Outgame.LobbyMinionDot && HasUnseen(t);
+                default: return Outgame.LobbyTalentOpen && Outgame.LobbyTalentDot && HasUnseen(t);
             }
+        }
+
+        // 성장 탭(영웅 · 램 · 특성) 빨간 점은 '지금 올릴 수 있는 것' 이 거의 늘 있어 꺼질 일이 없었다 (2026-12-10).
+        // 탭을 열면 그때 올릴 수 있던 것들을 본 것으로 적어 두고, 그 뒤 새로 올릴 수 있게 된 것이 있을 때만 다시 켠다.
+        // 받을 보상 (상점 무료 · 미션 · 생존 상자 · 영웅 해금) 은 지금처럼 늘 켠다. PlayerPrefs 라 저장 형식은 그대로.
+
+        static string SeenPref(Tab t) => "wd.dotSeen." + t;
+
+        static System.Collections.Generic.List<string> GrowthKeys(Tab t)
+        {
+            var keys = new System.Collections.Generic.List<string>();
+            switch (t)
+            {
+                case Tab.Hero:
+                    foreach (var h in Outgame.P.Heroes)
+                    {
+                        if (!h.Unlocked) continue;
+                        if (Outgame.CanLevelUpHero(h)) keys.Add("lv:" + h.Key);
+                        if (Outgame.CanAwaken(h)) keys.Add("aw:" + h.Key);
+                    }
+                    foreach (var k in Outgame.LobbyMergeableKeys()) keys.Add("merge:" + k);
+                    foreach (var slot in Outgame.SlotOrder) if (Outgame.LobbySlotFillable(slot)) keys.Add("slot:" + slot);
+                    break;
+                case Tab.Minion:
+                    foreach (var m in DB.MinionTypes) if (Outgame.CanLevelUpMinion(m.MinionKey)) keys.Add(m.MinionKey);
+                    break;
+                case Tab.Talent:
+                    foreach (var tal in DB.Talents) if (Outgame.CanTalent(tal)) keys.Add(tal.Key);
+                    break;
+            }
+            return keys;
+        }
+
+        static bool HasUnseen(Tab t)
+        {
+            var seen = new System.Collections.Generic.HashSet<string>(PlayerPrefs.GetString(SeenPref(t), "").Split('|'));
+            return GrowthKeys(t).Any(k => !seen.Contains(k));
+        }
+
+        static void MarkSeen(Tab t)
+        {
+            if (t != Tab.Hero && t != Tab.Minion && t != Tab.Talent) return;
+            string now = string.Join("|", GrowthKeys(t));
+            if (PlayerPrefs.GetString(SeenPref(t), null) == now) return;
+            PlayerPrefs.SetString(SeenPref(t), now);
+            PlayerPrefs.Save();
         }
 
         void BuildTabs()
@@ -271,6 +320,7 @@ namespace WoollyDefense.UI
             var line = UIK.Box(_tabs, Pal.GoldDark, 0f, "Line");
             line.rectTransform.TopBand(0f, 2f);
 
+            MarkSeen(_tab);   // 지금 열린 탭은 본 것으로
             var col = LK.Column(_tabs);
             const float tabWidth = 64f, gap = 8f;
             float x = 4f;

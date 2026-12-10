@@ -1117,6 +1117,9 @@ namespace WoollyDefense.Run
         // ------------------------------------------------------------------ 부활 · 종료
 
         /// <summary>광고 부활 (런당 1회) — 체력 100% · 울타리 30% 회복 · 그날 웨이브 다시 시작.</summary>
+        /// <summary>이번 웨이브 시작 때의 처치 수 — 부활하면 처치 수가 여기로 돌아간다 (패배 창 표기용).</summary>
+        public int WaveStartKills => _waveStartKills;
+
         public float ReviveHealthFraction => DB.RuleInt("ReviveHpRate", 10000) / 10000f;
         public float ReviveWallFraction => (DB.RuleInt("ReviveBarricadeRate", 3000) + S.Loadout.Meta.A(StatKind.ReviveBarricadeRate)) / 10000f;
 

@@ -726,6 +726,7 @@ namespace WoollyDefense.View
             else if (scenario == "late") yield return LateGame();
             else if (scenario == "fail") yield return FailFlows();
             else if (scenario == "lam") yield return LamScreens();
+            else if (scenario == "regions") yield return Regions();
             else
             {
                 yield return LobbyTour();
@@ -859,6 +860,44 @@ namespace WoollyDefense.View
             yield return TapStart();
             yield return Wait(1f);
             yield return PlayRun("S_03", "stage3", 99);
+        }
+
+        /// <summary>4~10지역 화면 — 만렙 성장으로 지역마다 30일을 끝까지 (길 · 배경 · 보스 · 글자 확인용 캡처).
+        /// -qaregions S_04,S_07 로 지역을 고를 수 있다 (기본 S_04 ~ S_10). -qaregiondays 2 면 2일차에 포기 (화면만 빠르게 볼 때).</summary>
+        IEnumerator Regions()
+        {
+            var p = Outgame.P;
+            Outgame.LobbyCheatClearStages();
+            Outgame.AddAccountExp(100000);
+            p.Gold = 1_000_000; p.Gem = 100_000;
+            var h = Outgame.GetHero("10001_Captain");
+            h.Level = 60; h.Awaken = 3; h.TrainHp = 100; h.TrainAtk = 100; h.TrainCrit = 30;
+            foreach (var mt in DB.MinionTypes) PlayerProfile.Set(p.MinionLevels, mt.MinionKey, Outgame.MaxMinionLevel);
+            foreach (var t in DB.Talents) PlayerProfile.Set(p.Talents, t.Key, t.MaxLevel);
+            foreach (var key in new[] { "EQ_W01_M", "EQ_A02_M", "EQ_R02_M", "EQ_N02_M" })
+            {
+                var e = Outgame.AddEquip(key);
+                e.Level = Outgame.Row(e).MaxLevel;
+                p.Equipped[(int)Outgame.SlotOf(Outgame.Row(e))] = e.Uid;
+            }
+            var keys = (Arg("-qaregions") ?? "S_04,S_05,S_06,S_07,S_08,S_09,S_10").Split(',');
+            foreach (var key in keys)
+            {
+                p.Stamina = 99;
+                p.SelectedStage = key;
+                Outgame.Commit();
+                GameRoot.I.ShowLobby();
+                yield return Wait(0.8f);
+                yield return DismissGuides();
+                Shot("reg" + key.Substring(2) + "_lobby");
+                yield return Settle();
+                yield return TapStart();
+                yield return Wait(1f);
+                yield return PlayRun(key, "reg" + key.Substring(2), int.TryParse(Arg("-qaregiondays"), out var rd) ? rd : 99);
+                yield return Wait(0.6f);
+                yield return DismissGuides();
+                LobbyPopup.CloseAll();
+            }
         }
 
         /// <summary>v0.8 램 · 지휘관 화면 확인용 — 지휘관 레벨업 연출 · 램 모집 10회 결과 · 램 탭 · 미보유 / 얻은 램 정보.</summary>
@@ -1192,8 +1231,10 @@ namespace WoollyDefense.View
                 {
                     var w = rc.Battle;
                     if (w.Time > 1f) { frameSum += Time.unscaledDeltaTime; frames++; worstFrame = Mathf.Max(worstFrame, Time.unscaledDeltaTime); }
-                    if (tag == "stage3" && w.IsBossWave && w.Time > 12f && bossShots < 3 && w.Time < 12.2f + Time.unscaledDeltaTime * _speed) { bossShots++; Shot(tag + "_bossfight_d" + rc.S.Day); yield return Settle(); }
-                    if (tag == "stage3" && (rc.S.Day == 15 || rc.S.Day == 29) && w.Time > 14f && w.Time < 14.2f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d" + rc.S.Day); yield return Settle(); }
+                    bool reg = tag.StartsWith("reg");
+                    if (reg && rc.S.Day == 1 && w.Time > 6f && w.Time < 6.2f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d1"); yield return Settle(); }
+                    if ((tag == "stage3" ? bossShots < 3 : reg && (rc.S.Day == 15 || rc.S.Day == 30)) && w.IsBossWave && w.Time > 12f && w.Time < 12.2f + Time.unscaledDeltaTime * _speed) { bossShots++; Shot(tag + "_bossfight_d" + rc.S.Day); yield return Settle(); }
+                    if ((tag == "stage3" || reg) && (rc.S.Day == 15 || rc.S.Day == 29) && w.Time > 14f && w.Time < 14.2f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d" + rc.S.Day); yield return Settle(); }
                     if (!didSpeed && w.Time > 1f)
                     {
                         didSpeed = true;

@@ -132,16 +132,13 @@ def path_tile(theme, t, name, base, detail, pebbles, seed):
 def slot_tile(theme, t):
     im = canvas(T, T)
     d = ImageDraw.Draw(im)
-    # Low stepping stones leave open ground visible between adjacent slots.
     lip = t['slot_lip']
     face = tuple(round(a * 0.52 + b * 0.48) for a, b in zip(t['slot'], t['g'][0]))
-    edge = shade(lip, 0.62)
-    rim = [(18, 70), (43, 54), (113, 52), (140, 66), (144, 91),
-           (122, 107), (49, 111), (17, 96)]
-    poly(d, [(x, y + 5) for x, y in rim], lip, outline=edge, width=4)
-    poly(d, rim, face, outline=edge, width=4)
-    d.line([(S(37), S(73)), (S(49), S(65)), (S(66), S(64))],
-           fill=shade(face, 1.10), width=S(3))
+    edge = shade(lip, 0.56)
+    rrect(d, 6, 12, 154, 154, 8, lip, outline=edge, width=3)
+    rrect(d, 6, 6, 154, 147, 8, face, outline=edge, width=3)
+    rrect(d, 10, 10, 150, 143, 6, shade(face, 1.08), outline=None)
+    d.line([(S(18), S(11)), (S(142), S(11))], fill=shade(face, 1.20), width=S(2))
     save(im, theme, 'Slot', T, T, kind='slot')
 
 

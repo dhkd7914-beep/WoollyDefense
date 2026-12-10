@@ -34,8 +34,83 @@ namespace WoollyDefense.Data
         /// <summary>투사체가 이 밖으로 나가면 사라진다.</summary>
         public Rect Bounds = new Rect(-10f, -5f, 20f, 30f);
 
+        BattleMapInfo _alternate;
+        public float SpeedZoneStart { get; private set; }
+        public float SpeedZoneEnd { get; private set; }
+        public float SpeedZoneMultiplier { get; private set; } = 1f;
+        public float SpeedMultiplierAt(float distance) =>
+            distance >= SpeedZoneStart && distance < SpeedZoneEnd ? SpeedZoneMultiplier : 1f;
+
+        internal void SetSpeedZone(int first, int last, float multiplier)
+        {
+            SpeedZoneStart = (PathAt[first - 1] + PathAt[first]) * 0.5f;
+            SpeedZoneEnd = (PathAt[last] + PathAt[last + 1]) * 0.5f;
+            SpeedZoneMultiplier = multiplier;
+        }
+
+        // Consume movement time separately on each side of a terrain boundary.
+        internal float MoveAlong(float distance, float target, float speed, ref float seconds)
+        {
+            if (distance == target || speed <= 0f) return distance;
+            bool forward = target > distance;
+            while (seconds > 0f && distance != target)
+            {
+                float factor = forward ? SpeedMultiplierAt(distance) :
+                    (distance > SpeedZoneStart && distance <= SpeedZoneEnd ? SpeedZoneMultiplier : 1f);
+                float next = target;
+                if (SpeedZoneMultiplier != 1f)
+                {
+                    if (forward && distance < SpeedZoneEnd)
+                        next = Mathf.Min(target, distance < SpeedZoneStart ? SpeedZoneStart : SpeedZoneEnd);
+                    else if (!forward && distance > SpeedZoneStart)
+                        next = Mathf.Max(target, distance > SpeedZoneEnd ? SpeedZoneEnd : SpeedZoneStart);
+                }
+                float rate = speed * factor;
+                float duration = Mathf.Abs(next - distance) / rate;
+                if (duration > seconds)
+                {
+                    distance = Mathf.MoveTowards(distance, next, rate * seconds);
+                    seconds = 0f;
+                }
+                else
+                {
+                    distance = next;
+                    seconds -= duration;
+                }
+            }
+            return distance;
+        }
+        public float PortalEntryDist { get; private set; }
+        public float PortalExitDist { get; private set; }
+        public bool HasPortal => PortalExitDist > PortalEntryDist;
+
+        internal void SetPortal(int entry, int exit)
+        {
+            PortalEntryDist = PathAt[entry];
+            PortalExitDist = PathAt[exit];
+        }
+
+        // No enemy can stand on the section replaced by the portal.
+        public float ClearPortalGap(float distance) =>
+            HasPortal && distance >= PortalEntryDist && distance < PortalExitDist ? PortalExitDist : distance;
+        public float SharedPathStartDist { get; private set; }
+        public bool HasAlternatePath => _alternate != null;
+        public BattleMapInfo Route(bool alternate) => alternate && _alternate != null ? _alternate : this;
+
+        internal void SetAlternatePath(IList<Vector2> points, float mergeDist)
+        {
+            SharedPathStartDist = mergeDist;
+            _alternate = new BattleMapInfo();
+            _alternate.SetPath(points, BarricadeDist);
+        }
+
         public void SetPath(IList<Vector2> pts, float barricadeDist)
         {
+            _alternate = null;
+            SharedPathStartDist = 0f;
+            PortalEntryDist = PortalExitDist = 0f;
+            SpeedZoneStart = SpeedZoneEnd = 0f;
+            SpeedZoneMultiplier = 1f;
             Path = new Vector2[pts.Count];
             PathAt = new float[pts.Count];
             float acc = 0f;

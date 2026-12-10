@@ -54,7 +54,7 @@ namespace WoollyDefense.Battle
         /// <summary>한 번의 광역 · 관통 공격이 여러 마리에 피해를 줌 (Value = 맞은 수, Radius &gt; 0 = 광역 · 0 = 관통).</summary>
         MultiHit,
         /// <summary>웨이브를 끝내는 마지막 처치 (모든 늑대 · 보스). Death 다음에 온다.</summary>
-        FinalKill,
+        FinalKill, Portal,
     }
 
     /// <summary>시뮬레이션이 뷰에 알리는 연출 이벤트 (숫자 · 이펙트 · 상태 변화).</summary>
@@ -116,6 +116,7 @@ namespace WoollyDefense.Battle
 
     public class Enemy
     {
+        public bool AlternateRoute;
         public int Id;
         public UnitDataRow Def;
         public bool IsBoss, IsElite;

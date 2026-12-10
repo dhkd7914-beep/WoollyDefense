@@ -18,6 +18,12 @@ namespace WoollyDefense.Maps
     {
         public const string Ground = "Ground", PathLayer = "Path", SlotsLayer = "Slots", Deco = "Deco", Markers = "Markers";
         public const string ExtraSlotsLayer = "ExtraSlots";
+        public const string AlternatePathLayer = "AlternatePath";
+        public const string PortalLayer = "Portal";
+        public const string FastGroundLayer = "FastGround";
+        public const string SlowGroundLayer = "SlowGround";
+        // 제안값. 바닥 구간 내부에서만 늑대의 이동 속도에 곱한다.
+        const float FastGroundMultiplier = 1.30f, SlowGroundMultiplier = 0.75f;
         /// <summary>캐릭터 발이 칸 가운데보다 조금 아래에 오도록 (칸 안에 서 있게 보이도록).</summary>
         public const float FootOffset = -0.2f;
 
@@ -100,6 +106,52 @@ namespace WoollyDefense.Maps
             float barDist = 0f;
             for (int i = 1; i <= bi; i++) barDist += Vector2.Distance(pts[i - 1], pts[i]);
 
+            var alternate = new HashSet<Vector3Int>(Cells(Layer(root, AlternatePathLayer)));
+            List<Vector3Int> branch = null;
+            int mergeIndex = 0;
+            if (alternate.Count > 0)
+            {
+                var intersections = alternate.Where(path.Contains).ToList();
+                if (intersections.Count != 1)
+                { error = "보조 경로는 본길의 합류 칸 하나만 공유해야 함"; return false; }
+                var merge = intersections[0];
+                mergeIndex = order.IndexOf(merge);
+                if (mergeIndex <= 0 || mergeIndex >= bi)
+                { error = "합류 칸은 굴과 울타리 사이에 있어야 함"; return false; }
+
+                branch = new List<Vector3Int> { merge };
+                var seen = new HashSet<Vector3Int> { merge };
+                while (true)
+                {
+                    var next = Dirs.Select(d => branch[branch.Count - 1] + d)
+                        .Where(c => alternate.Contains(c) && !seen.Contains(c)).ToList();
+                    if (next.Count == 0) break;
+                    if (next.Count > 1) { error = "보조 경로가 갈라짐"; return false; }
+                    branch.Add(next[0]);
+                    seen.Add(next[0]);
+                }
+                if (branch.Count != alternate.Count || branch.Count != mergeIndex + 1 ||
+                    Dirs.Count(d => alternate.Contains(branch[branch.Count - 1] + d)) != 1)
+                { error = "보조 경로가 연결되지 않았거나 합류 전 길이가 본길과 다름"; return false; }
+                branch.Reverse();
+                branch.AddRange(order.Skip(mergeIndex + 1));
+            }
+
+            var portals = Cells(Layer(root, PortalLayer));
+            var stops = portals.Select(cell => order.IndexOf(cell)).OrderBy(i => i).ToArray();
+            if (stops.Length != 0 &&
+                (stops.Length != 2 || stops[0] <= 0 || stops[1] - stops[0] < 2 || stops[1] >= bi || branch != null))
+            { error = "수정문 두 칸은 단일 경로의 스폰과 울타리 사이에 있어야 함"; return false; }
+
+            var fast = Cells(Layer(root, FastGroundLayer));
+            var slow = Cells(Layer(root, SlowGroundLayer));
+            var speedCells = fast.Concat(slow).Select(cell => order.IndexOf(cell)).OrderBy(i => i).ToArray();
+            if (speedCells.Length > 0 &&
+                ((fast.Count > 0 && slow.Count > 0) || branch != null || stops.Length != 0 ||
+                    speedCells[0] <= 0 || speedCells[speedCells.Length - 1] >= bi ||
+                    speedCells[speedCells.Length - 1] - speedCells[0] + 1 != speedCells.Length))
+            { error = "속도 구간은 단일 경로의 스폰과 울타리 사이에 연속된 칸이어야 함"; return false; }
+
             var heroPos = Center(hero.Value) + foot;
             IEnumerable<Vector3Int> NearHero(Tilemap tiles) => Cells(tiles)
                 .OrderBy(c => (Center(c) - Center(hero.Value)).sqrMagnitude)
@@ -109,10 +161,16 @@ namespace WoollyDefense.Maps
             slots.AddRange(NearHero(Layer(root, ExtraSlotsLayer)));
             if (slots.Distinct().Count() != slots.Count) { error = "배치 칸이 서로 겹침"; return false; }
             foreach (var s in slots)
-                if (path.Contains(s)) { error = $"배치 칸 ({s.x}, {s.y}) 이 길 위에 있음"; return false; }
+                if (path.Contains(s) || alternate.Contains(s)) { error = $"배치 칸 ({s.x}, {s.y}) 이 길 위에 있음"; return false; }
 
             info.CellSize = cs.x;
             info.SetPath(pts, barDist);
+            if (stops.Length == 2) info.SetPortal(stops[0], stops[1]);
+            if (speedCells.Length > 0)
+                info.SetSpeedZone(speedCells[0], speedCells[speedCells.Length - 1],
+                    fast.Count > 0 ? FastGroundMultiplier : SlowGroundMultiplier);
+            if (branch != null)
+                info.SetAlternatePath(branch.Select(c => Center(c) + foot).ToList(), info.PathAt[mergeIndex]);
             info.PathCells = order.ToArray();
             info.Slots = slots.Select(c => Center(c) + foot).ToArray();
             info.SlotCells = slots.ToArray();

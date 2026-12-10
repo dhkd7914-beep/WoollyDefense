@@ -50,6 +50,8 @@ namespace WoollyDefense.Battle
 
         // 규칙 (Common.xlsx GameRule)
         readonly float _minDamage, _queueSpacing, _ccImmuneTime, _ccResetTime, _rushSpeed;
+        /// <summary>울타리가 모두 무너져 늑대가 영웅을 직접 물 때 피해 배율 (GameRule FenceDownHeroDamageRate, 2026-12-08).</summary>
+        public readonly float FenceDownHeroDamage;
         readonly int _queueRows;
         readonly bool _knockBossImmune;
         readonly float[] _ccDiminish;
@@ -84,6 +86,7 @@ namespace WoollyDefense.Battle
             _ccImmuneTime = DB.RuleFloat("BossCCImmuneTime", 4f);
             _ccResetTime = DB.RuleFloat("BossCCResetTime", 8f);
             _rushSpeed = DB.RuleInt("EnemyRushSpeed", 80000) / 10000f;
+            FenceDownHeroDamage = Mathf.Max(1f, DB.RuleInt("FenceDownHeroDamageRate", 10000) / 10000f);
 
             // 영웅
             Hero.Def = run.HeroDef;
@@ -136,7 +139,7 @@ namespace WoollyDefense.Battle
             foreach (var ex in s.Extras)
             {
                 if (ex.Hp <= 0f) continue;
-                d = Mathf.Max(1f, d - ExtraBarricadeGap);
+                d = NextBarricadeDist(s.Map, d);
                 best = Mathf.Max(best, HeroReach(s.Map, d));
             }
             return best;
@@ -164,9 +167,16 @@ namespace WoollyDefense.Battle
         }
 
         /// <summary>방패 양이 새로 세우는 바리케이드 자리 — 가장 바깥 바리케이드보다 한 칸 앞 (스폰과는 1m 이상 떨어짐).</summary>
-        float ExtraBarricadeDist() => Mathf.Max(1f, OuterBarricadeDist() - ExtraBarricadeGap);
+        float ExtraBarricadeDist() => NextBarricadeDist(Run.Map, OuterBarricadeDist());
 
-        public Vector2 PosOf(Enemy e) => Run.Map.At(e.Dist, e.Lateral);
+        static float NextBarricadeDist(BattleMapInfo map, float outer) =>
+            Mathf.Max(Mathf.Max(1f, Mathf.Max(map.SharedPathStartDist, map.PortalExitDist) +
+                BarricadeFrontGap + BossQueueBack), outer - ExtraBarricadeGap);
+
+        public Vector2 PosOf(Enemy e) => Run.Map.Route(e.AlternateRoute).At(e.Dist, e.Lateral);
+        public Vector2 HeadingOf(Enemy e) => Run.Map.Route(e.AlternateRoute).Tangent(e.Dist);
+
+        bool _nextSpawnOnAlternate;
 
         void BuildSchedule()
         {
@@ -191,7 +201,10 @@ namespace WoollyDefense.Battle
                 foreach (var e in Enemies)
                     if (e.Retreating)
                     {
+                        float previous = e.Dist;
                         e.Dist -= 3f * dt;
+                        if (Map.HasPortal && previous >= Map.PortalExitDist && e.Dist < Map.PortalExitDist)
+                            e.Dist -= Map.PortalExitDist - Map.PortalEntryDist;
                         e.RetreatT += dt;
                         e.Pos = PosOf(e);
                     }
@@ -218,19 +231,22 @@ namespace WoollyDefense.Battle
             while (_scheduleIdx < _schedule.Count && _schedule[_scheduleIdx].T <= Time)
             {
                 var s = _schedule[_scheduleIdx++];
-                var e = SpawnEnemy(s.Def, s.HpMul, s.AtkMul, null);
+                bool split = Run.Map.HasAlternatePath && s.Def.UnitType != "Boss";
+                var e = SpawnEnemy(s.Def, s.HpMul, s.AtkMul, null, split && _nextSpawnOnAlternate);
+                if (split) _nextSpawnOnAlternate = !_nextSpawnOnAlternate;
                 // 등장 돌진 — 울타리 앞까지는 달리지 않는다 (대열 자리와 겹치지 않게)
                 if (s.Rush > 0f) e.RushTo = Mathf.Min(s.Rush, Run.Map.BarricadeDist - 2f);
             }
         }
 
         /// <summary>늑대를 길 위 거리 dist 에 만든다 (null = 굴 입구, 스폰 칸보다 SpawnLead 만큼 뒤).</summary>
-        public Enemy SpawnEnemy(UnitDataRow def, float hpMul, float atkMul, float? dist)
+        public Enemy SpawnEnemy(UnitDataRow def, float hpMul, float atkMul, float? dist, bool alternateRoute = false)
         {
             var e = new Enemy
             {
                 Id = ++_nextId,
                 Def = def,
+                AlternateRoute = alternateRoute && Run.Map.HasAlternatePath,
                 IsBoss = def.UnitType == "Boss",
                 IsElite = def.UnitType == "Elite",
                 MaxHp = Mathf.Max(1f, def.MaxHP * _dayHpMag * hpMul),
@@ -245,7 +261,7 @@ namespace WoollyDefense.Battle
             e.Hp = e.MaxHp;
             e.LaneX = e.IsBoss ? 0f : Rng.Range(-0.32f, 0.32f);
             e.Lateral = e.LaneX;
-            e.Dist = dist ?? -BattleMapInfo.SpawnLead;
+            e.Dist = Map.ClearPortalGap(dist ?? -BattleMapInfo.SpawnLead);
             e.Pos = PosOf(e);
             foreach (var key in def.PassiveSkillList)
                 if (DB.Skills.TryGetValue(key, out var s)) e.Skills.Add(NewInst(s, enemy: e));
@@ -711,7 +727,7 @@ namespace WoollyDefense.Battle
         {
             int row = idx / QueueColX.Length;
             int col = idx % QueueColX.Length;
-            dist = FrontDist(block) - row * _queueSpacing - (e.IsBoss ? BossQueueBack : 0f);
+            dist = Map.ClearPortalGap(FrontDist(block) - row * _queueSpacing - (e.IsBoss ? BossQueueBack : 0f));
             lateral = QueueColX[col];
             // 대열은 EnemyQueueRows(3)줄까지 — 그 뒤는 줄을 맞추지 않고 제 자리 근처에서 기다린다 (전투 기획서 p.33)
             if (row >= _queueRows) lateral = Mathf.Lerp(lateral, e.LaneX, 0.6f);
@@ -804,12 +820,18 @@ namespace WoollyDefense.Battle
                 }
                 if (e.Stopped) { e.BasicMotion.CancelAim(); continue; }
 
-                float speed = e.BaseMove * Mathf.Max(0.1f, 1f + EnemyMoveRate(e));
+                float moveRate = Mathf.Max(0.1f, 1f + EnemyMoveRate(e));
+                float speed = e.BaseMove * moveRate;
+                float movementTime = dt;
                 if (e.InQueue)
                 {
                     QueueSlot(e.BlockIndex, e.QueueIndex, e, out float td, out float tl);
-                    e.Dist = Mathf.MoveTowards(e.Dist, td, speed * dt);
-                    e.Lateral = Mathf.MoveTowards(e.Lateral, tl, Mathf.Max(0.8f, speed) * dt);
+                    if (Map.HasPortal && e.Dist >= Map.PortalExitDist) td = Mathf.Max(td, Map.PortalExitDist);
+                    float previous = e.Dist;
+                    e.Dist = Map.MoveAlong(e.Dist, td, speed, ref movementTime);
+                    if (td >= Map.PortalExitDist) EnterPortal(e, previous);
+                    e.Lateral = Mathf.MoveTowards(e.Lateral, tl,
+                        Mathf.Max(0.8f, speed * Map.SpeedMultiplierAt(e.Dist)) * dt);
                     e.Pos = PosOf(e);
                     bool front = e.QueueIndex < QueueColX.Length && Mathf.Abs(e.Dist - td) < 0.2f && Mathf.Abs(e.Lateral - tl) < 0.2f;
                     if (!front) { e.BasicMotion.CancelAim(); continue; }
@@ -835,7 +857,8 @@ namespace WoollyDefense.Battle
                     }
                     else
                     {
-                        float dmg = Mathf.Max(_minDamage, (atk - HeroDef) * (1f - HeroDtr));
+                        // 막아 줄 울타리가 없어 영웅을 직접 문다 — 울타리를 지키는 의미가 있게 피해가 커진다
+                        float dmg = Mathf.Max(_minDamage, (atk - HeroDef) * (1f - HeroDtr)) * FenceDownHeroDamage;
                         dmg = Mathf.Round(dmg);
                         Run.DamageHero(dmg);
                         Hero.HurtFlash = 0.15f;
@@ -847,16 +870,14 @@ namespace WoollyDefense.Battle
                     e.BasicMotion.CancelAim();
                     int block = FindBlock(e);
                     var q = QueueOf(block);
-                    float tail = FrontDist(block) - (q.Count / QueueColX.Length) * _queueSpacing;
+                    float tail = Map.ClearPortalGap(FrontDist(block) - (q.Count / QueueColX.Length) * _queueSpacing);
+                    float previous = e.Dist;
                     // 등장 돌진 중이면 돌진 속도 (둔화가 걸려도 같은 비율로 느려짐), 돌진 끝을 넘지 않게
                     if (e.Rushing && _rushSpeed > speed)
-                    {
-                        float rush = _rushSpeed * Mathf.Max(0.1f, 1f + EnemyMoveRate(e));
-                        float to = Mathf.Min(e.RushTo, e.Dist + rush * dt);
-                        float used = (to - e.Dist) / Mathf.Max(0.01f, rush);
-                        e.Dist = to + speed * Mathf.Max(0f, dt - used);
-                    }
-                    else e.Dist += speed * dt;
+                        e.Dist = Map.MoveAlong(e.Dist, e.RushTo, _rushSpeed * moveRate, ref movementTime);
+                    e.Dist = Map.MoveAlong(e.Dist, float.PositiveInfinity, speed, ref movementTime);
+                    if (tail >= Map.PortalExitDist) EnterPortal(e, previous);
+                    if (Map.HasPortal && e.Dist >= Map.PortalExitDist) tail = Mathf.Max(tail, Map.PortalExitDist);
                     // 돌진 끝에 닿으면 돌진 종료 (밀려나 돌진 끝 아래로 돌아가도 다시 달리지 않게)
                     if (e.RushTo > 0f && e.Dist >= e.RushTo) e.RushTo = 0f;
                     e.Lateral = Mathf.MoveTowards(e.Lateral, e.LaneX, 0.6f * dt);
@@ -868,6 +889,15 @@ namespace WoollyDefense.Battle
                     e.Pos = PosOf(e);
                 }
             }
+        }
+
+        void EnterPortal(Enemy e, float previous)
+        {
+            if (!Map.HasPortal || previous >= Map.PortalEntryDist || e.Dist < Map.PortalEntryDist) return;
+            e.Dist += Map.PortalExitDist - Map.PortalEntryDist;
+            e.RushTo = 0f;
+            Emit(FxKind.Portal, Map.Eval(Map.PortalEntryDist), 0f, e.Id);
+            Emit(FxKind.Portal, Map.Eval(Map.PortalExitDist), 1f, e.Id);
         }
 
         void BreakBarricade(int idx)
@@ -890,7 +920,8 @@ namespace WoollyDefense.Battle
             e.RushTo = 0f; // 돌진 중 밀려나면 돌진이 끊긴다 (8m/s 로 다시 달려 넉백을 지우지 않게)
             // 길을 거슬러 밀려난다 (스폰 칸보다 뒤로는 밀리지 않음)
             e.KnockFromDist = e.Dist;
-            e.KnockToDist = Mathf.Max(Mathf.Min(e.Dist, 0f), e.Dist - dist);
+            float floor = Map.HasPortal && e.Dist >= Map.PortalExitDist ? Map.PortalExitDist : Mathf.Min(e.Dist, 0f);
+            e.KnockToDist = Mathf.Max(floor, e.Dist - dist);
             e.KnockTime = 0f;
             e.KnockDur = 0.25f;
             Emit(FxKind.Knockback, e.Pos, dist, e.Id);

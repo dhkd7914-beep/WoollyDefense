@@ -87,6 +87,17 @@
    "TrapCount": 0,
    "AdRetry": 1,
    "AllowSkip": true
+  },
+  {
+   "Key": "SC_Weaver",
+   "PickMode": "Option",
+   "TitleKey": "SC_Weaver_Title",
+   "DescKey": "SC_Weaver_Desc",
+   "Icon": "Shop",
+   "BlindCount": 0,
+   "TrapCount": 0,
+   "AdRetry": 0,
+   "AllowSkip": true
   }
  ]
 }

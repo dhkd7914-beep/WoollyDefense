@@ -155,6 +155,14 @@ namespace WoollyDefense.UI
             }
             b.Rt.name = "Buy_" + p.Key;
             b.Rt.AtBottom(0f, 5f, 92f, 32f);
+            if (UIFx.Is("Buy:" + p.Key))
+            {
+                // 구매 — 카드가 눌렸다 튀고 상품 뒤로 빛이 번진다. 오늘 몫을 다 사면 '매진'이 도장처럼 찍힌다
+                UIK.Pop(LK.Outer(fill), 0.88f, 0.3f);
+                UIFx.Burst(f, new Color(1f, 0.9f, 0.5f, 0.85f), 120f, 0.5f, 0f, 0f, 10f);
+                UIFx.Sparkle(f, 6, 46f, 0.03f);
+                if (soldOut) UIFx.Stamp(b.Rt, 1.9f, 0.2f, 0.18f);
+            }
         }
 
         /// <summary>상점 구매 — 광고 상품은 광고를 끝까지 본 뒤 지급 (인앱 없음).</summary>
@@ -175,7 +183,9 @@ namespace WoollyDefense.UI
 
         static void DoBuy(ShopProductRow p)
         {
-            if (Outgame.Buy(p))
+            bool bought = false;
+            UIFx.With("Buy:" + p.Key, () => bought = Outgame.Buy(p));
+            if (bought)
             {
                 Sound.Play("Coin");
                 GameRoot.I.Toast($"{LK.ItemName(p.RewardKey)} +{LK.Num(p.RewardValue)} 획득!", icon: LK.ItemSprite(p.RewardKey));
@@ -241,7 +251,10 @@ namespace WoollyDefense.UI
             }
             var ratesHit = UIK.Node("Rates", f);
             ratesHit.AtRight(10f, 44f, 86f, 22f);
-            LK.Txt(ratesHit, "확률 보기 ▶", 10, LK.BrownSoft, TextAnchor.MiddleRight).rectTransform.Fill(0f, 0f, 4f, 0f);
+            LK.Txt(ratesHit, "확률 보기", 10, LK.BrownSoft, TextAnchor.MiddleRight).rectTransform.Fill(0f, 0f, 17f, 0f);
+            var arrow = UIK.Icon(ratesHit, "ArrowDown", 10f);
+            arrow.rectTransform.AtRight(3f, 11f, 10f, 10f);
+            arrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             UIK.Hit(ratesHit, () => ShowRates(group));
 
             if (hero)

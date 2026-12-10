@@ -113,6 +113,13 @@
    "StrValue": "RestartWave"
   },
   {
+   "Key": "FenceDownHeroDamageRate",
+   "Category": "Run",
+   "IntValue": 15000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
    "Key": "AccountExpPerDay",
    "Category": "Outgame",
    "IntValue": 0,
@@ -199,7 +206,7 @@
   {
    "Key": "JudgeSkip",
    "Category": "UI",
-   "IntValue": 1,
+   "IntValue": 0,
    "FloatValue": 0.0,
    "StrValue": ""
   },
@@ -295,20 +302,6 @@
    "StrValue": ""
   },
   {
-   "Key": "AdMobTestDeviceIds",
-   "Category": "Outgame",
-   "IntValue": 0,
-   "FloatValue": 0.0,
-   "StrValue": "B1AE1FFC25C8BCBB1261D3D0634E17E9"
-  },
-  {
-   "Key": "LuckyWheelFreePerDay",
-   "Category": "Outgame",
-   "IntValue": 1,
-   "FloatValue": 0.0,
-   "StrValue": ""
-  },
-  {
    "Key": "SporeZoneSeconds",
    "Category": "Battle",
    "IntValue": 0,
@@ -334,6 +327,20 @@
    "Category": "Battle",
    "IntValue": 0,
    "FloatValue": 4.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "AdMobTestDeviceIds",
+   "Category": "Outgame",
+   "IntValue": 0,
+   "FloatValue": 0.0,
+   "StrValue": "B1AE1FFC25C8BCBB1261D3D0634E17E9"
+  },
+  {
+   "Key": "LuckyWheelFreePerDay",
+   "Category": "Outgame",
+   "IntValue": 1,
+   "FloatValue": 0.0,
    "StrValue": ""
   },
   {

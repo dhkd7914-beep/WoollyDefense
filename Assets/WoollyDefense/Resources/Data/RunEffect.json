@@ -676,6 +676,21 @@
    "ChipTextKey": ""
   },
   {
+   "Key": "RE_Scene_Weaver",
+   "EffectType": "OpenScene",
+   "Target": "Run",
+   "StatType": "",
+   "ApplyType": "",
+   "Value": 0,
+   "DurationDays": 0,
+   "RefKey": "SC_Weaver",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "",
+   "ChipTextKey": ""
+  },
+  {
    "Key": "RE_Atk_10_2d",
    "EffectType": "StatMod",
    "Target": "Hero",

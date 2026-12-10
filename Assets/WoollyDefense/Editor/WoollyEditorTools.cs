@@ -8,10 +8,10 @@ using WoollyDefense.View;
 
 namespace WoollyDefense.EditorTools
 {
-    /// <summary>Resources/Sprites 아래 PNG 는 스프라이트 · 무압축 · 밉맵 없음으로 임포트.</summary>
+    /// <summary>Resources/Sprites 아래 그림을 스프라이트로 임포트한다.</summary>
     public class WoollyTexturePostprocessor : AssetPostprocessor
     {
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 7;
 
         void OnPostprocessTexture(Texture2D texture)
         {
@@ -25,11 +25,15 @@ namespace WoollyDefense.EditorTools
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Sprite;
             ti.spriteImportMode = SpriteImportMode.Single;
-            ti.mipmapEnabled = false;
+            bool character = PixelArtImport.IsCharacterArt(assetPath);
+            bool scaledArtwork = assetPath.Contains("/UI/Icon_") || (character && assetPath.Contains("/Units/"));
+            // 초상화와 아이콘은 작은 카드에서도 쓴다. 모션 시트는 프레임 경계가 섞이지 않도록 밉맵을 끈다.
+            ti.mipmapEnabled = scaledArtwork;
+            if (scaledArtwork) ti.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
             ti.alphaIsTransparency = true;
             ti.textureCompression = TextureImporterCompression.Uncompressed;
-            bool character = PixelArtImport.IsCharacterArt(assetPath);
-            ti.filterMode = character ? FilterMode.Bilinear : FilterMode.Point;
+            ti.filterMode = scaledArtwork ? FilterMode.Trilinear :
+                PixelArtImport.UsesSmoothArt(assetPath) ? FilterMode.Bilinear : FilterMode.Point;
             if (character)
             {
                 var android = ti.GetPlatformTextureSettings("Android");

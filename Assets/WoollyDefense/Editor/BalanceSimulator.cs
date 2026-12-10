@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -116,6 +116,92 @@ namespace WoollyDefense.EditorTools
             File.WriteAllText(file, sb.ToString(), new UTF8Encoding(true));
             Debug.Log("[WoollyDefense] 밸런스 리포트: " + file + "\n" + sb);
             return file;
+        }
+
+        /// <summary>
+        /// 처음 도착했을 때 성장 (2026-12-08, Claude 가정값): 성장 단계 0 신규 · 1 초반 · 2 중반 · 3 후반 사이를 지역 순서로 보간한다.
+        /// 들판 0 · 2번째 0.5 · 그림자 숲 1.0 · 이후 지역은 1.0 에서 3.0 까지 고르게. 영웅은 그때까지 열린 영웅만.
+        /// 목표 (사용자 결정 2026-12-08): 첫 도전 승률 40~50%.
+        /// </summary>
+        public static float ArrivalStep(int stageIndex) =>
+            stageIndex <= 1 ? 0f : stageIndex == 2 ? 0.5f : 1f + (stageIndex - 3) * 2f / System.Math.Max(1, DB.StageList.Count - 3);
+
+        public static Preset Lerp(float step)
+        {
+            int a = Mathf.Clamp(Mathf.FloorToInt(step), 0, Presets.Length - 1), b = Mathf.Min(a + 1, Presets.Length - 1);
+            float t = Mathf.Clamp01(step - a);
+            var pa = Presets[a]; var pb = Presets[b];
+            int L(int x, int y) => Mathf.RoundToInt(Mathf.Lerp(x, y, t));
+            return new Preset
+            {
+                Name = $"첫 도착 (단계 {step:0.00})",
+                HeroLevel = L(pa.HeroLevel, pb.HeroLevel), Awaken = L(pa.Awaken, pb.Awaken),
+                TrainAtk = L(pa.TrainAtk, pb.TrainAtk), TrainHp = L(pa.TrainHp, pb.TrainHp), TrainCrit = L(pa.TrainCrit, pb.TrainCrit),
+                MinionLevel = Mathf.Max(1, L(pa.MinionLevel, pb.MinionLevel)), AccountLevel = Mathf.Max(1, L(pa.AccountLevel, pb.AccountLevel)),
+                Equips = t >= 0.5f ? pb.Equips : pa.Equips,
+            };
+        }
+
+        static bool OpenAt(UnitDataRow hero, int stageIndex)
+        {
+            if (!DB.HeroUnlocks.TryGetValue(hero.Key, out var u) || u.UnlockType != "StageClear") return true;
+            var cond = DB.StageList.FirstOrDefault(s => s.Key == u.ConditionKey);
+            return cond != null && cond.StageIndex < stageIndex;
+        }
+
+        /// <summary>batchmode: -executeMethod WoollyDefense.EditorTools.BalanceSimulator.RunArrivalBatch [-arrivalOut file.csv] [-seeds N]</summary>
+        public static void RunArrivalBatch()
+        {
+            DB.Load();
+            var args = System.Environment.GetCommandLineArgs();
+            string Arg(string k) { int i = System.Array.IndexOf(args, k); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
+            int seeds = int.TryParse(Arg("-seeds"), out var sd) ? sd : Seeds;
+            var file = Arg("-arrivalOut") ?? Path.GetFullPath(Path.Combine(Application.dataPath, "..", "ArrivalReport.csv"));
+            bool save = Outgame.SaveEnabled;
+            Outgame.SaveEnabled = false;
+            // -scales 1,0.8,0.6 : 그 지역 모든 날의 늑대 체력·공격력 배율을 바꿔 가며 잰다 (조정값 찾기용, 데이터는 안 바꿈)
+            var scales = (Arg("-scales") ?? "1").Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var only = Arg("-stages")?.Split(',');
+            var sb = new StringBuilder();
+            sb.AppendLine("스테이지,순서,성장 단계,적 배율,영웅,판수,승률,평균 도달 일차,전투력,일반 웨이브(초),보스 웨이브(초),판당 전투 합계(초)");
+            try
+            {
+                foreach (var st in DB.StageList)
+                foreach (var scale in scales)
+                {
+                    if (only != null && !only.Contains(st.Key)) continue;
+                    var days = DB.T.StageDay.Where(r => r.StageKey == st.Key).ToList();
+                    var orig = days.Select(r => (r.HpMag, r.AtkMag)).ToList();
+                    foreach (var r in days) { r.HpMag = Mathf.RoundToInt(r.HpMag * scale); r.AtkMag = Mathf.RoundToInt(r.AtkMag * scale); }
+                    string sc = scale.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                    var pr = Lerp(ArrivalStep(st.StageIndex));
+                    int wins = 0, games = 0; var all = new List<AutoPlayer.Report>();
+                    foreach (var hero in DB.Heroes.Where(h => OpenAt(h, st.StageIndex)))
+                    {
+                        var reps = new List<AutoPlayer.Report>();
+                        int power = 0;
+                        for (int s = 1; s <= seeds; s++)
+                        {
+                            var lo = Build(pr, hero.Key);
+                            power = Outgame.Power(lo);
+                            reps.Add(AutoPlayer.Play(st, lo, 5000 + s));
+                        }
+                        int w = reps.Count(r => r.Result != null && r.Result.Victory);
+                        wins += w; games += reps.Count; all.AddRange(reps);
+                        sb.AppendLine(string.Join(",", st.Key, st.StageIndex, ArrivalStep(st.StageIndex).ToString("0.00"), sc, hero.Key, reps.Count,
+                            (100f * w / reps.Count).ToString("0") + "%", reps.Average(r => r.ReachedDay).ToString("0.0"), power));
+                    }
+                    sb.AppendLine(string.Join(",", st.Key, st.StageIndex, ArrivalStep(st.StageIndex).ToString("0.00"), sc, "전체", games, (100f * wins / System.Math.Max(1, games)).ToString("0") + "%", "", "",
+                        (all.Sum(r => r.NormalWaveSec) / System.Math.Max(1, all.Sum(r => r.NormalWaves))).ToString("0.0"),
+                        (all.Sum(r => r.BossWaveSec) / System.Math.Max(1, all.Sum(r => r.BossWaves))).ToString("0.0"),
+                        all.Average(r => r.BattleSec).ToString("0")));
+                    for (int i = 0; i < days.Count; i++) { days[i].HpMag = orig[i].HpMag; days[i].AtkMag = orig[i].AtkMag; }
+                }
+            }
+            finally { Outgame.SaveEnabled = save; }
+            File.WriteAllText(file, sb.ToString(), new UTF8Encoding(true));
+            Debug.Log("[WoollyDefense] 첫 도착 승률: " + file + "\n" + sb);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 
         /// <summary>batchmode: -executeMethod WoollyDefense.EditorTools.BalanceSimulator.RunBatch</summary>

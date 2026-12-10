@@ -280,6 +280,16 @@
     "RE_Scene_ChestAll"
    ],
    "LogTextKey": "Log_EV_G_ChestAll"
+  },
+  {
+   "Key": "EV_N_Weaver",
+   "Result": "Normal",
+   "EventType": "Scene",
+   "CardStyle": "Normal",
+   "EffectKeys": [
+    "RE_Scene_Weaver"
+   ],
+   "LogTextKey": "Log_EV_N_Weaver"
   }
  ]
 }

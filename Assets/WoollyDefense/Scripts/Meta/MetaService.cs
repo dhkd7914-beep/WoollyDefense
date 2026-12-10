@@ -221,6 +221,8 @@ namespace WoollyDefense.Meta
             // 원본 · .bak · .tmp 를 모두 지운다 — 나중에 원본을 못 읽어도 지운 계정이 .bak 에서 되살아나지 않게
             if (SaveEnabled) SafeFile.DeleteWithBackup(SavePath);
             _saveBlocked = false;
+            // 탭 빨간 점 '본 것' 기록 (LobbyScreen.MarkSeen) 도 새 계정에 남지 않게
+            foreach (var tab in new[] { "Hero", "Minion", "Talent" }) UnityEngine.PlayerPrefs.DeleteKey("wd.dotSeen." + tab);
             P = NewProfile();
             Normalize();
             TrackLogin();   // 로비에 있는 채로 초기화했으므로 오늘 출석을 바로 센다

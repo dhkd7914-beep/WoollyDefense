@@ -291,6 +291,17 @@ namespace WoollyDefense.UI
             return outer.rectTransform;
         }
 
+        public static RectTransform LamPortrait(Transform parent, string unitKey, out Image portrait)
+        {
+            Color grade = Pal.Grade(GradeUtil.Parse(DB.LamGrade(unitKey)));
+            var frame = UIK.Box(parent, grade, 7f, "GradeFrame").rectTransform;
+            var inset = UIK.Box(frame, Color.Lerp(grade, Pal.Cream, 0.83f), 4f, "PortraitInset");
+            inset.rectTransform.Fill(3.5f, 3.5f, 3.5f, 3.5f);
+            portrait = UIK.Pic(inset.transform, SpriteLib.Portrait(unitKey), "Portrait");
+            portrait.rectTransform.Fill(1f, 1f, 1f, 1f);
+            return frame;
+        }
+
         /// <summary>얼굴이 보이게 잘라 낸 유닛 초상 (둥근 사각 테두리).</summary>
         public static RectTransform Avatar(Transform parent, string unitKey, float size, Color bg, Color border, out Image pic)
         {
@@ -536,13 +547,39 @@ namespace WoollyDefense.UI
             return p;
         }
 
-        public static void ShowGrowth(string title, Sprite sprite, string name, string change)
+        /// <param name="stars">각성 — 지금 별 수. 앞의 별은 차례로 튀고 새 별은 찍히듯 내려앉는다.</param>
+        /// <param name="absorb">머지 — 재료 수. 재료가 가운데로 빨려 들어간 뒤 결과가 튀어나온다.</param>
+        public static void ShowGrowth(string title, Sprite sprite, string name, string change, int stars = 0, int absorb = 0, Sprite absorbSprite = null)
         {
             var popup = LobbyPopup.Show(title, 294f, 248f, p =>
             {
+                // 결과 뒤로 빛살이 돌고, 나오는 순간 빛이 터지며 별 조각이 흩어진다
+                var stage = UIK.Node("GrowthStage", p.Body);
+                stage.AtTop(0f, 32f, 72f, 72f);
+                UIFx.Rays(stage, new Color(1f, 0.84f, 0.4f, 0.5f), 168f);
+                float appear = absorb > 0 ? UIFx.Absorb(stage, absorbSprite ?? sprite, absorb, 78f, 30f) : 0.06f;
                 var icon = UIK.Pic(p.Body, sprite, "GrowthIcon");
                 icon.rectTransform.AtTop(0f, 32f, 72f, 72f);
-                UIK.Pop(icon.rectTransform, 0.62f, 0.28f, 0.06f);
+                UIK.Pop(icon.rectTransform, absorb > 0 ? 0f : 0.62f, 0.28f, appear);
+                UIFx.Burst(stage, new Color(1f, 0.92f, 0.6f, 0.9f), 150f, 0.5f, appear);
+                UIFx.Sparkle(stage, 8, 74f, appear + 0.04f);
+                if (stars > 0)
+                {
+                    var row = UIK.Node("Stars", p.Body);
+                    row.AtTop(0f, 94f, stars * 17f, 17f);
+                    for (int i = 0; i < stars; i++)
+                    {
+                        var st = UIK.Icon(row, "Star", 16f);
+                        st.rectTransform.AtAnchor(0f, 0.5f, 8.5f + i * 17f, 0f, 16f, 16f);
+                        bool fresh = i == stars - 1;
+                        if (fresh)
+                        {
+                            var at = st.transform;
+                            UIFx.Stamp(at, 2.6f, 0.22f, 0.42f, () => UIFx.Sparkle(at, 6, 30f, 0f, size: 9f));
+                        }
+                        else UIK.Pop(st.transform, 0f, 0.22f, 0.2f + i * 0.05f);
+                    }
+                }
                 var caption = Txt(p.Body, name, 18, Brown);
                 caption.rectTransform.TopBand(110f, 26f, 12f, 12f);
                 var detail = Txt(p.Body, change, 13, BrownSoft);

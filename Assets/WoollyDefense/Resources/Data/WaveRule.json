@@ -3,7 +3,7 @@
   {
    "Key": "WR_Normal",
    "WaveType": "Normal",
-   "Duration": 40,
+   "Duration": 34,
    "VictoryCondition": "AllEnemyDead",
    "TimeoutRule": "RemainCountDamage",
    "ReachRule": "EngageHero",
@@ -16,7 +16,7 @@
   {
    "Key": "WR_Elite",
    "WaveType": "Elite",
-   "Duration": 45,
+   "Duration": 38,
    "VictoryCondition": "AllEnemyDead",
    "TimeoutRule": "RemainCountDamage",
    "ReachRule": "EngageHero",
@@ -29,7 +29,7 @@
   {
    "Key": "WR_Boss",
    "WaveType": "Boss",
-   "Duration": 60,
+   "Duration": 52,
    "VictoryCondition": "BossDead",
    "TimeoutRule": "RemainCountDamage",
    "ReachRule": "EngageHero",
@@ -42,7 +42,7 @@
   {
    "Key": "WR_FinalBoss",
    "WaveType": "FinalBoss",
-   "Duration": 75,
+   "Duration": 65,
    "VictoryCondition": "BossDead",
    "TimeoutRule": "RemainCountDamage",
    "ReachRule": "EngageHero",

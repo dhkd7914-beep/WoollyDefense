@@ -50,7 +50,7 @@ namespace WoollyDefense.EditorTools
             public string key, theme;
             public float cell;
             public XY groundMin, groundMax, spawn, barricade, hero;
-            public XY[] path, slots, extraSlots;
+            public XY[] path, alternatePath, portal, fastGround, slowGround, slots, extraSlots;
             public DecoXY[] deco;
         }
         [Serializable] class LayoutFile { public Layout[] maps; }
@@ -211,7 +211,12 @@ namespace WoollyDefense.EditorTools
             var grid = go.AddComponent<Grid>();
             grid.cellSize = new Vector3(cs, cs, 0f);
             var layers = new Dictionary<string, Tilemap>();
-            foreach (var (name, order, individual) in LayerDefs)
+            var layerDefs = LayerDefs.AsEnumerable();
+            if (l.alternatePath?.Length > 0) layerDefs = layerDefs.Append((MapBaker.AlternatePathLayer, -31900, false));
+            if (l.portal?.Length > 0) layerDefs = layerDefs.Append((MapBaker.PortalLayer, -31900, false));
+            if (l.fastGround?.Length > 0) layerDefs = layerDefs.Append((MapBaker.FastGroundLayer, -31900, false));
+            if (l.slowGround?.Length > 0) layerDefs = layerDefs.Append((MapBaker.SlowGroundLayer, -31900, false));
+            foreach (var (name, order, individual) in layerDefs)
             {
                 var child = new GameObject(name);
                 child.transform.SetParent(go.transform, false);
@@ -237,6 +242,16 @@ namespace WoollyDefense.EditorTools
                     layers[MapBaker.Ground].SetTile(C(x, y), ground);
             var path = T(l.theme, "Path");
             foreach (var p in l.path) layers[MapBaker.PathLayer].SetTile(C(p.x, p.y), path);
+            foreach (var p in l.alternatePath ?? Array.Empty<XY>())
+                layers[MapBaker.AlternatePathLayer].SetTile(C(p.x, p.y), path);
+            var markers = new[] { (MapBaker.PortalLayer, l.portal), (MapBaker.FastGroundLayer, l.fastGround),
+                (MapBaker.SlowGroundLayer, l.slowGround) };
+            foreach (var (layer, cells) in markers)
+            {
+                if (cells == null || cells.Length == 0) continue;
+                layers[layer].GetComponent<TilemapRenderer>().enabled = false;
+                foreach (var p in cells) layers[layer].SetTile(C(p.x, p.y), path);
+            }
             var slot = T(l.theme, "Slot");
             foreach (var p in l.slots) layers[MapBaker.SlotsLayer].SetTile(C(p.x, p.y), slot);
             foreach (var p in l.extraSlots ?? Array.Empty<XY>())
@@ -315,11 +330,12 @@ namespace WoollyDefense.EditorTools
     /// <summary>Art/Tiles PNG 임포트 설정 — 매니페스트의 PPU · 피벗으로 스프라이트를 만든다.</summary>
     public class WoollyTilePostprocessor : AssetPostprocessor
     {
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPostprocessTexture(Texture2D texture)
         {
-            if (assetPath.StartsWith("Assets/WoollyDefense/Art/Tiles/") && assetPath.EndsWith(".png"))
+            if (assetPath.StartsWith("Assets/WoollyDefense/Art/Tiles/") && assetPath.EndsWith(".png") &&
+                !assetPath.EndsWith("/Slot.png", StringComparison.Ordinal))
                 PixelArtImport.Apply(texture, assetPath);
         }
 
@@ -332,7 +348,8 @@ namespace WoollyDefense.EditorTools
             ti.mipmapEnabled = false;
             ti.alphaIsTransparency = true;
             ti.textureCompression = TextureImporterCompression.Uncompressed;
-            ti.filterMode = FilterMode.Point;
+            ti.filterMode = assetPath.EndsWith("/Slot.png", StringComparison.Ordinal)
+                ? FilterMode.Bilinear : FilterMode.Point;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.maxTextureSize = 1024;
             var e = MapBuilder.FindEntry(assetPath);

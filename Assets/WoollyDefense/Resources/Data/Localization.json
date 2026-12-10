@@ -2869,6 +2869,10 @@
    "Ko": "승급 훈련소"
   },
   {
+   "Key": "EV_N_Weaver_Name",
+   "Ko": "양털 공방"
+  },
+  {
    "Key": "EV_N_Wheel_Name",
    "Ko": "광대의 돌림판"
   },
@@ -3067,6 +3071,10 @@
   {
    "Key": "Log_EV_N_Train",
    "Ko": "마을 어귀에 승급 훈련소가 문을 열었습니다."
+  },
+  {
+   "Key": "Log_EV_N_Weaver",
+   "Ko": "떠돌이 직공이 마을에 양털 공방 천막을 쳤습니다."
   },
   {
    "Key": "Log_EV_N_Wheel",
@@ -5257,6 +5265,30 @@
    "Ko": "훈련이 너무 힘들었나 봐요. 아무것도 늘지 않았습니다."
   },
   {
+   "Key": "OG_Weaver_Banner_1_Label",
+   "Ko": "털 깃발"
+  },
+  {
+   "Key": "OG_Weaver_Banner_1_Text",
+   "Ko": "펄럭이는 털 깃발 아래 양들의 사기가 올랐습니다!"
+  },
+  {
+   "Key": "OG_Weaver_Cloak_1_Label",
+   "Ko": "털 망토"
+  },
+  {
+   "Key": "OG_Weaver_Cloak_1_Text",
+   "Ko": "포근한 털 망토가 완성됐습니다! 대장이 한결 든든해졌습니다."
+  },
+  {
+   "Key": "OG_Weaver_Fence_1_Label",
+   "Ko": "털 덧대기"
+  },
+  {
+   "Key": "OG_Weaver_Fence_1_Text",
+   "Ko": "울타리 틈마다 털을 덧댔습니다! 이번 모험 내내 더 튼튼합니다."
+  },
+  {
    "Key": "OG_Wheel_1_Label",
    "Ko": "양털 대박"
   },
@@ -5861,6 +5893,10 @@
    "Ko": "승급 훈련소"
   },
   {
+   "Key": "RE_Scene_Weaver_Name",
+   "Ko": "양털 공방"
+  },
+  {
    "Key": "RE_Scene_Wheel_Name",
    "Ko": "광대의 돌림판"
   },
@@ -6065,6 +6101,30 @@
    "Ko": "승급 훈련소"
   },
   {
+   "Key": "SC_Weaver_1_Text",
+   "Ko": "털 망토 · 대장 최대 체력 +15%"
+  },
+  {
+   "Key": "SC_Weaver_2_Text",
+   "Ko": "털 덧대기 · 울타리 최대 내구도 +20%"
+  },
+  {
+   "Key": "SC_Weaver_3_Text",
+   "Ko": "털 깃발 · 미니언 공격력 +12%"
+  },
+  {
+   "Key": "SC_Weaver_Desc",
+   "Ko": "“양털만 넉넉하면 무엇이든 짜 드려요. 솜씨는 확실합니다!” 하나를 골라 주문하세요."
+  },
+  {
+   "Key": "SC_Weaver_Name",
+   "Ko": "양털 공방"
+  },
+  {
+   "Key": "SC_Weaver_Title",
+   "Ko": "양털 공방"
+  },
+  {
    "Key": "SC_Wheel_1_Text",
    "Ko": "돌림판 돌리기"
   },
@@ -6178,7 +6238,7 @@
   },
   {
    "Key": "SP_S_AdStamina_Desc",
-   "Ko": "광고 1회당 스태미나 12개 · 횟수 제한 없음"
+   "Ko": "광고 1회당 스태미나 12개 · 하루 5회"
   },
   {
    "Key": "SP_S_AdStamina_Name",

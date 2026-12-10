@@ -14,7 +14,7 @@ Unity 메뉴 WoollyDefense › 맵 › 기본 맵 프리팹 만들기 가 이 �
 import os, sys, json, random
 from PIL import Image
 from chapter_maps import REGIONS, grid_rows
-from make_routes import bake_routes
+from make_routes import bake_routes, visible_path_points
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TILES = os.path.join(PROJ, 'Assets', 'WoollyDefense', 'Art', 'Tiles')
@@ -66,18 +66,63 @@ for chapter, (region, _, tiles, _, route) in enumerate(REGIONS, 4):
     MAPS['Map_' + region] = dict(theme=tiles, seed=chapter * 13, rows=grid_rows(route))
 
 
-EXTRA_SLOTS = {
-    'Map_Meadow': [(-3, 3), (2, 2), (0, 5), (2, 5)],
-    'Map_FrostHill': [(-2, 2), (3, 3), (-2, 3), (0, 5)],
-    'Map_ShadowForest': [(-2, 3), (2, 3), (-1, 2), (2, 4)],
-    'Map_Harvest': [(-2, 2), (2, 2), (-2, 4), (3, 4)],
-    'Map_TideCove': [(-2, 1), (2, 1), (2, 3), (0, 6)],
-    'Map_CopperCanyon': [(-2, 2), (2, 2), (2, 3), (2, 5)],
-    'Map_Amethyst': [(-2, 2), (2, 1), (-2, 5), (0, 5)],
-    'Map_VineRuins': [(-2, 3), (2, 1), (2, 2), (2, 5)],
-    'Map_EmberForge': [(-2, 2), (2, 2), (2, 3), (-1, 4)],
-    'Map_IronKeep': [(-2, 2), (2, 1), (-2, 4), (3, 4)],
-}
+# Harvest retains the original deployment cells and adds a right-hand path.
+MAPS['Map_Harvest'].update(
+    rows=[
+        '.S.......',
+        '.#o..o...',
+        '.#.......',
+        'o###...o.',
+        '...##....',
+        '...o#..o.',
+        '....B....',
+        '...o#o...',
+        '....H....',
+    ],
+    alternate=[(3, 8), (3, 7), (3, 6), (2, 6), (2, 5), (2, 4), (1, 4), (0, 4)],
+)
+
+
+# Proposed zone positions. Both routes in Iron Keep share their final approach.
+MAPS['Map_IronKeep'].update(
+    rows=[
+        '.S.......',
+        '.#.o.o...',
+        '.###.....',
+        'o..#...o.',
+        '...##....',
+        '...o#o...',
+        '....B....',
+        '...o#o...',
+        '....H....',
+    ],
+    alternate=[(3, 8), (3, 7), (3, 6), (2, 6), (2, 5), (2, 4), (1, 4), (0, 4)],
+)
+
+MAPS['Map_Meadow']['slowGround'] = [(1, 6), (0, 6), (-1, 6)]
+MAPS['Map_ShadowForest']['portal'] = [(-3, 6), (-2, 4)]
+MAPS['Map_TideCove']['slowGround'] = [(2, 4), (1, 4), (0, 4)]
+MAPS['Map_CopperCanyon']['fastGround'] = [(-1, 6), (-2, 6)]
+MAPS['Map_VineRuins']['portal'] = [(-1, 6), (-1, 4)]
+MAPS['Map_Amethyst']['portal'] = [(2, 6), (1, 4)]
+MAPS['Map_FrostHill']['slowGround'] = [(-1, 6), (0, 6), (1, 6), (2, 6)]
+MAPS['Map_EmberForge']['fastGround'] = [(1, 5), (0, 5), (-1, 5)]
+
+
+def deployment_grid(key):
+    # Two compact blocks leave the central approach open. Base slots start near the hero.
+    left_x, left_y = (-3, -2, -1), (0, 1)
+    if key != 'Map_TideCove':
+        left_x, left_y = (-2, -1), (1, 2, 3)
+    if key in ('Map_CopperCanyon', 'Map_EmberForge'):
+        left_y = (0, 1, 2)
+    right_x = (2, 3) if key == 'Map_VineRuins' else (1, 2)
+    left = [(x, y) for x in left_x for y in left_y]
+    right = [(x, y) for x in right_x for y in (1, 2, 3)]
+    nearest = lambda cell: (cell[0] ** 2 + cell[1] ** 2, cell[0], cell[1])
+    left.sort(key=nearest)
+    right.sort(key=nearest)
+    return left[:4] + right[:4], left[4:] + right[4:]
 
 
 def build(key, spec):
@@ -90,7 +135,8 @@ def build(key, spec):
         for j, ch in enumerate(row):
             cells[(j - PLAY_X, y)] = ch
     path = {p for p, c in cells.items() if c in '#SBH'}
-    slots = sorted(p for p, c in cells.items() if c == 'o')
+    alternate = set(spec.get('alternate', ()))
+    slots, extra = deployment_grid(key)
     spawn = next(p for p, c in cells.items() if c == 'S')
     barricade = next(p for p, c in cells.items() if c == 'B')
     hero = next(p for p, c in cells.items() if c == 'H')
@@ -103,7 +149,10 @@ def build(key, spec):
                     return True
         return False
 
-    occupied = path | set(slots)
+    layout_slots = set(slots + extra)
+    route = path | alternate
+    assert len(layout_slots) == 12 and not route.intersection(layout_slots), key
+    occupied = route | layout_slots
     deco = []
     reserved = set()
     # 늑대 굴(스폰 위) · 영웅 광장 · 아래 울타리
@@ -164,13 +213,12 @@ def build(key, spec):
 
     xy = lambda p: {'x': p[0], 'y': p[1]}
     # Unity JsonUtility 로 읽을 수 있게 배열 대신 객체로 쓴다. 좌표는 영웅 칸 (0, 0) 기준 칸 번호.
-    extra = EXTRA_SLOTS[key]
-    assert not set(extra).intersection(occupied), key
-    assert not set(extra).intersection((x, y) for x, y, _ in deco), key
     return dict(
         key=key, theme=theme, cell=1.25,
         groundMin=xy((X0, Y0)), groundMax=xy((X1, Y1)),
         path=[xy(p) for p in sorted(path)],
+        **({'alternatePath': [xy(p) for p in sorted(alternate)]} if alternate else {}),
+        **{kind: [xy(p) for p in spec[kind]] for kind in ('portal', 'fastGround', 'slowGround') if spec.get(kind)},
         slots=[xy(p) for p in slots],
         spawn=xy(spawn), barricade=xy(barricade), hero=xy(hero),
         deco=[{'x': x, 'y': y, 'n': n} for x, y, n in deco],
@@ -200,7 +248,7 @@ def preview(m, out_dir, px=64):
 
     man = json.load(open(os.path.join(TILES, 'tiles_manifest.json'), encoding='utf-8'))
     piv = {(t['theme'], t['name']): t['pivot'] for t in man['tiles']}
-    path = {(p['x'], p['y']) for p in m['path']}
+    path = visible_path_points(m) | {(p['x'], p['y']) for p in m.get('alternatePath', [])}
     for y in range(Y1, Y0 - 1, -1):
         for x in range(X0, X1 + 1):
             par = 'A' if (x + y) % 2 == 0 else 'B'

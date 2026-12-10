@@ -142,6 +142,39 @@
    "CostScaleByDay": false,
    "Require": "None",
    "OutcomeGroup": "OG_Wheel"
+  },
+  {
+   "Key": "SC_Weaver_1",
+   "SceneKey": "SC_Weaver",
+   "OptionNo": 1,
+   "TextKey": "SC_Weaver_1_Text",
+   "CostType": "RunCoin",
+   "CostValue": 150,
+   "CostScaleByDay": true,
+   "Require": "None",
+   "OutcomeGroup": "OG_Weaver_Cloak"
+  },
+  {
+   "Key": "SC_Weaver_2",
+   "SceneKey": "SC_Weaver",
+   "OptionNo": 2,
+   "TextKey": "SC_Weaver_2_Text",
+   "CostType": "RunCoin",
+   "CostValue": 180,
+   "CostScaleByDay": true,
+   "Require": "None",
+   "OutcomeGroup": "OG_Weaver_Fence"
+  },
+  {
+   "Key": "SC_Weaver_3",
+   "SceneKey": "SC_Weaver",
+   "OptionNo": 3,
+   "TextKey": "SC_Weaver_3_Text",
+   "CostType": "RunCoin",
+   "CostValue": 240,
+   "CostScaleByDay": true,
+   "Require": "None",
+   "OutcomeGroup": "OG_Weaver_Banner"
   }
  ]
 }

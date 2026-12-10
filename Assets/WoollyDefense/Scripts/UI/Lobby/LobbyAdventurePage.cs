@@ -80,10 +80,11 @@ namespace WoollyDefense.UI
             var col = LK.Column(root);
             var plaque = UIK.Panel(col, Pal.Cream, Pal.GoldDark, 8f, 2f, "StageSelector");
             LK.Outer(plaque).AtTop(0f, 34f, 230f, 64f);
-            var title = LK.Txt(plaque.transform, $"{stage.StageIndex}. {DB.Text(stage.NameKey)} <size=13>▼</size>", 22, Pal.Ink);
-            title.rectTransform.TopBand(5f, 31f, 8f, 8f);
+            var title = LK.Txt(plaque.transform, $"{stage.StageIndex}. {DB.Text(stage.NameKey)}", 22, Pal.Ink);
+            title.rectTransform.TopBand(5f, 31f, 23f, 23f);
             title.OneLine();
-            title.resizeTextMinSize = 13;   // 가장 긴 지역 이름(검은 두건의 기계 요새)도 끝의 ▼ 까지 보이게
+            title.resizeTextMinSize = 13;
+            UIK.Icon(plaque.transform, "ArrowDown", 13f).rectTransform.AtRight(9f, 21f, 13f, 13f);
             var titleHit = UIK.Node("TitleHit", col);
             titleHit.AtTop(0f, 34f, 230f, 64f);
             UIK.Hit(titleHit, () => LobbyStagePopup.Show(), visual: title.rectTransform);
@@ -343,6 +344,31 @@ namespace WoollyDefense.UI
             });
         }
 
+        const string StageSeenPrefix = "C:StageSeen:";
+
+        /// <summary>새 지역 열림 — 자물쇠가 덜컹거리다 커지며 깨지고, 어둠이 걷히고 '새 지역!'이 찍힌다.</summary>
+        static void PlayUnlock(RectTransform holder, Image fill)
+        {
+            var dark = UIK.Box(fill.transform, new Color(0.02f, 0.03f, 0.08f, 0.62f), 0f, "Unlocking");
+            dark.rectTransform.Fill();
+            dark.raycastTarget = false;
+            PrimeTween.Tween.Alpha(dark, 0.62f, 0f, 0.35f, PrimeTween.Ease.OutQuad, startDelay: 0.62f, useUnscaledTime: true)
+                .OnComplete(dark, d => Object.Destroy(d.gameObject), warnIfTargetDestroyed: false);
+            var lk = UIK.Icon(holder, "Lock", 40f);
+            lk.raycastTarget = false;
+            lk.rectTransform.AtAnchor(1f, 0.5f, -40f, 0f, 40f, 40f);
+            PrimeTween.Tween.PunchLocalRotation(lk.transform, new Vector3(0f, 0f, 28f), 0.45f, 12f, startDelay: 0.15f, useUnscaledTime: true);
+            PrimeTween.Tween.Scale(lk.transform, 1f, 1.9f, 0.24f, PrimeTween.Ease.OutQuad, startDelay: 0.6f, useUnscaledTime: true);
+            PrimeTween.Tween.Alpha(lk, 1f, 0f, 0.24f, PrimeTween.Ease.InQuad, startDelay: 0.6f, useUnscaledTime: true)
+                .OnComplete(lk, l => Object.Destroy(l.gameObject), warnIfTargetDestroyed: false);
+            UIFx.Burst(holder, new Color(1f, 0.86f, 0.42f, 0.8f), 300f, 0.6f, 0.6f);
+            UIFx.Sparkle(lk.transform.parent, 8, 70f, 0.62f);
+            var tag = LK.Badge(fill.transform, "새 지역!", Pal.Orange, 60f, 18f);
+            tag.AtAnchor(1f, 1f, -40f, -18f, 60f, 18f);
+            UIFx.Stamp(tag, 2.2f, 0.2f, 0.82f);
+            UIK.After(0.6f, () => Sound.Play("Great", 0.6f));
+        }
+
         static void Card(RectTransform content, StageRow s, LobbyPopup popup)
         {
             bool unlocked = Outgame.StageUnlocked(s);
@@ -435,6 +461,13 @@ namespace WoollyDefense.UI
             {
                 var tag = LK.Badge(fill.transform, "선택됨", Pal.Gold, 52f, 18f);
                 tag.AtAnchor(1f, 1f, -36f, -18f, 52f, 18f);
+            }
+            if (unlocked && s.StageIndex > 1 && PlayerProfile.Get(Outgame.P.Counters, StageSeenPrefix + s.Key) == 0)
+            {
+                PlayerProfile.Set(Outgame.P.Counters, StageSeenPrefix + s.Key, 1);
+                Outgame.Save();
+                // 새로 열린 지역은 처음 볼 때 한 번 — 가장 뒤에 열린 지역만 (예전 저장에서 열린 지역들이 한꺼번에 터지지 않게)
+                if (DB.StageList.LastOrDefault(Outgame.StageUnlocked) == s) PlayUnlock(holder, fill);
             }
 
             UIK.Hit(outer, () =>
