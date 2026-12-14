@@ -68,6 +68,7 @@ namespace WoollyDefense.View
             public RunMinion Shown;
             public float Pop, MergeFlash;
             public RunMinion FirstAction;
+            public float NextLaunchCue;
             public bool HasAim, AimLeft;
             public float Landing;
             /// <summary>착지 뒤 찌그러졌다 튕기는 남은 시간 (소환 · 승급).</summary>
@@ -1002,6 +1003,15 @@ namespace WoollyDefense.View
                         if (p.Src.Minion != null && p.Src.Minion.Slot >= 0 && p.Src.Minion.Slot < _slots.Length)
                         {
                             var sourceSlot = _slots[p.Src.Minion.Slot];
+                            // 연출 제안값. 연사와 다중 발사는 칸마다 한 번씩만 강조한다.
+                            if (!W.Ended && sourceSlot.HoldStar == 0 && _viewTime >= sourceSlot.NextLaunchCue &&
+                                Meta.Outgame.P?.ReduceBattleEffects != true && S.Board.Slots[p.Src.Minion.Slot] == p.Src.Minion.Data)
+                            {
+                                sourceSlot.NextLaunchCue = _viewTime + 0.55f;
+                                var tint = RoleColor(p.Src.Minion.Tag);
+                                tint.a = 0.58f;
+                                _shots.Play("SelectRing", sourceSlot.Pos, 0.22f, 0.38f, 0.88f, Vector2.zero, tint);
+                            }
                             if (sourceSlot.FirstAction == p.Src.Minion.Data && !HighlightsSupport(p.Src.Minion.Tag))
                             {
                                 var tip = p.Origin + p.Dir * 0.25f;
@@ -1105,6 +1115,15 @@ namespace WoollyDefense.View
                         {
                             var away = (struck.E.Pos - ev.SrcPos).normalized;
                             struck.ImpactTime = _viewTime;
+                            // 광역 치명타에서도 첫 접점 한 곳만 금빛으로 강조한다.
+                            if (ev.Crit && !featured && _viewTime >= _nextCritCue)
+                            {
+                                _nextCritCue = _viewTime + 0.18f;
+                                var contact = ev.Pos + Vector2.up * 0.45f;
+                                var gold = new Color(1f, 0.79f, 0.24f);
+                                _particles.Burst(BattleParticles.Shape.Spark, contact, away, gold, 6, 68f, 3.6f, 0.14f);
+                                _shots.Play("Glow", contact, 0.16f, 0.76f, 0.12f, Vector2.zero, gold);
+                            }
                             struck.ImpactOffset = away * (ev.Crit ? 0.46f : 0.30f) * (struck.E.IsBoss ? 0.55f : 1f);
                         }
                         if (featured) break;   // 큰 숫자 · 선 · 고리는 ShowFirstAction 이 그렸다
@@ -1701,6 +1720,7 @@ namespace WoollyDefense.View
 
         public System.Action FirstStrike;
         BattleWorld _strikeWorld;
+        float _nextCritCue;
         bool ShowFirstAction(BattleEvent ev)
         {
             bool rally = ev.Kind == FxKind.SkillProc && ev.Key == "PS_IdolLam1";

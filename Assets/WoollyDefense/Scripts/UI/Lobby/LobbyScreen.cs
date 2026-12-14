@@ -351,9 +351,17 @@ namespace WoollyDefense.UI
             float size = _tab == t ? 39f : 32f;
             var symbol = UIK.Icon(parent, "Tab" + t, size);
             symbol.rectTransform.AtTop(0f, y, size, size);
+            symbol.rectTransform.pivot = Vector2.one * 0.5f;
+            symbol.rectTransform.anchoredPosition = Vector2.down * (y + size * 0.5f);
             // 새로 고른 탭 아이콘이 톡 튀어 오른다 (같은 탭을 다시 그릴 때는 가만히)
             if (_tab == t && _poppedTab != t)
             {
+                // 연출 제안값. 처음 열 때는 기존 팝만, 다른 탭으로 옮길 때는 금빛과 작은 별을 더한다.
+                if (_poppedTab.HasValue)
+                {
+                    UIFx.Burst(parent, new Color(1f, 0.78f, 0.24f, 0.82f), 58f, 0.32f, y: 7f);
+                    UIFx.Sparkle(symbol.transform, 4, 21f, 0.08f, size: 7f);
+                }
                 _poppedTab = t;
                 UIK.Pop(symbol.rectTransform, 0.62f, 0.3f);
             }
