@@ -31,7 +31,7 @@ namespace WoollyDefense.View
     /// 게임 시작점. 데이터 · 저장 데이터를 읽고 카메라 · 캔버스 · 이벤트 시스템을 만든 뒤 로비 ↔ 인게임을 전환한다.
     /// Main 씬에 붙어 있지만, 다른 씬에서 Play 해도 자동으로 만들어진다.
     /// </summary>
-    public class GameRoot : MonoBehaviour
+    public partial class GameRoot : MonoBehaviour
     {
         public static GameRoot I { get; private set; }
 
@@ -198,6 +198,8 @@ namespace WoollyDefense.View
 
         IEnumerator Start()
         {
+            CheckConnection();
+            while (_offline) yield return null;
             OpenLoading("양털 수비대", "마을 지도를 펼치는 중");
             try
             {
@@ -207,6 +209,7 @@ namespace WoollyDefense.View
                 yield return null;
                 Outgame.Load();
                 _profileReady = true;
+                while (_offline) yield return null;
                 SetupServices();
                 _loading.SetStep("야영지를 준비하는 중", 0.5f);
                 yield return Sound.PrepareBgm("Bgm_Lobby", p => _loading.SetProgress(0.5f + 0.25f * p));
@@ -358,6 +361,7 @@ namespace WoollyDefense.View
         /// <summary>모바일은 백그라운드에서 종료 콜백 없이 꺼질 수 있으므로 나갈 때 아웃게임을 저장한다.</summary>
         void OnApplicationPause(bool paused)
         {
+            if (!paused) _nextConnectionCheck = 0f;
             if (!_profileReady) return;
             if (paused) Outgame.Save();
             // 돌아왔을 때 — 로비면 자정이 지났는지 · 스태미나 · 남은 시간을 바로 확인
@@ -369,7 +373,7 @@ namespace WoollyDefense.View
         /// <summary>전투(인게임) 화면에서만 화면이 꺼지지 않게 — 로비 · 메뉴는 기기 설정대로.</summary>
         void UpdateSleep()
         {
-            int want = _screen is InGameScreen ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
+            int want = !_offline && _screen is InGameScreen ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
             if (want == _sleep) return;
             _sleep = want;
             Screen.sleepTimeout = want;
@@ -387,7 +391,8 @@ namespace WoollyDefense.View
         int _lastScreenWidth, _lastScreenHeight;
         void Update()
         {
-            if (_profileReady) RunTelemetry.Flush(this);
+            CheckConnection();
+            if (_profileReady && !_offline) RunTelemetry.Flush(this);
             Sound.Tick(Time.unscaledDeltaTime);
             Rect viewport = SafeViewport;
             if (Screen.width != _lastScreenWidth || Screen.height != _lastScreenHeight || viewport != _lastViewport)
@@ -399,6 +404,7 @@ namespace WoollyDefense.View
             }
             UpdateColumn();
             UpdateBanner();
+            if (_offline) { UpdateSleep(); return; }
             UpdateAdBlock();
             if (IsLoading) return;
             _screen?.Tick(Time.unscaledDeltaTime);
@@ -449,8 +455,8 @@ namespace WoollyDefense.View
             _loading.Group.gameObject.SetActive(false);
             Destroy(_loading.Group.gameObject);
             _loading = null;
-            _gameInput.interactable = true;
-            _gameInput.blocksRaycasts = true;
+            _gameInput.interactable = !_offline;
+            _gameInput.blocksRaycasts = !_offline;
         }
 
         internal void Travel(StageRow stage, bool toLobby, System.Action arrive, string step = null)
@@ -469,6 +475,7 @@ namespace WoollyDefense.View
                 yield return Sound.PrepareBgm(toLobby ? "Bgm_Lobby" : "Bgm_Battle", p => _loading.SetProgress(0.5f * p));
                 _loading.SetStep(toLobby ? "야영지를 여는 중" : "전장을 여는 중", 0.5f);
                 yield return null;
+                while (_offline) yield return null;
                 arrive();
                 yield return RevealScreen();
             }

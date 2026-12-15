@@ -293,7 +293,7 @@ namespace WoollyDefense.UI
                 {
                     // 높은 등급은 뒤집기 전에 덜컹덜컹 흔들리며 뜸을 들인다
                     const float wobble = 0.34f;
-                    for (float w = 0f; w < wobble && !st.Skip; w += Time.unscaledDeltaTime)
+                    for (float w = 0f; w < wobble && !st.Skip; w += GameRoot.PlayDelta)
                     {
                         if (s.Root == null) yield break;
                         float k = w / wobble;
@@ -308,7 +308,7 @@ namespace WoollyDefense.UI
                 while (e < d)
                 {
                     if (s.Root == null) yield break;
-                    e += Time.unscaledDeltaTime;
+                    e += GameRoot.PlayDelta;
                     s.Root.localScale = new Vector3(Mathf.Max(0f, 1f - e / d), 1f, 1f);
                     yield return null;
                 }
@@ -318,7 +318,7 @@ namespace WoollyDefense.UI
                 while (e < d)
                 {
                     if (s.Root == null) yield break;
-                    e += Time.unscaledDeltaTime;
+                    e += GameRoot.PlayDelta;
                     s.Root.localScale = new Vector3(Mathf.Min(1f, e / d), 1f, 1f);
                     yield return null;
                 }
@@ -360,7 +360,7 @@ namespace WoollyDefense.UI
             float e = 0f;
             while (e < sec && !st.Skip)
             {
-                e += Time.unscaledDeltaTime;
+                e += GameRoot.PlayDelta;
                 yield return null;
             }
         }

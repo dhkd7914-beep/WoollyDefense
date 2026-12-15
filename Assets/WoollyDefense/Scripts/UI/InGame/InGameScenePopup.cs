@@ -255,7 +255,7 @@ namespace WoollyDefense.UI
             {
                 yield return null;
                 if (_pause != null) continue;
-                t += Time.unscaledDeltaTime;
+                t += GameRoot.PlayDelta;
                 float k = Mathf.Clamp01(t / dur);
                 _sceneWheelAngle = start - total * (1f - Mathf.Pow(1f - k, 4f));
                 wheel.localEulerAngles = new Vector3(0f, 0f, _sceneWheelAngle);
@@ -397,7 +397,7 @@ namespace WoollyDefense.UI
             while (_scene != null && seconds > 0f)
             {
                 yield return null;
-                if (_pause == null) seconds -= Time.unscaledDeltaTime;
+                if (_pause == null) seconds -= GameRoot.PlayDelta;
             }
         }
 

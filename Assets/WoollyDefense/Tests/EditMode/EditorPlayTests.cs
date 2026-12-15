@@ -21,7 +21,11 @@ namespace WoollyDefense.Tests
     {
         static IEnumerator Frames(int n)
         {
-            for (int i = 0; i < n; i++) yield return null;
+            // EditMode의 테스트 반복은 Play의 Update보다 여러 번 먼저 돌 수 있다.
+            int end = Time.frameCount + n;
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (Time.frameCount < end && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.GreaterOrEqual(Time.frameCount, end, "플레이 프레임 대기 시간 초과");
         }
 
         static IEnumerator WaitForScreen()
@@ -49,6 +53,19 @@ namespace WoollyDefense.Tests
             var start = lobby.Root.GetComponentsInChildren<Button>().First(b =>
                 b.GetComponentsInChildren<Text>().Any(t => t.text == "시작" || t.text == "첫 모험 시작"));
             int stamina = Outgame.P.Stamina;
+            var game = GameRoot.I;
+            game.SimulateNetwork(NetworkReachability.NotReachable);
+            yield return Frames(3);
+            var notice = game.UiRoot.Find("ConnectionPause");
+            Assert.IsNotNull(notice, "연결 안내창이 생성되지 않음");
+            Assert.IsTrue(notice.gameObject.activeInHierarchy);
+            Assert.IsTrue(notice.GetComponent<Image>().raycastTarget);
+            Assert.IsFalse(start.IsInteractable());
+            Assert.AreEqual(stamina, Outgame.P.Stamina);
+            game.SimulateNetwork(NetworkReachability.ReachableViaCarrierDataNetwork);
+            yield return Frames(3);
+            Assert.IsFalse(notice.gameObject.activeSelf);
+            Assert.IsTrue(start.IsInteractable());
             start.onClick.Invoke();
             Assert.IsTrue(GameRoot.I.IsLoading);
             var banner = Resources.Load<Texture2D>("Sprites/UI/Loading_Banner");
@@ -58,6 +75,13 @@ namespace WoollyDefense.Tests
             Assert.AreSame(lobby, GameRoot.I.Current);
             Assert.IsFalse(start.IsInteractable());
             start.onClick.Invoke();
+            game.SimulateNetwork(NetworkReachability.NotReachable);
+            yield return Frames(8);
+            Assert.AreSame(lobby, game.Current);
+            Assert.IsTrue(game.IsLoading);
+            Assert.IsTrue(notice.gameObject.activeSelf);
+            Assert.AreEqual(stamina, Outgame.P.Stamina);
+            game.SimulateNetwork(NetworkReachability.ReachableViaLocalAreaNetwork);
             yield return WaitForScreen();
             Assert.AreEqual(stamina - DB.Stages["S_01"].StaminaCost, Outgame.P.Stamina, "연속 입력은 한 번만 입장");
             var g = GameRoot.I.Current as InGameScreen;
@@ -100,6 +124,37 @@ namespace WoollyDefense.Tests
             }
             Assert.AreEqual(RunPhase.Battle, g.RC.Phase, "1일차 웨이브가 시작되지 않음");
             Assert.IsTrue(GameRoot.I.Cam.enabled, "전투 카메라 꺼짐");
+            // 전투가 실제로 시작된 뒤 끊고, 복구해도 사용자가 열어 둔 일시 정지 창을 닫지 않는다.
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (g.RC.Battle.Time <= 0f && Time.realtimeSinceStartup < deadline) yield return null;
+            var battle = g.RC.Battle;
+            Assert.Greater(battle.Time, 0f);
+            var pause = g.Root.GetComponentsInChildren<Button>().First(b => b.name == "PauseButton");
+            game.SimulateNetwork(NetworkReachability.NotReachable);
+            yield return Frames(2);
+            float frozen = battle.Time;
+            deadline = Time.realtimeSinceStartup + 0.65f;
+            while (Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.AreSame(battle, g.RC.Battle);
+            Assert.AreEqual(frozen, battle.Time);
+            Assert.IsFalse(pause.IsInteractable());
+            game.SimulateNetwork(NetworkReachability.ReachableViaLocalAreaNetwork);
+            yield return Frames(3);
+            Assert.IsTrue(pause.IsInteractable());
+            deadline = Time.realtimeSinceStartup + 2f;
+            while (battle.Time == frozen && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.Greater(battle.Time, frozen);
+            pause.onClick.Invoke();
+            frozen = battle.Time;
+            game.SimulateNetwork(NetworkReachability.NotReachable);
+            yield return Frames(2);
+            game.SimulateNetwork(NetworkReachability.ReachableViaCarrierDataNetwork);
+            yield return Frames(3);
+            Assert.AreEqual(frozen, battle.Time);
+            var resume = game.PopupLayer.GetComponentsInChildren<Button>().First(b =>
+                b.GetComponentsInChildren<Text>().Any(t => t.text == "계속하기"));
+            Assert.IsTrue(resume.IsInteractable());
+            resume.onClick.Invoke();
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 3f) yield return null;
             Assert.Greater(g.RC.Battle != null ? g.RC.Battle.Time : 99f, 0.5f, "전투 시뮬레이션이 진행되지 않음");

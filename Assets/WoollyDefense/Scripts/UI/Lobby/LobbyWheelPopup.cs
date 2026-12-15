@@ -266,7 +266,7 @@ namespace WoollyDefense.UI
                         _angle = Mathf.Repeat(start - total, 360f);
                         yield break;   // 지급은 finally
                     }
-                    t += Time.unscaledDeltaTime;
+                    t += GameRoot.PlayDelta;
                     float k = Mathf.Clamp01(t / SpinSeconds);
                     _angle = start - total * (1f - Mathf.Pow(1f - k, 4f));
                     // 출발할 때 반대로 살짝 젖혔다가 돌고, 멈추기 직전 칸 끝을 조금 넘었다가 되돌아와 선다
@@ -299,7 +299,7 @@ namespace WoollyDefense.UI
                 // 멈춘 뒤에 지급 — 위쪽 재화가 이때 오른다
                 paid = true;
                 if (LuckyWheel.ClaimPending()) Outgame.Commit();
-                yield return new WaitForSecondsRealtime(jackpot ? 0.8f : 0.5f);
+                for (float wait = jackpot ? 0.8f : 0.5f; wait > 0f; wait -= GameRoot.PlayDelta) yield return null;
                 if (!p.IsOpen) yield break;
 
                 var lines = new List<RewardLine> { s.Reward };

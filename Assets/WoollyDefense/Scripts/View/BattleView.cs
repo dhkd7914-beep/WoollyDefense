@@ -2151,6 +2151,12 @@ namespace WoollyDefense.View
             if (_dragLost >= 4) ClearSlotDrag();
         }
 
+        internal void CancelInput()
+        {
+            ForceRelease();
+            ClearSlotDrag();
+        }
+
         void ClearSlotDrag()
         {
             _dragSource = _dragTarget = -1;

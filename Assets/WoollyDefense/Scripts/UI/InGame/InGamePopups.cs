@@ -275,7 +275,7 @@ namespace WoollyDefense.UI
         }
 
         bool ReadingOrPaused => _giveUpConfirm != null || _pause != null || _acquired != null || _detail != null;
-        float PresentationDelta => !ReadingOrPaused && _minionInfo == null ? Time.unscaledDeltaTime : 0f;
+        float PresentationDelta => !ReadingOrPaused && _minionInfo == null ? GameRoot.PlayDelta : 0f;
 
         IEnumerator ReadBeat(float seconds)
         {
@@ -410,7 +410,7 @@ namespace WoollyDefense.UI
             float t = 0f;
             while (rt != null)
             {
-                t += Time.unscaledDeltaTime;
+                t += GameRoot.PlayDelta;
                 float s = 1f + Mathf.Sin(t * 3f) * 0.06f;
                 rt.localScale = new Vector3(s, s, 1f);
                 yield return null;
@@ -835,7 +835,7 @@ namespace WoollyDefense.UI
             while (e < BossBannerDuration && root != null)
             {
                 if (ReadingOrPaused) { yield return null; continue; }
-                e += Time.unscaledDeltaTime;
+                e += GameRoot.PlayDelta;
                 // 들어올 때는 살짝 지나쳤다가 제자리에 박히고(OutBack), 박히는 순간 크게 한 번 출렁, 나갈 때는 가속하며 빠진다
                 const float enter = 0.24f;
                 float exit = Mathf.Clamp01((e - (BossBannerDuration - 0.2f)) / 0.2f);
