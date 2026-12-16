@@ -14,13 +14,28 @@ namespace WoollyDefense.UI
     /// </summary>
     public class LobbyAdventurePage : LobbyPage
     {
-        static readonly string[] Notices =
+        static readonly string[] FixedNotices =
         {
-            "<color=#ffd84a>[공지]</color> 신규 영웅 ‘방패 양’ — ‘양떼 마을’ 클리어 후 조각을 모아 해금하세요!",
             "<color=#ffd84a>[이벤트]</color> 고급 상자는 40회 안에 전설 장비가 확정됩니다.",
             "<color=#ffd84a>[공지]</color> 최고 생존 일수를 늘려 스테이지별 생존 상자를 받아 가세요.",
             "<color=#ffd84a>[공지]</color> 특성은 계정 레벨이 오르면 하나씩 열립니다.",
         };
+
+        /// <summary>공지 띠 문구 — 아직 얻지 못한 영웅 중 가장 앞 지역에서 열리는 영웅을 알려 준다 (모두 얻었으면 그 공지는 빠진다). 2026-12-10</summary>
+        static string[] Notices
+        {
+            get
+            {
+                var next = DB.HeroUnlocks.Values
+                    .Where(u => u.UnlockType == "StageClear" && !(Outgame.GetHero(u.HeroKey)?.Unlocked ?? false) && DB.Stages.ContainsKey(u.ConditionKey) && DB.Units.ContainsKey(u.HeroKey))
+                    .OrderBy(u => DB.Stages[u.ConditionKey].StageIndex)
+                    .FirstOrDefault();
+                if (next == null) return FixedNotices;
+                string hero = DB.Text(DB.Units[next.HeroKey].NameKey, next.HeroKey);
+                string stage = DB.Text(DB.Stages[next.ConditionKey].NameKey, next.ConditionKey);
+                return new[] { $"<color=#ffd84a>[공지]</color> 신규 영웅 ‘{hero}’ — ‘{stage}’ 클리어 후 조각을 모아 해금하세요!" }.Concat(FixedNotices).ToArray();
+            }
+        }
 
         static int _noticeIdx;
         RectTransform _noticeRt, _noticeView;
@@ -282,8 +297,9 @@ namespace WoollyDefense.UI
             }
             else if (_noticeTime < 5f) return;
 
-            _noticeIdx = (_noticeIdx + 1) % Notices.Length;
-            _noticeText.text = Notices[_noticeIdx];
+            var notices = Notices;
+            _noticeIdx = (_noticeIdx + 1) % notices.Length;
+            _noticeText.text = notices[_noticeIdx];
             _noticeRt.sizeDelta = new Vector2(_noticeText.preferredWidth + 10f, 0f);
             _noticeTime = 0f;
             _noticeX = 10f;

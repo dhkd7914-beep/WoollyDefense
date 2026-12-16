@@ -1212,12 +1212,19 @@ namespace WoollyDefense.UI
             _result = Popup("Result", 0.8f);
             var panel = UIK.Panel(_result, Pal.Cream, Pal.CardCreamLine, 14f, 3f);
             var prt = (RectTransform)panel.transform.parent;
-            prt.AtCenter(0f, 0f, 300f, 440f);
+            // 보상 줄 수에 맞춰 목록 높이를 정한다 (한 줄 27 · 최대 6줄은 스크롤 없이). 상자 버튼이 있으면 그만큼 창을 늘려
+            // 마지막 줄이 버튼 위에서 잘리지 않게 한다. 줄이 적어도 창은 예전 크기(440) 아래로 줄이지 않는다. 2026-12-10
+            bool chestRow = Outgame.ChestReady(Stage);
+            int rowCount = 1 + (st.FirstClear ? 1 : 0) + (!r.Victory ? 1 : 0) + Outgame.TotalRewards(st.Rewards).Count();
+            float chestH = chestRow ? 41f : 0f;
+            float boxH = Mathf.Max(27f * Mathf.Min(rowCount, 6) + 9f, 440f - 185f - 76f - chestH);
+            float panelH = 185f + boxH + chestH + 76f;
+            prt.AtCenter(0f, 0f, 300f, panelH);
             bool finale = ExpeditionClear;
             var rib = r.Victory ? UIK.Ribbon(_result, finale && st.FirstClear ? "원정 완주!" : "생존 성공!", Pal.Gold, Pal.GoldDark, 220f) : UIK.Ribbon(_result, r.GaveUp ? "포기" : "패배…", Pal.Gray, Pal.GrayDark, 200f);
             Sound.Play(r.Victory ? "Victory" : "Defeat");
             Sound.Bgm(null);
-            rib.AtCenter(0f, 218f, 220f, 46f);
+            rib.AtCenter(0f, panelH * 0.5f - 2f, 220f, 46f);
             UIK.SlideIn(rib, Vector2.up * 12f, 0.22f);
             var heroSpot = UIK.Node("HeroSpot", panel.transform);
             heroSpot.AtTop(0f, 22f, 90f, 90f);
@@ -1269,8 +1276,7 @@ namespace WoollyDefense.UI
                 "시간 초과 · 무리를 처리할 광역 공격을 보강하세요";
             UIK.Label(panel.transform, advice, 11, Pal.InkSoft).rectTransform.TopBand(158f, 24f);
             var box = UIK.Box(panel.transform, Pal.Hex("efe2c4"), 10f, "Rewards");
-            bool chestRow = Outgame.ChestReady(Stage);   // 상자 버튼이 아래 '확인' 버튼에 가려지지 않게 보상 목록을 줄여 자리를 낸다
-            box.rectTransform.TopBand(185f, chestRow ? 130f : 168f, 14f, 14f);
+            box.rectTransform.TopBand(185f, boxH, 14f, 14f);
             var content = UIK.VScroll(box.transform, out var sr, 3f, new RectOffset(8, 8, 6, 6));
             sr.GetComponent<RectTransform>().Fill();
             var claimedChests = new System.Collections.Generic.List<RewardLine>();
@@ -1325,7 +1331,7 @@ namespace WoollyDefense.UI
                     claimedChests.AddRange(claimed);
                     DrawRows();
                 });
-                chests.Rt.AtTop(0f, 322f, 200f, 34f);
+                chests.Rt.AtTop(0f, 185f + boxH + 7f, 200f, 34f);
             }
             float readTime = RepeatExpeditionClear ? 0f : 0.60f + Mathf.Min(6, content.childCount - 1) * 0.075f;
             bool reviewDeck = !r.Victory && !r.GaveUp;

@@ -48,7 +48,8 @@ namespace WoollyDefense.UI
             // 받을 수 있는 것 → 진행 중 → 받은 것 순
             var list = Outgame.MissionsOf(_tab)
                 .OrderBy(m => Outgame.CanClaimMission(m) ? 0 : Outgame.MissionClaimed(m) ? 2 : 1).ThenBy(m => m.Order).ToList();
-            foreach (var m in list) Row(content, m);
+            // 이 목록에서 마지막으로 찍힌 도장이 끝날 때 한 번만 정렬한다.
+            int revision = 0;
 
             var all = UIK.Button(p.Body, "모두 받기", Pal.Green, Pal.GreenDark, 15, () =>
             {
@@ -61,6 +62,16 @@ namespace WoollyDefense.UI
             all.Rt.AtBottom(-72f, 12f, 132f, 44f);
             all.SetEnabled(Outgame.AnyMissionClaimable(_tab));
             all.Breathe();
+            foreach (var m in list) Row(content, m, p, () =>
+            {
+                int ticket = ++revision;
+                UIK.After(ClaimHold, () =>
+                {
+                    if (ticket == revision && p.IsOpen && view != null && view.gameObject.activeInHierarchy)
+                        p.Rebuild();
+                });
+                all.SetEnabled(Outgame.AnyMissionClaimable(_tab));
+            });
             var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 15, p.Close);
             close.Rt.AtBottom(72f, 12f, 132f, 44f);
         }
@@ -73,7 +84,24 @@ namespace WoollyDefense.UI
             return "한 번만 받는 보상";
         }
 
-        static void Row(RectTransform content, MissionRow m)
+        // 연출 제안값. 도장과 빛이 끝난 다음 정렬한다.
+        const float ClaimImpact = 0.16f, ClaimHold = 0.45f;
+
+        static void StampClaim(Transform parent)
+        {
+            var slot = UIK.Node("ClaimSlot", parent);
+            slot.AtRight(8f, 31f, 82f, 34f);
+            UIK.Group(slot).blocksRaycasts = false;
+            var seal = UIK.Panel(slot, Pal.Hex("edffdf"), Pal.GreenDark, 9f, 2f, "ClaimStamp");
+            var core = LK.Outer(seal);
+            core.AtCenter(0f, 0f, 66f, 28f);
+            core.localRotation = Quaternion.Euler(0f, 0f, 6f);
+            LK.Txt(seal.transform, "완료", 14, Pal.GreenDark).rectTransform.Fill();
+            UIFx.Stamp(core, 1.55f, ClaimImpact);
+            UIFx.Burst(core, Pal.Gold, 74f, 0.22f, ClaimImpact);
+        }
+
+        static void Row(RectTransform content, MissionRow m, LobbyPopup popup, System.Action stamped)
         {
             long cur = Outgame.MissionProgress(m);
             bool claimed = Outgame.MissionClaimed(m), can = !claimed && cur >= m.Target;
@@ -98,7 +126,7 @@ namespace WoollyDefense.UI
             var pr = LK.Txt(f, $"{LK.Num(shown)} / {LK.Num(m.Target)}", 9.5f, LK.BrownSoft, TextAnchor.MiddleLeft);
             pr.rectTransform.At(50f, 42f, 150f, 14f);
 
-            UIButton b;
+            UIButton b = null;
             if (claimed)
             {
                 b = UIK.Button(f, "완료", Pal.Gray, Pal.GrayDark, 13, null, 10f);
@@ -108,7 +136,16 @@ namespace WoollyDefense.UI
             {
                 b = UIK.Button(f, "받기", Pal.Green, Pal.GreenDark, 14, () =>
                 {
-                    if (!Outgame.ClaimMission(m)) return;
+                    if (!popup.IsOpen || !content.gameObject.activeInHierarchy || !b.Btn.interactable) return;
+                    // Commit은 즉시 실행하되 이번 변경 통지에서 미션 창만 재생성하지 않는다.
+                    bool live = popup.Live;
+                    popup.Live = false;
+                    try { if (!Outgame.ClaimMission(m)) return; }
+                    finally { popup.Live = live; }
+                    b.SetEnabled(false);
+                    b.Rt.gameObject.SetActive(false);
+                    stamped();
+                    StampClaim(f);
                     Sound.Play("Coin");
                     GameRoot.I.Toast($"{LK.ItemName(m.RewardKey)} +{LK.Num(m.RewardValue)}", icon: LK.ItemSprite(m.RewardKey));
                 }, 10f);

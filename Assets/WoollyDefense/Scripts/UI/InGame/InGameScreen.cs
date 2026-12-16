@@ -88,6 +88,8 @@ namespace WoollyDefense.UI
 
         float _lastCanvasH = -1f, _lastCanvasW = -1f;
         bool _resultShown, _settlementStored;
+        /// <summary>결과 · 패배 창이 떠 있는지 — 알림을 창 리본과 겹치지 않는 곳에 띄울 때 쓴다 (GameRoot.Toast)</summary>
+        public bool ResultPopupOpen => _result != null;
         float _saveRetryAt;
         string _lastShopKey, _lastChoiceKey;
         bool _judgeShown, _overflowShown;
@@ -1369,6 +1371,8 @@ namespace WoollyDefense.UI
             _floats.Add((rt, t, world, 0f, label ? 1.25f : size >= 14f ? 0.95f : 0.7f, -1, 0, lift, width));
         }
 
+        const float HudBandHeight = 72f;
+
         void UpdateFloats(float dt)
         {
             for (int i = _floats.Count - 1; i >= 0; i--)
@@ -1395,6 +1399,8 @@ namespace WoollyDefense.UI
                     p.x = Mathf.Clamp(p.x, rect.xMin + half, rect.xMax - half);
                     p.y = Mathf.Min(p.y, rect.yMax - f.t.fontSize - 8f);
                 }
+                // 위쪽 HUD 띠(톱니 · 웨이브 · 보스 체력 띠, 위에서 72) 아래에서 멈춘다 — 숫자 · 기술 이름이 보스 체력을 가리지 않게. 2026-12-10
+                p.y = Mathf.Min(p.y, _floatLayer.rect.yMax - HudBandHeight - f.t.fontSize * 0.5f - (f.width > 0f ? 5f : 0f));
                 f.rt.anchoredPosition = p;
                 float s = Outgame.P.ReduceBattleEffects ? 1f : k < 0.12f ? 0.7f + k / 0.12f * 0.5f : k < 0.25f ? 1.2f - (k - 0.12f) / 0.13f * 0.2f : 1f;
                 f.rt.localScale = Vector3.one * s;

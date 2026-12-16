@@ -1,0 +1,4 @@
+interface:
+  display_name: "양털 수비대 스프라이트 검수"
+  short_description: "전투·캠프·피격 시트 검사와 도트 흔들림 및 배경 가독성 진단"
+  default_prompt: "$wolly-sprite-review로 양털 수비대 모션 시트를 검사하고 화면에서 확인할 항목을 알려줘."

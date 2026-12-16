@@ -201,6 +201,7 @@ namespace WoollyDefense.View
             CheckConnection();
             while (_offline) yield return null;
             OpenLoading("양털 수비대", "마을 지도를 펼치는 중");
+            var title = TitleScreen.Create(_loading.Group);
             try
             {
                 yield return null;
@@ -213,15 +214,26 @@ namespace WoollyDefense.View
                 SetupServices();
                 _loading.SetStep("야영지를 준비하는 중", 0.5f);
                 yield return Sound.PrepareBgm("Bgm_Lobby", p => _loading.SetProgress(0.5f + 0.25f * p));
+                if (title != null)
+                {
+                    Sound.Bgm("Bgm_Lobby");
+                    yield return title.Present();
+                    while (_offline) yield return null;
+                }
                 _loading.SetStep("야영지를 여는 중", 0.75f);
                 yield return null;
                 ShowLobby();
+                if (title != null) yield return null; // 첫 로비 생성에 걸린 시간을 페이드에서 제외한다.
                 yield return RevealScreen();
             }
             finally
             {
                 if (_screen != null) CloseLoading();
-                else _loading?.SetStep("게임을 열 수 없습니다. 앱을 다시 실행해 주세요.", 0f);
+                else
+                {
+                    if (title != null) title.gameObject.SetActive(false);
+                    _loading?.SetStep("게임을 열 수 없습니다. 앱을 다시 실행해 주세요.", 0f);
+                }
             }
             if (AutoPilot.Requested) gameObject.AddComponent<AutoPilot>();
             if (QaBot.Requested) gameObject.AddComponent<QaBot>();
@@ -564,7 +576,9 @@ namespace WoollyDefense.View
             float height = t.cachedTextGeneratorForLayout.GetPreferredHeight(msg,
                 t.GetGenerationSettings(new Vector2(width - left - 12f, 0f))) / t.pixelsPerUnit;
             // 전투 화면은 왼쪽 위 웨이브 · 보스 띠 (위에서 43~66) 아래로 내린다 — 부활 알림이 보스 띠를 덮던 문제 (2026-12-10)
-            rt.AtTop(0f, _screen is InGameScreen ? 74f : 54f, width, Mathf.Max(40f, height + 14f));
+            // 결과 · 패배 창이 떠 있으면 창 위쪽 리본을 덮지 않게 화면 아래쪽에 띄운다 — '보상 2배' 알림이 '생존 성공' 리본을 가리던 문제 (2026-12-10)
+            if (_screen is InGameScreen ig && ig.ResultPopupOpen) rt.AtBottom(0f, 30f, width, Mathf.Max(40f, height + 14f));
+            else rt.AtTop(0f, _screen is InGameScreen ? 74f : 54f, width, Mathf.Max(40f, height + 14f));
             if (icon != null)
             {
                 var pic = UIK.Pic(box.transform, icon, "Item");

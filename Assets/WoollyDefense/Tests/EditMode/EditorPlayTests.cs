@@ -32,7 +32,13 @@ namespace WoollyDefense.Tests
         {
             float deadline = Time.realtimeSinceStartup + 20f;
             while ((GameRoot.I == null || GameRoot.I.Current == null || GameRoot.I.IsLoading)
-                   && Time.realtimeSinceStartup < deadline) yield return null;
+                   && Time.realtimeSinceStartup < deadline)
+            {
+                var title = GameRoot.I != null ? GameRoot.I.UiRoot.Find("Loading/Title") : null;
+                if (title != null && title.TryGetComponent<Button>(out var tap) && tap.IsInteractable())
+                    tap.onClick.Invoke();
+                yield return null;
+            }
             Assert.IsNotNull(GameRoot.I);
             Assert.IsNotNull(GameRoot.I.Current);
             Assert.IsFalse(GameRoot.I.IsLoading, "로딩 화면이 닫히지 않음");
