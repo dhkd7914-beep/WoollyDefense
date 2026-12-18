@@ -74,30 +74,30 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
-        public void ExtraPositions_AreMovableAndSaved_WithoutRaisingCapacity()
+        public void AllTwelvePositions_AreFillableMovableAndSaved()
         {
             var s = new RunState(DB.Stages["S_01"], RunLoadout.CreateDefault(), 5);
             var rc = new RunController(s);
             var board = s.Board;
             var merges = new System.Collections.Generic.List<MergeInfo>();
-            Assert.AreEqual(6, board.SlotCount);
+            Assert.AreEqual(12, board.SlotCount);
             for (int i = 0; i < board.SlotCount; i++)
             {
                 var minion = board.Create("10201_SwordLam", 5);
                 Assert.AreEqual(SummonOutcome.Placed, board.Summon(minion, merges, out int slot));
-                Assert.AreEqual(i, slot);
+                Assert.AreEqual(board.Order[i], slot);
             }
 
             int extra = board.Order.Last();
             var moved = board.Slots[0];
             Assert.IsTrue(rc.TryReposition(0, extra, moved));
-            Assert.IsNull(board.Slots[0]);
+            Assert.IsNotNull(board.Slots[0]);
             Assert.AreSame(moved, board.Slots[extra]);
             Assert.AreEqual(SummonOutcome.Overflow, board.Summon(board.Create(moved.UnitKey, 5), merges, out _));
 
             var restored = RunSave.Capture(rc, RunSaveMode.Ready).CreateState().Board;
-            Assert.AreEqual(6, restored.Count);
-            Assert.IsNull(restored.Slots[0]);
+            Assert.AreEqual(12, restored.Count);
+            Assert.IsNotNull(restored.Slots[0]);
             Assert.AreEqual(moved.Uid, restored.Slots[extra].Uid);
         }
 

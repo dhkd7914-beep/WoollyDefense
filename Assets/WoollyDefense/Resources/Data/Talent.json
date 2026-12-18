@@ -85,18 +85,6 @@
    "CostGrowth": 3000
   },
   {
-   "Key": "TL_ReviveBarricade",
-   "Order": 8,
-   "RequireAccountLevel": 12,
-   "StatType": "ReviveBarricadeRate",
-   "ApplyType": "Add",
-   "ValuePerLevel": 500,
-   "MaxLevel": 5,
-   "CostKey": "Gem",
-   "CostBase": 50,
-   "CostGrowth": 5000
-  },
-  {
    "Key": "TL_FreeReroll",
    "Order": 9,
    "RequireAccountLevel": 15,

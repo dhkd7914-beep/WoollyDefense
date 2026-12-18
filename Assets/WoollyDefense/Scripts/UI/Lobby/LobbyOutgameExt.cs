@@ -69,7 +69,7 @@ namespace WoollyDefense.Meta
 
         public static bool LobbyChestDot => DB.StageList.Any(s => StageUnlocked(s) && ChestReady(s));
         /// <summary>모험 탭 빨간 점 — 생존 상자 또는 받을 수 있는 미션.</summary>
-        public static bool LobbyAdventureDot => LobbyChestDot || AnyMissionClaimable();
+        public static bool LobbyAdventureDot => HasMail || LobbyChestDot || AnyMissionClaimable();
 
         public static bool LobbyGrowthDot
         {

@@ -95,12 +95,19 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
-        public void Revive_RollsBackFirstAttemptKills()
+        public void Revive_KeepsTheSameBattleAndKills()
         {
-            var rc = DefeatedWithKills(out int k0, out int e0);
+            var rc = DefeatedWithKills(out _, out _);
+            int kills = rc.S.Kills, exp = rc.S.KillExp;
+            var w = rc.Battle;
+            float left = w.TimeLeft, fence = rc.S.BarricadeHp;
             rc.Revive();
-            Assert.AreEqual(k0, rc.S.Kills, "부활하면 첫 시도의 처치 수는 되돌림");
-            Assert.AreEqual(e0, rc.S.KillExp, "부활하면 첫 시도의 처치 경험치는 되돌림");
+            Assert.AreSame(w, rc.Battle);
+            Assert.AreEqual(left, w.TimeLeft);
+            Assert.AreEqual(fence, rc.S.BarricadeHp);
+            Assert.AreEqual(rc.S.HeroMaxHp, rc.S.HeroHp);
+            Assert.AreEqual(kills, rc.S.Kills);
+            Assert.AreEqual(exp, rc.S.KillExp);
             Assert.AreEqual(RunPhase.Battle, rc.Phase);
         }
 

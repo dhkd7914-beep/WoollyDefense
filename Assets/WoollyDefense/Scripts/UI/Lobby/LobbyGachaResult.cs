@@ -192,7 +192,8 @@ namespace WoollyDefense.UI
             s.Root = UIK.Node("Card", root);
             s.Root.AtCenter(x, y, size, size);
             var grade = it.IsCard ? EquipGrade.Uncommon : GradeUtil.Parse(it.Grade);
-            s.Big = !it.IsCard && grade >= EquipGrade.Legendary;
+            s.Big = !it.IsCard && (grade >= EquipGrade.Legendary ||
+                (it.IsNew && (it.RewardType == "Hero" || Outgame.CardUnit(it.Key) != null)));
             float r = Mathf.Round(size * 0.17f);
 
             if (s.Big)
@@ -264,8 +265,9 @@ namespace WoollyDefense.UI
             if (LK.IsPortraitKey(it.Key))
             {
                 LK.Avatar(f2, LK.PortraitUnit(it.Key), size * 0.7f, Pal.Hex("e9dcff"), Pal.Outline).AtCenter(0f, 4f, size * 0.7f, size * 0.7f);
-                LK.Txt(f2, "조각 x" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
-                label = DB.UnitName(LK.PortraitUnit(it.Key)) + " 조각";
+                LK.Txt(f2, it.RewardType == "Hero" ? "합류!" : "조각 x" + it.Amount, Mathf.Max(8f, Mathf.Round(size * 0.17f)), Color.white, TextAnchor.LowerCenter, true).rectTransform.Fill(2f, 2f, 2f, 5f);
+                if (it.RewardType == "Hero") LK.Badge(f2, "NEW", Pal.Green, 34f, 16f).AtAnchor(1f, 1f, -8f, 0f, 34f, 16f);
+                label = DB.UnitName(LK.PortraitUnit(it.Key)) + (it.RewardType == "Hero" ? "" : " 조각");
             }
             else
             {
@@ -287,7 +289,7 @@ namespace WoollyDefense.UI
                     Open(s);
                     continue;
                 }
-                const float d = 0.07f;
+                const float d = 0.09f;
                 float e = 0f;
                 if (s.Big)
                 {

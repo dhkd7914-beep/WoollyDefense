@@ -79,7 +79,7 @@ namespace WoollyDefense.Run
     /// </summary>
     public partial class RunController
     {
-        public readonly RunState S;
+        public RunState S { get; private set; }
         public readonly RunLog Log = new RunLog();
         public RunPhase Phase { get; private set; } = RunPhase.Ready;
 
@@ -91,6 +91,7 @@ namespace WoollyDefense.Run
         public RunResult Result { get; private set; }
 
         public bool AwaitingRevive { get; private set; }
+        public bool VisitDay { get; private set; }
         /// <summary>마지막으로 끝난 웨이브 결과 (보스 보상 선택지 제목 등).</summary>
         public BattleOutcome LastOutcome { get; private set; } = BattleOutcome.None;
         public bool HasPrompt => Choice != null || Shop != null || Overflow != null || Scene != null;
@@ -126,6 +127,7 @@ namespace WoollyDefense.Run
         public void Resume(RunSave sv)
         {
             _started = sv.Started;
+            VisitDay = sv.VisitDay;
             sv.RestoreLog(Log);
             LastOutcome = sv.Outcome;
             _lastBossPercent = sv.BossPercent;
@@ -140,6 +142,7 @@ namespace WoollyDefense.Run
             switch (sv.SaveMode)
             {
                 case RunSaveMode.BattleStart:
+                    if (sv.ReviveUsed && RestoreStoppedBattle(sv, true)) break;
                     // 그날 판정 · 이벤트 · 선택지는 이미 끝났다 — 그 웨이브를 처음부터
                     _started = true;
                     _todayCleared = false;
@@ -161,6 +164,7 @@ namespace WoollyDefense.Run
                         var minion = S.Board.All().FirstOrDefault(m => m.Uid == row.Uid);
                         if (minion != null) _waveStartBuffs.Add((minion, row.Buffs.Select(b => new PendingBuff { BuffKey = b.Key, Time = b.Time }).ToList()));
                     }
+                    RestoreStoppedBattle(sv, false);
                     S.HeroHp = 0f;
                     Phase = RunPhase.Resolving;
                     AwaitingRevive = !S.ReviveUsed && DB.RuleInt("ReviveCount", 1) > 0;
@@ -191,7 +195,7 @@ namespace WoollyDefense.Run
 
         /// <summary>오늘 웨이브를 막았는지 (포기 정산 때 오늘까지 버틴 것으로 칠지).</summary>
         bool _todayCleared;
-        // 웨이브 시작 시점 값 — 부활해 같은 웨이브를 다시 하면 첫 시도의 처치 · 머지 버프를 되돌린다
+        // 처치 요약과 이전 버전 저장 파일 호환용 시작값
         int _waveStartKills, _waveStartKillExp;
         float _waveStartingHp;
         int _lastBossPercent = -1;
@@ -203,6 +207,13 @@ namespace WoollyDefense.Run
             save.WaveKills = _waveStartKills;
             save.WaveExp = _waveStartKillExp;
             save.BossPercent = _lastBossPercent;
+            if (_origin != null && Battle != null && (save.SaveMode == RunSaveMode.Revive ||
+                (save.SaveMode == RunSaveMode.BattleStart && S.ReviveUsed)))
+            {
+                save.WaveOrigin = JsonUtility.ToJson(_origin);
+                save.WaveFrame = _waveFrame;
+                save.Moves = _moves.ToList();
+            }
             foreach (var pair in _waveStartBuffs)
                 save.WaveBuffs.Add(new SavedMinion { Uid = pair.minion.Uid,
                     Buffs = pair.buffs.Select(b => new SavedBuff { Key = b.BuffKey, Time = b.Time }).ToList() });
@@ -242,6 +253,8 @@ namespace WoollyDefense.Run
 
             if (Phase == RunPhase.Battle && !Battle.TryRepositionMinions(from, to)) return false;
 
+            if (Phase == RunPhase.Battle && _origin != null)
+                _moves.Add(new SavedMove { Frame = _waveFrame, From = from, To = to });
             S.Board.Slots[from] = S.Board.Slots[to];
             S.Board.Slots[to] = minion;
             // 진행 중인 웨이브는 기존 시작 체크포인트를 유지한다.
@@ -267,6 +280,7 @@ namespace WoollyDefense.Run
             TraceRun("day");
             // 날마다 시드 고정 — 앱이 꺼졌다 이어 해도 같은 날 판정 · 이벤트가 같다
             S.Rng.Reseed(unchecked(S.Seed * 486187739 + S.Day * 7919));
+            VisitDay = StarterVisit;
             Judge = MakeJudge();
             Phase = RunPhase.Judging;
             Raise();
@@ -274,6 +288,7 @@ namespace WoollyDefense.Run
 
         public JudgePrompt MakeJudge(bool roll = true)
         {
+            if (StarterVisit) return new JudgePrompt { Normal = 1f, Result = JudgeResult.Normal };
             var pool = DB.EventPools[S.Today.EventPoolKey];
             float luck = S.Luck;
             float fail = 0, great = 0;
@@ -318,7 +333,12 @@ namespace WoollyDefense.Run
             if (res == JudgeResult.Great) { Flash?.Invoke("great"); FireJudgeGreat(); }
 
             var ev = PickEvent(res);
-            _afterSteps = PrepareWave;
+            VisitDay = IsVisit(ev) && !S.IsBossDay(S.Day);
+            _afterSteps = () =>
+            {
+                if (VisitDay) CompleteDay(true);
+                else PrepareWave();
+            };
             if (ev == null) { Proceed(); return false; }
             ApplyEvent(ev, res);
             _eventRevealed = true;
@@ -354,6 +374,16 @@ namespace WoollyDefense.Run
             string g = res == JudgeResult.Fail ? pool.FailGroup : res == JudgeResult.Great ? pool.GreatGroup : pool.NormalGroup;
             if (string.IsNullOrEmpty(g) || !DB.EventGroups.TryGetValue(g, out var rows)) return null;
             var cands = rows.Where(r => EventOk(r)).ToList();
+            if (StarterVisit)
+            {
+                string other = S.Day == 4 ? "EV_N_Merchant" : "EV_N_Wheel";
+                var key = S.Rng.Chance(5000) ? other : "EV_N_Weaver";
+                S.EventPicks[key] = S.EventPicks.TryGetValue(key, out int times) ? times + 1 : 1;
+                return DB.Events[key];
+            }
+            // 1스테이지에는 4·9일차 두 번만 휴식. 보스전에는 전투 생략 이벤트가 뜨지 않는다.
+            if (S.Stage.Key == "S_01" || S.IsBossDay(S.Day))
+                cands.RemoveAll(r => IsVisit(DB.Events[r.EventKey]));
             // 체력 · 울타리가 가득해 아무 효과가 없을 회복 이벤트(잔치 등)는 다른 이벤트가 있으면 뺀다
             var useful = cands.Where(r => !Wasted(r.EventKey)).ToList();
             if (useful.Count > 0) cands = useful;
@@ -538,7 +568,7 @@ namespace WoollyDefense.Run
                     OpenChoice(e.RefKey, ChoiceSource.Event, originEventKey);
                     break;
                 case "OpenShop":
-                    OpenShop(e.RefKey);
+                    OpenShop(StarterVisit && S.Day == 4 ? "SH_Starter" : e.RefKey);
                     break;
                 case "OpenScene":   // 만남 이벤트 (v1.0, RunScenes.cs)
                     OpenScene(e.RefKey, card);
@@ -586,8 +616,8 @@ namespace WoollyDefense.Run
             var res = S.Board.Summon(m, merges, out int slot);
             if (card != null)
             {
-                string result = res == SummonOutcome.Overflow ? "자리 선택" : $"편성 {S.Board.Count}/{S.Board.SlotCount}";
-                card.Chip("green", "Sheep:" + unitKey, $"{m.Name} {star}성 · {result}");
+                string hint = res == SummonOutcome.Overflow ? " · 자리 선택" : "";
+                card.Chip("green", "Sheep:" + unitKey, $"{m.Name} {star}성{hint}");
             }
             if (res == SummonOutcome.Overflow)
             {
@@ -851,6 +881,16 @@ namespace WoollyDefense.Run
                 }
                 sp.Offers.Add(o);
             }
+            if (groupKey == "SH_Starter")
+            {
+                // 소드램이 덱에 없더라도 특가 3칸을 유지한다.
+                if (sp.Offers.Count < 3)
+                {
+                    var entry = rows.First(r => r.EffectKey == "RE_Summon_Sword_1");
+                    sp.Offers.Add(new ShopOffer { Row = entry, Effect = DB.RunEffects["RE_Summon_Random_1"], Price = entry.BaseCost, OriginalPrice = entry.BaseCost });
+                }
+                sp.Offers.Sort((a,b) => a.Price.CompareTo(b.Price));
+            }
             Shop = sp;
             Raise();
         }
@@ -881,7 +921,7 @@ namespace WoollyDefense.Run
             var name = DB.Text(o.Effect?.Key + "_Name", o.Row.EffectKey);
             var card = Log.Add(LogStyle.Buff, LogBadge.None, $"상인에게서 {Josa.EulReul(Rt.Reward(name))} 샀습니다.");
             card.Chip("red", o.PayWithHp ? "Heart" : "Coin", o.PayWithHp ? $"체력 -{o.Price}" : $"양털 -{o.Price}");
-            _steps.Insert(0, () => ApplyEffect(o.Row.EffectKey, card));
+            _steps.Insert(0, () => ApplyEffect(o.Effect?.Key ?? o.Row.EffectKey, card));
             Proceed();
         }
 
@@ -933,6 +973,10 @@ namespace WoollyDefense.Run
             _waveStartBuffs.Clear();
             foreach (var m in S.Board.All())
                 if (m.PendingBuffs.Count > 0) _waveStartBuffs.Add((m, m.PendingBuffs.ToList()));
+            _origin = null;
+            _waveFrame = 0;
+            _moves.Clear();
+            if (!S.ReviveUsed) _origin = RunSave.Capture(this, RunSaveMode.BattleStart);
             Battle = new BattleWorld(S);
             TraceRun("wave_start", S.Today.WaveGroupKey);
             Phase = RunPhase.Battle;
@@ -964,6 +1008,7 @@ namespace WoollyDefense.Run
             while (_battleAcc >= BattleWorld.FixedDt)
             {
                 _battleAcc -= BattleWorld.FixedDt;
+                if (!Battle.Ended) _waveFrame++;
                 Battle.Step(BattleWorld.FixedDt);
                 if (Battle.Ended)
                 {
@@ -1068,8 +1113,8 @@ namespace WoollyDefense.Run
                 card.Text += "\n" + farewell;
             if (defeat)
             {
-                Battle = null;
                 AwaitingRevive = !noRevive && !S.ReviveUsed && DB.RuleInt("ReviveCount", 1) > 0;
+                if (!AwaitingRevive || w.Outcome != BattleOutcome.HeroDead) Battle = null;
                 if (!AwaitingRevive) Finish(false, false);
                 else Checkpoint?.Invoke(RunSaveMode.Revive);
                 Raise();
@@ -1116,37 +1161,46 @@ namespace WoollyDefense.Run
 
         // ------------------------------------------------------------------ 부활 · 종료
 
-        /// <summary>광고 부활 (런당 1회) — 체력 100% · 울타리 30% 회복 · 그날 웨이브 다시 시작.</summary>
-        /// <summary>이번 웨이브 시작 때의 처치 수 — 부활하면 처치 수가 여기로 돌아간다 (패배 창 표기용).</summary>
         public int WaveStartKills => _waveStartKills;
-
         public float ReviveHealthFraction => DB.RuleInt("ReviveHpRate", 10000) / 10000f;
-        public float ReviveWallFraction => (DB.RuleInt("ReviveBarricadeRate", 3000) + S.Loadout.Meta.A(StatKind.ReviveBarricadeRate)) / 10000f;
 
         public void Revive()
         {
-            if (!AwaitingRevive) return;
+            if (!AwaitingRevive || S.ReviveUsed) return;
             AwaitingRevive = false;
             S.ReviveUsed = true;
             TraceRun("revive", LastOutcome.ToString());
-            if (_lastBossPercent >= 0) S.RetryBossHealth = Mathf.Clamp(_lastBossPercent / 100f, 0.05f, 1f);
             S.HeroHp = S.HeroMaxHp * ReviveHealthFraction;
-            float barRate = ReviveWallFraction;
-            S.RepairBarricade(S.BarricadeMax * barRate);
-            Log.Add(LogStyle.Buff, LogBadge.None, "다시 일어섰습니다! 오늘의 늑대 무리를 다시 막아 냅시다.")
-               .Chip("red", "Heart", "체력 100%").Chip("blue", "Fence", $"내구도 +{Mathf.RoundToInt(barRate * 100)}%");
-            // 같은 웨이브를 처음부터 — 첫 시도에서 잡은 늑대 수 · 처치 경험치는 되돌리고, 그 웨이브에 쓰였던 머지 버프는 다시 건다
-            S.Kills = _waveStartKills;
-            S.KillExp = _waveStartKillExp;
-            foreach (var (minion, buffs) in _waveStartBuffs)
-                if (S.Board.All().Contains(minion))
+            Log.Add(LogStyle.Buff, LogBadge.None, "영웅이 다시 일어섰습니다!")
+                .Chip("green", "Heart", "영웅 체력 100%");
+            if (Battle != null)
+            {
+                Battle.Outcome = BattleOutcome.None;
+                Phase = RunPhase.Battle;
+                _battleAcc = _endDelay = 0f;
+                Checkpoint?.Invoke(RunSaveMode.BattleStart);
+            }
+            else if (LastOutcome == BattleOutcome.Timeout || LastOutcome == BattleOutcome.BossEscaped)
+            {
+                // 제한 시간이 끝난 뒤 정산 피해로 쓰러진 경우, 이미 끝난 전투나 피해를 반복하지 않는다.
+                CompleteDay(S.TodayRule.GiveRewardOnFail, timedOut: true);
+            }
+            else
+            {
+                // 구버전은 전투 프레임을 저장하지 않았다. 기존처럼 그날만 재시작한다.
+                S.Kills = _waveStartKills;
+                S.KillExp = _waveStartKillExp;
+                if (_lastBossPercent >= 0) S.RetryBossHealth = Mathf.Max(.01f, _lastBossPercent / 100f);
+                foreach (var (minion, buffs) in _waveStartBuffs)
                 {
                     minion.PendingBuffs.Clear();
                     minion.PendingBuffs.AddRange(buffs);
                 }
-            // 부활한 상태(부활 사용 · 회복한 체력)로 웨이브 직전을 저장 — 전투 중에 꺼져도 부활 전으로 돌아가지 않는다
-            Checkpoint?.Invoke(RunSaveMode.BattleStart);
-            StartWave();
+                Checkpoint?.Invoke(RunSaveMode.BattleStart);
+                StartWave();
+                return;
+            }
+            Raise();
         }
 
         public void GiveUp()
@@ -1165,6 +1219,7 @@ namespace WoollyDefense.Run
         {
             if (!AwaitingRevive) return;
             AwaitingRevive = false;
+            Battle = null;
             Finish(false, false);
             Raise();
         }

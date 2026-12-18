@@ -2330,7 +2330,7 @@
   },
   {
    "Key": "Desc_Item_HeroShard_10007_SporeKeeper",
-   "Ko": "버섯지기 램 조각 — 해금·각성"
+   "Ko": "버섯지기 램 조각 — 각성"
   },
   {
    "Key": "Desc_Item_MinionCard_10101_MeeLam",
@@ -2946,7 +2946,7 @@
   },
   {
    "Key": "Hero_Shard_Desc",
-   "Ko": "영웅 조각 전용 뽑기 · 40회 안에 전설(조각 40개) 확정"
+   "Ko": "영웅 및 각성 조각 · 첫 10연속 모집 미보유 영웅 1명 보장"
   },
   {
    "Key": "Hero_Shard_Name",
@@ -6149,6 +6149,10 @@
    "Ko": "떠돌이 상인"
   },
   {
+   "Key": "SH_Starter_Name",
+   "Ko": "떠돌이 상인"
+  },
+  {
    "Key": "SP_D_FreeGold_Desc",
    "Ko": "매일 1회 무료"
   },
@@ -6214,7 +6218,7 @@
   },
   {
    "Key": "SP_D_Shard_SporeKeeper_Desc",
-   "Ko": "해금·각성 재료"
+   "Ko": "각성 재료"
   },
   {
    "Key": "SP_D_Shard_SporeKeeper_Name",
@@ -6222,7 +6226,7 @@
   },
   {
    "Key": "SP_G_AdBig_Desc",
-   "Ko": "광고 1회당 보석 350개 · 하루 2회 · 30분마다 이용 가능"
+   "Ko": "광고 1회당 보석 600개 · 하루 2회 · 30분마다 이용 가능"
   },
   {
    "Key": "SP_G_AdBig_Name",
@@ -6230,7 +6234,7 @@
   },
   {
    "Key": "SP_G_AdSmall_Desc",
-   "Ko": "광고 1회당 보석 200개 · 하루 1회"
+   "Ko": "광고 1회당 보석 300개 · 하루 1회"
   },
   {
    "Key": "SP_G_AdSmall_Name",
@@ -6359,14 +6363,6 @@
   {
    "Key": "TL_MinionAttack_Name",
    "Ko": "양떼 훈련"
-  },
-  {
-   "Key": "TL_ReviveBarricade_Desc",
-   "Ko": "광고 부활 시 울타리 회복 +5%p (기본 30%, GameRule)"
-  },
-  {
-   "Key": "TL_ReviveBarricade_Name",
-   "Ko": "재기"
   },
   {
    "Key": "TL_StartRunCoin_Desc",

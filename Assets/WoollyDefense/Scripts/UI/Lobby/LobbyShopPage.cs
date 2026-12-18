@@ -61,7 +61,7 @@ namespace WoollyDefense.UI
             BoxCard(content, "Equip_Premium", true);
             Header(content, "램 모집", "처음 얻으면 보유 · 다시 얻으면 레벨업 재료");
             BoxCard(content, "Lam_Box", true);
-            Header(content, "영웅 모집", "영웅 조각 전용");
+            Header(content, "영웅 모집", "신규 영웅 · 각성 조각");
             BoxCard(content, "Hero_Shard", false);
             Header(content, "광고 보석", "광고를 끝까지 보면 보석 · 매일 자정 초기화");
             ProductGrid(content, "Gem");
@@ -200,11 +200,7 @@ namespace WoollyDefense.UI
             string s;
             if (g.GroupKey == "Hero_Shard")
             {
-                var amounts = new List<string>();
-                foreach (var gr in grades)
-                    if (DB.GachaPool.TryGetValue(g.GroupKey + "|" + gr.GachaGrade, out var pool) && pool.Count > 0)
-                        amounts.Add(pool[0].RewardValue.ToString());
-                s = string.Join(" · ", ShardHeroes(g, grades).Select(k => DB.UnitName(k)));
+                s = Outgame.HeroGuarantee ? "첫 10회 모집 · 미보유 영웅 1명 이상 확정" : "모집 전용 영웅 4명 · 영웅 7종의 각성 조각";
             }
             else if (g.GroupKey == "Lam_Box")
             {
@@ -218,6 +214,7 @@ namespace WoollyDefense.UI
                 if (g.CardRate > 0) s += $" · {g.CardRate / 100}%는 미니언 카드";
             }
             else s = "";
+            if (g.GroupKey == "Hero_Shard") return s + "\n영웅 등급 이상에서 미보유 모집 영웅이 나오면 합류";
             if (!string.IsNullOrEmpty(g.TenPullMinGrade)) s += $"\n10회 시 {GradeUtil.Ko(g.TenPullMinGrade)} 이상 1개 확정";
             return s;
         }
@@ -259,8 +256,9 @@ namespace WoollyDefense.UI
 
             if (hero)
             {
-                for (int i = 0; i < DB.Heroes.Count && i < 3; i++)
-                    LK.Avatar(f, DB.Heroes[i].Key, 56f, Pal.Hex("b9a6e6"), Pal.Outline).AtTop((i - 1) * 66f, 70f, 56f, 56f);
+                var targets = DB.Heroes.Where(u => DB.HeroUnlocks.TryGetValue(u.Key, out var unlock) && unlock.UnlockType == "Gacha").ToList();
+                for (int i = 0; i < targets.Count; i++)
+                    LK.Avatar(f, targets[i].Key, 54f, Pal.Hex("b9a6e6"), Pal.Outline).AtTop((i - 1.5f) * 64f, 70f, 54f, 54f);
             }
             else if (lam)
             {
@@ -358,7 +356,7 @@ namespace WoollyDefense.UI
         {
             if (!DB.GachaGroups.TryGetValue(group, out var g)) return;
             var grades = DB.GachaGrades.TryGetValue(g.GradeGroupKey, out var gl) ? gl : new List<GachaGradeRow>();
-            float h = 250f + grades.Count * 26f;
+            float h = 250f + grades.Count * 26f + (group == "Hero_Shard" ? 62f : 0f);
             // 장비 중 확률 · 실제 확률(미니언 카드 몫을 뺀 값) · 10회 마지막 · 장비 1종당 실제 확률 (아웃게임 기획서 p.26)
             float equipShare = 1f - Mathf.Clamp01(g.CardRate / 10000f);
             string Pct(float v) => (v * 100f).ToString(v * 100f < 1f ? "0.00" : "0.##") + "%";
@@ -367,7 +365,7 @@ namespace WoollyDefense.UI
                 LK.Txt(p.Body, DB.Text(group + "_Name", group), 14, LK.Brown).rectTransform.TopBand(30f, 20f, 10f, 10f);
                 float y = 56f;
                 LK.Txt(p.Body, "등급", 9.5f, LK.BrownSoft).rectTransform.At(12f, y, 62f, 16f);
-                LK.Txt(p.Body, group == "Hero_Shard" ? "조각 중" : group == "Lam_Box" ? "램 중" : "장비 중", 9.5f, LK.BrownSoft).rectTransform.At(78f, y, 58f, 16f);
+                LK.Txt(p.Body, group == "Hero_Shard" ? "모집 중" : group == "Lam_Box" ? "램 중" : "장비 중", 9.5f, LK.BrownSoft).rectTransform.At(78f, y, 58f, 16f);
                 LK.Txt(p.Body, "실제", 9.5f, LK.BrownSoft).rectTransform.At(136f, y, 58f, 16f);
                 LK.Txt(p.Body, "10회 마지막", 9.5f, LK.BrownSoft).rectTransform.At(194f, y, 66f, 16f);
                 LK.Txt(p.Body, "1종당", 9.5f, LK.BrownSoft).rectTransform.At(262f, y, 60f, 16f);
@@ -390,13 +388,14 @@ namespace WoollyDefense.UI
                 if (group == "Hero_Shard")
                 {
                     notes.Add("· 모집 대상 " + string.Join(" · ", ShardHeroes(g, grades).Select(k => DB.UnitName(k))));
-                    notes.Add("· 모집 대상 외 영웅의 조각은 일일 상점에서 확인하세요.");
+                    notes.Add("· 모집 전용 4명은 영웅 등급 이상에서 처음 나오면 즉시 합류합니다. 그 외에는 희귀 5개, 영웅 15개, 전설 40개의 조각을 받습니다.");
+                    if (Outgame.HeroGuarantee) notes.Add("· 첫 10회 모집 중 9장까지 새 영웅이 없으면 마지막은 미보유 모집 영웅 중에서 추첨합니다.");
                 }
                 if (g.CardRate > 0) notes.Add($"· {Rate(g.CardRate)} 확률로 장비 대신 미니언 카드가 나옵니다 (등급 확률은 장비가 나올 때의 비율)");
                 if (!string.IsNullOrEmpty(g.TenPullMinGrade)) notes.Add($"· 10회 뽑기의 마지막 1회는 {GradeUtil.Ko(g.TenPullMinGrade)} 이상");
                 if (g.PityCount > 0) notes.Add($"· {g.PityCount}회 안에 {GradeUtil.Ko(g.PityGrade)} 확정 (천장)");
                 var nt = LK.Txt(p.Body, string.Join("\n", notes), 9.5f, LK.BrownSoft, TextAnchor.UpperLeft);
-                nt.rectTransform.At(16f, y + 6f, 300f, 80f);
+                nt.rectTransform.At(16f, y + 6f, 300f, group == "Hero_Shard" ? 142f : 80f);
                 var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 15, p.Close);
                 close.Rt.AtBottom(0f, 12f, 140f, 44f);
             });

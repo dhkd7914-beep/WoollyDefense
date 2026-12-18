@@ -26,7 +26,7 @@ namespace WoollyDefense.View
 
     /// <summary>
     /// 전투 장면 렌더링 (월드 스프라이트). 런 상태(RunState)와 진행 중인 전투(BattleWorld)를 읽어 매 프레임 동기화하고,
-    /// 시뮬레이션 이벤트를 숫자 · 이펙트로 바꾼다. 화면 위 UI 오버레이(숫자 · 성급 뱃지)는 InGameScreen 이 그린다.
+    /// 시뮬레이션 이벤트를 숫자 · 이펙트로 바꾼다. 화면 위 숫자와 강조 문구는 InGameScreen 이 그린다.
     /// </summary>
     public class BattleView
     {
@@ -65,6 +65,9 @@ namespace WoollyDefense.View
         class SlotV
         {
             public SpriteRenderer Plate, Minion, Shadow, Block, Ring, Glow, Plus;
+            public Tilemap Floor;
+            public int FloorStar = -1;
+            public Vector2 Center, Feet, PivotOffset;
             public RunMinion Shown;
             public float Pop, MergeFlash;
             public RunMinion FirstAction;
@@ -202,16 +205,19 @@ namespace WoollyDefense.View
         /// <summary>전투 맵 타일맵 (Resources/Map/&lt;Key&gt;.prefab). 없으면 예전 한 장짜리 배경을 쓴다.</summary>
         GameObject _mapGo;
         SpriteRenderer _regionArt;
-        // Slot 텍스처의 밝은 바탕 위에 입히는 색. 가로·세로로 붙은 칸은 서로 다른 색을 쓴다.
-        static readonly Color[] SlotColors =
+        // 배치 칸은 미니언의 소장 등급과 관계없이 이번 전투의 1~5성을 장비 일반~전설 색으로 표시한다.
+        public static Color StarColor(int star) => UI.Pal.Grade((EquipGrade)Mathf.Clamp(star - 1, 0, (int)EquipGrade.Legendary));
+
+        // Slot.png 세 종류의 바탕색이 달라 그대로 곱하면 초원에서 회색과 파랑이 녹색으로 기운다.
+        static Color SlotBase(string mapKey) => mapKey switch
         {
-            new Color(1f, 0.68f, 0.97f),      // 장밋빛
-            new Color(0.66f, 0.75f, 1f),      // 하늘빛
-            new Color(1f, 0.88f, 0.56f),      // 꿀빛
-            new Color(0.86f, 0.68f, 1f),      // 라벤더
-            new Color(0.76f, 1f, 0.86f),      // 민트
-            new Color(1f, 0.77f, 0.62f),      // 살구
+            "Map_FrostHill" or "Map_TideCove" or "Map_IronKeep" => new Color32(235, 249, 255, 255),
+            "Map_ShadowForest" or "Map_Amethyst" or "Map_EmberForge" => new Color32(146, 171, 171, 255),
+            _ => new Color32(198, 222, 172, 255)
         };
+
+        static readonly Color EmptySlot = new Color32(201, 191, 158, 255);
+        readonly Color _slotBase;
 
         bool TileMap => _mapGo != null;
         HashSet<int> _previousShots = new HashSet<int>();
@@ -226,6 +232,7 @@ namespace WoollyDefense.View
             var map = S.Map;
 
             BuildMap(map);
+            _slotBase = TileMap ? SlotBase(map.Key) : (Color)new Color32(227, 212, 177, 255);
             if (!TileMap)
             {
                 var theme = S.Stage.BgPath != null && S.Stage.BgPath.Contains("/") ? S.Stage.BgPath.Substring(S.Stage.BgPath.LastIndexOf('/') + 1) : "Meadow";
@@ -240,34 +247,37 @@ namespace WoollyDefense.View
                 bool usable = S.Board.IsUsable(i);
                 // 타일맵이면 칸 바닥은 Slots 레이어 타일이 그린다 (여기서는 터치 영역만)
                 sv.Plate = MakeSr("Slot" + i, TileMap ? null : SpriteLib.Battle("SlotEmpty", new Vector2(0.5f, 0.45f), 100f), SortPlate);
-                if (!TileMap) sv.Plate.color = SlotColors[i % SlotColors.Length];
                 sv.Plate.transform.position = sv.Pos;
                 sv.Plate.transform.localScale = Vector3.one * (TileMap ? 1f : PlateScale);
                 if (!usable) sv.Plate.gameObject.SetActive(false);
                 sv.Glow = MakeSr("Glow", SpriteLib.Fx("Glow"), SortPlate + 1);
-                sv.Glow.transform.position = sv.Pos + new Vector2(0f, 0.4f);
+                sv.Center = sv.Pos + Vector2.up * (TileMap ? -MapBaker.FootOffset : 0.08f);
+                sv.Glow.transform.position = sv.Center;
                 sv.Glow.transform.localScale = Vector3.one * 2.2f;
                 sv.Glow.color = new Color(1f, 1f, 0.6f, 0f);
                 sv.Shadow = MakeSr("Shadow", SpriteLib.Battle("Shadow", new Vector2(0.5f, 0.5f), 100f), SortPlate + 2);
-                sv.Shadow.transform.position = sv.Pos + new Vector2(0f, 0.05f);
-                sv.Shadow.transform.localScale = new Vector3(0.75f, 0.75f, 1f);
+                // 타원은 타일 정중앙에 놓고, 양발은 그보다 조금 앞쪽에 딛는다. 판정은 sv.Pos 그대로다.
+                sv.Feet = TileMap ? sv.Center - Vector2.up * (map.CellSize * 0.09f) : sv.Pos;
+                sv.Shadow.transform.position = sv.Center;
+                sv.Shadow.transform.localScale = TileMap ? new Vector3(0.86f, 2f, 1f) : new Vector3(0.75f, 0.75f, 1f);
+                sv.Shadow.color = new Color(1f, 1f, 1f, 0.8f);
                 sv.Shadow.enabled = false;
                 sv.Minion = MakeSr("Minion", null, 0);
-                sv.Minion.transform.position = sv.Pos;
+                sv.Minion.transform.position = sv.Feet;
                 sv.Ring = MakeSr("Ring", SpriteLib.Fx("SlotSelect"), SortPlate + 3);
-                sv.Ring.transform.position = sv.Pos + new Vector2(0f, TileMap ? -MapBaker.FootOffset : 0.08f);
+                sv.Ring.transform.position = sv.Center;
                 sv.Ring.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
                 sv.Ring.enabled = false;
                 if (TileMap && usable)
                 {
                     // 빈 칸 표시 '+' (전투 기획서 p.04) — 칸 타일 가운데
                     sv.Plus = MakeSr("Plus", SpriteLib.Icon("Plus"), SortPlate + 1);
-                    sv.Plus.transform.position = sv.Pos + new Vector2(0f, -MapBaker.FootOffset);
+                    sv.Plus.transform.position = sv.Center;
                     sv.Plus.transform.localScale = Vector3.one * 0.3f;
                     sv.Plus.color = new Color(0.45f, 0.38f, 0.3f, 0.45f);
                 }
                 sv.Block = MakeSr("Block", SpriteLib.Fx("SlotBlock"), SortFx - 10);
-                sv.Block.transform.position = sv.Pos + new Vector2(0f, 0.55f);
+                sv.Block.transform.position = sv.Center;
                 sv.Block.transform.localScale = Vector3.one * 1.2f;
                 sv.Block.enabled = false;
                 if (usable)
@@ -300,6 +310,11 @@ namespace WoollyDefense.View
             _heroTrail.Sr = MakeSr("HeroHpTrail", SpriteLib.White, SortFx - 20);
             _heroHpFill = MakeSr("HeroHpFill", SpriteLib.White, SortFx - 19);
             SyncHero(0f);
+            if (TileMap)
+            {
+                BindSlotLayer(MapBaker.Layer(_mapGo, MapBaker.SlotsLayer), map);
+                BindSlotLayer(MapBaker.Layer(_mapGo, MapBaker.ExtraSlotsLayer), map);
+            }
             SyncSlots(0f);
             _shots = new ProjectileParticles(Root.transform, _hero.sharedMaterial, SortFx, SortPlate + 4);
             _particles = new BattleParticles(Root.transform, _hero.sharedMaterial, SortFx + 2);
@@ -396,11 +411,9 @@ namespace WoollyDefense.View
                 var r = marks.GetComponent<TilemapRenderer>();
                 if (r != null) r.enabled = false;
             }
-            ColorSlotLayer(MapBaker.Layer(_mapGo, MapBaker.SlotsLayer), map);
-            ColorSlotLayer(MapBaker.Layer(_mapGo, MapBaker.ExtraSlotsLayer), map);
         }
 
-        void ColorSlotLayer(Tilemap tiles, BattleMapInfo map)
+        void BindSlotLayer(Tilemap tiles, BattleMapInfo map)
         {
             if (tiles == null || map.SlotCells == null) return;
             for (int i = 0; i < map.SlotCells.Length; i++)
@@ -413,10 +426,8 @@ namespace WoollyDefense.View
                     continue;
                 }
 
-                int colorIndex = (cell.x + 2 * cell.y) % SlotColors.Length;
-                if (colorIndex < 0) colorIndex += SlotColors.Length;
                 tiles.RemoveTileFlags(cell, TileFlags.LockColor);
-                tiles.SetColor(cell, SlotColors[colorIndex]);
+                _slots[i].Floor = tiles;
             }
         }
 
@@ -617,6 +628,65 @@ namespace WoollyDefense.View
             for (int i = 0; i < _slots.Length; i++) SyncSlot(i, dt);
         }
 
+        void SyncFloor(int i, SlotV sv, int star)
+        {
+            if (sv.FloorStar == star) return;
+            sv.FloorStar = star;
+            // 타일맵은 실제 좌표, 예전 두 열 배치판은 행과 열을 더해 빈칸 명도를 번갈아 준다.
+            var cell = TileMap ? S.Map.SlotCells[i] : new Vector3Int(i % 2, i / 2, 0);
+            Color face = star == 0 ? EmptySlot : StarColor(star);
+            var tint = new Color(face.r / _slotBase.r, face.g / _slotBase.g, face.b / _slotBase.b);
+            float light = star == 0 && ((cell.x + cell.y) & 1) != 0 ? 0.92f : 1f;
+            // 어두운 원화에서 한 채널만 잘려 색상이 바뀌지 않게 세 채널을 같이 낮춘다.
+            tint *= light / Mathf.Max(1f, tint.maxColorComponent);
+            tint.a = 1f;
+            if (sv.Floor != null) sv.Floor.SetColor(cell, tint);
+            else if (!TileMap)
+            {
+                sv.Plate.sprite = SpriteLib.Battle(star > 0 ? "SlotPlate" : "SlotEmpty", new Vector2(0.5f, 0.45f), 100f);
+                sv.Plate.color = tint;
+            }
+        }
+
+        // 160px 대기 원화에서 양발의 가운데와 발바닥 높이를 잰다 (좌상단 기준).
+        // 바닥에 닿는 무기는 제외하고, 발이 가려진 여신램은 옷자락의 접지점을 쓴다.
+        // 반전과 착지에도 이 점을 고정해 공격 자세나 머리 크기가 배치에 영향을 주지 않게 한다.
+        static Vector2 MinionFootOffset(string key)
+        {
+            float x = key switch
+            {
+                "10101_MeeLam" => 79.5f,
+                "10102_BowLam" => 77.5f,
+                "10103_WizLam" => 79.5f,
+                "10104_MedicLam" => 81.5f,
+                "10201_SwordLam" => 97.0f,
+                "10202_DancerLam" => 78.5f,
+                "10203_SlingLam" => 84.5f,
+                "10204_RobeLam" => 92.0f,
+                "10301_TankLam" => 99.5f,
+                "10302_BoomLam" => 95.5f,
+                "10303_DeliveryLam" => 71.5f,
+                "10304_WitchLam" => 84.5f,
+                "10401_DarkLam" => 95.0f,
+                "10402_ShadowLam" => 91.0f,
+                "10403_WindLam" => 77.0f,
+                "10501_IdolLam" => 66.0f,
+                "10502_AngelLam" => 79.5f,
+                "10503_ArcLam" => 76.0f,
+                "10601_GoddessLam" => 104.0f,
+                "10602_PaladinLam" => 96.5f,
+                "20003_GunSheep" => 90.5f,
+                _ => 80f
+            };
+            float bottom = key == "10303_DeliveryLam" ? 148f : 145f;
+            return new Vector2(80f - x, bottom - 160f * 0.99f) * (SpriteLib.UnitFrameMeters / 160f);
+        }
+
+        static Vector2 ScaledOffset(Vector2 offset, bool flip, Vector3 scale) =>
+            new Vector2(offset.x * (flip ? -scale.x : scale.x), offset.y * scale.y);
+
+        static float MinionScale(RunMinion m) => m.Def.Scale * MinionVisual;
+
         void SyncSlot(int i, float dt)
         {
             var sv = _slots[i];
@@ -625,20 +695,25 @@ namespace WoollyDefense.View
             {
                 sv.Shown = m;
                 sv.HasAim = false;
-                if (m != null) sv.Pop = 0.35f;
+                if (m != null)
+                {
+                    sv.PivotOffset = MinionFootOffset(m.UnitKey);
+                    sv.Pop = 0.35f;
+                }
             }
             sv.Pop = Mathf.Max(0f, sv.Pop - dt);
             sv.MergeFlash = Mathf.Max(0f, sv.MergeFlash - dt);
             bool has = m != null;
             if (sv.Plus != null) sv.Plus.enabled = !has;
-            if (!TileMap) sv.Plate.sprite = SpriteLib.Battle(has ? "SlotPlate" : "SlotEmpty", new Vector2(0.5f, 0.45f), 100f);
+            int star = ShownStar(i);
+            SyncFloor(i, sv, star);
             sv.Minion.enabled = has;
             sv.Shadow.enabled = has;
             if (has)
             {
-                // 합성 재료가 날아오는 동안은 예전 성급 크기 그대로 — 도착 프레임(ShowPromotion)에 착지 · 성급 변화
+                // 합성 재료 도착 전에는 소환 동작을 보류하고, 도착할 때 착지와 발판 색을 맞춘다.
                 if (sv.HoldStar > 0) sv.Pop = 0f;
-                float sc = RunState.StarScale(sv.HoldStar > 0 ? sv.HoldStar : m.Star) * m.Def.Scale * MinionVisual;
+                float sc = MinionScale(m);
                 MinionUnit unit = null;
                 if (W != null)
                     foreach (var mu in W.Minions)
@@ -665,11 +740,13 @@ namespace WoollyDefense.View
                     }
                 }
                 else sv.Squash = 0f;
-                sv.Minion.transform.localScale = new Vector3(sc * (1f + squash), sc * (1f - squash), 1f);
+                var scale = new Vector3(sc * (1f + squash), sc * (1f - squash), 1f);
+                sv.Minion.transform.localScale = scale;
                 float lift = Mathf.Sin(Mathf.PI * sv.Landing / 0.28f) * 0.46f;
                 Vector2 shift = attackPhase >= 0f && skill <= 0f ? AttackShift(attackPhase, unit.BasicAim - sv.Pos) : Vector2.zero;
-                sv.Minion.transform.position = sv.Pos + Vector2.up * lift + shift;
                 sv.Minion.flipX = sv.HasAim ? sv.AimLeft : sv.Pos.x < 0f;
+                sv.Minion.transform.position = sv.Feet + ScaledOffset(sv.PivotOffset, sv.Minion.flipX, scale)
+                    + Vector2.up * lift + shift;
                 sv.Minion.sortingOrder = Order(sv.Pos.y);
             }
             bool blocked = W != null && W.IsSlotBlocked(i) && has;
@@ -1582,7 +1659,7 @@ namespace WoollyDefense.View
             ShowPromotion(mi.ResultSlot, mi.Result, from, to);
         }
 
-        /// <summary>지금 화면에 보이는 성급 (합성 재료가 날아오는 중이면 예전 성급) — 성급 뱃지용.</summary>
+        /// <summary>지금 화면에 보이는 성급 (합성 재료가 날아오는 중이면 예전 성급) — 발판 색에 적용.</summary>
         public int ShownStar(int slot)
         {
             var m = slot >= 0 && slot < _slots.Length ? S.Board.Slots[slot] : null;
@@ -1605,18 +1682,24 @@ namespace WoollyDefense.View
             _mergeTime = 0.32f;
             if (mi.FromSlots != null && mi.Result != null && mi.ResultSlot >= 0 && mi.ResultSlot < _slots.Length)
             {
-                var target = _slots[mi.ResultSlot].Pos;
-                var sprite = SpriteLib.Unit(mi.Result.UnitKey);
-                float sc = RunState.StarScale(Mathf.Max(1, mi.Result.Star - 1)) * mi.Result.Def.Scale * MinionVisual;
+                var target = _slots[mi.ResultSlot].Feet;
+                var sprite = SpriteLib.UnitPose(mi.Result.UnitKey, SpriteLib.Pose.Idle, 0f);
+                float sc = MinionScale(mi.Result);
+                var offset = MinionFootOffset(mi.Result.UnitKey);
                 const float dur = 0.32f;
                 foreach (var from in mi.FromSlots)
                 {
                     if (from == mi.ResultSlot || from < 0 || from >= _slots.Length) continue;
-                    var start = _slots[from].Pos;
-                    var g = SpawnSprite(sprite, start, dur, sc, sc * 0.45f, (target - start) / dur, new Color(1f, 1f, 0.75f, 0.95f), false);
-                    g.flipX = start.x > 0f;
+                    var source = _slots[from];
+                    bool flip = source.Minion.flipX;
+                    var delta = ScaledOffset(offset, flip, Vector3.one * sc);
+                    var start = source.Feet + delta;
+                    const float shrink = 0.45f;
+                    var end = target + delta * shrink;
+                    var g = SpawnSprite(sprite, start, dur, sc, sc * shrink, (end - start) / dur, new Color(1f, 1f, 0.75f, 0.95f), false);
+                    g.flipX = flip;
                     g.sortingOrder = SortFx - 2;
-                    _shots.Play("Glow", start + new Vector2(0f, 0.5f), 0.3f, 1.4f, 0.4f, Vector2.zero, new Color(1f, 1f, 0.6f, 0.8f));
+                    _shots.Play("Glow", source.Center, 0.3f, 1.4f, 0.4f, Vector2.zero, new Color(1f, 1f, 0.6f, 0.8f));
                 }
             }
 
@@ -1648,7 +1731,7 @@ namespace WoollyDefense.View
                     star.sortingOrder = SortFx + 6;
                 }
             _shots.Play("PJ_ShieldBash", sv.Pos + new Vector2(0f, 0.6f), 0.45f, 0.4f, 2.6f, Vector2.zero, new Color(1f, 1f, 0.8f));
-            _shots.Play("SelectRing", sv.Pos, 0.52f, 0.5f, 1.35f, Vector2.zero,
+            _shots.Play("SelectRing", sv.Center, 0.52f, 0.5f, 1.35f, Vector2.zero,
                 RoleColor(result.Type.SkillTag), delay: 0.10f);
             FloatText?.Invoke(sv.Pos + new Vector2(0f, 1.9f), $"★{fromStar} → ★{toStar}", new Color(1f, 0.9f, 0.35f), 16f);
         }
@@ -1665,10 +1748,7 @@ namespace WoollyDefense.View
             SyncSlot(slot, 0f);
             _particles.Burst(BattleParticles.Shape.Mote, sv.Pos + Vector2.up * 0.2f, Vector2.up,
                 RoleColor(unit.Type.SkillTag), 8, 62f, 2.7f, 0.16f);
-            var count = S.Board.SameCount(unit);
-            var needed = MinionBoard.MergeNeeded(unit.Star);
-            string label = count > 1 && needed > 0 ? $"{unit.Name}  {count}/{needed}" : unit.Name;
-            FloatText?.Invoke(sv.Pos + Vector2.up * 1.7f, label, RoleColor(unit.Type.SkillTag), 13f);
+            FloatText?.Invoke(sv.Pos + Vector2.up * 1.7f, unit.Name, RoleColor(unit.Type.SkillTag), 13f);
             sv.MergeFlash = 0.4f;
             Spawn("Glow", sv.Pos + new Vector2(0f, 0.6f), 0.5f, 0.5f, 2.2f, Vector2.zero, new Color(1f, 1f, 0.7f, 0.9f));
         }
@@ -2027,14 +2107,6 @@ namespace WoollyDefense.View
 
         public Vector2 SlotWorld(int slot) => _slots[slot].Pos;
 
-        public Bounds SlotBounds(int slot)
-        {
-            if (!TileMap) return _slots[slot].Plate.bounds;
-            var center = SlotWorld(slot) - Vector2.up * MapBaker.FootOffset;
-            return new Bounds(center, Vector2.one * S.Map.CellSize);
-        }
-
-        public Bounds MinionBounds(int slot) => _slots[slot].Minion.bounds;
         public bool SlotUsable(int slot) => slot >= 0 && slot < _slots.Length && S.Board.IsUsable(slot);
 
         // ------------------------------------------------------------------ input
@@ -2102,7 +2174,10 @@ namespace WoollyDefense.View
 
             var screenPoint = new Vector3(e.position.x, e.position.y, camera.WorldToScreenPoint(_slots[_dragSource].Pos).z);
             var worldPoint = camera.ScreenToWorldPoint(screenPoint);
-            _dragPreview.transform.position = worldPoint + Vector3.up * 0.22f;
+            var source = _slots[_dragSource];
+            var scale = _dragPreview.transform.localScale;
+            var offset = ScaledOffset(source.PivotOffset, _dragPreview.flipX, scale);
+            _dragPreview.transform.position = worldPoint + Vector3.up * 0.22f + (Vector3)offset;
             var hit = e.pointerCurrentRaycast.gameObject;
             var target = hit != null ? hit.GetComponent<SlotTouch>() : null;
             int slot = target != null && target.View == this ? target.Slot : -1;

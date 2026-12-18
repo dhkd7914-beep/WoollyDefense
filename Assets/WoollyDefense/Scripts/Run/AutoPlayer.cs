@@ -118,11 +118,12 @@ namespace WoollyDefense.Run
             if (rc.Phase == RunPhase.Battle)
             {
                 var w = rc.Battle;
+                float start = w?.Time ?? 0f;
                 rc.RunBattleToEnd();
                 if (rep != null && w != null)
                 {
-                    if (w.IsBossWave) { rep.BossWaveSec += w.Time; rep.BossWaves++; }
-                    else { rep.NormalWaveSec += w.Time; rep.NormalWaves++; }
+                    if (w.IsBossWave) { rep.BossWaveSec += w.Time - start; if (start == 0f) rep.BossWaves++; }
+                    else { rep.NormalWaveSec += w.Time - start; if (start == 0f) rep.NormalWaves++; }
                 }
                 if (rep != null && rc.LastOutcome == Battle.BattleOutcome.Timeout) rep.Timeouts++;
                 return true;

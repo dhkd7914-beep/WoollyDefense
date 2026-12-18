@@ -12,7 +12,7 @@ namespace WoollyDefense.Meta
     public class GachaItem
     {
         public string Grade;          // Common ~ Mythic (미니언 카드는 "Card")
-        public string RewardType;     // Equip / Item
+        public string RewardType;     // Equip / Item / Hero
         public string Key;
         public int Amount;
         public bool IsNew;
@@ -32,6 +32,7 @@ namespace WoollyDefense.Meta
         public string StageKey;
         public int AccountExp;
         public bool FirstClear;
+        public string NewHero;
         public bool NewBest;
         public int PrevBest;
         public readonly List<RewardLine> Rewards = new List<RewardLine>();
@@ -95,11 +96,12 @@ namespace WoollyDefense.Meta
                 P = null;
             }
             if (P == null) P = NewProfile();
+            bool migrated = !P.SharedTrainingMigrated;
             Normalize();
             UpdateStamina();
             CheckDaily();
             // 돌림판이 멈추기 전에 꺼졌으면 그때 뽑힌 보상을 지금 준다. .bak 에서 되살렸으면 원본을 다시 쓴다
-            if (LuckyWheel.ClaimPending() || fromBackup) Save();
+            if (LuckyWheel.ClaimPending() || fromBackup || migrated) Save();
             _rolledOver = false;
         }
 
@@ -161,6 +163,9 @@ namespace WoollyDefense.Meta
             }
             NormalizeLams();
             GrantMissedHeroShards();
+            foreach (var u in DB.HeroUnlocks.Values)
+                if (u.UnlockType == "StageClear" && StageSave(u.ConditionKey).Cleared) RecruitStageHero(u.ConditionKey);
+            MigrateTraining();
             if (!GetHero(P.SelectedHero)?.Unlocked ?? true) P.SelectedHero = DB.Heroes[0].Key;
             if (!DB.Stages.ContainsKey(P.SelectedStage)) P.SelectedStage = DB.StageList[0].Key;
         }
@@ -461,9 +466,10 @@ namespace WoollyDefense.Meta
             var h = GetHero(key);
             if (h == null || h.Unlocked) return false;
             if (!DB.HeroUnlocks.TryGetValue(key, out var u)) return false;
+            if (u.UnlockType == "Gacha") { reason = "영웅 모집에서 획득"; return false; }
             if (u.UnlockType == "StageClear" && !StageSave(u.ConditionKey).Cleared)
             {
-                reason = $"'{DB.Text(DB.Stages[u.ConditionKey].NameKey)}' 클리어 + 조각 {u.MaterialValue}";
+                reason = $"'{DB.Text(DB.Stages[u.ConditionKey].NameKey)}' 첫 클리어 시 합류";
                 return false;
             }
             if (Count(u.MaterialKey) < u.MaterialValue) { reason = $"조각 {Count(u.MaterialKey)} / {u.MaterialValue}"; return false; }
@@ -546,14 +552,16 @@ namespace WoollyDefense.Meta
         }
 
         public static int TrainLevel(HeroSave h, string trainKey) =>
-            trainKey == "TR_MaxHP" ? h.TrainHp : trainKey == "TR_Attack" ? h.TrainAtk : h.TrainCrit;
+            trainKey == "TR_MaxHP" ? P.SharedHp : trainKey == "TR_Attack" ? P.SharedAtk : P.SharedCrit;
 
-        static void SetTrain(HeroSave h, string trainKey, int v)
+        static void SetTrainLevel(string trainKey, int v)
         {
-            if (trainKey == "TR_MaxHP") h.TrainHp = v;
-            else if (trainKey == "TR_Attack") h.TrainAtk = v;
-            else h.TrainCrit = v;
+            if (trainKey == "TR_MaxHP") P.SharedHp = v;
+            else if (trainKey == "TR_Attack") P.SharedAtk = v;
+            else P.SharedCrit = v;
         }
+
+        public static int TrainingGate => P.Heroes.Where(h => h.Unlocked).Max(h => h.Level);
 
         public static HeroTrainingCostRow TrainCost(HeroSave h, string trainKey) =>
             DB.HeroTrainingCosts.TryGetValue(TrainLevel(h, trainKey) + 1, out var c) ? c : null;
@@ -565,7 +573,7 @@ namespace WoollyDefense.Meta
             if (lv >= t.MaxLevel) { reason = "최대"; return false; }
             var c = TrainCost(h, t.Key);
             if (c == null) { reason = "최대"; return false; }
-            if (h.Level < c.RequireHeroLevel) { reason = $"영웅 Lv.{c.RequireHeroLevel}"; return false; }
+            if (TrainingGate < c.RequireHeroLevel) { reason = $"영웅 Lv.{c.RequireHeroLevel}"; return false; }
             if (Count(t.CostKey) < c.GoldCost) { reason = "골드 부족"; return false; }
             return true;
         }
@@ -575,7 +583,7 @@ namespace WoollyDefense.Meta
             if (!CanTrain(h, t, out _)) return false;
             var c = TrainCost(h, t.Key);
             Spend(new[] { (t.CostKey, (long)c.GoldCost) });
-            SetTrain(h, t.Key, TrainLevel(h, t.Key) + 1);
+            SetTrainLevel(t.Key, TrainLevel(h, t.Key) + 1);
             Track("Growth");   // 일일 미션 · 성장
             Commit();
             return true;
@@ -971,6 +979,8 @@ namespace WoollyDefense.Meta
                     st.FirstClear = true;
                     st.Rewards.AddRange(GrantReward(stage.FirstClearReward));
                     MarkHeroShards(stage.Key);
+                    st.NewHero = RecruitStageHero(stage.Key);
+                    if (st.NewHero != null) st.Rewards.RemoveAll(x => x.Key == HeroShardKey(st.NewHero));
                 }
                 st.Rewards.AddRange(GrantReward(stage.ClearReward));
             }
@@ -1081,21 +1091,28 @@ namespace WoollyDefense.Meta
 
             var g = DB.GachaGroups[p.GachaGroup];
             var res = new List<GachaItem>();
+            bool firstTen = p.GachaGroup == "Hero_Shard" && p.PullCount == 10 && !P.FirstHeroTenUsed;
             var owned = new HashSet<string>(P.Equips.Select(e => e.Key));
             for (int i = 0; i < p.PullCount; i++)
             {
                 bool tenLast = p.PullCount >= 10 && i == p.PullCount - 1 && !string.IsNullOrEmpty(g.TenPullMinGrade);
-                var item = PullOne(g, tenLast);
+                var item = PullOne(g, tenLast, firstTen && tenLast && !res.Any(r => r.IsNew));
+                if (p.GachaGroup == "Hero_Shard" && RecruitFromDraw(item))
+                {
+                    res.Add(item);
+                    continue;
+                }
                 if (item.RewardType == "Equip") { item.IsNew = !owned.Contains(item.Key); owned.Add(item.Key); }
                 else if (CardUnit(item.Key) is string lam) item.IsNew = !MinionOwned(lam);
                 Grant(item.Key, item.RewardType == "Equip" ? 1 : item.Amount);
                 res.Add(item);
             }
+            if (firstTen) P.FirstHeroTenUsed = true;
             Commit();
             return res;
         }
 
-        static GachaItem PullOne(GachaGroupRow g, bool tenLast)
+        static GachaItem PullOne(GachaGroupRow g, bool tenLast, bool guaranteeNew)
         {
             int pity = Pity(g.GroupKey) + 1;
             bool forcePity = g.PityCount > 0 && pity >= g.PityCount;
@@ -1114,6 +1131,11 @@ namespace WoollyDefense.Meta
             else if (tenLast) gr = Rnd.Weighted(grades.Where(x => x.BonusRate > 0).ToList(), x => x.BonusRate);
             else gr = Rnd.Weighted(grades, x => x.GradeRate);
             var pool = DB.GachaPool.TryGetValue(g.GroupKey + "|" + gr.GachaGrade, out var pl) ? pl : new List<EquipGachaRow>();
+            if (guaranteeNew)
+            {
+                var missing = pool.Where(x => MissingRecruit(x.RewardKey)).ToList();
+                if (missing.Count > 0) pool = missing;
+            }
             var row = Rnd.Weighted(pool, x => x.RewardRate);
             item = new GachaItem { Grade = gr.GachaGrade, RewardType = row?.RewardType ?? "Item", Key = row?.RewardKey ?? "Gold", Amount = row?.RewardValue ?? 1 };
             bool hitPity = g.PityCount > 0 && !string.IsNullOrEmpty(g.PityGrade) && GradeUtil.Parse(gr.GachaGrade) >= GradeUtil.Parse(g.PityGrade);

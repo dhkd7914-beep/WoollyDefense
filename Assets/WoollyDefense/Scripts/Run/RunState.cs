@@ -145,7 +145,7 @@ namespace WoollyDefense.Run
             Map = DB.Maps[stage.BattleMapKey];
             Seed = seed;
             Rng = new Rng(seed);
-            Board = new MinionBoard(Map, stage.SlotCount);
+            Board = new MinionBoard(Map);
             foreach (var mt in DB.MinionTypes) TypeSheets[mt.SkillTag] = new StatSheet();
             Coin = stage.StartRunCoin + Mathf.RoundToInt(loadout.Meta.A(StatKind.StartRunCoin));
             FreeRerolls = Mathf.RoundToInt(loadout.Meta.A(StatKind.FreeChoiceReroll));
@@ -314,7 +314,6 @@ namespace WoollyDefense.Run
 
         public static float StarMul(int star) => DB.MinionStars.TryGetValue(star, out var s) ? s.AttackMul / 10000f : 1f;
         public static float StarAspd(int star) => DB.MinionStars.TryGetValue(star, out var s) ? s.AttackSpeedMul / 10000f : 1f;
-        public static float StarScale(int star) => DB.MinionStars.TryGetValue(star, out var s) ? s.ScaleMul / 10000f : 1f;
 
         public bool HasMinionTag(string tag) => Board.All().Any(m => m.Type.SkillTag == tag);
 

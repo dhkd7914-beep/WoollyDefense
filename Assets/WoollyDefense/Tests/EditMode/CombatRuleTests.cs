@@ -246,17 +246,16 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
-        public void SporeKeeper_UnlocksWithThirdStageFirstClearShards()
+        public void SporeKeeper_RemainsRecruitmentOnlyAfterStageThree()
         {
             const string key = "10007_SporeKeeper";
             Outgame.UseProfile(Outgame.NewProfile());
             Assert.IsFalse(Outgame.CanUnlockHero(key, out _));
             Outgame.Settle(DB.Stages["S_03"], new RunResult { Victory = true, SurvivedDays = 30 });
-            Assert.AreEqual(30, Outgame.Count(Outgame.HeroShardKey(key)));
-            Assert.IsTrue(Outgame.UnlockHero(key));
             Assert.AreEqual(0, Outgame.Count(Outgame.HeroShardKey(key)));
-            Outgame.SelectHero(key);
-            Assert.AreEqual(key, Outgame.CurrentHero.Key);
+            Outgame.Grant(Outgame.HeroShardKey(key), 50);
+            Assert.IsFalse(Outgame.UnlockHero(key));
+            Assert.IsFalse(Outgame.GetHero(key).Unlocked);
         }
 
         [Test]
@@ -345,12 +344,13 @@ namespace WoollyDefense.Tests
         [Test]
         public void Overflow_WhenFullAndNoMerge()
         {
-            var s = NewRun("S_01");   // 양떼 마을 6칸
+            var s = NewRun("S_01");   // 양떼 마을 12칸
             var b = s.Board;
             var merges = new List<MergeInfo>();
             string[] keys = { "10201_SwordLam", "10102_BowLam", "20003_GunSheep", "10104_MedicLam" };
             for (int i = 0; i < 6; i++) b.Summon(b.Create(keys[i % 4], 1), merges, out _);
-            Assert.AreEqual(6, b.Count);
+            for (int i = 6; i < b.SlotCount; i++) b.Summon(b.Create(keys[i % 4], 5), merges, out _);
+            Assert.AreEqual(12, b.Count);
             // 검사 · 궁수는 2마리씩 → 3번째가 오면 칸이 없어도 바로 머지
             var r1 = b.Summon(b.Create("10201_SwordLam", 1), merges, out _);
             Assert.AreEqual(SummonOutcome.Merged, r1);
@@ -476,8 +476,9 @@ namespace WoollyDefense.Tests
             var st = Outgame.Settle(DB.Stages["S_01"], new RunResult { Victory = true, SurvivedDays = 10, KillExp = 57 });
             Assert.AreEqual(57 + 20, st.AccountExp);
             Assert.IsTrue(st.FirstClear);
-            Assert.AreEqual(30, Outgame.Count("HeroShard_10002_Shield"));
-            Assert.IsTrue(Outgame.CanUnlockHero("10002_Shield", out _));
+            Assert.AreEqual(0, Outgame.Count("HeroShard_10002_Shield"));
+            Assert.AreEqual("10002_Shield", st.NewHero);
+            Assert.IsTrue(Outgame.GetHero(st.NewHero).Unlocked);
             Assert.IsTrue(Outgame.ChestReady(DB.Stages["S_01"]));
             var lose = Outgame.Settle(DB.Stages["S_02"], new RunResult { Victory = false, SurvivedDays = 4, KillExp = 12 });
             Assert.AreEqual(12, lose.AccountExp);

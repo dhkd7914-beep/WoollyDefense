@@ -111,7 +111,9 @@ namespace WoollyDefense.EditorTools
         public static void BuildWindows()
         {
             if (!File.Exists(ScenePath)) CreateMainScene();
-            PlayerSettings.productName = "Woolly Defense";
+            // 자동 검증 실행 파일은 개발 중인 에디터와 저장 폴더를 공유하지 않도록 분리할 수 있다.
+            bool isolated = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-isolatedQA") >= 0;
+            PlayerSettings.productName = isolated ? "Woolly Defense QA" : "Woolly Defense";
             PlayerSettings.companyName = AndroidSetup.CompanyName;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 540;
@@ -127,7 +129,9 @@ namespace WoollyDefense.EditorTools
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None,
             };
-            var report = BuildPipeline.BuildPlayer(opts);
+            UnityEditor.Build.Reporting.BuildReport report;
+            try { report = BuildPipeline.BuildPlayer(opts); }
+            finally { if (isolated) PlayerSettings.productName = "Woolly Defense"; }
             Debug.Log("[WoollyDefense] Build result: " + report.summary.result + " → " + opts.locationPathName);
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
         }

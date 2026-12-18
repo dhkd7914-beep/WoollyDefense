@@ -18,6 +18,43 @@ namespace WoollyDefense.EditorTools
     {
         public const int Seeds = 12;
 
+        // 신규 프로필, 우편 수령과 추가 성장 없이 같은 난수로 비교한다. 출시 후 제안 목표 70~80%.
+        public static void RunStarterBatch()
+        {
+            DB.Load();
+            bool save = Outgame.SaveEnabled;
+            Outgame.SaveEnabled = false;
+            try
+            {
+                Outgame.UseProfile(Outgame.NewProfile());
+                var stage = DB.Stages["S_01"];
+                bool sweep = System.Environment.GetCommandLineArgs().Contains("-starterSweep");
+                int n = sweep ? 80 : 200;
+                var last = DB.StageDay(stage.Key, stage.TotalDays);
+                int hp = last.HpMag, atk = last.AtkMag;
+                var rows = new StringBuilder("시드,이어하기,승리,도달일,패인,전투초\n");
+                foreach (float scale in sweep ? new[] { .95f, .90f, .85f, .80f, .75f } : new[] { 1f })
+                foreach (bool revive in sweep ? new[] { false } : new[] { false, true })
+                {
+                    last.HpMag = Mathf.RoundToInt(hp * scale);
+                    last.AtkMag = Mathf.RoundToInt(atk * scale);
+                    int wins = 0;
+                    for (int i = 1; i <= n; i++)
+                    {
+                        var rep = AutoPlayer.Play(stage, Outgame.BuildLoadout(), 1000 + i, revive);
+                        if (rep.Result == null) throw new System.InvalidOperationException($"진행 멈춤 {i}");
+                        if (rep.Result.Victory) wins++;
+                        rows.AppendLine($"{1000+i},{revive},{rep.Result.Victory},{rep.ReachedDay},{rep.Result.Cause},{rep.BattleSec:F1}");
+                    }
+                    Debug.Log($"[Starter] 최종일 {scale} 이어하기 {revive} · 승리 {wins}/{n}");
+                }
+                last.HpMag = hp;
+                last.AtkMag = atk;
+                if (!sweep) File.WriteAllText("StarterReport.csv", rows.ToString(), new UTF8Encoding(true));
+            }
+            finally { Outgame.SaveEnabled = save; }
+        }
+
         public class Preset
         {
             public string Name;
@@ -46,9 +83,9 @@ namespace WoollyDefense.EditorTools
             var hs = Outgame.GetHero(heroKey);
             hs.Level = pr.HeroLevel;
             hs.Awaken = pr.Awaken;
-            hs.TrainAtk = pr.TrainAtk;
-            hs.TrainHp = pr.TrainHp;
-            hs.TrainCrit = pr.TrainCrit;
+            p.SharedAtk = pr.TrainAtk;
+            p.SharedHp = pr.TrainHp;
+            p.SharedCrit = pr.TrainCrit;
             foreach (var mt in DB.MinionTypes) PlayerProfile.Set(Outgame.P.MinionLevels, mt.MinionKey, Mathf.Min(pr.MinionLevel, DB.LamMaxLevel(mt.MinionKey)));
             foreach (var key in pr.Equips)
             {

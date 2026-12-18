@@ -85,6 +85,13 @@
    "StrValue": ""
   },
   {
+   "Key": "WelcomeMailGems",
+   "Category": "Outgame",
+   "IntValue": 1800,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
    "Key": "ReviveCount",
    "Category": "Run",
    "IntValue": 1,
@@ -101,7 +108,7 @@
   {
    "Key": "ReviveBarricadeRate",
    "Category": "Run",
-   "IntValue": 3000,
+   "IntValue": 0,
    "FloatValue": 0.0,
    "StrValue": ""
   },
@@ -110,7 +117,7 @@
    "Category": "Run",
    "IntValue": 0,
    "FloatValue": 0.0,
-   "StrValue": "RestartWave"
+   "StrValue": "ResumeWave"
   },
   {
    "Key": "FenceDownHeroDamageRate",

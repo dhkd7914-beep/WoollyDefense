@@ -49,4 +49,12 @@ def repeat_campaign(name, rows):
                 if name == 'StageDay':
                     copy['WaveGroupKey'] = repeated_group(row['WaveGroupKey'], repeat)
                 additions.append(copy)
+    # 반복 지역(S_11 등)은 기존 난이도 유지. 첫 스테이지에만 기존 1.10배 보정을 해제한다.
+    if name == 'StageDay':
+        for row in rows:
+            if row['StageKey'] == 'S_01':
+                for stat in ('HpMag', 'AtkMag'):
+                    # 제안값. 1~9일차 조정만으로 첫 도전 패배가 10일차에 몰려 마지막 날만 추가 완화.
+                    base = round(row[stat] / 1.10)
+                    row[stat] = round(base * 0.79) if row['Day'] == 10 else base
     return rows + additions

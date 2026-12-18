@@ -206,6 +206,132 @@ namespace WoollyDefense.Tests
             yield return new ExitPlayMode();
         }
 
+        [UnityTest]
+        public IEnumerator SlotColorsFollowMinionsAndChangeOnMergeLanding()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return WaitForScreen();
+            Outgame.UseProfile(Outgame.NewProfile());
+            var game = GameRoot.I;
+            Assert.IsTrue(game.StartRun(DB.Stages["S_01"]));
+            var screen = (InGameScreen)game.Current;
+            var board = screen.RC.S.Board;
+            var map = screen.View.Root.transform.Find("Map").gameObject;
+            var main = Maps.MapBaker.Layer(map, Maps.MapBaker.SlotsLayer);
+            var extra = Maps.MapBaker.Layer(map, Maps.MapBaker.ExtraSlotsLayer);
+            Color32 Tint(int slot)
+            {
+                var cell = screen.RC.S.Map.SlotCells[slot];
+                return (main.HasTile(cell) ? main : extra).GetColor(cell);
+            }
+
+            var empty = board.Order.Select(Tint).ToArray();
+            Assert.AreEqual(2, empty.Distinct().Count());
+            int first = board.Order.First(), last = board.Order.Last();
+            const string unit = "10101_MeeLam";
+            screen.RC.DebugSummon(unit, 1);
+            var common = Tint(first);
+            CollectionAssert.DoesNotContain(empty, common);
+            Assert.IsTrue(screen.RC.TryReposition(first, last, board.Slots[first]));
+            screen.View.Update(0f);
+            Assert.AreEqual(empty.First(), Tint(first));
+            Assert.AreEqual(common, Tint(last));
+
+            screen.RC.DebugSummon(unit, 1);
+            screen.RC.DebugSummon(unit, 1);
+            screen.View.Update(0f);
+            Assert.AreEqual(2, board.Slots[first].Star);
+            Assert.AreEqual(common, Tint(first), "재료가 날아오는 동안에는 이전 성급");
+            Assert.AreEqual(empty.Last(), Tint(last));
+            screen.View.Update(0.4f);
+            Assert.AreNotEqual(common, Tint(first), "재료가 도착하면 승급 색으로 변경");
+            CollectionAssert.DoesNotContain(empty, Tint(first));
+            game.ShowLobby();
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator MinionFeetAndShadowStayOnTileAcrossRanksAndSides()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return WaitForScreen();
+            Outgame.UseProfile(Outgame.NewProfile());
+            var game = GameRoot.I;
+            Assert.IsTrue(game.StartRun(DB.Stages["S_01"]));
+            var screen = (InGameScreen)game.Current;
+            var map = screen.RC.S.Map;
+            var board = screen.RC.S.Board;
+            var grid = screen.View.Root.transform.Find("Map").GetComponent<Grid>();
+            var slots = board.Order.Take(5).ToArray();
+            Assert.AreEqual(5, slots.Length);
+            foreach (var def in DB.Units.Values.Where(u => u.UnitType == "Minion"))
+            {
+                for (int j = 0; j < slots.Length; j++) board.Slots[slots[j]] = board.Create(def.Key, j + 1);
+                screen.View.Update(1f);
+                var bodies = screen.View.Root.GetComponentsInChildren<SpriteRenderer>()
+                    .Where(r => r.name == "Minion" && r.enabled).ToArray();
+                Assert.AreEqual(slots.Length, bodies.Length, def.Key);
+                Assert.IsTrue(bodies.Any(r => r.flipX) && bodies.Any(r => !r.flipX), def.Key);
+                Assert.IsTrue(bodies.All(r => r.sprite != null), def.Key);
+                var foot = IdleFoot(bodies[0].sprite);
+                var shadows = screen.View.Root.GetComponentsInChildren<SpriteRenderer>()
+                    .Where(r => r.name == "Shadow" && r.enabled).ToArray();
+                foreach (int i in slots)
+                {
+                    var tile = grid.GetCellCenterWorld(map.SlotCells[i]);
+                    Assert.IsTrue(shadows.Any(r => Vector2.Distance(tile, r.transform.position) < 0.001f), def.Key);
+                }
+                var remaining = slots.ToList();
+                foreach (var body in bodies)
+                {
+                    Assert.AreEqual(bodies[0].transform.localScale, body.transform.localScale, def.Key);
+                    var sprite = body.sprite;
+                    var delta = (foot - sprite.pivot) / sprite.pixelsPerUnit;
+                    if (body.flipX) delta.x = -delta.x;
+                    Vector2 feet = body.transform.TransformPoint(delta);
+                    int matches = remaining.RemoveAll(i =>
+                    {
+                        Vector2 tile = grid.GetCellCenterWorld(map.SlotCells[i]);
+                        return Mathf.Abs(feet.x - tile.x) < 0.01f &&
+                            Mathf.Abs(feet.y - tile.y + 0.09f * map.CellSize) < 0.001f;
+                    });
+                    Assert.AreEqual(1, matches, $"{def.Key} 발 위치 {feet}");
+                }
+            }
+            game.ShowLobby();
+            yield return new ExitPlayMode();
+        }
+
+        // 원본 대기 첫 컷의 발바닥부터 읽는다. 지팡이와 검은 두 발의 왼쪽에 있다.
+        static Vector2 IdleFoot(Sprite sprite)
+        {
+            var texture = new Texture2D(2, 2);
+            try
+            {
+                var path = UnityEditor.AssetDatabase.GetAssetPath(sprite.texture);
+                Assert.IsTrue(texture.LoadImage(System.IO.File.ReadAllBytes(path)), path);
+                int side = texture.width / 12;
+                var pixels = texture.GetPixels(0, texture.height - side, side, side);
+                bool Solid(int x, int y) => pixels[y * side + x].a >= 80f / 255f;
+                var columns = Enumerable.Range(0, side);
+                int bottom = columns.First(y => columns.Any(x => Solid(x, y)));
+                int row = bottom + 1;
+                var starts = columns.Where(x => Solid(x, row) && (x == 0 || !Solid(x - 1, row))).ToArray();
+                // 두 번째 줄에서 오른쪽 두 덩어리가 양발이다. 한 덩어리인 긴 옷은 밑단을 쓴다.
+                if (starts.Length < 2) row = bottom;
+                int left = starts.Length >= 2 ? starts[starts.Length - 2] : columns.First(x => Solid(x, row));
+                int right = columns.Last(x => Solid(x, row)) + 1;
+                return new Vector2((left + right) * 0.5f, bottom);
+            }
+            finally { Object.DestroyImmediate(texture); }
+        }
+
         static void AssertFirstMinionVisible(InGameScreen screen)
         {
             var minions = screen.View.Root.GetComponentsInChildren<SpriteRenderer>()

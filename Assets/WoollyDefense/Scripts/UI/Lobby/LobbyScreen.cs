@@ -105,7 +105,9 @@ namespace WoollyDefense.UI
             var stageName = DB.Text(sv.Stage.NameKey, sv.Stage.Key);
             // 다 버틴 날 (RunSave.ClearedDays) — 웨이브 직전 · 부활 대기 저장은 그날을 아직 못 버텼다
             int cleared = sv.ClearedDays;
-            string hint = sv.SaveMode == RunSaveMode.BattleStart ? $"\n({sv.Day}일차 전투 직전)"
+            string hint = sv.SaveMode == RunSaveMode.BattleStart && sv.ReviveUsed && sv.WaveFrame > 0 ?
+                $"\n({sv.Day}일차 이어하기 · 영웅 체력 회복 완료)"
+                : sv.SaveMode == RunSaveMode.BattleStart ? $"\n({sv.Day}일차 전투 직전)"
                 : sv.SaveMode == RunSaveMode.Revive ? $"\n({sv.Day}일차 부활 선택 중)"
                 : sv.SaveMode == RunSaveMode.WaveReward ? $"\n({sv.Day}일차 보상 고르는 중)" : "";
             string msg = (cleared > 0 ? $"{stageName} {cleared}일차까지 버틴 모험이 있습니다." : $"{stageName} 진행 중인 모험이 있습니다.")
@@ -394,6 +396,19 @@ namespace WoollyDefense.UI
             ((LobbyMinionPage)_pages[(int)Tab.Minion]).BeginSwap(key);
         }
 
+        public void ShowRecruitment()
+        {
+            ShowTab(Tab.Shop);
+            var scroll = _pages[(int)Tab.Shop].Scroll;
+            if (scroll == null) return;
+            Canvas.ForceUpdateCanvases();
+            var box = scroll.content.Find("Box_Hero_Shard") as RectTransform;
+            if (box == null) return;
+            scroll.StopMovement();
+            float max = Mathf.Max(0f, scroll.content.rect.height - ((RectTransform)scroll.transform).rect.height);
+            scroll.content.anchoredPosition = new Vector2(0f, Mathf.Clamp(-box.anchoredPosition.y - 38f, 0f, max));
+        }
+
         public void ShowTab(Tab t)
         {
             if (t == Tab.Talent && !Outgame.LobbyTalentOpen) t = Tab.Adventure;
@@ -613,7 +628,7 @@ namespace WoollyDefense.UI
                 else if (!LobbyAdTestDevice.Build(p.Body, 160f))   // 광고 테스트 기기 ID (테스트 광고 빌드 · 등록된 기기에서만)
                 {
                     // 개발 빌드 메모 — 스토어용 빌드(WOOLLY_STORE)에서는 보이지 않는다
-                    var cap = LK.Txt(p.Body, "[개발] 우편은 서버 연결 뒤 · 미션은 모험 탭 왼쪽 위", 10, LK.BrownSoft);
+                    var cap = LK.Txt(p.Body, "우편함과 미션은 모험 탭 왼쪽 위에 있습니다", 10, LK.BrownSoft);
                     cap.rectTransform.TopBand(168f, 14f, 12f, 12f);
                     cap.OneLine();
                 }

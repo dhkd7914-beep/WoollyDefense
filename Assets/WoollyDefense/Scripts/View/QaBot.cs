@@ -610,7 +610,7 @@ namespace WoollyDefense.View
             var popup = ActivePopup("Result");
             if (popup == null) return false;
             foreach (var b in popup.GetComponentsInChildren<Button>())
-                if (LabelOf(b) == "확인") return b.IsInteractable();
+                if (LabelOf(b) == "확인" || LabelOf(b) == "로비로 가기") return b.IsInteractable();
             return false;
         }
 
@@ -726,6 +726,7 @@ namespace WoollyDefense.View
             else if (scenario == "late") yield return LateGame();
             else if (scenario == "fail") yield return FailFlows();
             else if (scenario == "lam") yield return LamScreens();
+            else if (scenario == "feedback") yield return ReleaseFeedback();
             else if (scenario == "regions") yield return Regions();
             else
             {
@@ -741,6 +742,95 @@ namespace WoollyDefense.View
                 $"ISSUES ({_issues.Count})\n" + string.Join("\n", _issues.Distinct()) + "\n\nLOG\n" + _log, new UTF8Encoding(true));
             Debug.Log($"[QA] done, issues {_issues.Count}");
             Application.Quit(0);
+        }
+
+        IEnumerator ReleaseFeedback()
+        {
+            Shot("01_lobby");
+            yield return Settle();
+            yield return TapNamed("Mailbox");
+            Shot("02_mail");
+            yield return Settle();
+            yield return Tap("받고 모집하러 가기");
+            Expect(Outgame.P.WelcomeClaimed && Outgame.P.Gem == 2100, "우편 1,800 다이아");
+            Shot("03_shop");
+            yield return Settle();
+            var group = FindNamed("Box_Hero_Shard");
+            var ten = group == null ? null : group.GetComponentsInChildren<Button>().FirstOrDefault(b => LabelOf(b) == "10회");
+            if (ten == null) { Issue("영웅 10회 모집 버튼을 찾을 수 없음"); yield break; }
+            TapAt(CenterOf((RectTransform)ten.transform), ten.gameObject, "영웅 10회 모집");
+            yield return WaitFor("확인", 12f);
+            yield return Wait(.6f);
+            Shot("04_heroes");
+            yield return Settle();
+            Expect(Outgame.P.Heroes.Count(h => h.Unlocked) >= 2, "신규 영웅 합류");
+            yield return Tap("확인");
+            LobbyPopup.CloseAll();
+
+            // 체력이 낮은 채 마지막 날에 도달한 상황부터 정산, 로비 복귀까지 확인한다.
+            var s = new RunState(DB.Stages["S_01"], Outgame.BuildLoadout(), 1007);
+            var init = new RunController(s);
+            init.Begin();
+            s.Day = 10;
+            s.Kills = 123;
+            s.KillExp = 90;
+            s.BarricadeHp = 0;
+            s.HeroHp = 12;
+            var save = RunSave.Capture(init, RunSaveMode.BattleStart);
+            save.Started = true;
+            GameRoot.I.ResumeRun(save);
+            var g = (InGameScreen)GameRoot.I.Current;
+            var rc = g.RC;
+            g.SetSpeed(_speed);
+            rc.ConfirmBattleStart();
+            yield return WaitFor("광고 보고 이어하기", 35f);
+            yield return Wait(.7f);
+            Shot("05_continue");
+            yield return Settle();
+            var stopped = rc.Battle;
+            yield return Tap("광고 보고 이어하기", after: .15f);
+            Expect(rc.S.ReviveUsed && stopped == rc.Battle, "같은 전투 이어하기");
+            yield return WaitFor("로비로 가기", 35f);
+            yield return Wait(.8f);
+            Shot("06_loss");
+            yield return Settle();
+            if (Outgame.ChestReady(s.Stage)) yield return Tap("생존 상자 모두 받기");
+            if (g.Settlement != null && Outgame.CanDoubleRunRewards(g.Settlement)) yield return TapNamed("DoubleReward");
+            Shot("07_rewards");
+            yield return Settle();
+            yield return Tap("로비로 가기");
+            yield return Wait(1.2f);
+            Expect(GameRoot.I.Current is LobbyScreen, "패배 후 로비 복귀");
+            foreach (var tab in new[] { LobbyScreen.Tab.Hero, LobbyScreen.Tab.Minion })
+            {
+                LobbyPopup.CloseAll();
+                var next = new RunController(new RunState(DB.Stages["S_01"], Outgame.BuildLoadout(), 33));
+                next.Begin();
+                next.S.Day = 3;
+                var ready = RunSave.Capture(next);
+                ready.Started = true;
+                GameRoot.I.ResumeRun(ready);
+                var game = (InGameScreen)GameRoot.I.Current;
+                if (tab == LobbyScreen.Tab.Hero)
+                {
+                    game.RC.NextDay();
+                    yield return Wait(1.2f);
+                    Shot("08_judge");
+                    yield return Settle();
+                    yield return Wait(2.4f);
+                    Expect(game.RC.Shop != null || game.RC.Scene != null, "4일차 방문");
+                    if (game.RC.Shop != null) game.RC.SkipShop();
+                    else game.RC.CloseScene();
+                    Expect(game.RC.Battle == null && !game.RC.AwaitingBattleStart, "방문 뒤 전투 생략");
+                }
+                game.RC.GiveUp();
+                yield return WaitResultReady("바로가기");
+                yield return Tap(tab == LobbyScreen.Tab.Hero ? "영웅 강화" : "램 편성");
+                yield return Wait(1.2f);
+                Expect(GameRoot.I.Current is LobbyScreen screen && screen.CurrentTab == tab, "바로가기 " + tab);
+                Shot("09_" + tab);
+                yield return Settle();
+            }
         }
 
         IEnumerator Lite()
@@ -841,7 +931,7 @@ namespace WoollyDefense.View
             Outgame.AddAccountExp(100000);
             p.Gold = 1_000_000; p.Gem = 100_000; p.Stamina = 99;
             var h = Outgame.GetHero("10001_Captain");
-            h.Level = 60; h.Awaken = 3; h.TrainHp = 100; h.TrainAtk = 100; h.TrainCrit = 30;
+            h.Level = 60; h.Awaken = 3; p.SharedHp = 100; p.SharedAtk = 100; p.SharedCrit = 30;
             foreach (var mt in DB.MinionTypes) PlayerProfile.Set(p.MinionLevels, mt.MinionKey, Outgame.MaxMinionLevel);
             foreach (var t in DB.Talents) PlayerProfile.Set(p.Talents, t.Key, t.MaxLevel);
             foreach (var key in new[] { "EQ_W01_M", "EQ_A02_M", "EQ_R02_M", "EQ_N02_M" })
@@ -871,7 +961,7 @@ namespace WoollyDefense.View
             Outgame.AddAccountExp(100000);
             p.Gold = 1_000_000; p.Gem = 100_000;
             var h = Outgame.GetHero("10001_Captain");
-            h.Level = 60; h.Awaken = 3; h.TrainHp = 100; h.TrainAtk = 100; h.TrainCrit = 30;
+            h.Level = 60; h.Awaken = 3; p.SharedHp = 100; p.SharedAtk = 100; p.SharedCrit = 30;
             foreach (var mt in DB.MinionTypes) PlayerProfile.Set(p.MinionLevels, mt.MinionKey, Outgame.MaxMinionLevel);
             foreach (var t in DB.Talents) PlayerProfile.Set(p.Talents, t.Key, t.MaxLevel);
             foreach (var key in new[] { "EQ_W01_M", "EQ_A02_M", "EQ_R02_M", "EQ_N02_M" })
@@ -1148,8 +1238,8 @@ namespace WoollyDefense.View
                     yield return Wait(0.6f);
                     Shot(tag + "_defeat");
                     yield return Settle();
-                    if (revives++ == 0) yield return Tap("부활", contains: true);
-                    else yield return Tap("포기");
+                    if (revives++ == 0) yield return Tap("광고 보고 이어하기", contains: true);
+                    else yield return Tap("모험 끝내고 보상 보기");
                     continue;
                 }
                 if (rc.Phase == RunPhase.Judging) { yield return null; continue; }
@@ -1289,11 +1379,11 @@ namespace WoollyDefense.View
                 }
                 if (rc.CanNextDay && !injected && tag == "stage2" && rc.S.Day == 2)
                 {
-                    // 칸 초과 강제: 서로 머지되지 않게 타입 · 성급을 섞어 8칸을 채운 뒤 하나 더
+                    // 칸 초과 강제: 서로 머지되지 않게 타입 · 성급을 섞어 12칸을 채운 뒤 하나 더
                     injected = true;
                     string[] keys = { "10201_SwordLam", "10102_BowLam", "20003_GunSheep", "10104_MedicLam" };
                     var order = new List<(string, int)>();
-                    for (int st = 3; st >= 1; st--) foreach (var k in keys) order.Add((k, st));
+                    for (int st = 5; st >= 1; st--) foreach (var k in keys) order.Add((k, st));
                     foreach (var (k, st) in order)
                     {
                         if (rc.Overflow != null) break;
@@ -1369,7 +1459,7 @@ namespace WoollyDefense.View
                 Shot(tag + "_result_doubled");
                 yield return Settle();
             }
-            yield return Tap("확인");
+            yield return Tap(g.RC.Result.Victory ? "확인" : "로비로 가기");
             yield return Wait(1f);
             Expect(GameRoot.I.Current is LobbyScreen, "결과 확인 → 로비");
         }

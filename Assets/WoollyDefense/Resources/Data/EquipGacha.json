@@ -808,7 +808,7 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10001_Captain",
    "RewardValue": 5,
-   "RewardRate": 3333
+   "RewardRate": 1429
   },
   {
    "Key": "Hero_Shard_R_Shield",
@@ -818,7 +818,7 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10002_Shield",
    "RewardValue": 5,
-   "RewardRate": 3333
+   "RewardRate": 1429
   },
   {
    "Key": "Hero_Shard_R_Carpenter",
@@ -828,7 +828,47 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10003_Carpenter",
    "RewardValue": 5,
-   "RewardRate": 3334
+   "RewardRate": 1429
+  },
+  {
+   "Key": "Hero_Shard_R_SporeKeeper",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10007_SporeKeeper",
+   "RewardValue": 5,
+   "RewardRate": 1429
+  },
+  {
+   "Key": "Hero_Shard_R_MeeNecro",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10004_MeeNecro",
+   "RewardValue": 5,
+   "RewardRate": 1428
+  },
+  {
+   "Key": "Hero_Shard_R_BlackMeadow",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10005_BlackMeadow",
+   "RewardValue": 5,
+   "RewardRate": 1428
+  },
+  {
+   "Key": "Hero_Shard_R_MeeSnow",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10006_MeeSnow",
+   "RewardValue": 5,
+   "RewardRate": 1428
   },
   {
    "Key": "Hero_Shard_E_Captain",
@@ -838,7 +878,7 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10001_Captain",
    "RewardValue": 15,
-   "RewardRate": 3333
+   "RewardRate": 1429
   },
   {
    "Key": "Hero_Shard_E_Shield",
@@ -848,7 +888,7 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10002_Shield",
    "RewardValue": 15,
-   "RewardRate": 3333
+   "RewardRate": 1429
   },
   {
    "Key": "Hero_Shard_E_Carpenter",
@@ -858,7 +898,47 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10003_Carpenter",
    "RewardValue": 15,
-   "RewardRate": 3334
+   "RewardRate": 1429
+  },
+  {
+   "Key": "Hero_Shard_E_SporeKeeper",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10007_SporeKeeper",
+   "RewardValue": 15,
+   "RewardRate": 1429
+  },
+  {
+   "Key": "Hero_Shard_E_MeeNecro",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10004_MeeNecro",
+   "RewardValue": 15,
+   "RewardRate": 1428
+  },
+  {
+   "Key": "Hero_Shard_E_BlackMeadow",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10005_BlackMeadow",
+   "RewardValue": 15,
+   "RewardRate": 1428
+  },
+  {
+   "Key": "Hero_Shard_E_MeeSnow",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10006_MeeSnow",
+   "RewardValue": 15,
+   "RewardRate": 1428
   },
   {
    "Key": "Hero_Shard_L_Captain",
@@ -868,7 +948,7 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10001_Captain",
    "RewardValue": 40,
-   "RewardRate": 3333
+   "RewardRate": 1429
   },
   {
    "Key": "Hero_Shard_L_Shield",
@@ -878,7 +958,7 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10002_Shield",
    "RewardValue": 40,
-   "RewardRate": 3333
+   "RewardRate": 1429
   },
   {
    "Key": "Hero_Shard_L_Carpenter",
@@ -888,7 +968,47 @@
    "RewardType": "Item",
    "RewardKey": "HeroShard_10003_Carpenter",
    "RewardValue": 40,
-   "RewardRate": 3334
+   "RewardRate": 1429
+  },
+  {
+   "Key": "Hero_Shard_L_SporeKeeper",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10007_SporeKeeper",
+   "RewardValue": 40,
+   "RewardRate": 1429
+  },
+  {
+   "Key": "Hero_Shard_L_MeeNecro",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10004_MeeNecro",
+   "RewardValue": 40,
+   "RewardRate": 1428
+  },
+  {
+   "Key": "Hero_Shard_L_BlackMeadow",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10005_BlackMeadow",
+   "RewardValue": 40,
+   "RewardRate": 1428
+  },
+  {
+   "Key": "Hero_Shard_L_MeeSnow",
+   "GroupKey": "Hero_Shard",
+   "GradeGroupKey": "Grade_Hero",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10006_MeeSnow",
+   "RewardValue": 40,
+   "RewardRate": 1428
   },
   {
    "Key": "Lam_Box_C_Gun",

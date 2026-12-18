@@ -104,10 +104,10 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
-        public void ReviveAfterJsonRestoresWaveStartCounters()
+        public void ReviveAfterJsonPreservesCurrentWaveCounters()
         {
             Outgame.UseProfile(Outgame.NewProfile());
-            var state = new RunState(DB.Stages["S_01"], Outgame.BuildLoadout(), 1002);
+            var state = new RunState(DB.Stages["S_02"], Outgame.BuildLoadout(), 1002);
             var rc = new RunController(state);
             rc.Begin();
             for (int guard = 0; !rc.AwaitingRevive && guard < 5000 && rc.Result == null; guard++)
@@ -117,8 +117,11 @@ namespace WoollyDefense.Tests
             var restored = new RunController(saved.CreateState());
             restored.Resume(saved);
             Assert.IsTrue(restored.AwaitingRevive);
+            int kills = rc.S.Kills, exp = rc.S.KillExp;
             rc.Revive();
             restored.Revive();
+            Assert.AreEqual(kills, rc.S.Kills);
+            Assert.AreEqual(exp, rc.S.KillExp);
             Assert.Greater(rc.S.Kills, 0);
             Assert.AreEqual(rc.S.Kills, restored.S.Kills);
             Assert.AreEqual(rc.S.KillExp, restored.S.KillExp);

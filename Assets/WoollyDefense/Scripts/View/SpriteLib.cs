@@ -46,6 +46,12 @@ namespace WoollyDefense.View
         const int AllyPoseRows = 6, EnemyPoseRows = 3;
         static readonly Dictionary<string, MotionSheet> UnitSheets = new Dictionary<string, MotionSheet>();
 
+#if UNITY_EDITOR
+        // 도메인 재시작 없이 다시 플레이하면 텍스처는 남아도 이전 실행에서 만든 프레임은 파괴된다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetMotionSheets() => UnitSheets.Clear();
+#endif
+
         sealed class MotionSheet
         {
             public readonly Texture2D Texture;

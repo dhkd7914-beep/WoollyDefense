@@ -291,9 +291,9 @@ namespace WoollyDefense.UI
             return outer.rectTransform;
         }
 
-        public static RectTransform LamPortrait(Transform parent, string unitKey, out Image portrait)
+        public static RectTransform LamPortrait(Transform parent, string unitKey, out Image portrait, Color? frameColor = null)
         {
-            Color grade = Pal.Grade(GradeUtil.Parse(DB.LamGrade(unitKey)));
+            Color grade = frameColor ?? Pal.Grade(GradeUtil.Parse(DB.LamGrade(unitKey)));
             var frame = UIK.Box(parent, grade, 7f, "GradeFrame").rectTransform;
             var inset = UIK.Box(frame, Color.Lerp(grade, Pal.Cream, 0.83f), 4f, "PortraitInset");
             inset.rectTransform.Fill(3.5f, 3.5f, 3.5f, 3.5f);

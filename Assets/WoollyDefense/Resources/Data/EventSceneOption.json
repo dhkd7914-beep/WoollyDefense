@@ -149,8 +149,8 @@
    "OptionNo": 1,
    "TextKey": "SC_Weaver_1_Text",
    "CostType": "RunCoin",
-   "CostValue": 150,
-   "CostScaleByDay": true,
+   "CostValue": 80,
+   "CostScaleByDay": false,
    "Require": "None",
    "OutcomeGroup": "OG_Weaver_Cloak"
   },
@@ -160,8 +160,8 @@
    "OptionNo": 2,
    "TextKey": "SC_Weaver_2_Text",
    "CostType": "RunCoin",
-   "CostValue": 180,
-   "CostScaleByDay": true,
+   "CostValue": 100,
+   "CostScaleByDay": false,
    "Require": "None",
    "OutcomeGroup": "OG_Weaver_Fence"
   },
@@ -171,8 +171,8 @@
    "OptionNo": 3,
    "TextKey": "SC_Weaver_3_Text",
    "CostType": "RunCoin",
-   "CostValue": 240,
-   "CostScaleByDay": true,
+   "CostValue": 120,
+   "CostScaleByDay": false,
    "Require": "None",
    "OutcomeGroup": "OG_Weaver_Banner"
   }

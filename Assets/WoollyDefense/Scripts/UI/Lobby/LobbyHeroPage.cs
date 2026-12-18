@@ -237,13 +237,14 @@ namespace WoollyDefense.UI
                 stat.rectTransform.Fill(12f, 58f, 12f, 5f);
             }
 
-            // 훈련 카드 3장
+            var trainingTitle = LK.Row(content, 24f);
+            LK.Txt(trainingTitle, "영웅 공용 훈련", 14, LK.GoldText).rectTransform.Fill();
             var trRow = LK.Row(content, 156f);
             for (int i = 0; i < DB.HeroTrainings.Count && i < 3; i++)
                 TrainCard(trRow, h, DB.HeroTrainings[i], (i - 1) * 110f);
 
             var note = LK.Row(content, 20f);
-            LK.Txt(note, "레벨업 · 훈련으로 영웅 기본 스탯이 영구적으로 오릅니다", 10, LK.Lavender).rectTransform.Fill();
+            LK.Txt(note, "훈련은 모든 영웅에게 적용됩니다. 레벨과 각성은 개별입니다.", 10, LK.Lavender).rectTransform.Fill();
         }
 
         void ShowMaterialSource(string key, long missing)
@@ -328,50 +329,21 @@ namespace WoollyDefense.UI
             LK.Txt(p.transform, "해금 조건", 13, LK.Brown).rectTransform.TopBand(8f, 18f, 12f, 12f);
             if (!DB.HeroUnlocks.TryGetValue(h.Key, out var u)) return;
 
-            float y = 30f;
-            if (u.UnlockType == "StageClear" && DB.Stages.TryGetValue(u.ConditionKey, out var st))
+            if (u.UnlockType == "Gacha")
             {
-                bool cleared = Outgame.StageSave(u.ConditionKey).Cleared;
-                var t = LK.Txt(p.transform, $"‘{DB.Text(st.NameKey)}’ 클리어  " + (cleared ? LK.C("완료", LK.GreenText) : LK.C("미달성", LK.RedText)),
-                               11, LK.Brown, TextAnchor.MiddleLeft);
-                t.rectTransform.At(18f, y, 280f, 18f);
-                y += 22f;
+                LK.Txt(p.transform, "영웅 모집 전용", 16, LK.Brown).rectTransform.TopBand(34f, 23f);
+                LK.Txt(p.transform, Outgame.HeroGuarantee ? "첫 10회 모집에서 미보유 영웅 1명 이상 확정" :
+                    "모집에서 이 영웅이 영웅 등급 이상으로 나오면 합류합니다", 11, LK.BrownSoft).rectTransform.TopBand(59f, 24f);
+                UIK.Button(p.transform, "영웅 모집으로", Pal.Orange, Pal.OrangeDark, 15, L.ShowRecruitment)
+                    .Rt.AtBottom(0f, 10f, 180f, 44f);
             }
-            if (!string.IsNullOrEmpty(u.MaterialKey) && u.MaterialValue > 0)
+            else if (DB.Stages.TryGetValue(u.ConditionKey, out var stage))
             {
-                long have = Outgame.Count(u.MaterialKey);
-                var t = LK.Txt(p.transform, $"{DB.ItemName(u.MaterialKey)}  {LK.C(have + " / " + u.MaterialValue, have >= u.MaterialValue ? LK.GreenText : LK.RedText)}",
-                               11, LK.Brown, TextAnchor.MiddleLeft);
-                t.rectTransform.At(18f, y, 280f, 18f);
-                LK.Bar(p.transform, (float)have / u.MaterialValue, have >= u.MaterialValue ? Pal.Green : Pal.Blue, Pal.Hex("3a2f28"), 8f).At(18f, y + 20f, 278f, 10f);
-                y += 34f;
+                LK.Txt(p.transform, $"{stage.StageIndex}. {DB.Text(stage.NameKey)}", 17, LK.Brown).rectTransform.TopBand(40f, 26f);
+                LK.Txt(p.transform, "처음 클리어하면 바로 합류합니다", 13, LK.BrownSoft).rectTransform.TopBand(69f, 24f);
+                UIK.Button(p.transform, "모험으로", Pal.Green, Pal.GreenDark, 14, () => L.ShowTab(LobbyScreen.Tab.Adventure))
+                    .Rt.AtBottom(0f, 8f, 160f, 40f);
             }
-            string key = h.Key;
-            bool can = Outgame.CanUnlockHero(key, out _);
-            var b = UIK.Button(p.transform, "해금", Pal.Orange, Pal.OrangeDark, 17, () =>
-            {
-                if (Outgame.UnlockHero(key))
-                {
-                    LK.ShowGrowth("영웅 해금", SpriteLib.Portrait(key), DB.UnitName(key), "영웅 상세에서 출전할 수 있습니다.");
-                }
-            });
-            b.Rt.AtBottom(0f, 8f, 150f, 44f);
-            b.SetEnabled(can);
-            var hint = LK.Row(content, 34f);
-            LK.Txt(hint, ShardSourceText(u), 10, LK.Lavender).rectTransform.Fill(6f, 0f, 6f, 0f);
-        }
-
-        /// <summary>이 영웅 조각을 실제로 얻을 수 있는 곳 (뽑기 · 상점 · 생존 상자 · 첫 클리어 보상 표에서 찾는다).</summary>
-        static string ShardSourceText(HeroUnlockRow u)
-        {
-            string shard = u.MaterialKey;
-            var from = new List<string>();
-            if (DB.Stages.TryGetValue(u.ConditionKey ?? "", out var stage) && !Outgame.StageSave(stage.Key).Cleared &&
-                DB.RewardGroup(stage.FirstClearReward).Any(r => r.ContentKey == shard)) from.Add($"‘{DB.Text(stage.NameKey)}’ 첫 클리어");
-            if (DB.GachaPool.Values.Any(rows => rows.Any(r => r.RewardKey == shard))) from.Add("상점의 영웅 모집");
-            if (DB.ShopProducts.Any(p => p.RewardKey == shard)) from.Add("일일 상점");
-            if (DB.SurviveRewards.Values.Any(rows => rows.Any(r => DB.RewardGroup(r.RewardKey).Any(x => x.ContentKey == shard)))) from.Add("생존 상자");
-            return from.Count == 0 ? "" : "영웅 조각은 " + string.Join(" · ", from) + "에서 얻습니다";
         }
 
         static string TrainIcon(string stat)
@@ -423,11 +395,11 @@ namespace WoollyDefense.UI
                 b = UIK.Button(card.transform, "최대", Pal.Gray, Pal.GrayDark, 12, null, 9f);
                 b.SetEnabled(false);
             }
-            else if (h.Level < cost.RequireHeroLevel)
+            else if (Outgame.TrainingGate < cost.RequireHeroLevel)
             {
                 b = UIK.Button(card.transform, $"영웅 Lv.{cost.RequireHeroLevel}", Pal.Gray, Pal.GrayDark, 11, null, 9f);
                 b.SetEnabled(false);
-                req.text = LK.C($"영웅 Lv.{cost.RequireHeroLevel} 필요", LK.RedText);
+                req.text = LK.C($"최고 Lv.{cost.RequireHeroLevel} 필요", LK.RedText);
             }
             else
             {
@@ -440,7 +412,7 @@ namespace WoollyDefense.UI
                     int next = Outgame.TrainLevel(hh, t.Key);
                     string before = Outgame.FormatStat(t.StatType, t.ApplyType, t.ValuePerLevel * lv);
                     string after = Outgame.FormatStat(t.StatType, t.ApplyType, t.ValuePerLevel * next);
-                    GameRoot.I.Toast($"{Outgame.StatLabel(t.StatType)} {before} → {after}", icon: SpriteLib.Icon(TrainIcon(t.StatType)));
+                    GameRoot.I.Toast($"공용 훈련 · {Outgame.StatLabel(t.StatType)} {before} → {after}", icon: SpriteLib.Icon(TrainIcon(t.StatType)));
                     Sound.Play("LevelUp", 0.6f, 0.25f);
                 }, 12f);
                 b.SetEnabled(can);

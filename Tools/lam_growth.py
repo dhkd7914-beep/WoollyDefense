@@ -56,6 +56,11 @@ def main():
     names = {u['Key']: loc.get(u['NameKey'], {}).get('Ko', u['Key']) for u in d['UnitData']}
     names[GUN] = '뱅뱅 양'
 
+    # 대장 양만 기본 지급. 추가 영웅은 영웅 모집에서 획득한다.
+    for row in d['HeroUnlock']:
+        if row['HeroKey'] in ('10004_MeeNecro', '10005_BlackMeadow', '10006_MeeSnow'):
+            row.update(UnlockType='Gacha', ConditionKey='', MaterialKey='', MaterialValue=0)
+
     # ---- 유닛 스탯 · 등급 태그
     for u in d['UnitData']:
         if u['Key'] not in LAMS:

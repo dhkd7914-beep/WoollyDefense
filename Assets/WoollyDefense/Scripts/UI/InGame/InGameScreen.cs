@@ -55,7 +55,7 @@ namespace WoollyDefense.UI
         float _trailRatio = -1f, _trailHold;
         UICounter _coinCount;
         int _timerSecond = -1;
-        Text _hpPct, _hpText, _atkText, _coinText, _minionText;
+        Text _hpPct, _hpText, _atkText, _coinText;
         RectTransform _hpCell, _atkCell, _coinCell, _minionCell;
         // 로그
         RectTransform _logContent;
@@ -71,19 +71,10 @@ namespace WoollyDefense.UI
         Rect _lastSafe;
         RectTransform _shopRow;
         RectTransform _choiceListBtn, _choiceIcon, _choiceLabel;
-        // 오버레이 (숫자 · 성급 뱃지)
+        // 오버레이 (숫자 · 강조 문구)
         // lift · width: 강조 문구끼리 겹치면 위로 쌓는 높이와 받침 폭 (숫자는 0)
         readonly List<(RectTransform rt, Text t, Vector2 world, float life, float dur, int target, int damage, float lift, float width)> _floats
             = new List<(RectTransform, Text, Vector2, float, float, int, int, float, float)>();
-        sealed class MergeBadge
-        {
-            public RectTransform Root, Track, Fill;
-            public Text Rank;
-            public int LastStar = -1;
-            public RunMinion Minion;
-        }
-        readonly MergeBadge[] _starBadges;
-        readonly Rect[] _badgeFaceBounds;
         RectTransform _replaceBanner;
 
         float _lastCanvasH = -1f, _lastCanvasW = -1f;
@@ -139,9 +130,6 @@ namespace WoollyDefense.UI
             };
             View.FirstStrike = () => RC.TraceRun("first_strike");
             View.FinalKill = OnFinalKill;
-            _starBadges = new MergeBadge[RC.S.Map.Slots.Length];
-            _badgeFaceBounds = new Rect[_starBadges.Length];
-            for (int i = 0; i < _starBadges.Length; i++) _starBadges[i] = MakeStarBadge();
 
             RC.Log.Added += card =>
             {
@@ -341,7 +329,7 @@ namespace WoollyDefense.UI
             }
         }
 
-        (int day, int remaining, int total, BattleOutcome outcome, int seconds, bool boss) _waveReadout;
+        (int day, int remaining, int total, BattleOutcome outcome, int seconds, bool boss, bool visit) _waveReadout;
         (string unit, int percent, int seconds) _bossReadout;
         float _displayedSpeed = -1f;
         bool _crisisMusic;
@@ -351,7 +339,7 @@ namespace WoollyDefense.UI
             var rule = RC.S.TodayRule;
             bool boss = rule.WaveType == "Boss" || rule.WaveType == "FinalBoss";
             var status = (RC.S.Day, w?.RemainingEnemies ?? -1, w?.TotalEnemies ?? -1, w?.Outcome ?? BattleOutcome.None,
-                w != null && !w.Ended && w.TimeLeft <= 3f ? Mathf.CeilToInt(w.TimeLeft) : -1, boss);
+                w != null && !w.Ended && w.TimeLeft <= 3f ? Mathf.CeilToInt(w.TimeLeft) : -1, boss, RC.VisitDay);
             if (!_waveReadout.Equals(status))
             {
                 _waveReadout = status;
@@ -361,6 +349,7 @@ namespace WoollyDefense.UI
                     if (w.Ended) label = OutcomeName(w.Outcome);
                     else label = $"{RC.S.Day}일차 · {(boss ? "보스전" : "전투 중")} · 늑대 {w.RemainingEnemies}/{w.TotalEnemies}";
                 }
+                else if (RC.VisitDay) label = $"{RC.S.Day}일차 · 만남의 날 · 전투 없음";
                 else
                 {
                     int total = DB.WaveGroups.TryGetValue(RC.S.Today.WaveGroupKey, out var rows) ? rows.Sum(r => r.SpawnCount) : 0;
@@ -480,20 +469,20 @@ namespace WoollyDefense.UI
             _minionCell = StatCell("미니언", 302f, 52f);
             var sheep = UIK.Icon(_minionCell, "TabMinion", 20f);
             sheep.rectTransform.At(2f, 3f, 20f, 20f);
-            _minionText = UIK.Label(_minionCell, "", 11, Color.white, TextAnchor.MiddleRight);
-            _minionText.OneLine().rectTransform.Fill(22, 5, 5, 5);
+            UIK.Label(_minionCell, "목록", 11, Color.white, TextAnchor.MiddleRight)
+                .OneLine().rectTransform.Fill(22, 5, 5, 5);
             UIK.Hit(_minionCell, () => ShowStatDetail("minion"));
             _minionCell.name = "MinionCell";
         }
 
-        (int hp, int max, int pct, int atk, int coin, int count, int slots) _statReadout;
+        (int hp, int max, int pct, int atk, int coin) _statReadout;
         bool _hasStatReadout;
         void RefreshStats()
         {
             var s = RC.S;
             float r = Mathf.Clamp01(s.HeroHp / Mathf.Max(1f, s.HeroMaxHp));
             var values = (Mathf.CeilToInt(s.HeroHp), Mathf.RoundToInt(s.HeroMaxHp), Mathf.CeilToInt(r * 100f),
-                Mathf.RoundToInt(RC.Battle != null ? RC.Battle.HeroAtk : s.HeroAttack), s.Coin, s.Board.Count, s.Board.SlotCount);
+                Mathf.RoundToInt(RC.Battle != null ? RC.Battle.HeroAtk : s.HeroAttack), s.Coin);
             if (_hasStatReadout && _statReadout.Equals(values)) return;
             _statReadout = values;
             _hasStatReadout = true;
@@ -511,9 +500,6 @@ namespace WoollyDefense.UI
             float atk = RC.Battle != null ? RC.Battle.HeroAtk : s.HeroAttack;
             _atkText.text = Mathf.RoundToInt(atk).ToString();
             _coinCount.Set(s.Coin);
-            int n = s.Board.Count;
-            _minionText.text = $"{n}/{s.Board.SlotCount}";
-            _minionText.color = n >= s.Board.SlotCount ? Pal.Orange : Color.white;
         }
 
         void OnStatPing(string k)
@@ -608,6 +594,7 @@ namespace WoollyDefense.UI
             _scrollTime = 0f;
             _logOpen = open;
             _journal.gameObject.SetActive(open);
+            if (_compactCombat) LayoutChoiceShortcut();
             _journalCaption.rectTransform.TopBand(open ? 0f : 3f, open ? LogToggleH - 4f : 15f, 10f, 7f);
             foreach (var line in _journalPreview) line.gameObject.SetActive(!open);
             Layout();
@@ -888,7 +875,9 @@ namespace WoollyDefense.UI
         {
             if (_compactCombat)
             {
-                _choiceListBtn.AtAnchor(1f, 0f, -48.5f, 23f, 85f, 42f);
+                // 기록을 펼쳤을 때도 바로 위 미니언 목록을 덮지 않도록 한다.
+                float height = Mathf.Min(42f, RecordH);
+                _choiceListBtn.AtAnchor(1f, 0f, -48.5f, 2f + height * 0.5f, 85f, height);
                 _choiceIcon.AtCenter(-28f, 0f, 16f, 16f);
                 _choiceLabel.AtCenter(9f, 0f, 54f, 18f);
             }
@@ -1048,7 +1037,7 @@ namespace WoollyDefense.UI
                 var o = sp.Offers[i];
                 int idx = i;
                 string locked = RC.ShopLockReason(o);
-                string gain = RC.RepairText(o.Effect) ?? DB.Text(o.Effect?.ChipTextKey, DB.Text(o.Row.EffectKey + "_Name", ""));
+                string gain = RC.RepairText(o.Effect) ?? DB.Text(o.Effect?.ChipTextKey, DB.Text((o.Effect?.Key ?? o.Row.EffectKey) + "_Name", ""));
                 string name = o.Effect?.EffectType switch
                 {
                     "HeroHeal" => "치료", "BarricadeRepair" => "울타리 수리", "SummonMinion" => "양 영입",
@@ -1202,7 +1191,6 @@ namespace WoollyDefense.UI
             }
             UpdateFloats(dt);
             UpdateKillTrail(paused ? 0f : dt);
-            UpdateStarBadges();
             UpdateMinionInfo();
             bool pressed = BattleView.SimulatedHold || (Pointer.current != null && Pointer.current.press.isPressed);
             if (View.IsPressing && !pressed) View.ForceRelease();
@@ -1475,104 +1463,6 @@ namespace WoollyDefense.UI
             }
         }
 
-        MergeBadge MakeStarBadge()
-        {
-            var back = UIK.Box(_floatLayer, Pal.Outline, 2f, "MergeProgress");
-            var root = back.rectTransform;
-            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
-            root.sizeDelta = new Vector2(27f, 9f);
-            UIK.Icon(root, "Star", 7f).rectTransform.At(1f, 1f, 7f, 7f);
-            var rank = UIK.Label(root, "", 7, Pal.Cream, TextAnchor.MiddleLeft);
-            rank.rectTransform.At(8f, 0f, 5f, 9f);
-            var track = UIK.Box(root, Pal.PanelDark2, 0f, "Track").rectTransform;
-            track.At(13f, 2.5f, 12f, 4f);
-            var fill = UIK.Box(track, Pal.Gold, 0f, "Progress").rectTransform;
-            fill.Fill();
-            root.gameObject.SetActive(false);
-            return new MergeBadge { Root = root, Rank = rank, Track = track, Fill = fill };
-        }
-
-        void UpdateStarBadges()
-        {
-            var board = RC.S.Board;
-            int obstacleCount = 0;
-            for (int i = 0; i < board.Slots.Length; i++)
-            {
-                if (board.Slots[i] == null) continue;
-                var body = View.MinionBounds(i);
-                if (body.size.x <= 0f || body.size.y <= 0f) continue;
-                // 스프라이트의 상반부를 보호하되 칸 안의 발밑 공간은 배지에 쓴다.
-                var min = WorldToLocal(body.min + new Vector3(body.size.x * 0.20f, body.size.y * 0.48f));
-                var max = WorldToLocal(body.max - new Vector3(body.size.x * 0.20f, body.size.y * 0.09f));
-                _badgeFaceBounds[obstacleCount++] = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-            }
-            for (int i = 0; i < _starBadges.Length; i++)
-            {
-                var m = board.Slots[i];
-                var badge = _starBadges[i];
-                badge.Root.gameObject.SetActive(m != null);
-                if (m == null) { badge.LastStar = -1; continue; }
-                badge.Root.anchoredPosition = SlotBadgePosition(i, badge.Root.rect.size, obstacleCount);
-                // 합성 재료가 날아오는 동안은 예전 성급 (막대는 가득) — 도착 프레임에 새 성급으로 바뀌며 튄다
-                int star = View.ShownStar(i);
-                bool arriving = View.MergeArriving(i);
-                int need = MinionBoard.MergeNeeded(star);
-                if (badge.LastStar != star)
-                {
-                    // 승급이 아니라 다른 칸에서 옮겨 온 양이면 튀지 않는다
-                    bool moved = false;
-                    foreach (var o in _starBadges) if (o != badge && o.Minion == m) moved = true;
-                    bool up = !moved && badge.LastStar > 0 && star > badge.LastStar;
-                    badge.LastStar = star;
-                    badge.Rank.text = need == 0 ? $"{star} MAX" : star.ToString();
-                    badge.Rank.rectTransform.At(8f, 0f, need == 0 ? 18f : 5f, 9f);
-                    badge.Track.gameObject.SetActive(need > 0);
-                    if (up)
-                    {
-                        UIK.Pop(badge.Root, 0.55f, 0.26f);
-                        BattleView.Trace?.Invoke($"성급 뱃지 ★{star}");
-                    }
-                }
-                if (need > 0)
-                    badge.Fill.anchorMax = new Vector2(arriving ? 1f : Mathf.Clamp01((float)board.SameCount(m) / need), 1f);
-            }
-            for (int i = 0; i < _starBadges.Length; i++) _starBadges[i].Minion = board.Slots[i];
-        }
-
-        Vector2 SlotBadgePosition(int slot, Vector2 size, int faceCount)
-        {
-            var bounds = View.SlotBounds(slot);
-            Vector2 min = WorldToLocal(bounds.min);
-            Vector2 max = WorldToLocal(bounds.max);
-            Vector2 center = (min + max) * 0.5f;
-            Vector2 inset = size * 0.5f + Vector2.one;
-            float bottom = Mathf.Min(min.y + inset.y, center.y);
-            float top = Mathf.Max(max.y - inset.y, center.y);
-            float left = Mathf.Min(min.x + inset.x, center.x);
-            float right = Mathf.Max(max.x - inset.x, center.x);
-            var best = new Vector2(center.x, bottom);
-            float bestOverlap = float.PositiveInfinity;
-
-            // 이동 범위는 해당 칸의 위·아래 가장자리로 제한한다.
-            for (int i = 0; i < 6; i++)
-            {
-                float x = i % 3 == 0 ? center.x : i % 3 == 1 ? left : right;
-                var candidate = new Vector2(x, i < 3 ? bottom : top);
-                var badge = new Rect(candidate - size * 0.5f, size);
-                float overlap = 0f;
-                for (int j = 0; j < faceCount; j++)
-                {
-                    var face = _badgeFaceBounds[j];
-                    float width = Mathf.Max(0f, Mathf.Min(badge.xMax, face.xMax) - Mathf.Max(badge.xMin, face.xMin));
-                    float height = Mathf.Max(0f, Mathf.Min(badge.yMax, face.yMax) - Mathf.Max(badge.yMin, face.yMin));
-                    overlap += width * height;
-                }
-                if (overlap <= 0f) return candidate;
-                if (overlap < bestOverlap) { best = candidate; bestOverlap = overlap; }
-            }
-            return best;
-        }
-
         // ------------------------------------------------------------------ 자동 진행(검증)용
 
         public void SetSpeed(float s) => Speed = s;
@@ -1585,10 +1475,9 @@ namespace WoollyDefense.UI
             Close(ref _result);
             _defeatShown = false;
             RC.Revive();
-            View.PulseFence(true);
             PingCell(_hpCell, Pal.Green);
             Sound.Play("Heal", 0.75f);
-            GameRoot.I.Toast("부활 · 영웅과 울타리 회복", icon: SpriteLib.Icon("Heart"));
+            GameRoot.I.Toast("이어하기 · 영웅 체력 100% 회복", icon: SpriteLib.Icon("Heart"));
         }
 
         // ------------------------------------------------------------------ 런 종료

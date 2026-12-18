@@ -292,6 +292,12 @@ namespace WoollyDefense.Battle
         void End(BattleOutcome o)
         {
             Outcome = o;
+            // 쓰러진 프레임의 대열, 탄환, 버프와 남은 출현 일정을 광고 선택 동안 동결한다.
+            if (o == BattleOutcome.HeroDead && !Run.ReviveUsed && DB.RuleInt("ReviveCount", 1) > 0)
+            {
+                SyncToRun();
+                return;
+            }
             SporeZones.Clear();
             foreach (var e in Enemies) e.Retreating = true;
             foreach (var p in Projectiles) p.Done = true;

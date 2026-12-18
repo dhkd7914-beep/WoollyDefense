@@ -1,6 +1,33 @@
 {
  "rows": [
   {
+   "Key": "SH_Starter_01",
+   "ShopGroupKey": "SH_Starter",
+   "EffectKey": "RE_Repair_50",
+   "Weight": 1,
+   "CostType": "RunCoin",
+   "BaseCost": 60,
+   "CostPerDay": 0
+  },
+  {
+   "Key": "SH_Starter_02",
+   "ShopGroupKey": "SH_Starter",
+   "EffectKey": "RE_Atk_10",
+   "Weight": 1,
+   "CostType": "RunCoin",
+   "BaseCost": 90,
+   "CostPerDay": 0
+  },
+  {
+   "Key": "SH_Starter_03",
+   "ShopGroupKey": "SH_Starter",
+   "EffectKey": "RE_Summon_Sword_1",
+   "Weight": 1,
+   "CostType": "RunCoin",
+   "BaseCost": 120,
+   "CostPerDay": 0
+  },
+  {
    "Key": "SH_Normal_01",
    "ShopGroupKey": "SH_Normal",
    "EffectKey": "RE_Atk_10",

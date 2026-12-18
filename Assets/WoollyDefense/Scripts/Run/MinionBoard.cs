@@ -14,21 +14,21 @@ namespace WoollyDefense.Run
     }
 
     /// <summary>
-    /// 미니언 배치판. 동시 편성 한도는 스테이지가 정하고, 자동 배치는 기본 칸부터 채운다.
+    /// 미니언 배치판. 맵에 표시한 모든 배치 칸을 쓴다. 자동 배치는 기본 칸부터 채운다.
     /// 같은 타입 · 같은 성급 3마리 → 자동 머지 (연쇄 허용), 결과는 재료 중 영웅에 가장 가까운 칸.
     /// </summary>
     public class MinionBoard
     {
         public readonly RunMinion[] Slots;     // 맵 칸 인덱스 기준
-        public readonly int[] Order;           // 기본 칸부터 이동용 칸까지의 배치 순서
+        public readonly int[] Order;           // 기본 칸부터 추가 칸까지의 배치 순서
         public readonly int SlotCount;
         int _uid;
 
-        public MinionBoard(BattleMapInfo map, int slotCount)
+        public MinionBoard(BattleMapInfo map)
         {
             Slots = new RunMinion[map.Slots.Length];
-            SlotCount = System.Math.Min(slotCount, map.Slots.Length);
             Order = map.SlotOrder;
+            SlotCount = Order.Length;
         }
 
         public IEnumerable<RunMinion> All()

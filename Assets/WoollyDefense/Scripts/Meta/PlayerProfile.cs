@@ -55,6 +55,9 @@ namespace WoollyDefense.Meta
         public string SelectedHero = "10001_Captain";
         public string SelectedStage = "S_01";
         public List<HeroSave> Heroes = new List<HeroSave>();
+        public int SharedHp, SharedAtk, SharedCrit;
+        public bool SharedTrainingMigrated, WelcomeClaimed, FirstHeroTenUsed;
+        public long PendingTrainingGold, PendingTalentGems;
 
         public List<EquipSave> Equips = new List<EquipSave>();
         public int NextEquipUid = 1;

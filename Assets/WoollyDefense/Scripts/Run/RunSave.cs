@@ -8,6 +8,7 @@ using WoollyDefense.Meta;
 
 namespace WoollyDefense.Run
 {
+    [Serializable] public class SavedMove { public int Frame, From, To; }
     [Serializable] public class SavedBuff { public string Key; public float Time; }
     [Serializable] public class SavedMinion { public int Slot, Uid, Star; public string Unit; public List<SavedBuff> Buffs = new List<SavedBuff>(); }
     [Serializable] public class SavedMod { public string Target, Stat, Source; public bool IsRate; public float Value; public int DaysLeft; }
@@ -86,10 +87,13 @@ namespace WoollyDefense.Run
         public RunResult Finished;
         public float RetryBossHealth;
         public bool WaveStartKnown;
+        public string WaveOrigin;
+        public int WaveFrame;
+        public List<SavedMove> Moves;
         public int WaveKills, WaveExp, BossPercent = -1;
         public List<SavedMinion> WaveBuffs = new List<SavedMinion>();
         public int Seed, Day;
-        public bool Started;
+        public bool Started, VisitDay;
         /// <summary>RunSaveMode (예전 저장은 0 = Ready).</summary>
         public int Mode;
         public List<SceneLockEntry> SceneLocks = new List<SceneLockEntry>();
@@ -128,7 +132,7 @@ namespace WoollyDefense.Run
             var sv = new RunSave
             {
                 RunId = s.RunId, WaveSummary = s.WaveSummary, Outcome = rc.LastOutcome, IsFinished = rc.Result != null, Finished = rc.Result, RetryBossHealth = s.RetryBossHealth,
-                StageKey = s.Stage.Key, Seed = s.Seed, Day = s.Day, Started = rc.Started, Mode = (int)mode,
+                StageKey = s.Stage.Key, Seed = s.Seed, Day = s.Day, Started = rc.Started, VisitDay = rc.VisitDay, Mode = (int)mode,
                 HeroHp = s.HeroHp, BarricadeHp = s.BarricadeHp, Coin = s.Coin,
                 NoFailDays = s.NoFailDays, FailStreak = s.FailStreak, FreeRerolls = s.FreeRerolls, Kills = s.Kills, KillExp = s.KillExp, CoinEarned = s.CoinEarned,
                 ReviveUsed = s.ReviveUsed,

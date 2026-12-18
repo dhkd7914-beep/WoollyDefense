@@ -486,16 +486,14 @@ namespace WoollyDefense.Tests
         // ------------------------------------------------------------------ 계정
 
         [Test]
-        public void AccountThatClearedTheStageEarlier_GetsTheHeroShardsOnce()
+        public void AccountThatClearedTheStageEarlier_GetsHeroOnce()
         {
             var p = Outgame.NewProfile();
-            p.Stages.Add(new StageSave { Key = "S_03", Cleared = true, BestDay = 30 });
+            p.Stages.Add(new StageSave { Key = "S_02", Cleared = true, BestDay = 20 });
             Outgame.UseProfile(p);
-            string shard = Outgame.HeroShardKey("10007_SporeKeeper");
-            Assert.AreEqual(30, Outgame.Count(shard));
-            Outgame.UseProfile(JsonUtility.FromJson<PlayerProfile>(JsonUtility.ToJson(Outgame.P)));
-            Assert.AreEqual(30, Outgame.Count(shard), "다시 켜도 두 번 주지 않음");
-            Assert.IsTrue(Outgame.UnlockHero("10007_SporeKeeper"));
+            Assert.IsTrue(Outgame.GetHero("10003_Carpenter").Unlocked);
+            string shard = Outgame.HeroShardKey("10003_Carpenter");
+            Assert.AreEqual(0, Outgame.Count(shard));
             Outgame.UseProfile(JsonUtility.FromJson<PlayerProfile>(JsonUtility.ToJson(Outgame.P)));
             Assert.AreEqual(0, Outgame.Count(shard));
         }
@@ -503,11 +501,10 @@ namespace WoollyDefense.Tests
         [Test]
         public void FirstClear_DoesNotGrantTheShardsAgainOnReload()
         {
-            string shard = Outgame.HeroShardKey("10007_SporeKeeper");
-            Outgame.Settle(DB.Stages["S_03"], new RunResult { Victory = true, SurvivedDays = 30 });
-            Outgame.UnlockHero("10007_SporeKeeper");
-            Outgame.GetHero("10007_SporeKeeper").Unlocked = false;   // 조각만 쓴 상황을 만들어도
+            string shard = Outgame.HeroShardKey("10002_Shield");
+            Outgame.Settle(DB.Stages["S_01"], new RunResult { Victory = true, SurvivedDays = 10 });
             Outgame.UseProfile(JsonUtility.FromJson<PlayerProfile>(JsonUtility.ToJson(Outgame.P)));
+            Assert.IsTrue(Outgame.GetHero("10002_Shield").Unlocked);
             Assert.AreEqual(0, Outgame.Count(shard));
         }
 

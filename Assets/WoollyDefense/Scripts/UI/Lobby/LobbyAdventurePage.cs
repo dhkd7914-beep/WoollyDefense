@@ -33,7 +33,7 @@ namespace WoollyDefense.UI
                 if (next == null) return FixedNotices;
                 string hero = DB.Text(DB.Units[next.HeroKey].NameKey, next.HeroKey);
                 string stage = DB.Text(DB.Stages[next.ConditionKey].NameKey, next.ConditionKey);
-                return new[] { $"<color=#ffd84a>[공지]</color> 신규 영웅 ‘{hero}’ — ‘{stage}’ 클리어 후 조각을 모아 해금하세요!" }.Concat(FixedNotices).ToArray();
+                return new[] { $"<color=#ffd84a>[공지]</color> 신규 영웅 ‘{hero}’ — ‘{stage}’ 첫 클리어와 함께 합류합니다!" }.Concat(FixedNotices).ToArray();
             }
         }
 
@@ -58,6 +58,43 @@ namespace WoollyDefense.UI
         float _noticeX, _noticeTime, _idleTime;
 
         public LobbyAdventurePage(LobbyScreen l) : base(l) { }
+
+        void ShowMail()
+        {
+            bool refund = Outgame.P.PendingTrainingGold > 0 || Outgame.P.PendingTalentGems > 0;
+            LobbyPopup.Show("우편함", 312f, refund ? 350f : 252f, p =>
+            {
+                bool received = Outgame.P.WelcomeClaimed;
+                LK.Txt(p.Body, "수비대 모집 지원금", 17, LK.Brown).rectTransform.TopBand(36f, 24f);
+                UIK.Icon(p.Body, "Gem", 32f).rectTransform.AtTop(-55f, 68f, 32f, 32f);
+                LK.Txt(p.Body, $"{Outgame.WelcomeGems:N0}", 23, LK.Brown).rectTransform.AtTop(15f, 66f, 100f, 34f);
+                LK.Txt(p.Body, received ? "수령 완료 · 프로필당 1회" : "영웅과 램을 모집해 보세요!  ·  1회 지급", 12, LK.BrownSoft)
+                    .rectTransform.TopBand(104f, 22f);
+                UIK.Button(p.Body, received ? "모집하러 가기" : "받고 모집하러 가기", Pal.Green, Pal.GreenDark, 15, () =>
+                {
+                    if (!received)
+                    {
+                        if (!Outgame.ClaimWelcome()) { GameRoot.I.Toast("보유 한도와 저장 상태를 확인해 주세요."); return; }
+                        Sound.Play("Coin");
+                        GameRoot.I.Toast($"다이아 +{Outgame.WelcomeGems:N0}", icon: SpriteLib.Icon("Gem"));
+                    }
+                    p.Close();
+                    L.ShowRecruitment();
+                }).Rt.AtTop(0f, 135f, 225f, 46f);
+                if (refund)
+                {
+                    LK.Txt(p.Body, $"훈련·특성 환급 잔액\n골드 {Outgame.P.PendingTrainingGold:N0} · 다이아 {Outgame.P.PendingTalentGems:N0}", 12, LK.Brown)
+                        .rectTransform.TopBand(188f, 41f);
+                    UIK.Button(p.Body, "환급금 받기", Pal.Gold, Pal.GoldDark, 13, () =>
+                    {
+                        if (!Outgame.ClaimRefund()) { GameRoot.I.Toast("보유 한도와 저장 상태를 확인해 주세요."); return; }
+                        p.Close();
+                        GameRoot.I.Toast("보유 가능한 만큼 받았습니다.");
+                    }).Rt.AtTop(0f, 233f, 174f, 40f);
+                }
+                UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 14, p.Close).Rt.AtBottom(0f, 12f, 142f, 40f);
+            }).Live = false;
+        }
 
         public override Color Bg => Pal.Hex("475c5e");
 
@@ -125,6 +162,12 @@ namespace WoollyDefense.UI
             var ml = LK.Txt(mission.Rt, "미션", 10, Color.white, TextAnchor.MiddleCenter, true);
             ml.rectTransform.BottomBand(2f, 15f);
             if (Outgame.AnyMissionClaimable()) LK.Dot(mission.Rt, -3f, -3f);
+            var mail = UIK.Button(col, "", Pal.Blue, Pal.BlueDark, 12, ShowMail, 9f);
+            mail.Rt.name = "Mailbox";
+            mail.Rt.At(10f, 168f, 52f, 56f);
+            UIK.Icon(mail.Rt, "Gem", 25f).rectTransform.AtCenter(0f, 7f, 25f, 25f);
+            LK.Txt(mail.Rt, "우편함", 10, Color.white, TextAnchor.MiddleCenter, true).rectTransform.BottomBand(2f, 15f);
+            if (Outgame.HasMail) LK.Dot(mail.Rt, -3f, -3f);
             LobbyWheelPopup.LobbyButton(col)?.AtRight(10f, 132f, 52f, 56f);
 
             BuildCamp(LK.Column(scene), theme);
