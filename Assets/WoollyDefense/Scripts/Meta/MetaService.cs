@@ -167,7 +167,10 @@ namespace WoollyDefense.Meta
                 if (u.UnlockType == "StageClear" && StageSave(u.ConditionKey).Cleared) RecruitStageHero(u.ConditionKey);
             MigrateTraining();
             if (!GetHero(P.SelectedHero)?.Unlocked ?? true) P.SelectedHero = DB.Heroes[0].Key;
-            if (!DB.Stages.ContainsKey(P.SelectedStage)) P.SelectedStage = DB.StageList[0].Key;
+            SelectPlayableStage();
+            // 이전 버전에서 이미 깬 지역에 재입장한 뒤 종료한 경우다.
+            if (P.EntryCheckpoint?.Stage != null && StageSave(P.EntryCheckpoint.StageKey).Cleared)
+                P.EntryCheckpoint = null;
         }
 
         static string ShardBackfillKey(string heroKey) => "ShardBackfill:" + heroKey;
@@ -820,7 +823,21 @@ namespace WoollyDefense.Meta
 
         public static bool StageUnlocked(StageRow s) => string.IsNullOrEmpty(s.UnlockStageKey) || StageSave(s.UnlockStageKey).Cleared;
 
-        public static bool CanStart(StageRow s) { UpdateStamina(); return StageUnlocked(s) && P.Stamina >= s.StaminaCost; }
+        // 클리어 후에도 기록과 생존 상자는 열어 두되 전투는 다시 시작할 수 없다.
+        public static bool StagePlayable(StageRow s) => s != null && StageUnlocked(s) && !StageSave(s.Key).Cleared;
+
+        static void SelectPlayableStage()
+        {
+            if (DB.Stages.TryGetValue(P.SelectedStage ?? "", out var selected) && StagePlayable(selected)) return;
+            P.SelectedStage = (DB.StageList.FirstOrDefault(StagePlayable) ?? DB.StageList.Last()).Key;
+        }
+
+        public static bool CanStart(StageRow s)
+        {
+            if (!StagePlayable(s)) return false;
+            UpdateStamina();
+            return P.Stamina >= s.StaminaCost;
+        }
 
         /// <summary>입장 — 스태미나 소모 (패배해도 환불 없음) 후 런 로드아웃을 만든다.</summary>
         public static RunLoadout StartRun(StageRow s) => StartRun(s, null);
@@ -976,6 +993,7 @@ namespace WoollyDefense.Meta
                 if (!ss.Cleared)
                 {
                     ss.Cleared = true;
+                    SelectPlayableStage();
                     st.FirstClear = true;
                     st.Rewards.AddRange(GrantReward(stage.FirstClearReward));
                     MarkHeroShards(stage.Key);

@@ -1,0 +1,44 @@
+{
+  "80001_WolfChief": {
+    "sha256": "646c8cad2bfa716a6e94dbdae716a403645e134d215d5da46f04a2fac9763850"
+  },
+  "80002_GreyWolfKing": {
+    "sha256": "48373f525c2767eee1b9228d0b62777b5026f395c30e9b462558b7f0c89463aa"
+  },
+  "80003_ShadowWolfLord": {
+    "sha256": "f25701f93aa4c87cc0d066c39191d445572f1e2aedda946e3ab27746a3c55dbb"
+  },
+  "80004_RedHoodRider": {
+    "sha256": "c3e6595bef2cc395744543286e8518488293cf6303051107a9c937313b1e5b67"
+  },
+  "80005_FangFist": {
+    "sha256": "7249fb87302be88dba3b0287cb52d055774f6ea068d01671badc5fe640808c24"
+  },
+  "80006_OakCrown": {
+    "sha256": "1aa461052e0f5f3d5759bca1f9802011fa640d50e6624627fcca3e8ca715998c"
+  },
+  "80007_GlacierWolf": {
+    "sha256": "341547af62ca56fe0882322e0a24cc663f5af8df6cd1f1bc41f9942576fb203c"
+  },
+  "80008_StormMask": {
+    "sha256": "969e71ba0c45dcfeaf6818095f94cc8ec6679479a1d249e9cfd9b1433ba468cb"
+  },
+  "80009_SiegeWolf": {
+    "sha256": "7e78f28c177c51b4e3adbba8df3add13535ef77577274c86e2aed01de4ad6122"
+  },
+  "80010_MoonOracle": {
+    "sha256": "a13a803038ac7a80ec862b995adacb578bafc2f73fa2adde843f5e99ce46272c"
+  },
+  "80011_MagmaWolf": {
+    "sha256": "7e8ba867027382ff0b1f28e3f66eaad68f240fbae413b9eeb57bc224ce7832c4"
+  },
+  "80012_PlagueWolf": {
+    "sha256": "9f85de9555ba3921d37ca5f23a5c7df0fe2217a8fcdc9fa7b45b916aeab77939"
+  },
+  "80013_EclipseWolf": {
+    "sha256": "e7ec52135a404ac4db121417f20855dba9c4e0f7115337856b00339269825047"
+  },
+  "80014_BlackHoodRider": {
+    "sha256": "15773461cdcaa89a6a947b61451507ad63e35be6514df43b95984ee478a79c3e"
+  }
+}

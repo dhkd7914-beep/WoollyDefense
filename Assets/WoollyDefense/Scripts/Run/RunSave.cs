@@ -115,6 +115,9 @@ namespace WoollyDefense.Run
         public static bool Exists => Outgame.SaveEnabled && (File.Exists(FilePath) || File.Exists(SafeFile.BackupPath(FilePath)) || !string.IsNullOrEmpty(Outgame.P?.EntryCheckpoint?.RunId));
 
         public StageRow Stage => DB.Stages.TryGetValue(StageKey ?? "", out var s) ? s : null;
+        // 업데이트 전의 재도전 저장은 전투로 복귀시키지 않는다. 이미 끝난 판의 미지급 정산은 유지한다.
+        public bool CanResume => Stage != null && ((IsFinished && Finished != null) || Outgame.StagePlayable(Stage));
+
         public RunSaveMode SaveMode => (RunSaveMode)Mathf.Clamp(Mode, 0, 3);
 
         /// <summary>
@@ -213,6 +216,7 @@ namespace WoollyDefense.Run
                 Delete();
                 return null;
             }
+            if (!sv.CanResume) return null;
             if (sv.SceneLocks == null) sv.SceneLocks = new List<SceneLockEntry>();
             return sv;
         }

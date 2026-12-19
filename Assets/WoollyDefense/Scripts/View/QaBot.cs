@@ -849,11 +849,24 @@ namespace WoollyDefense.View
             yield return PlayRun(null, "lite", 3);
         }
 
+        // QA 프로필은 목표 지역 직전까지만 클리어한 상태로 준비한다.
+        static void PrepareStage(string key)
+        {
+            foreach (var stage in DB.StageList)
+            {
+                if (stage.Key == key) break;
+                var save = Outgame.StageSave(stage.Key);
+                save.Cleared = true;
+                save.ClearCount = Mathf.Max(1, save.ClearCount);
+                save.BestDay = stage.TotalDays;
+            }
+            Outgame.P.SelectedStage = key;
+        }
+
         /// <summary>실패 흐름 — 공격력을 0 으로 만들어 시간 초과 · 중간 보스 놓침(큰 피해 + 보상 지급)을 UI 로 확인.</summary>
         IEnumerator FailFlows()
         {
-            Outgame.LobbyCheatClearStages();
-            Outgame.P.SelectedStage = "S_02";
+            PrepareStage("S_02");
             Outgame.Commit();
             GameRoot.I.ShowLobby();
             yield return Wait(0.6f);
@@ -927,7 +940,7 @@ namespace WoollyDefense.View
         IEnumerator LateGame()
         {
             var p = Outgame.P;
-            Outgame.LobbyCheatClearStages();
+            PrepareStage("S_03");
             Outgame.AddAccountExp(100000);
             p.Gold = 1_000_000; p.Gem = 100_000; p.Stamina = 99;
             var h = Outgame.GetHero("10001_Captain");
@@ -940,7 +953,6 @@ namespace WoollyDefense.View
                 e.Level = Outgame.Row(e).MaxLevel;
                 p.Equipped[(int)Outgame.SlotOf(Outgame.Row(e))] = e.Uid;
             }
-            p.SelectedStage = "S_03";
             Outgame.Commit();
             GameRoot.I.ShowLobby();
             yield return Wait(0.8f);
@@ -957,7 +969,6 @@ namespace WoollyDefense.View
         IEnumerator Regions()
         {
             var p = Outgame.P;
-            Outgame.LobbyCheatClearStages();
             Outgame.AddAccountExp(100000);
             p.Gold = 1_000_000; p.Gem = 100_000;
             var h = Outgame.GetHero("10001_Captain");
@@ -974,7 +985,7 @@ namespace WoollyDefense.View
             foreach (var key in keys)
             {
                 p.Stamina = 99;
-                p.SelectedStage = key;
+                PrepareStage(key);
                 Outgame.Commit();
                 GameRoot.I.ShowLobby();
                 yield return Wait(0.8f);
@@ -1488,7 +1499,7 @@ namespace WoollyDefense.View
                 Log("양떼 마을 미클리어 — 치트로 스테이지 해금");
                 LobbyScreen.Current.OpenMenu();
                 yield return Wait(0.4f);
-                yield return Tap("스테이지 전부 클리어");
+                PrepareStage("S_02");
                 yield return Tap("각종 재료 지급");
                 LobbyPopup.CloseAll();
             }
@@ -1513,7 +1524,8 @@ namespace WoollyDefense.View
             Expect(Outgame.P.SelectedHero == "10002_Shield", "방패 양 해금 · 선택");
             // 스테이지 2 선택
             yield return Tap("모험", bottomFirst: true);
-            yield return Tap("양떼 마을", contains: true);
+            Expect(Outgame.P.SelectedStage == "S_02", "클리어 후 다음 스테이지 자동 선택");
+            yield return Tap("서리 언덕", contains: true);
             yield return Tap("서리 언덕", contains: true);
             yield return Wait(0.3f);
             LobbyPopup.CloseAll();

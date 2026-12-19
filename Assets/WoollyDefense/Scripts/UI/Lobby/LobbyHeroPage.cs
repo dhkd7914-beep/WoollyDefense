@@ -252,7 +252,7 @@ namespace WoollyDefense.UI
             LobbyPopup.Show("재료 획득처", 304f, 224f, p =>
             {
                 LK.Txt(p.Body, $"{DB.ItemName(key)} · {missing:N0} 부족", 15, LK.Brown).rectTransform.TopBand(30f, 22f);
-                var stage = DB.StageList.Where(Outgame.StageUnlocked)
+                var stage = DB.StageList.Where(Outgame.StagePlayable)
                     .OrderByDescending(s => s.Key == Outgame.P.SelectedStage)
                     .FirstOrDefault(s => DB.RewardGroup(s.ClearReward).Any(r => r.ContentKey == key && r.GrantType != "Random"));
                 if (stage != null)

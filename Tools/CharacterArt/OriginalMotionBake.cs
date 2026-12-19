@@ -316,6 +316,13 @@ internal static partial class OriginalMotionBake
             if(left>=right||top>=bottom)throw new InvalidDataException("Empty pose cell: "+i);
             drawings[i]=master.Cut(i*pitch+left,top,right-left,bottom-top);
         }
+        if (enemy && a.Skip(13).Contains("humanoid"))
+        {
+            var poses = Sheet(drawings, null, pins, true, false, family, 160, .61, .95);
+            MonsterGait.Append(poses, template, pins).Save(Path.Combine(outDir, "UnitMotion", key+".png"));
+            master.Cut(0, 0, pitch, master.H).Save(Path.Combine(outDir, "Units", key+".png"));
+            return;
+        }
         var bounds=File.ReadAllLines(Path.Combine(t,"UnitMotion.txt"));
         int oldCell=int.Parse(bounds[0].Split(',')[1])/(enemy?3:6);
         int[] idle=bounds[1].Split(',').Select(int.Parse).ToArray();

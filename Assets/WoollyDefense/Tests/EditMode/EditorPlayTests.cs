@@ -177,6 +177,63 @@ namespace WoollyDefense.Tests
         public IEnumerator MainScene_LobbyToBattle() => PlayScene("Assets/WoollyDefense/Scenes/Main.unity");
 
         [UnityTest]
+        public IEnumerator ClearedCardOnlyGrantsChests_AndEachGemButtonShowsOneAd()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return WaitForScreen();
+            Outgame.UseProfile(Outgame.NewProfile());
+            var game = GameRoot.I;
+            var first = DB.Stages["S_01"];
+            Outgame.Settle(first, new RunResult { Victory = true, SurvivedDays = first.TotalDays });
+            game.ShowLobby();
+            yield return Frames(3);
+            var lobby = (LobbyScreen)game.Current;
+            int stamina = Outgame.P.Stamina;
+            Assert.IsFalse(game.StartRun(first));
+            for (int tap = 0; tap < 2; tap++)
+            {
+                LobbyPopup.CloseAll();
+                LobbyStagePopup.Show();
+                var card = LobbyPopup.Top.Body.GetComponentsInChildren<RectTransform>()
+                    .Single(r => r.name == "Stage_S_01");
+                var label = tap == 0 ? "상자 받기" : "완료";
+                Assert.IsTrue(card.GetComponentsInChildren<Text>().Any(t => t.text == label));
+                card.GetComponentInChildren<Button>().onClick.Invoke();
+                Assert.IsFalse(Outgame.ChestReady(first));
+                Assert.AreEqual("S_02", Outgame.P.SelectedStage);
+                Assert.AreEqual(stamina, Outgame.P.Stamina);
+                Assert.AreSame(lobby, game.Current);
+            }
+            LobbyPopup.CloseAll();
+            var provider = new InstantAdProvider();
+            var previous = Ads.Provider;
+            try
+            {
+                Ads.Provider = provider;
+                lobby.ShowTab(LobbyScreen.Tab.Shop);
+                long gems = Outgame.P.Gem;
+                foreach (var key in new[] { "SP_G_AdSmall", "SP_G_AdBig" })
+                {
+                    var buy = lobby.Root.GetComponentsInChildren<Button>().Single(b => b.name == "Buy_" + key);
+                    buy.onClick.Invoke();
+                    gems += key == "SP_G_AdSmall" ? 600 : 1200;
+                    Assert.AreEqual(gems, Outgame.P.Gem);
+                    Assert.AreEqual(key == "SP_G_AdSmall" ? 1 : 2, provider.Shown);
+                }
+            }
+            finally { Ads.Provider = previous; }
+            Outgame.LobbyCheatClearStages();
+            Outgame.UseProfile(Outgame.P);
+            lobby.ShowTab(LobbyScreen.Tab.Adventure);
+            var done = lobby.Root.GetComponentsInChildren<Text>().Single(t => t.text == "원정 완주");
+            Assert.IsFalse(done.GetComponentInParent<Button>().interactable);
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
         public IEnumerator BattleActorsAreVisibleBeforeTheFirstTick()
         {
             Outgame.SaveEnabled = false;

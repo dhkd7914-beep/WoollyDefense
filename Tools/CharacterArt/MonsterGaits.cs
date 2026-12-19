@@ -44,13 +44,13 @@ internal static partial class OriginalMotionBake
                 default: return null;
             }
         }
-        static Rectangle Bounds(Pixels cel)
+        static Rectangle Bounds(Pixels cel, int minAlpha)
         {
             int x0=cel.W, y0=cel.H, x1=-1, y1=-1;
             for (int y=0; y<cel.H; y++)
             for (int x=0; x<cel.W; x++)
             {
-                if (((uint)cel.Data[y*cel.W+x] >> 24) < 12) continue;
+                if (((uint)cel.Data[y*cel.W+x] >> 24) < minAlpha) continue;
                 x0=Math.Min(x0,x); x1=Math.Max(x1,x); y0=Math.Min(y0,y); y1=Math.Max(y1,y);
             }
             if (x1<x0) throw new InvalidDataException("Empty monster idle cel.");
@@ -74,18 +74,33 @@ internal static partial class OriginalMotionBake
             }
             return step;
         }
-        public static Pixels Append(Pixels sheet, string template)
+        // Humanoid boss walk cycle from the approved battle reel. The leading hand
+        // and planted foot pins give the two ankle positions on the idle drawing.
+        static LegDrawing BossLeg(int foot, int hip, double width)
+        {
+            int knee = (int)(foot * .69 + hip * .31);
+            return new LegDrawing(hip+",72 "+knee+",84 "+foot+",96", width*.72, width*.64, width);
+        }
+
+        public static Pixels Append(Pixels sheet, string template, P[] bossPins = null)
         {
             string id=template.Split('_')[0];
-            var pawWalk=PawWalk.For(id);
-            var profile=pawWalk==null ? For(id) : null;
-            if (pawWalk==null && profile==null) return sheet;
+            var pawWalk=bossPins==null ? PawWalk.For(id) : null;
+            var profile=bossPins==null && pawWalk==null ? For(id) : null;
+            if (bossPins==null && pawWalk==null && profile==null) return sheet;
             int cell=sheet.W/12;
             if(sheet.H!=cell*3) throw new InvalidDataException("Expected idle, attack and defeat rows: "+template);
             var result=new Pixels(sheet.W,cell*4);
             Array.Copy(sheet.Data,result.Data,sheet.Data.Length);
             var cel=sheet.Cut(0,0,cell,cell);
-            var box=Bounds(cel);
+            var box=Bounds(cel, bossPins==null ? 12 : 9);
+            if (bossPins != null)
+            {
+                int front = (int)bossPins[1].X, back = (int)bossPins[3].X;
+                double width = Math.Min(13, box.Height * 10.9 / box.Width);
+                profile = Two(.095, .072, BossLeg(front, front+(back-front)/4, width),
+                    BossLeg(back, back-(back-front)/5, width));
+            }
             if (pawWalk!=null)
             {
                 pawWalk.DrawRow(result,cel,box);

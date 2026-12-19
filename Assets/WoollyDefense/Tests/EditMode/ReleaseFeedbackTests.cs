@@ -52,8 +52,63 @@ namespace WoollyDefense.Tests
             Assert.IsFalse(Outgame.HeroGuarantee);
             Assert.IsFalse(Outgame.ClaimWelcome());
             Assert.AreEqual(120, Outgame.P.Gem);
-            Assert.AreEqual(1500, DB.ShopProducts.Where(x => x.AdPlacementKey == "AD_GemSmall" ||
+            Assert.AreEqual(3000, DB.ShopProducts.Where(x => x.AdPlacementKey == "AD_GemSmall" ||
                 x.AdPlacementKey == "AD_GemBig").Sum(x => x.LimitCount * x.RewardValue));
+        }
+
+        [Test]
+        public void ClearedStage_BlocksStartAndOldSave_ButKeepsChestAndNextStage()
+        {
+            var first = DB.Stages["S_01"];
+            var second = DB.Stages["S_02"];
+            Assert.IsFalse(Outgame.CanStart(second));
+            Assert.IsNotNull(Outgame.StartRun(first, 101));
+            var oldRun = Outgame.P.EntryCheckpoint;
+            Assert.IsTrue(oldRun.CanResume);
+            Outgame.Settle(first, new RunResult { Victory = true, SurvivedDays = first.TotalDays }, oldRun.RunId);
+            Assert.AreEqual(second.Key, Outgame.P.SelectedStage);
+            var oldProfile = Reload(Outgame.P);
+            oldProfile.SelectedStage = first.Key;
+            oldProfile.EntryCheckpoint = oldRun;
+            Outgame.UseProfile(oldProfile);
+            Assert.AreEqual(second.Key, Outgame.LobbyStage.Key);
+            Assert.IsNull(Outgame.P.EntryCheckpoint);
+            Assert.IsFalse(oldRun.CanResume);
+            int stamina = Outgame.P.Stamina;
+            long plays = PlayerProfile.Get(Outgame.P.Counters, "C:PlayStage");
+            Assert.IsFalse(Outgame.CanStart(first));
+            Assert.IsNull(Outgame.StartRun(first, 102));
+            Assert.IsNull(Outgame.P.EntryCheckpoint);
+            Assert.AreEqual(stamina, Outgame.P.Stamina);
+            Assert.AreEqual(plays, PlayerProfile.Get(Outgame.P.Counters, "C:PlayStage"));
+            Assert.IsTrue(Outgame.ChestReady(first));
+            Assert.IsNotEmpty(Outgame.ClaimReadyChests(first));
+            Assert.IsEmpty(Outgame.ClaimReadyChests(first));
+            Assert.IsNotNull(Outgame.StartRun(second, 103));
+        }
+
+        [Test]
+        public void DefeatAllowsRetry_AndFinalClearLeavesNoPlayableStage()
+        {
+            var first = DB.StageList.First();
+            Outgame.Settle(first, new RunResult { SurvivedDays = 2 });
+            Assert.IsNotNull(Outgame.StartRun(first));
+            var last = DB.StageList.Last();
+            foreach (var stage in DB.StageList)
+            {
+                Assert.IsTrue(Outgame.StagePlayable(stage), stage.Key);
+                Assert.AreEqual(stage == last, Outgame.StagePlayable(last));
+                Outgame.StageSave(stage.Key).Cleared = true;
+                Assert.IsFalse(Outgame.StagePlayable(stage));
+            }
+            Outgame.StageSave(last.Key).Cleared = false;
+            Outgame.UseProfile(Reload(Outgame.P));
+            Assert.AreEqual(last.Key, Outgame.P.SelectedStage);
+            Outgame.Settle(last, new RunResult { Victory = true, SurvivedDays = last.TotalDays });
+            Outgame.UseProfile(Reload(Outgame.P));
+            Assert.AreEqual(last.Key, Outgame.LobbyStage.Key);
+            Assert.IsFalse(DB.StageList.Any(Outgame.StagePlayable));
+            Assert.IsNull(Outgame.StartRun(last));
         }
 
         [Test]

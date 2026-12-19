@@ -59,7 +59,31 @@ namespace WoollyDefense.AdMob
         float _bannerPx;
         RectTransform _overlay;
 
-        public AdMobProvider() => RequestConsentThenInit();
+        public AdMobProvider()
+        {
+            SetAnalytics(false);
+            RequestConsentThenInit();
+        }
+
+        // 광고 허용 여부와 분석 동의는 별개다. 별도 분석 동의가 없는 지역 판정에만 수집을 허용한다.
+        // 광고 노출과 보상은 Google Mobile Ads SDK에서 자동 기록하므로 수동 전송하지 않는다.
+        void SetAnalytics(bool consentChecked)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR && WOOLLY_STORE && !WOOLLY_INTERNAL_AAB
+            try
+            {
+                bool collect = consentChecked && ConsentInformation.ConsentStatus == ConsentStatus.NotRequired &&
+                    !TestMode && !Ads.IsTestDevice(ThisDeviceTestId) && DB.RuleInt("AdMobChildDirected", 0) == 0;
+                using (var sdk = new AndroidJavaClass("com.google.firebase.analytics.FirebaseAnalytics"))
+                using (var analytics = sdk.CallStatic<AndroidJavaObject>("getInstance", UnityEngine.Android.AndroidApplication.currentContext))
+                    analytics.Call("setAnalyticsCollectionEnabled", collect);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Firebase] 분석 설정 실패 · " + e.GetType().Name);
+            }
+#endif
+        }
 
         public bool DrawsBanner => true;
         /// <summary>배너가 아직 안 불러졌으면 0 — GameRoot 가 지난번 높이(없으면 어림값)로 자리를 잡아 두어 화면이 밀리지 않는다.</summary>
@@ -107,6 +131,7 @@ namespace WoollyDefense.AdMob
                 {
                     _consentBusy = false;
                     if (formErr != null) Debug.LogWarning("[AdMob] 광고 동의 창 실패: " + formErr.Message);
+                    SetAnalytics(formErr == null);
                     if (ConsentInformation.CanRequestAds()) InitSdk();
                     else if (!_initStarted) Debug.LogWarning("[AdMob] 광고 동의를 확인하지 못해 아직 광고를 준비하지 않았습니다 — 광고를 누르거나 화면을 옮길 때 다시 시도");
                 }));
@@ -440,6 +465,7 @@ namespace WoollyDefense.AdMob
             {
                 _consentBusy = false;
                 if (err != null) Debug.LogWarning("[AdMob] 개인정보 옵션 창 실패 · " + err.Message);
+                SetAnalytics(err == null);
                 foreach (var ad in _loaded.Values) ad.Destroy();
                 _loaded.Clear();
                 _loadedAt.Clear();

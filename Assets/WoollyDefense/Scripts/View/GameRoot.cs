@@ -529,7 +529,7 @@ namespace WoollyDefense.View
         /// <summary>저장해 둔 런 이어 하기 (스태미나는 이미 썼으므로 다시 쓰지 않음).</summary>
         public bool ResumeRun(RunSave sv)
         {
-            if (sv == null || sv.Stage == null) return false;
+            if (sv == null || !sv.CanResume) return false;
             Sound.Bgm("Bgm_Battle");
             Ads.UpdateBanner(true);
             UpdateColumn();
@@ -543,6 +543,11 @@ namespace WoollyDefense.View
         {
             // 저장된 런이 남아 있으면 새 런으로 덮어쓰지 않는다 (경험치 · 최고 일수 · 미션 정산이 사라짐) — 이어 하기 / 포기를 다시 묻는다
             if (RunSave.Exists && _screen is LobbyScreen lobby && lobby.OfferResume()) return false;
+            if (!Outgame.StagePlayable(stage))
+            {
+                Toast(Outgame.StageUnlocked(stage) ? "이미 클리어한 스테이지입니다" : "아직 잠긴 스테이지입니다");
+                return false;
+            }
             var loadout = Outgame.StartRun(stage, InGameScreen.ForcedSeed ?? System.Environment.TickCount);
             if (loadout == null)
             {

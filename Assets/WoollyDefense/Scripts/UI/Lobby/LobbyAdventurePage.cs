@@ -202,20 +202,25 @@ namespace WoollyDefense.UI
             if (ready) LK.Dot(chest.Rt, -3f, -3f);
 
             // 시작 버튼
-            bool unlocked = Outgame.StageUnlocked(stage);
+            bool playable = Outgame.StagePlayable(stage);
             var start = UIK.Button(col, "", Pal.Green, Pal.GreenDark, 26, () => OnStart(), 14f);
             start.Rt.AtBottom(0f, 34f, 212f, 68f);
-            var st = LK.Txt(start.Rt, Outgame.P.NextDayCoachSeen || PlayerProfile.Get(Outgame.P.Counters, "C:PlayStage") > 0 ? "시작" : "첫 모험 시작", 27, Color.white, TextAnchor.MiddleCenter, true);
-            st.rectTransform.anchorMin = new Vector2(0f, 0.4f);
+            bool first = !Outgame.P.NextDayCoachSeen && PlayerProfile.Get(Outgame.P.Counters, "C:PlayStage") == 0;
+            string caption = save.Cleared ? "원정 완주" : first ? "첫 모험 시작" : "시작";
+            var st = LK.Txt(start.Rt, caption, 27, Color.white, TextAnchor.MiddleCenter, true);
+            st.rectTransform.anchorMin = new Vector2(0f, playable ? 0.4f : 0f);
             st.rectTransform.anchorMax = new Vector2(1f, 1f);
             st.rectTransform.offsetMin = new Vector2(4f, 0f);
             st.rectTransform.offsetMax = new Vector2(-4f, -3f);
             start.Label = st;
-            var cost = LK.HRow(start.Rt, 2f);
-            LK.RowIcon(cost, SpriteLib.Icon("Bolt"), 16f);
-            LK.RowText(cost, "x" + stage.StaminaCost, 13, Outgame.P.Stamina >= stage.StaminaCost ? Color.white : LK.RedLight, true);
-            cost.AtAnchor(0.5f, 0.27f, 0f, 0f, 0f, 18f);
-            start.SetEnabled(unlocked);
+            if (playable)
+            {
+                var cost = LK.HRow(start.Rt, 2f);
+                LK.RowIcon(cost, SpriteLib.Icon("Bolt"), 16f);
+                LK.RowText(cost, "x" + stage.StaminaCost, 13, Outgame.P.Stamina >= stage.StaminaCost ? Color.white : LK.RedLight, true);
+                cost.AtAnchor(0.5f, 0.27f, 0f, 0f, 0f, 18f);
+            }
+            start.SetEnabled(playable);
 
             // 공지 띠
             var bar = UIK.Box(root, new Color(0.08f, 0.07f, 0.1f, 0.62f), 0f, "Notice");
@@ -352,9 +357,9 @@ namespace WoollyDefense.UI
         void OnStart()
         {
             var stage = Outgame.LobbyStage;
-            if (!Outgame.StageUnlocked(stage))
+            if (!Outgame.StagePlayable(stage))
             {
-                GameRoot.I.Toast("아직 잠긴 스테이지입니다");
+                GameRoot.I.Toast(Outgame.StageUnlocked(stage) ? "이미 클리어한 스테이지입니다" : "아직 잠긴 스테이지입니다");
                 return;
             }
             Outgame.UpdateStamina();
@@ -368,7 +373,7 @@ namespace WoollyDefense.UI
             game.Travel(stage, false, () => game.StartRun(stage));
         }
 
-        static void OnChest(StageRow stage)
+        internal static void OnChest(StageRow stage)
         {
             var next = Outgame.NextChest(stage);
             if (next == null)
@@ -474,7 +479,7 @@ namespace WoollyDefense.UI
             }
             var lt = LK.Txt(fill.transform, line, 11, lineColor, TextAnchor.MiddleLeft, true);
             lt.rectTransform.At(16f, 53f, 280f, 16f);
-            if (unlocked && s.StageIndex >= 4)   // 잠긴 지역은 '클리어 시 열림' 글자 · 자물쇠와 겹친다
+            if (unlocked && !save.Cleared && s.StageIndex >= 4)   // 잠긴 지역은 '클리어 시 열림' 글자 · 자물쇠와 겹친다
             {
                 var material = DB.RewardGroup(s.ClearReward).Where(x => x.ContentKey.StartsWith("EquipScroll_"))
                     .OrderByDescending(x => x.Amount).FirstOrDefault();
@@ -516,12 +521,17 @@ namespace WoollyDefense.UI
                 var lk = UIK.Icon(fill.transform, "Lock", 40f);
                 lk.rectTransform.AtAnchor(1f, 0.5f, -40f, 0f, 40f, 40f);
             }
+            else if (save.Cleared)
+            {
+                var tag = LK.Badge(fill.transform, Outgame.ChestReady(s) ? "상자 받기" : "완료", LK.GreenLight, 66f, 20f);
+                tag.AtAnchor(1f, 1f, -44f, -18f, 66f, 20f);
+            }
             else if (selected)
             {
                 var tag = LK.Badge(fill.transform, "선택됨", Pal.Gold, 52f, 18f);
                 tag.AtAnchor(1f, 1f, -36f, -18f, 52f, 18f);
             }
-            if (unlocked && s.StageIndex > 1 && PlayerProfile.Get(Outgame.P.Counters, StageSeenPrefix + s.Key) == 0)
+            if (unlocked && !save.Cleared && s.StageIndex > 1 && PlayerProfile.Get(Outgame.P.Counters, StageSeenPrefix + s.Key) == 0)
             {
                 PlayerProfile.Set(Outgame.P.Counters, StageSeenPrefix + s.Key, 1);
                 Outgame.Save();
@@ -535,6 +545,17 @@ namespace WoollyDefense.UI
                 {
                     GameRoot.I.Toast(line);
                     UIK.Shake(outer, 5f, 0.25f);
+                    return;
+                }
+                if (save.Cleared)
+                {
+                    if (!Outgame.ChestReady(s))
+                    {
+                        GameRoot.I.Toast("이미 클리어한 스테이지입니다");
+                        return;
+                    }
+                    popup.Close();
+                    LobbyAdventurePage.OnChest(s);
                     return;
                 }
                 popup.Close();

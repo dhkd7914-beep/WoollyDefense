@@ -217,15 +217,17 @@ namespace WoollyDefense.Tests
             }
         }
 
-        [Test]
-        public void RewardedAd_GrantsOnce_RecordsCount_AndFeedsMission()
+        [TestCase("SP_G_AdSmall", 600)]
+        [TestCase("SP_G_AdBig", 1200)]
+        public void RewardedAd_GrantsOnce_RecordsCount_AndFeedsMission(string key, int amount)
         {
-            var p = DB.ShopProducts.First(x => x.Key == "SP_G_AdSmall");
+            var p = DB.ShopProducts.Single(x => x.Key == key);
             long gem0 = Outgame.P.Gem;
             int rewarded = 0;
             Ads.ShowRewarded(p.AdPlacementKey, () => { rewarded++; Outgame.Buy(p); });
             Assert.AreEqual(1, rewarded);
-            Assert.AreEqual(gem0 + p.RewardValue, Outgame.P.Gem);
+            Assert.AreEqual(1, ((InstantAdProvider)Ads.Provider).Shown);
+            Assert.AreEqual(gem0 + amount, Outgame.P.Gem);
             Assert.AreEqual(1, Ads.ShownToday(p.AdPlacementKey));
             Assert.AreEqual(1, Outgame.MissionProgress(M("MS_D_Ad")), "광고 미션 (WatchAd)");
         }

@@ -43,6 +43,8 @@ def main():
     hashes = json.loads(hashes_path.read_text()) if hashes_path.exists() else {}
     wolf_directory = TOOLS / "WolfMasters"
     wolves = json.loads((wolf_directory / "masters.json").read_text())
+    boss_folder = TOOLS / "BossMasters"
+    bosses = json.loads((boss_folder / "masters.json").read_text())
     out = (args.out or SPRITES).resolve()
     with zipfile.ZipFile(TOOLS / "character-art-v1.zip") as archive:
         manifest = json.loads(archive.read("manifest.json"))
@@ -52,6 +54,7 @@ def main():
         master_hashes = dict(manifest["masters"])
         master_hashes.update({key: record["sha256"] for key, record in wolves.items()})
         master_hashes.update({key: record["sha256"] for key, record in heroes.items()})
+        master_hashes.update({key: record["sha256"] for key, record in bosses.items()})
         requested = [args.template] if args.template else args.unit or list(roster)
         units = []
         for name in requested:
@@ -61,13 +64,25 @@ def main():
             units.append(hits[0])
         files = [rel for rel in manifest["files"] if Path(rel).stem in units]
         files.extend(path for path in hashes if Path(path).stem in heroes and Path(path).stem in units)
+        # The approved six-cel boss hit strips are already aligned to the new idle drawing.
+        if not (args.master or args.new_key):
+            for key in units:
+                if key not in bosses:
+                    continue
+                rel = "UnitMotion/Hit/" + key + ".png"
+                files.append(rel)
+                if args.action == "bake":
+                    (out / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(boss_folder / "Hit" / (key + ".png"), out / rel)
         if args.action == "bake" or args.masters:
             with tempfile.TemporaryDirectory() as directory:
                 work = Path(directory)
                 for key in units:
                     for part in ("KeyArt/" + key + ".png", *("Template/" + key + "/" + f
                                for f in ("UnitMotion.txt", "Units.txt", "poses.txt"))):
-                        if key in heroes and part.startswith("KeyArt/"):
+                        if key in bosses and part.startswith("KeyArt/"):
+                            data = (boss_folder / (key + ".png")).read_bytes()
+                        elif key in heroes and part.startswith("KeyArt/"):
                             data = (hero_folder / (key + ".png")).read_bytes()
                         elif key in heroes:
                             data = archive.read(part.replace(key, heroes[key]["template"]))
@@ -101,9 +116,10 @@ def main():
                         source = work / "KeyArt" / (key + ".png")
                         drawing = args.master.read_bytes() if args.master else source.read_bytes()
                         (work / "KeyArt" / (target + ".png")).write_bytes(drawing)
-                        edited = key in heroes or digest(drawing) != master_hashes[key]
+                        edited = key in heroes or key in bosses or digest(drawing) != master_hashes[key]
                         subprocess.run([exe, target, family, work, out, roster[key], *coords,
-                                        "template=" + key, *(["edited"] if edited else [])], check=True)
+                                        "template=" + key, *(["edited"] if edited else []),
+                                        *(["humanoid"] if key in bosses else [])], check=True)
                     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
                         list(pool.map(render, units))
         for rel in files:
