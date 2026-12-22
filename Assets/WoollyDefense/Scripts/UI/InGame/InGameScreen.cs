@@ -104,9 +104,14 @@ namespace WoollyDefense.UI
             View.WallBroken = () => UIK.Flash(_flash, new Color(1f, 0.45f, 0.15f, 0.24f), 0.28f);
             View.CoinGained = (world, amount) =>
             {
-                if (Outgame.P.ReduceBattleEffects || _coinCell == null) return;
+                if (!ForgeUi.Enabled || _coinCell == null) { Sound.Play("Coin", .7f, .15f); return; }
                 var from = _floatLayer.TransformPoint(WorldToLocal(world));
-                UIK.FlyIcons(GameRoot.I.ToastLayer, "Coin", from, _coinCell, Mathf.Clamp(2 + amount / 10, 3, 6), 18f);
+                UIK.FlyIcons(GameRoot.I.ToastLayer, "Coin", from, _coinCell, Mathf.Clamp(2 + amount / 10, 3, 6), 18f,
+                    _coinCount.OnArrival(RC.S.Coin, () =>
+                    {
+                        Sound.Play("Coin", .7f, .15f);
+                        ForgeUi.Play(_coinCell, UiCue.Arrival, 57f, 32f, behind: true);
+                    }));
             };
             View.LongPress = ShowMinionInfo;
             View.ReleasePress = HideMinionInfo;
@@ -293,6 +298,9 @@ namespace WoollyDefense.UI
             bb.rectTransform.Fill();
             var bbIn = UIK.Box(bb.transform, Pal.Hex("3a2850"), 4f, "In");
             bbIn.rectTransform.Fill(2, 2, 2, 2);
+            _bossFrame = bb;
+            _bossTrail = UIK.Box(bbIn.transform, Pal.Hex("fff5ce"), 4f, "BossDamage");
+            _bossTrail.rectTransform.Fill();
             _bossFill = UIK.Box(bbIn.transform, Pal.Purple, 4f, "Fill");
             _bossFill.rectTransform.Fill();
             _bossText = UIK.Label(_bossBar, "", 10, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
@@ -388,7 +396,7 @@ namespace WoollyDefense.UI
                 _timerFill.rectTransform.anchorMax = new Vector2(k, 1f);
                 _timerFill.color = k < 0.2f ? Pal.Red : boss ? Pal.Purple : Pal.Gold;
                 int second = Mathf.CeilToInt(w.TimeLeft);
-                if (!w.Ended && second > 0 && second <= 3 && second != _timerSecond)
+                if (w.Boss == null && !w.Ended && second > 0 && second <= 3 && second != _timerSecond)
                     UIK.Pop(_waveLabel.rectTransform, 1.12f, 0.18f);
                 _timerSecond = second;
             }
@@ -410,9 +418,10 @@ namespace WoollyDefense.UI
                 _bossBar.gameObject.SetActive(showBoss);
                 _timerBar.At(12f, showBoss ? 68f : 66f, showBoss ? 196f : 142f, 4f);
             }
-            if (showBoss)
+            if (!showBoss) _bossRatio = -1f;
+            else
             {
-                _bossFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(bossE.HpRatio), 1f);
+                RefreshBossDamage(Mathf.Clamp01(bossE.HpRatio), Mathf.CeilToInt(w.TimeLeft));
                 var readout = (bossE.Def.Key, Mathf.CeilToInt(bossE.HpRatio * 100f), Mathf.CeilToInt(w.TimeLeft));
                 if (!_bossReadout.Equals(readout))
                 {
@@ -1126,6 +1135,7 @@ namespace WoollyDefense.UI
                 RefreshHud();
                 RefreshStats();
             }
+            if (!HoldUiCues && _bossRatio >= 0f) TickBossDamage(dt);
             _coinCount.Tick(dt);
             if (!paused && _trailRatio > _hpFill.rectTransform.anchorMax.x)
             {
@@ -1451,6 +1461,7 @@ namespace WoollyDefense.UI
             Close(ref _result);
             _defeatShown = false;
             RC.Revive();
+            if (!RC.AwaitingRevive && RC.S.HeroHp > 0f) ShowRevival();
             PingCell(_hpCell, Pal.Green);
             Sound.Play("Heal", 0.75f);
             GameRoot.I.Toast("이어하기 · 영웅 체력 100% 회복", icon: SpriteLib.Icon("Heart"));

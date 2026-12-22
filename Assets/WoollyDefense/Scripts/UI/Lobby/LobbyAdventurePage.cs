@@ -75,7 +75,6 @@ namespace WoollyDefense.UI
                     if (!received)
                     {
                         if (!Outgame.ClaimWelcome()) { GameRoot.I.Toast("보유 한도와 저장 상태를 확인해 주세요."); return; }
-                        Sound.Play("Coin");
                         GameRoot.I.Toast($"다이아 +{Outgame.WelcomeGems:N0}", icon: SpriteLib.Icon("Gem"));
                     }
                     p.Close();

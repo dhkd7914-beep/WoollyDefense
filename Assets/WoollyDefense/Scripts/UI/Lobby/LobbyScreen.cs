@@ -210,21 +210,23 @@ namespace WoollyDefense.UI
         long _shownGem = -1, _shownGold = -1;
 
         /// <summary>보석 · 골드가 늘면 방금 누른 자리(없으면 화면 가운데)에서 아이콘이 위쪽 재화 칸으로 날아가 꽂힌다.</summary>
-        static void FlyGain(Text label, ref long shown, long now, string icon)
+        static void FlyGain(Text label, UICounter counter, ref long shown, long now, string icon)
         {
             long gain = shown < 0 ? 0 : now - shown;
             shown = now;
             if (gain <= 0 || label == null || GameRoot.I == null) return;
+            if (!ForgeUi.Enabled) { Sound.Play("Coin"); return; }
             var pill = label.transform.parent as RectTransform;
             var pointer = UnityEngine.InputSystem.Pointer.current;
             Vector2 sp = pointer != null ? pointer.position.ReadValue() : Vector2.zero;
             if (sp.sqrMagnitude < 1f || sp.x > Screen.width || sp.y > Screen.height) sp = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             int count = Mathf.Clamp(Mathf.RoundToInt(2f + Mathf.Log10(gain) * 1.6f), 3, 8);
-            UIK.FlyIcons(GameRoot.I.ToastLayer, icon, sp, pill, count, 22f, () =>
+            UIK.FlyIcons(GameRoot.I.ToastLayer, icon, sp, pill, count, 22f, counter.OnArrival(now, () =>
             {
+                Sound.Play("Coin", .82f, .12f);
                 if (pill) ForgeUi.Play(pill, UiCue.Arrival, 70f, 43f, behind: true,
                     color: icon == "Gem" ? Pal.Hex("82f5ff") : Pal.Hex("ffe569"));
-            });
+            }));
         }
 
         void RefreshTop(bool full)
@@ -233,8 +235,8 @@ namespace WoollyDefense.UI
             _stamina.text = p.Stamina + "/" + Outgame.StaminaNaturalMax;
             int sec = Outgame.StaminaNextSeconds();
             _stTimer.text = sec > 0 ? $"+1  {sec / 60:00}:{sec % 60:00}" : "";
-            FlyGain(_gem, ref _shownGem, p.Gem, "Gem");
-            FlyGain(_gold, ref _shownGold, p.Gold, "Coin");
+            FlyGain(_gem, _gemCount, ref _shownGem, p.Gem, "Gem");
+            FlyGain(_gold, _goldCount, ref _shownGold, p.Gold, "Coin");
             _gemCount.Set(p.Gem);
             _goldCount.Set(p.Gold);
             if (_cmdLv != null) _cmdLv.text = p.AccountLevel.ToString();
@@ -442,6 +444,7 @@ namespace WoollyDefense.UI
                 y = page.Scroll.content.anchoredPosition.y;
                 had = true;
             }
+            if (page is LobbyHeroPage heroes) heroes.KeepLevelEffect(_content);
             if (_pageRoot != null) LK.Kill(_pageRoot);
             page.Scroll = null;
             _pageRoot = UIK.Node("Page_" + _tab, _content);

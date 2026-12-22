@@ -55,7 +55,7 @@ namespace WoollyDefense.UI
             {
                 var got = Outgame.ClaimAllMissions(_tab);
                 if (got.Count == 0) return;
-                Sound.Play("Coin");
+                if (!got.ContainsKey("Gold") && !got.ContainsKey("Gem")) Sound.Play("Coin");
                 LK.ShowRewards("미션 보상", got.Select(kv => new RewardLine { Key = kv.Key, Amount = kv.Value }).ToList());
             });
             all.Rt.name = "MissionClaimAll";
@@ -147,7 +147,7 @@ namespace WoollyDefense.UI
                     b.Rt.gameObject.SetActive(false);
                     stamped();
                     StampClaim(f);
-                    Sound.Play("Coin");
+                    if (m.RewardKey != "Gold" && m.RewardKey != "Gem") Sound.Play("Coin");
                     GameRoot.I.Toast($"{LK.ItemName(m.RewardKey)} +{LK.Num(m.RewardValue)}", icon: LK.ItemSprite(m.RewardKey));
                 }, 10f);
                 b.Breathe(0.06f);

@@ -9,6 +9,55 @@ namespace WoollyDefense.Tests
 {
     public sealed class ForgeUiTests
     {
+        [TestCase("10001_Captain", 318)]
+        [TestCase("10002_Shield", 302)]
+        [TestCase("10003_Carpenter", 291)]
+        [TestCase("10004_MeeNecro", 284)]
+        [TestCase("10005_BlackMeadow", 232)]
+        [TestCase("10006_MeeSnow", 271)]
+        [TestCase("10007_SporeKeeper", 289)]
+        public void HeroFeetStayCenteredDuringLevelUp(string key, int footX)
+        {
+            var row = new GameObject("row", typeof(RectTransform));
+            try
+            {
+                var pic = UIK.Node("hero", row.transform);
+                GrowthFx.PlaceHero(pic, key);
+                foreach (float scale in new[] { .84f, 1f, 1.06f })
+                {
+                    pic.localScale = Vector3.one * scale;
+                    var foot = pic.rect.min + new Vector2(footX, 13) * (174f / 520f);
+                    var pos = pic.TransformPoint(foot);
+                    Assert.AreEqual(0f, pos.x, .01f);
+                    Assert.AreEqual(-64f, pos.y, .01f);
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(row); }
+        }
+
+        [Test] public void CurrencyDeliveryCannotOverwriteNewerSpending()
+        {
+            var go = new GameObject("gold", typeof(RectTransform), typeof(Text));
+            try
+            {
+                var label = go.GetComponent<Text>();
+                var count = new UICounter(label, n => n.ToString());
+                int pulses = 0;
+                count.Set(10);
+                var first = count.OnArrival(20, () => pulses++);
+                count.Set(20);
+                count.Tick(1f);
+                Assert.AreEqual("10", label.text);
+                count.Set(6);
+                count.Tick(1f);
+                first();
+                count.Tick(1f);
+                Assert.AreEqual("6", label.text);
+                Assert.AreEqual(0, pulses);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
+        }
+
         [Test] public void EveryUiRecipeHasItsOwnTimedTransparentSheet()
         {
             var sheets = new HashSet<Texture2D>();

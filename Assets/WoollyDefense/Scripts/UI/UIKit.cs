@@ -198,8 +198,29 @@ namespace WoollyDefense.UI
             _format = format;
         }
 
+        long? _incoming;
+        int _delivery;
+
+        // 지급 자체는 완료됐다. 첫 아이콘이 도착할 때 표시만 시작한다.
+        // 새 거래·소비가 끼어들면 이전 도착 콜백이 잔액을 되돌리지 못한다.
+        public Action OnArrival(long value, Action flash)
+        {
+            int ticket = ++_delivery;
+            _incoming = value;
+            return () =>
+            {
+                if (ticket != _delivery || !_label) return;
+                _delivery++;
+                _incoming = null;
+                Set(value);
+                flash?.Invoke();
+            };
+        }
+
         public void Set(long value)
         {
+            if (_incoming == value) return;
+            if (_incoming.HasValue) { ++_delivery; _incoming = null; }
             if (!_initialized)
             {
                 _initialized = true;
@@ -653,7 +674,7 @@ namespace WoollyDefense.UI
         /// 아이콘이 from(월드 좌표)에서 튀어나와 활 모양으로 target 까지 날아가 꽂힌다 (재화 획득).
         /// 도착하면 target 이 톡 커지고 arrive 를 부른다. 연출용이라 누를 수 없다.
         /// </summary>
-        public static void FlyIcon(Transform layer, string icon, Vector3 from, RectTransform target, float size = 22f, float delay = 0f, Action arrive = null)
+        public static void FlyIcon(Transform layer, string icon, Vector3 from, RectTransform target, float size = 22f, float delay = 0f, Action arrive = null, bool bounce = true)
         {
             if (layer == null || target == null) return;
             var img = Icon(layer, icon, size);
@@ -682,7 +703,7 @@ namespace WoollyDefense.UI
             seq.OnComplete(rt, r =>
             {
                 UnityEngine.Object.Destroy(r.gameObject);
-                if (target != null) Pop(target, 1.14f, 0.2f);
+                if (target != null && bounce) Pop(target, 1.14f, 0.2f);
                 arrive?.Invoke();
             }, warnIfTargetDestroyed: false);
         }
@@ -703,7 +724,7 @@ namespace WoollyDefense.UI
         {
             count = Mathf.Clamp(count, 1, 8);
             for (int i = 0; i < count; i++)
-                FlyIcon(layer, icon, from, target, size, i * 0.05f, i == 0 ? firstArrive : null);
+                FlyIcon(layer, icon, from, target, size, i * 0.05f, i == 0 ? firstArrive : null, i == 0);
         }
 
         public static void After(float seconds, Action a) => Run(AfterCo(seconds, a));

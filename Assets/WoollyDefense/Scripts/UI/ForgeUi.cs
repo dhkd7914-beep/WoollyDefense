@@ -10,7 +10,7 @@ namespace WoollyDefense.UI
     public sealed class ForgeUi : MonoBehaviour
     {
         ForgeUiClip clip;
-        RawImage image;
+        RawImage image, reflection;
         Color tint;
         float age;
         Vector2 origin, drift;
@@ -19,7 +19,7 @@ namespace WoollyDefense.UI
 
         public static ForgeUi Play(Transform target, UiCue cue, float width, float height = 0f,
             float delay = 0f, float x = 0f, float y = 0f, bool behind = false, Color? color = null,
-            Vector2? anchor = null, Vector2? travel = null)
+            Vector2? anchor = null, Vector2? travel = null, bool symmetric = false)
         {
             if (!target || !Enabled) return null;
             var clip = Resources.Load<ForgeUiClip>(ForgeUiClip.Key(cue));
@@ -38,6 +38,20 @@ namespace WoollyDefense.UI
             var fx = rect.gameObject.AddComponent<ForgeUi>();
             fx.image = image;
             fx.clip = clip;
+            // 상승광은 왼쪽 반을 반사해 양쪽이 같은 높이와 시점에 켜지게 한다.
+            if (symmetric)
+            {
+                rect.pivot = new Vector2(1f, .5f);
+                rect.sizeDelta = new Vector2(width * .5f, rect.sizeDelta.y);
+                var other = UIK.Node("Mirror", rect);
+                other.anchorMin = new Vector2(1f, 0f);
+                other.anchorMax = new Vector2(2f, 1f);
+                other.offsetMin = other.offsetMax = Vector2.zero;
+                fx.reflection = other.gameObject.AddComponent<RawImage>();
+                fx.reflection.raycastTarget = false;
+                fx.reflection.texture = clip.sheet;
+                fx.reflection.enabled = false;
+            }
             fx.origin = rect.anchoredPosition;
             fx.drift = travel ?? Vector2.zero;
             fx.tint = color ?? Color.white;
@@ -49,6 +63,7 @@ namespace WoollyDefense.UI
         void OnDisable()
         {
             if (image) image.enabled = false;
+            if (reflection) reflection.enabled = false;
             if (clip) Destroy(gameObject);
         }
 
@@ -67,13 +82,21 @@ namespace WoollyDefense.UI
             int frame = (int)(progress * clip.rows * clip.columns);
             if (frame != lastFrame)
             {
-                image.uvRect = clip.Frame(age);
+                var uv = clip.Frame(age);
+                if (reflection)
+                {
+                    uv.width *= .5f;
+                    reflection.uvRect = new Rect(uv.xMax, uv.y, -uv.width, uv.height);
+                    reflection.enabled = true;
+                }
+                image.uvRect = uv;
                 image.enabled = true;
                 lastFrame = frame;
             }
             var c = tint;
             c.a *= Envelope.Alpha(clip.timing, 0f, age);
             image.color = c;
+            if (reflection) reflection.color = c;
             if (drift != Vector2.zero) image.rectTransform.anchoredPosition = origin + drift * progress;
         }
     }

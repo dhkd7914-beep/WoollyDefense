@@ -1354,7 +1354,7 @@ namespace WoollyDefense.View
                                 ev.Pos + Vector2.up * 0.24f, 0.20f, 0.24f, Mathf.Clamp(ev.Radius, 0.65f, 1.25f), Vector2.zero);
                         break;
                     case FxKind.Coin:
-                        Sound.Play("Coin", 0.7f, 0.15f);
+                        if (CoinGained == null) Sound.Play("Coin", 0.7f, 0.15f);
                         FloatText?.Invoke(ev.Pos, "양털 +" + ev.Value, new Color(1f, 0.85f, 0.3f), 13f);
                         CoinGained?.Invoke(ev.Pos, Mathf.RoundToInt(ev.Value));
                         break;

@@ -13,6 +13,17 @@ namespace WoollyDefense.UI
     public class LobbyHeroPage : LobbyPage
     {
         bool _equipTab;
+        RectTransform _growthStage;
+        float _lastGain;
+        int _combo;
+
+        // 변경 통지로 페이지가 재생성되는 동안 같은 영웅의 상승광만 이어 붙인다.
+        public void KeepLevelEffect(Transform parent)
+        {
+            if (_growthStage && !_equipTab && UIFx.Is("HeroLevel:" + _view))
+                _growthStage.SetParent(parent, false);
+            else { _growthStage = null; _combo = 0; }
+        }
         EquipSlot? _guideSlot;
         public void SelectEquipment(EquipSlot slot)
         {
@@ -98,16 +109,19 @@ namespace WoollyDefense.UI
             shadow.preserveAspect = false;
             shadow.color = new Color(0.18f, 0.12f, 0.15f, 0.32f);
             shadow.rectTransform.AtBottom(0f, 5f, 94f, 12f);
-            var pic = UIK.Pic(picRow, SpriteLib.Portrait(h.Key), "Hero");
-            pic.rectTransform.AtCenter(0f, 12f, 174f, 174f);
             bool leveled = UIFx.Is("HeroLevel:" + h.Key);
+            if (!leveled || !_growthStage) _growthStage = UIK.Node("LevelStage", picRow);
+            else _growthStage.SetParent(picRow, false);
+            _growthStage.Fill();
+            var pic = UIK.Pic(picRow, SpriteLib.Portrait(h.Key), "Hero");
+            GrowthFx.PlaceHero(pic.rectTransform, h.Key);
             if (leveled)
             {
                 // 레벨업 — 초상화가 톡 튀고 뒤로 빛이 번지며 별 조각이 흩어진다
-                UIFx.Burst(picRow, new Color(1f, 0.86f, 0.38f, 0.85f), 230f, 0.6f, 0f, 0f, 12f);
-                UIK.Pop(pic.rectTransform, 0.84f, 0.32f);
-                ForgeUi.Play(picRow, UiCue.Level, 200f, 177f, y: 12f, behind: true);
-                UIFx.Sparkle(pic.transform, 7, 92f, 0.05f);
+                float now = Time.unscaledTime;
+                _combo = now - _lastGain < .64f ? Mathf.Min(_combo + 1, 3) : 1;
+                _lastGain = now;
+                GrowthFx.Level(_growthStage, pic.rectTransform, _combo);
             }
             if (!h.Unlocked)
             {

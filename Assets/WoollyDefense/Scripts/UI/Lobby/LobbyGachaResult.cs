@@ -26,6 +26,7 @@ namespace WoollyDefense.UI
         class State
         {
             public bool Skip;
+            public System.Action ShowMeter;
             /// <summary>카드를 다 열어 확인 버튼이 나온 뒤.</summary>
             public bool Done;
         }
@@ -97,7 +98,7 @@ namespace WoollyDefense.UI
 
             var best = items.Where(it => !it.IsCard).OrderByDescending(it => GradeUtil.Parse(it.Grade)).FirstOrDefault();
             string highlight = $"신규 {items.Count(it => it.IsNew)}개" + (best == null ? "" : $" · 최고 {GradeUtil.Ko(GradeUtil.Parse(best.Grade))}");
-            LK.Txt(inner, highlight, 12, Pal.Gold).rectTransform.AtCenter(0f, bottom - 62f, 330f, 18f);
+            LK.Txt(inner, highlight, 12, Pal.Gold).rectTransform.AtCenter(0f, bottom - (g != null && g.PityCount > 0 ? 65f : 62f), 330f, 18f);
             var sum = LK.Txt(inner, Summary(items), 13, Color.white, TextAnchor.MiddleCenter, true);
             sum.rectTransform.AtCenter(0f, bottom - 18f, 330f, 20f);
             sum.OneLine();
@@ -105,8 +106,34 @@ namespace WoollyDefense.UI
             {
                 var pg = GradeUtil.Parse(g.PityGrade);
                 bool hit = items.Any(it => !it.IsCard && GradeUtil.Parse(it.Grade) >= pg);
-                string pity = $"{GradeUtil.Ko(pg)} 확정까지 {Outgame.Pity(g.GroupKey)} / {g.PityCount}" + (hit ? " (초기화)" : "");
-                LK.Txt(inner, pity, 11, Pal.Hex("d9c3a0")).rectTransform.AtCenter(0f, bottom - 40f, 330f, 16f);
+                int current = Outgame.Pity(g.GroupKey);
+                int credited = DB.RuleInt("GachaCardCountsPity", 1) != 0 ? n : items.Count(it => !it.IsCard);
+                int start = hit ? 0 : Mathf.Max(0, current - credited);
+                string pity = $"{GradeUtil.Ko(pg)} 확정까지 {current} / {g.PityCount}" + (hit ? " (초기화)" : "");
+                var label = LK.Txt(inner, pity, 11, Pal.Hex("ffe9bb"));
+                label.rectTransform.AtCenter(0f, bottom - 36f, 330f, 16f);
+                var track = UIK.Box(inner, Pal.Hex("63503c"), 3f, "PityTrack");
+                track.rectTransform.AtCenter(0f, bottom - 49f, 172f, 6f);
+                var bar = UIK.Box(track.transform, Pal.Hex("ffbc42"), 3f, "PityFill");
+                bar.rectTransform.Fill();
+                bar.rectTransform.anchorMax = new Vector2((float)start / g.PityCount, 1f);
+                st.ShowMeter = () =>
+                {
+                    float goal = Mathf.Clamp01((float)current / g.PityCount);
+                    if (!ForgeUi.Enabled) { bar.rectTransform.anchorMax = new Vector2(goal, 1f); return; }
+                    if (hit) ForgeUi.Play(track.transform, UiCue.Record, 179f, 28f, behind: true);
+                    PrimeTween.Tween.Custom(bar.rectTransform, bar.rectTransform.anchorMax.x, goal, .48f,
+                        (rt, k) => rt.anchorMax = new Vector2(k, 1f), PrimeTween.Ease.OutCubic, useUnscaledTime: true);
+                    if (current > start)
+                        ForgeUi.Play(track.transform, UiCue.Quill, 26f, x: (goal - .5f) * 172f, delay: .23f);
+                    if (goal >= .9f || g.PityCount - current == 1)
+                    {
+                        label.color = Pal.Hex("ffd452");
+                        UIK.Breathe(track.transform, .04f, .46f);
+                        PrimeTween.Tween.Color(bar, Pal.Hex("fffbb1"), .45f, cycles: -1,
+                            cycleMode: PrimeTween.CycleMode.Yoyo, useUnscaledTime: true);
+                    }
+                };
             }
 
             var duplicates = items.Where(it => !it.IsNew && Outgame.CardUnit(it.Key) != null)
@@ -360,6 +387,7 @@ namespace WoollyDefense.UI
             st.Done = true;
             skip.Show(false);
             after.gameObject.SetActive(true);
+            st.ShowMeter?.Invoke();
             UIK.RevealActionAfter(after, 0.35f);
         }
 

@@ -187,7 +187,7 @@ namespace WoollyDefense.UI
             UIFx.With("Buy:" + p.Key, () => bought = Outgame.Buy(p));
             if (bought)
             {
-                Sound.Play("Coin");
+                if (p.RewardKey != "Gold" && p.RewardKey != "Gem") Sound.Play("Coin");
                 GameRoot.I.Toast($"{LK.ItemName(p.RewardKey)} +{LK.Num(p.RewardValue)} 획득!", icon: LK.ItemSprite(p.RewardKey));
             }
         }

@@ -49,7 +49,21 @@ namespace WoollyDefense.UI
             {
                 float width = 180f / bars;
                 bool done = (i + 1) * RC.S.TotalDays <= r.SurvivedDays * bars;
-                UIK.Box(body, done ? Pal.Green : Pal.Hex("d5c6a2"), 3f).rectTransform.At(104f + width * i, 82f, width - 2f, 7f);
+                var tick = UIK.Box(body, Pal.Hex("d5c6a2"), 3f, "DayStep");
+                tick.rectTransform.At(104f + width * i, 82f, width - 2f, 7f);
+                if (!done) continue;
+                if (!ForgeUi.Enabled) { tick.color = Pal.Green; continue; }
+                // 생존 숫자와 같은 OutCubic 곡선의 각 칸 도달 시점을 구한다.
+                int day = Mathf.CeilToInt((i + 1f) * RC.S.TotalDays / bars);
+                float t = (day - .5f) / r.SurvivedDays;
+                float delay = .14f + .45f * (1f - Mathf.Pow(1f - t, 1f / 3f));
+                PrimeTween.Tween.Color(tick, Pal.Green, .09f, startDelay: delay, useUnscaledTime: true);
+                var light = UIK.Box(tick.transform, Pal.Hex("fff7a0"), 3f);
+                light.rectTransform.Fill();
+                UIFx.Stamp(light.transform, 1.35f, .08f, delay);
+                PrimeTween.Tween.Alpha(light, 0f, .17f, startDelay: delay + .04f, useUnscaledTime: true);
+                if (day == r.SurvivedDays)
+                    ForgeUi.Play(tick.transform, UiCue.Quill, 27f, delay: delay + .06f);
             }
             UIK.Label(body, $"늑대 {r.Kills}마리 처치", 12, Pal.InkSoft).rectTransform.At(100f, 94f, 184f, 20f);
             if (st.NewBest)
@@ -58,6 +72,7 @@ namespace WoollyDefense.UI
                 seal.At(26f, 100f, 76f, 22f);
                 seal.localRotation = Quaternion.Euler(0f, 0f, 8f);
                 ForgeUi.Play(seal, UiCue.Record, 121f, 65f, delay: .84f, behind: true);
+                ForgeUi.Play(seal, UiCue.Great, 112f, 54f, delay: .83f, behind: true);
                 UIFx.Stamp(seal, 1.7f, .2f, .66f, () => { Sound.Play("Coin", .8f); UIK.Shake(prt, 3f, .16f); });
             }
             string cause = r.GaveUp ? "모험을 마쳤어요" : r.Cause == Battle.BattleOutcome.HeroDead ? "영웅이 쓰러졌어요" :
