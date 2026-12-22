@@ -240,7 +240,11 @@ namespace WoollyDefense.UI
                     q.rectTransform.BottomBand(8f, 22f);
                     if (canPick) UIK.Hit(rt, () => ScenePick(sp, 0, idx));
                 }
-                if (last) UIK.Pop(rt, 1.25f, 0.25f);
+                if (last)
+                {
+                    UIK.Pop(rt, 1.25f, 0.25f);
+                    if (sp.Stage == SceneStage.Revealed) SceneBurst(rt, sp.Outcome, 117f, 9f);
+                }
                 else if (canPick) UIK.FadeUp(rt, 12f, 0.2f, 0.06f + i * 0.06f);
             }
             string hint;
@@ -312,7 +316,11 @@ namespace WoollyDefense.UI
             if (sp.Stage != SceneStage.Choosing)
             {
                 var hit = wheel.Find("Slot_" + sp.OutcomeIndex + "/Face");
-                if (hit != null && sp.Stage == SceneStage.Revealed) UIK.Pop(hit, 1.5f, 0.3f);
+                if (hit != null && sp.Stage == SceneStage.Revealed)
+                {
+                    UIK.Pop(hit, 1.5f, 0.3f);
+                    SceneBurst(hit, sp.Outcome, 94f, 0f);
+                }
                 SceneResultLine(sp, body, SceneTop + SceneWheel + 2f);
             }
             else
@@ -364,6 +372,17 @@ namespace WoollyDefense.UI
 
         // ------------------------------------------------------------------ 결과 · 아래 버튼
 
+        static void SceneBurst(Transform target, EventSceneOutcomeRow outcome, float span, float y)
+        {
+            if (outcome == null) return;
+            var fx = outcome.Tone switch
+            {
+                "Jackpot" => UiCue.Jackpot, "Good" => UiCue.Good,
+                "Bad" => UiCue.Bad, _ => UiCue.Normal
+            };
+            ForgeUi.Play(target, fx, span, span * .86f, delay: .06f, y: y);
+        }
+
         void SceneResultPanel(ScenePrompt sp, RectTransform body, float y, float h)
         {
             var o = sp.Outcome;
@@ -375,7 +394,8 @@ namespace WoollyDefense.UI
             var pk = UIK.Label(p.transform, picked, 10.5f, Pal.InkSoft, TextAnchor.MiddleCenter, false);
             pk.rectTransform.TopBand(6f, 15f, 10f, 10f);
             pk.OneLine();
-            OutcomeImage(p.transform, o, 30f).AtTop(0f, 22f, 30f, 30f);
+            var emblem = OutcomeImage(p.transform, o, 30f).AtTop(0f, 22f, 30f, 30f);
+            if (sp.Stage == SceneStage.Revealed) SceneBurst(emblem, o, 84f, 0f);
             var lb = UIK.Label(p.transform, DB.Text(o.LabelKey, ""), 16f, ToneInk(o));
             lb.rectTransform.TopBand(54f, 20f, 10f, 10f);
             lb.OneLine();

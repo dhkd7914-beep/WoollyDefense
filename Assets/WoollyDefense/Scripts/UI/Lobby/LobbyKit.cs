@@ -549,7 +549,7 @@ namespace WoollyDefense.UI
 
         /// <param name="stars">각성 — 지금 별 수. 앞의 별은 차례로 튀고 새 별은 찍히듯 내려앉는다.</param>
         /// <param name="absorb">머지 — 재료 수. 재료가 가운데로 빨려 들어간 뒤 결과가 튀어나온다.</param>
-        public static void ShowGrowth(string title, Sprite sprite, string name, string change, int stars = 0, int absorb = 0, Sprite absorbSprite = null)
+        public static void ShowGrowth(string title, Sprite sprite, string name, string change, int stars = 0, int absorb = 0, Sprite absorbSprite = null, EquipGrade? grade = null)
         {
             var popup = LobbyPopup.Show(title, 294f, 248f, p =>
             {
@@ -563,6 +563,14 @@ namespace WoollyDefense.UI
                 UIK.Pop(icon.rectTransform, absorb > 0 ? 0f : 0.62f, 0.28f, appear);
                 UIFx.Burst(stage, new Color(1f, 0.92f, 0.6f, 0.9f), 150f, 0.5f, appear);
                 UIFx.Sparkle(stage, 8, 74f, appear + 0.04f);
+                if (absorb > 0)
+                {
+                    var tint = grade.HasValue ? Color.Lerp(Pal.Grade(grade.Value), Color.white, .35f) : Color.white;
+                    ForgeUi.Play(stage, UiCue.Merge, 195f, delay: Mathf.Max(0f, appear - .25f), color: tint);
+                    ForgeUi.Play(stage, grade >= EquipGrade.Legendary ? UiCue.Legend : UiCue.Unveil,
+                        160f, delay: appear, color: tint);
+                }
+                else if (stars == 0) ForgeUi.Play(stage, UiCue.Level, 159f, delay: appear);
                 if (stars > 0)
                 {
                     var row = UIK.Node("Stars", p.Body);
@@ -575,6 +583,7 @@ namespace WoollyDefense.UI
                         if (fresh)
                         {
                             var at = st.transform;
+                            ForgeUi.Play(at, UiCue.Awaken, 92f, delay: .61f);
                             UIFx.Stamp(at, 2.6f, 0.22f, 0.42f, () => UIFx.Sparkle(at, 6, 30f, 0f, size: 9f));
                         }
                         else UIK.Pop(st.transform, 0f, 0.22f, 0.2f + i * 0.05f);
@@ -609,7 +618,7 @@ namespace WoollyDefense.UI
         }
 
         /// <summary>보상 목록 팝업 (생존 상자 등).</summary>
-        public static LobbyPopup ShowRewards(string title, IList<RewardLine> lines, string caption = null, bool preview = false)
+        public static LobbyPopup ShowRewards(string title, IList<RewardLine> lines, string caption = null, bool preview = false, bool chest = false)
         {
             int n = Mathf.Max(1, lines.Count);
             int cols = Mathf.Min(4, n);
@@ -633,6 +642,8 @@ namespace WoollyDefense.UI
                 {
                     var l = lines[i];
                     var tile = RewardTile(g.transform, l.Key, l.Amount);
+                    if (!preview && i < 8)
+                        ForgeUi.Play(tile, UiCue.Unveil, 71f, delay: .22f + Mathf.Min(i, 6) * .075f, y: 13f);
                     if (!preview) UIK.FadeUp(tile, 12f, 0.22f, 0.14f + Mathf.Min(i, 6) * 0.075f);
                 }
                 var ok = UIK.Button(pp.Body, "확인", Pal.Green, Pal.GreenDark, 17, pp.Close);
@@ -641,6 +652,7 @@ namespace WoollyDefense.UI
             }, Pal.Gold, Pal.GoldDark, dimClose: preview);
             p.Live = false;
             p.OnBack = p.Close;   // 뒤로 가기 = 확인 (보상은 이미 지급됨)
+            if (chest && !preview) ForgeUi.Play(p.Panel, UiCue.Chest, 195f, 121f, anchor: new Vector2(.5f, 1f), y: -33f);
             return p;
         }
     }

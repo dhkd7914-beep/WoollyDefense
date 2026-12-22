@@ -658,6 +658,7 @@ namespace WoollyDefense.UI
             if (layer == null || target == null) return;
             var img = Icon(layer, icon, size);
             img.name = "FlyIcon";
+            if (delay == 0f) ForgeUi.Play(img.transform, UiCue.Quill, 28f, delay: .19f, x: -5f, y: -4f);
             img.raycastTarget = false;
             var rt = img.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);

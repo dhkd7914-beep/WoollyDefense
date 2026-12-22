@@ -16,6 +16,7 @@ namespace WoollyDefense.View
         const int BackgroundPriority = 180;
         static readonly Dictionary<string, string[]> _takes = new Dictionary<string, string[]>
         {
+            { "JournalTap", new[] { "JournalTap1", "JournalTap2", "JournalTap3" } },
             { "Hit", new[] { "Hit", "Hit_2", "Hit_3" } },
             { "BowRelease", new[] { "BowRelease", "BowRelease_2", "BowRelease_3" } },
             { "Slash", new[] { "Slash", "Slash_2", "Slash_3" } },
@@ -125,6 +126,7 @@ namespace WoollyDefense.View
         {
             switch (name)
             {
+                case "JournalTap":
                 case "Hit": case "Slash": case "BowRelease": case "GunPop": case "WolfDie":
                 case "Arcane": case "Boom": case "Ice": case "Zap": case "FenceHit":
                     return BackgroundPriority;

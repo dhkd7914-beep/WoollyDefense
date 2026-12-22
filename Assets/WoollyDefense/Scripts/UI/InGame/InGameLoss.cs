@@ -57,6 +57,7 @@ namespace WoollyDefense.UI
                 var seal = ResultSeal(body, "최고 기록!", Pal.Hex("e8a21a"), 76f);
                 seal.At(26f, 100f, 76f, 22f);
                 seal.localRotation = Quaternion.Euler(0f, 0f, 8f);
+                ForgeUi.Play(seal, UiCue.Record, 121f, 65f, delay: .84f, behind: true);
                 UIFx.Stamp(seal, 1.7f, .2f, .66f, () => { Sound.Play("Coin", .8f); UIK.Shake(prt, 3f, .16f); });
             }
             string cause = r.GaveUp ? "모험을 마쳤어요" : r.Cause == Battle.BattleOutcome.HeroDead ? "영웅이 쓰러졌어요" :
@@ -89,6 +90,7 @@ namespace WoollyDefense.UI
                     UIK.Label(col, "+" + UIK.Num(amount), 15, Pal.Ink).rectTransform.TopBand(31f, 21f);
                     UIK.Label(col, titles[i], 11, Pal.InkSoft).rectTransform.TopBand(56f, 18f);
                     UIK.FadeUp(col, 10f, .2f, .12f + .07f * i);
+                    if (extra > 0) RewardLight((RectTransform)col.GetChild(0), key, .22f + .07f * i);
                 }
             }
             Rewards();
@@ -101,6 +103,7 @@ namespace WoollyDefense.UI
                     var got = Outgame.ClaimReadyChests(Stage);
                     if (got.Count == 0) return;
                     claim.SetEnabled(false);
+                    ForgeUi.Play(claim.Rt, UiCue.Chest, 95f, 80f, x: -116f);
                     // 보상 내역은 수령 버튼 자리에 둔다. 하단 로비 버튼을 가리지 않는다.
                     claim.Label.rectTransform.Fill(48f, 2f, 12f, 6f);
                     claim.Label.fontSize = 12;

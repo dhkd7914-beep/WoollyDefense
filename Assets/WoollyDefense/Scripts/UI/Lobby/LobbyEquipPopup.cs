@@ -68,6 +68,7 @@ namespace WoollyDefense.UI
                 // 강화 — 장비 칸 뒤로 빛이 번지고, 오른 능력치가 톡 커진다
                 UIFx.Burst(tile, new Color(0.55f, 1f, 0.55f, 0.8f), 130f, 0.5f);
                 UIK.Pop(tile, 0.86f, 0.28f);
+                ForgeUi.Play(tile, UiCue.Temper, 106f, delay: .04f);
                 UIFx.Sparkle(tile, 6, 52f, 0.04f);
                 UIK.Pop(main.transform, 1.25f, 0.3f, 0.06f);
             }
@@ -144,7 +145,7 @@ namespace WoollyDefense.UI
                     {
                         var result = Outgame.Row(res);
                         LK.ShowGrowth("장비 머지", LK.ItemSprite(result.Key), DB.Text(result.NameKey), $"{from} → {GradeUtil.Ko(result.GradeType)} Lv.{res.Level}",
-                            absorb: rule.NeedSameCount, absorbSprite: LK.ItemSprite(r.Key));
+                            absorb: rule.NeedSameCount, absorbSprite: LK.ItemSprite(r.Key), grade: GradeUtil.Parse(result.GradeType));
                     }
                 }, 14f);
                 mg.SetEnabled(Outgame.CanMerge(e));

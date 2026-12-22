@@ -295,6 +295,8 @@ namespace WoollyDefense.UI
                 if (jackpot) Haptics.Heavy(); else Haptics.Medium();
                 var face = wheel.Find("Slot_" + s.Index + "/Face");
                 if (face != null) UIK.Pop(face, 1.45f, 0.35f);
+                if (face) ForgeUi.Play(face, UiCue.Wheel, 85f);
+                if (jackpot) ForgeUi.Play(wheel, UiCue.Jackpot, 285f, delay: .025f);
                 foreach (var l in lights) if (l != null) l.color = LightOn;
                 // 멈춘 뒤에 지급 — 위쪽 재화가 이때 오른다
                 paid = true;

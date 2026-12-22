@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c37c52e68ad79744385690f9188a1788, type: 3}
+  m_Name: Deal
+  m_EditorClassIdentifier: WoollyDefense.Runtime::WoollyDefense.UI.ForgeUiClip
+  sheet: {fileID: 2800000, guid: 1b9ccde878c79dd408e1e8563d132809, type: 3}
+  timing:
+    start: 0
+    appear: 0.014
+    peak: 0.371
+    sustain: 0
+    fade: 0.115
+    sustainLevel: 1
+    sweep: 0
+    sustainFlight: 0
+  columns: 5
+  rows: 4

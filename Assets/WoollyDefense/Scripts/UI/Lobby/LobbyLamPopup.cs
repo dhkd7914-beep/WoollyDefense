@@ -116,6 +116,7 @@ namespace WoollyDefense.UI
             if (popRow != null)
             {
                 UIK.Pop(popRow, 0.8f, 0.3f);
+                ForgeUi.Play(av, UiCue.Level, 124f, 142f);
                 // 줄 바탕(Face)을 깜빡이면 Flash 가 끝에 꺼 버려 바탕이 사라진다 — 위에 덮는 깜빡임 전용 이미지를 따로 둔다
                 var flash = UIK.Box(popRow, Color.white, 7f, "Flash");
                 flash.rectTransform.Fill();

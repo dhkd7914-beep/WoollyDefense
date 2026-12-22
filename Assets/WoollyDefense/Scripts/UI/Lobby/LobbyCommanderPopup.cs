@@ -109,6 +109,7 @@ namespace WoollyDefense.UI
                 var big = LK.Txt(b, $"<b>Lv.{fromLevel}  →  <size=30>Lv.{toLevel}</size></b>", 20, LK.Brown, TextAnchor.MiddleCenter);
                 big.rectTransform.AtTop(0f, 40f, 260f, 48f);
                 UIK.Pop(big.rectTransform, 1.5f, 0.35f);
+                ForgeUi.Play(big.transform, UiCue.Level, 158f, 100f, delay: .1f);
                 LK.Txt(b, "새로운 지휘관 효과", 11, LK.BrownSoft).rectTransform.AtTop(0f, 92f, 260f, 18f);
                 for (int i = 0; i < shown; i++)
                 {

@@ -1,0 +1,43 @@
+{
+  "name": "ui_fail",
+  "seed": 1286,
+  "judge": {
+    "shape": "none",
+    "start": 0,
+    "end": 0.38
+  },
+  "layers": [
+    {
+      "name": "art",
+      "kind": "flash",
+      "role": "body",
+      "anchor": "origin",
+      "size": 1,
+      "order": 2,
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0.014,
+        "peak": 0.2786,
+        "sustain": 0,
+        "fade": 0.0874
+      },
+      "params": {
+        "sizeFrom": 1,
+        "sizeTo": 1,
+        "flipbook": [
+          4,
+          4
+        ]
+      },
+      "material": "alpha",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/Ui/ui_fail.png"
+      }
+    }
+  ]
+}

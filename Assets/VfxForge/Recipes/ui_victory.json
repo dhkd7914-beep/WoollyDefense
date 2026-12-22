@@ -1,0 +1,43 @@
+{
+  "name": "ui_victory",
+  "seed": 1296,
+  "judge": {
+    "shape": "none",
+    "start": 0,
+    "end": 0.94
+  },
+  "layers": [
+    {
+      "name": "art",
+      "kind": "flash",
+      "role": "body",
+      "anchor": "origin",
+      "size": 1,
+      "order": 2,
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0.014,
+        "peak": 0.7098,
+        "sustain": 0,
+        "fade": 0.2162
+      },
+      "params": {
+        "sizeFrom": 1,
+        "sizeTo": 1,
+        "flipbook": [
+          6,
+          4
+        ]
+      },
+      "material": "alpha",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/Ui/ui_victory.png"
+      }
+    }
+  ]
+}

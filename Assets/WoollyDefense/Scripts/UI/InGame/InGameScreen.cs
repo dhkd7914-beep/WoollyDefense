@@ -141,7 +141,7 @@ namespace WoollyDefense.UI
                 }
                 _logDirty = true;
             };
-            RC.Log.Cleared += () => { _snapToLatest = true; _logDirty = true; };
+            RC.Log.Cleared += () => { _restoredLines = 0; _snapToLatest = true; _logDirty = true; };
             RC.Changed += OnChanged;
             RC.Merged += mi => { View.PlayMerge(mi); };
             RC.Promoted += (slot, m) => { View.ShowPromotion(slot, m); };
@@ -153,7 +153,11 @@ namespace WoollyDefense.UI
             // 웨이브 직전 · 부활 선택 시점 저장, 만남 이벤트 결과 즉시 기록 — 앱을 꺼서 패배 · 나쁜 결과를 무르지 못하게
             RC.Checkpoint += mode => { if (RC.Result == null) RunSave.Write(RC, mode); };
             RC.SceneLockRecorded += RunSave.AddSceneLock;
-            if (resume != null) RC.Resume(resume);
+            if (resume != null)
+            {
+                RC.Resume(resume);
+                _restoredLines = RC.Log.Cards.Count;
+            }
             else RC.Begin();
             SetJournalOpen(true);
             Layout();
@@ -563,7 +567,7 @@ namespace WoollyDefense.UI
             _journalCaption.OneLine();
             for (int i = 0; i < _journalPreview.Length; i++)
             {
-                var line = UIK.Label(toggle.transform, "", 10f, Pal.Cream, TextAnchor.MiddleLeft, false);
+                var line = UIK.Label(toggle.transform, "", 11f, Pal.Cream, TextAnchor.MiddleLeft, false);
                 line.rectTransform.TopBand(18f + PreviewRowH * i, PreviewRowH, 10f, 7f);
                 _journalPreview[i] = line;
             }
@@ -590,6 +594,7 @@ namespace WoollyDefense.UI
                 entry.callback.AddListener(_ =>
                 {
                     if (type == UnityEngine.EventSystems.EventTriggerType.BeginDrag) _journalDragging = true;
+                    if (type != UnityEngine.EventSystems.EventTriggerType.EndDrag) _inkSession++;
                     if (type == UnityEngine.EventSystems.EventTriggerType.EndDrag) _journalDragging = false;
                     bool wasBusy = JournalBusy;
                     _scrollTime = 0f;
@@ -605,6 +610,7 @@ namespace WoollyDefense.UI
         void SetJournalOpen(bool open)
         {
             if (_logOpen == open) return;
+            _inkSession++;
             _logDirty = true;
             _snapToLatest = open;
             _journalDragging = false;
@@ -657,13 +663,14 @@ namespace WoollyDefense.UI
                     UIK.Layout(previous, 20f);
                 }
                 var h = UIK.Node("Header", _logContent);
-                UIK.Layout(h, 20f);
-                _logHeader = UIK.Label(h, HeaderText(log), 12, Color.white, TextAnchor.MiddleLeft);
+                UIK.Layout(h, 23f);
+                _logHeader = UIK.Label(h, HeaderText(log), 14, log.BossDay ? Pal.Hex("ffac91") : Pal.Hex("ffe499"), TextAnchor.MiddleLeft);
                 _logHeader.rectTransform.Fill(2, 0, 0, 0);
+                if (!showWaveResult && !_journalDragging) ForgeUi.Play(h, UiCue.Ink, 67f, 22f, x: 30f, y: -7f, behind: true, anchor: new Vector2(0f, .5f));
                 if (log.BossDay)
                 {
                     var sk = UIK.Icon(h, "Skull", 15f);
-                    sk.rectTransform.At(44f, 2.5f, 15f, 15f);
+                    sk.rectTransform.At(53f, 3.5f, 15f, 15f);
                 }
             }
             bool added = false, resized = false;
@@ -683,6 +690,7 @@ namespace WoollyDefense.UI
                 }
                 var cv = MakeCard(c);
                 _cardViews[c] = cv;
+                if (!showWaveResult && follow && _cardViews.Count > _restoredLines) WriteNewCard(cv);
                 if (!showWaveResult || c == latest)
                     UIK.FadeUp((RectTransform)cv.GetChild(0), 14f, 0.22f);
                 _cardDelay = showWaveResult ? 0f : 0.24f;
@@ -766,7 +774,7 @@ namespace WoollyDefense.UI
             inner.GetComponent<Image>().color = line;
             inner.Find("Face").GetComponent<Image>().color = fill;
 
-            var t = UIK.Label(inner, CardText(c), 13, Pal.Ink, TextAnchor.MiddleLeft, false);
+            var t = UIK.Label(inner, CardText(c), c.Badge == LogBadge.None ? 14 : 15, Pal.Hex("302238"), TextAnchor.MiddleLeft, false);
             t.name = "Text";
             t.fontStyle = FontStyle.Bold;
             UIK.Layout(t, -1, -1, 16f);
@@ -958,6 +966,7 @@ namespace WoollyDefense.UI
             if (_judgeShown) return;
             if (AdvancePresentation()) return;
             if (!RC.CanNextDay) return;
+            _inkSession++;
             _previousDaySummary = RC.Started ? RC.S.WaveSummary : null;
             _battleContext = null;
             _cardDelay = 0f;

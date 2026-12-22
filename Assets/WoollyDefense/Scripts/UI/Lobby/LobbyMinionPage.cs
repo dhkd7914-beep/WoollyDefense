@@ -161,6 +161,7 @@ namespace WoollyDefense.UI
                 {
                     // 편성 — 새 램이 위에서 찍히듯 내려앉고 빛이 번진다 (빠진 램은 DropGhost 로 아래로 떨어진다)
                     UIFx.Burst(ring.transform, new Color(0.7f, 1f, 0.55f, 0.85f), 96f, 0.5f, 0.16f);
+                ForgeUi.Play(ring.transform, UiCue.Deck, 87f, delay: .16f);
                     UIFx.Stamp(ring.transform, 1.9f, 0.2f, 0f, () => UIFx.Sparkle(ring.transform, 6, 36f, 0f, size: 11f));
                 }
                 if (swapping)

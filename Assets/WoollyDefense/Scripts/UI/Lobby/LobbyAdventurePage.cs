@@ -384,7 +384,7 @@ namespace WoollyDefense.UI
             if (Outgame.ChestReady(stage))
             {
                 var lines = Outgame.ClaimReadyChests(stage);
-                if (lines.Count > 0) LK.ShowRewards("생존 상자 모두 받기", lines, DB.Text(stage.NameKey));
+                if (lines.Count > 0) LK.ShowRewards("생존 상자 모두 받기", lines, DB.Text(stage.NameKey), chest: true);
                 return;
             }
             LK.ShowRewards("생존 상자", Outgame.LobbyRewardPreview(next.RewardKey),
@@ -427,6 +427,7 @@ namespace WoollyDefense.UI
                 .OnComplete(lk, l => Object.Destroy(l.gameObject), warnIfTargetDestroyed: false);
             UIFx.Burst(holder, new Color(1f, 0.86f, 0.42f, 0.8f), 300f, 0.6f, 0.6f);
             UIFx.Sparkle(lk.transform.parent, 8, 70f, 0.62f);
+            ForgeUi.Play(holder, UiCue.Unlock, 143f, 126f, delay: .6f, anchor: new Vector2(1f, .5f), x: -40f);
             var tag = LK.Badge(fill.transform, "새 지역!", Pal.Orange, 60f, 18f);
             tag.AtAnchor(1f, 1f, -40f, -18f, 60f, 18f);
             UIFx.Stamp(tag, 2.2f, 0.2f, 0.82f);

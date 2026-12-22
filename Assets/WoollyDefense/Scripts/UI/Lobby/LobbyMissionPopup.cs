@@ -99,6 +99,7 @@ namespace WoollyDefense.UI
             LK.Txt(seal.transform, "완료", 14, Pal.GreenDark).rectTransform.Fill();
             UIFx.Stamp(core, 1.55f, ClaimImpact);
             UIFx.Burst(core, Pal.Gold, 74f, 0.22f, ClaimImpact);
+            ForgeUi.Play(slot, UiCue.Claim, 108f, 73f, delay: ClaimImpact, behind: true);
         }
 
         static void Row(RectTransform content, MissionRow m, LobbyPopup popup, System.Action stamped)

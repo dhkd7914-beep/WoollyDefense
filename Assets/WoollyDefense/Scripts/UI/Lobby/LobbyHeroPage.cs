@@ -106,6 +106,7 @@ namespace WoollyDefense.UI
                 // 레벨업 — 초상화가 톡 튀고 뒤로 빛이 번지며 별 조각이 흩어진다
                 UIFx.Burst(picRow, new Color(1f, 0.86f, 0.38f, 0.85f), 230f, 0.6f, 0f, 0f, 12f);
                 UIK.Pop(pic.rectTransform, 0.84f, 0.32f);
+                ForgeUi.Play(picRow, UiCue.Level, 200f, 177f, y: 12f, behind: true);
                 UIFx.Sparkle(pic.transform, 7, 92f, 0.05f);
             }
             if (!h.Unlocked)
@@ -374,6 +375,7 @@ namespace WoollyDefense.UI
                 // 훈련 — 그 카드가 눌렸다 튀고 레벨 칩이 찍힌다
                 UIK.Pop(LK.Outer(card), 0.9f, 0.28f);
                 UIFx.Stamp(chip.transform, 1.7f, 0.18f);
+                    ForgeUi.Play(chip.transform, UiCue.Claim, 86f, 51f, delay: .18f);
                 UIFx.Sparkle(chip.transform, 5, 40f, 0.12f, size: 11f);
             }
 

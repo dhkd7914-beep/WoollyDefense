@@ -96,6 +96,11 @@ namespace WoollyDefense.UI
                     bool both = Outgame.TalentOpen(list[i]) && Outgame.TalentOpen(list[i - 1]);
                     var ln = UIK.Box(nodes, both ? Pal.Gold : Pal.Hex("3a4458"), 2.5f, "Line");
                     ln.rectTransform.AtAnchor(0.5f, ay, (c - 1.5f) * 112f, 10f, 52f, 6f);
+                    if (both && (UIFx.Is("Talent:" + list[i].Key) || (c == 1 && UIFx.Is("Talent:" + list[i - 1].Key))))
+                    {
+                        float sign = UIFx.Is("Talent:" + list[i].Key) ? 1f : -1f;
+                        ForgeUi.Play(ln.transform, UiCue.Quill, 29f, x: -sign * 26f, travel: new Vector2(sign * 52f, 0f));
+                    }
                 }
             }
             for (int i = 0; i < list.Count; i++)
@@ -144,6 +149,7 @@ namespace WoollyDefense.UI
                 var c = NodeColor(t);
                 UIFx.Burst(holder, new Color(c.r, c.g, c.b, 0.9f), 150f, 0.55f);
                 UIK.Pop(outer.rectTransform, 0.78f, 0.32f);
+                ForgeUi.Play(holder, UiCue.Link, 108f, delay: .16f);
                 UIFx.Sparkle(holder, 7, 56f, 0.04f);
                 UIFx.Stamp(subText.transform, 1.9f, 0.18f, 0.08f);
             }

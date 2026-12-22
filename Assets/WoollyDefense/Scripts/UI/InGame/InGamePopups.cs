@@ -18,6 +18,7 @@ namespace WoollyDefense.UI
         Text _choiceHint, _replaceHint;
         RectTransform _choiceHintBg;
         RectTransform _selectedChoiceIcon;
+        ForgeUi _choiceFocus;
         ChoicePrompt _shownChoice;
         UIButton _confirmReplace;
         int _replaceSlot = -1;
@@ -162,14 +163,12 @@ namespace WoollyDefense.UI
             string story = RC.S.IsBossDay(RC.S.Day) ? "멀리서 커다란 울음소리가 들려요…" :
                 jp.Normal == 1f ? "오늘은 마을에 손님이 찾아왔어요!" :
                 RC.S.Day % 2 == 0 ? "길모퉁이에 발자국이 이어져요…" : "풀숲 너머에서 바스락 소리가 나요…";
-            for (float t = 0f; t < .36f && !_skipJudge; t += PresentationDelta)
-            {
-                if (_judge == null || RC.Judge != jp) yield break;
-                hint.text = story.Substring(0, Mathf.CeilToInt(story.Length * t / .36f));
-                yield return null;
-            }
-            if (_judge == null || RC.Judge != jp) yield break;
             hint.text = story;
+            hint.fontSize = 13;
+            hint.color = Pal.Hex("ffe9a3");
+            if (ForgeUi.Enabled) yield return WriteJournal(hint, true, true, .36f);
+            else yield return ReadBeat(_skipJudge ? .01f : .36f);
+            if (_judge == null || RC.Judge != jp) yield break;
             int target = (int)jp.Result;
             var eligible = new List<int>();
             if (jp.Fail > 0f) eligible.Add(0);
@@ -246,8 +245,12 @@ namespace WoollyDefense.UI
                 Haptics.Medium();
                 UIK.Run(RewardGlints(tiles[target], 30f));
             }
+            ForgeUi.Play(tiles[target].Find("Face"), great ? UiCue.Great : fail ? UiCue.Fail : UiCue.Normal,
+                great ? 158f : 129f, great ? 92f : 69f, behind: true, color: new Color(1f, 1f, 1f, .83f));
             Sound.Play(great ? "Great" : fail ? "Fail" : "Normal", 1f, 0.05f, 0f);
-            // 일반 판정 0.36 + 0.89 + 0.40 + 0.40 + 0.50초. 탭해도 도장과 지급 순서를 지킨다.
+            hint.fontSize = 11;
+            hint.color = Color.white;
+            // 일반 판정 0.36 + 0.89 + 0.40 + 글쓰기 0.46~0.86 + 0.50초. 탭해도 도장과 지급 순서를 지킨다.
             hint.text = RC.VisitDay ? "오늘은 전투 없이 양털과 보상을 받습니다" : rule;
             yield return ReadBeat(0.40f);
             if (_judge == null || RC.Judge != jp) yield break;
@@ -258,18 +261,16 @@ namespace WoollyDefense.UI
                 _battleContext = RC.Log.Cards.Last();
                 if (_logOpen && !_journalDragging) UIK.Run(FlySealToJournal(seal.rectTransform, glyph));
             }
-            if (hasEvent && _cardViews.TryGetValue(_battleContext, out var row) && row.GetChild(0).Find("Text") is RectTransform line)
+            Text sentence = null;
+            if (hasEvent && !_journalDragging)
             {
-                // 원문과 서식, 줄바꿈을 보존하고 문장 다음에 보상을 공개한다.
-                var group = UIK.Group(line);
-                for (float t = 0f; t < .4f && !_skipJudge; t += PresentationDelta)
-                {
-                    if (_judge == null || line == null) break;
-                    group.alpha = Mathf.SmoothStep(.05f, 1f, t / .25f);
-                    yield return null;
-                }
-                if (group != null) group.alpha = 1f;
+                if (_logOpen && _cardViews.TryGetValue(_battleContext, out var row))
+                    sentence = row.GetChild(0).Find("Text")?.GetComponent<Text>();
+                else if (!_logOpen && _recentLog.Count > 0)
+                    sentence = _journalPreview[_recentLog.Count - 1];
             }
+            if (sentence && ForgeUi.Enabled && !_skipJudge)
+                yield return WriteJournal(sentence, true, !_logOpen, Mathf.Clamp(sentence.text.Length * .03f, .46f, .86f));
             else yield return ReadBeat(_skipJudge ? .08f : .4f);
             if (_judge == null || RC.Result != null) yield break;
             if (hasEvent)
@@ -277,7 +278,10 @@ namespace WoollyDefense.UI
                 RC.ResolveJudgeEvent();
                 RebuildLog();
                 if (_cardViews.TryGetValue(_battleContext, out var view) && view.GetChild(0).Find("Chips") is RectTransform gains)
+                {
                     UIK.Pop(gains, .86f, .21f);
+                    ForgeUi.Play(gains, UiCue.Claim, 118f, 55f, x: 49f, behind: true, anchor: new Vector2(0f,.5f));
+                }
             }
             yield return ReadBeat(.50f);
             if (_judge == null) yield break;
@@ -525,6 +529,8 @@ namespace WoollyDefense.UI
                 foreach (Transform ch in _choice)
                     if (ch.name == "Card") ch.GetComponent<Image>().color = upper ? Pal.GoldDark : Pal.CardCreamLine;
                 outer.color = Pal.Green;
+                if (_choiceFocus) Object.Destroy(_choiceFocus.gameObject);
+                _choiceFocus = ForgeUi.Play(outer.transform, UiCue.Focus, 398f, 132f, behind: true);
                 UIK.Pop(outer.rectTransform, 0.95f, 0.15f);
             });
             return new RewardCard(outer.rectTransform, face.rectTransform, upper);
@@ -558,6 +564,13 @@ namespace WoollyDefense.UI
             Vector2 origin = new Vector2(0f, -22f);
             var prop = UIK.Icon(popup, chest ? "Chest" : "Card", 92f);
             prop.name = "RewardSource";
+            if (reroll)
+            {
+                ForgeUi.Play(popup, UiCue.Reroll, 207f, y: origin.y);
+                foreach (var card in hand)
+                    ForgeUi.Play(popup, UiCue.Unveil, 148f, 75f, x: card.Slot.x, y: card.Slot.y,
+                        color: Pal.Hex("b0eaff"), travel: (origin - card.Slot) * .8f);
+            }
             prop.rectTransform.AtCenter(origin.x, origin.y, 92f, 92f);
             bool fastForward = false;
             rerollButton.Show(false);
@@ -584,6 +597,11 @@ namespace WoollyDefense.UI
                     if (chest) prop.sprite = SpriteLib.Icon("ChestOpen");
                     Sound.Play(chest ? "Open" : "Reveal", 0.70f);
                     if (chest || prompt.Upper) Haptics.Light();
+                    if (!fastForward && !reroll)
+                    {
+                        var bloom = ForgeUi.Play(popup, chest ? UiCue.Chest : UiCue.Deal, chest ? 236f : 168f, y: origin.y);
+                        if (bloom && hand.Length > 0) bloom.transform.SetSiblingIndex(hand[0].Root.GetSiblingIndex());
+                    }
                     if (prompt.Upper && !fastForward) UIK.Run(RewardGlints(prop.rectTransform, 58f));
                 }
                 float lift = Mathf.Clamp01((time - windup) / travel);
@@ -609,6 +627,11 @@ namespace WoollyDefense.UI
                         card.Revealed = true;
                         card.Back.gameObject.SetActive(false);
                         card.Face.gameObject.SetActive(true);
+                    if (!fastForward && card.Face.childCount > 0)
+                    {
+                        var icon = card.Face.GetChild(0);
+                        ForgeUi.Play(icon, prompt.Upper ? UiCue.Epic : UiCue.Unveil, prompt.Upper ? 106f : 87f, delay: .07f);
+                    }
                         if (!fastForward && prompt.Upper && i == hand.Length - 1)
                             Sound.Play("Bell", 0.40f);
                     }
@@ -858,6 +881,7 @@ namespace WoollyDefense.UI
             t1.rectTransform.AtCenter(10f, 14f, 200f, 18f);
             var t2 = UIK.Label(root, name, 22, Color.white, TextAnchor.MiddleLeft, true, Pal.Outline, 1.8f);
             t2.rectTransform.AtCenter(10f, -10f, 200f, 30f);
+            ForgeUi.Play(sk.transform, UiCue.Boss, 102f, 82f, delay: .22f);
             UIK.Run(BannerAnim(root));
         }
 
@@ -1265,6 +1289,7 @@ namespace WoollyDefense.UI
             heroSpot.AtTop(0f, 22f, 90f, 90f);
             {
                 // 승리 — 대장 뒤로 빛살이 천천히 돌고, 등장 순간 빛이 터진다
+                ForgeUi.Play(heroSpot, UiCue.Victory, 277f, 161f, delay: .12f);
                 UIFx.Rays(heroSpot, new Color(1f, 0.85f, 0.3f, 0.55f), 170f, 0f, 0f, 7f);
                 var halo = UIK.Pic(panel.transform, SpriteLib.Fx("Glow"));
                 halo.color = new Color(1f, 0.85f, 0.3f, 0.7f);
@@ -1288,6 +1313,7 @@ namespace WoollyDefense.UI
                 var seal = ResultSeal(panel.transform, "최고 기록!", Pal.Hex("e8a21a"), 76f);
                 seal.AtTop(86f, 70f, 76f, 22f);
                 seal.localRotation = Quaternion.Euler(0f, 0f, -12f);
+                ForgeUi.Play(seal, UiCue.Record, 121f, 65f, delay: stampAt + .18f, behind: true);
                 UIFx.Stamp(seal, 1.7f, 0.2f, stampAt, () => { Sound.Play("Coin", 0.8f); UIK.Shake(prt, 3f, 0.16f); });
             }
             if (st.LevelUp)
@@ -1319,7 +1345,7 @@ namespace WoollyDefense.UI
                     (line.Key == "Gold" || line.Key == "Gem") && (line.Amount == 0 || Outgame.RunBonusAmount(line) < line.Amount));
                 return limited ? "추가 보상 받기" : "재화 2배";
             }
-            void DrawRows()
+            void DrawRows(bool revealBonus = false)
             {
                 UIK.Clear(content);
                 int n = 0;
@@ -1335,6 +1361,8 @@ namespace WoollyDefense.UI
                     else if (!st.Doubled && extra > 0)
                         amount += $"  (광고 시 +{UIK.Num(extra)} 추가)";
                     Row(IconOf(line.Key), $"{DB.ItemName(line.Key)} {amount}");
+                    if (revealBonus && paid > 0)
+                        RewardLight((RectTransform)content.GetChild(content.childCount - 1).GetChild(0), line.Key);
                 }
 
                 if (doubleButton != null)
@@ -1355,6 +1383,7 @@ namespace WoollyDefense.UI
                     if (claimed.Count == 0) return;
                     chests.SetEnabled(false);
                     chests.SetText("생존 상자 수령 완료");
+                    ForgeUi.Play(chests.Rt, UiCue.Chest, 128f, 61f);
                     claimedChests.AddRange(claimed);
                     DrawRows();
                 });
@@ -1376,7 +1405,7 @@ namespace WoollyDefense.UI
                         GameRoot.I.Toast("추가 재화 보상을 받았습니다.");
                         if (sr == null) return;   // 광고를 보는 동안 결과 창이 닫혔으면 다시 그릴 것이 없다
                         float scrollPosition = sr.verticalNormalizedPosition;
-                        DrawRows();
+                        DrawRows(revealBonus: true);
                         Canvas.ForceUpdateCanvases();
                         sr.verticalNormalizedPosition = scrollPosition;
                     }, msg => GameRoot.I.Toast(msg));

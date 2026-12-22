@@ -220,7 +220,11 @@ namespace WoollyDefense.UI
             Vector2 sp = pointer != null ? pointer.position.ReadValue() : Vector2.zero;
             if (sp.sqrMagnitude < 1f || sp.x > Screen.width || sp.y > Screen.height) sp = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             int count = Mathf.Clamp(Mathf.RoundToInt(2f + Mathf.Log10(gain) * 1.6f), 3, 8);
-            UIK.FlyIcons(GameRoot.I.ToastLayer, icon, sp, pill, count, 22f);
+            UIK.FlyIcons(GameRoot.I.ToastLayer, icon, sp, pill, count, 22f, () =>
+            {
+                if (pill) ForgeUi.Play(pill, UiCue.Arrival, 70f, 43f, behind: true,
+                    color: icon == "Gem" ? Pal.Hex("82f5ff") : Pal.Hex("ffe569"));
+            });
         }
 
         void RefreshTop(bool full)

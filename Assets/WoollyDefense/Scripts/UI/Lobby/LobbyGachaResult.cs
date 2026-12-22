@@ -19,6 +19,8 @@ namespace WoollyDefense.UI
         {
             public RectTransform Root, Back, Front, Label, Glow;
             public bool Big;
+            public EquipGrade Grade;
+            public bool Recruit;
         }
 
         class State
@@ -192,15 +194,16 @@ namespace WoollyDefense.UI
             s.Root = UIK.Node("Card", root);
             s.Root.AtCenter(x, y, size, size);
             var grade = it.IsCard ? EquipGrade.Uncommon : GradeUtil.Parse(it.Grade);
-            s.Big = !it.IsCard && (grade >= EquipGrade.Legendary ||
-                (it.IsNew && (it.RewardType == "Hero" || Outgame.CardUnit(it.Key) != null)));
+            s.Grade = grade;
+            s.Recruit = !it.IsCard && it.IsNew && (it.RewardType == "Hero" || Outgame.CardUnit(it.Key) != null);
+            s.Big = grade >= EquipGrade.Legendary || s.Recruit;
             float r = Mathf.Round(size * 0.17f);
 
             if (s.Big)
             {
                 // 옆 칸의 장비를 덮지 않게 모든 칸 뒤 (배경 빛 바로 앞)에 둔다
                 var gl = UIK.Box(root, Pal.Grade(grade).A(0.65f), 0f, "Glow");
-                gl.sprite = SpriteLib.Circle(64);
+                gl.sprite = SpriteLib.Fx("Glow") ?? SpriteLib.Circle(64);
                 gl.rectTransform.AtCenter(x, y, size * 2.1f, size * 2.1f);
                 gl.transform.SetSiblingIndex(2);
                 gl.gameObject.SetActive(false);
@@ -295,6 +298,7 @@ namespace WoollyDefense.UI
                 {
                     // 높은 등급은 뒤집기 전에 덜컹덜컹 흔들리며 뜸을 들인다
                     const float wobble = 0.34f;
+                    ForgeUi.Play(s.Root, UiCue.Gather, s.Root.sizeDelta.x * 1.62f);
                     for (float w = 0f; w < wobble && !st.Skip; w += GameRoot.PlayDelta)
                     {
                         if (s.Root == null) yield break;
@@ -327,6 +331,18 @@ namespace WoollyDefense.UI
                 if (s.Root == null) yield break;
                 s.Root.localScale = Vector3.one;
                 UIK.FadeUp(s.Label, 8f, 0.2f);
+                if (!st.Skip)
+                {
+                    var effect = s.Recruit ? UiCue.Recruit : s.Big ? UiCue.Legend :
+                        s.Grade == EquipGrade.Epic ? UiCue.Epic : UiCue.Unveil;
+                    Color tint = effect == UiCue.Unveil && s.Grade != EquipGrade.Common
+                        ? Color.Lerp(Pal.Grade(s.Grade), Color.white, .22f) : Color.white;
+                    // 등급 빛은 뒷겹에 두고, 겹치는 이웃 카드와 이름을 보호한다.
+                    float span = s.Root.sizeDelta.x * (s.Big ? 2.15f : 1.58f);
+                    var light = ForgeUi.Play(s.Root.parent, effect, span, span * .9f,
+                        x: s.Root.anchoredPosition.x, y: s.Root.anchoredPosition.y + 4f, color: tint);
+                    if (light) light.transform.SetSiblingIndex(slots[0].Root.GetSiblingIndex());
+                }
                 if (s.Big)
                 {
                     Sound.Play("Legendary", 0.75f, 0.3f);
