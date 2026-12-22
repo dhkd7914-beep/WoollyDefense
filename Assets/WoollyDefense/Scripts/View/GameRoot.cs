@@ -201,6 +201,9 @@ namespace WoollyDefense.View
             CheckConnection();
             while (_offline) yield return null;
             OpenLoading("양털 수비대", "마을 지도를 펼치는 중");
+#if UNITY_ANDROID && !UNITY_EDITOR && WOOLLY_STORE
+            yield return PlayUpdateGate.RequireCurrent(_loading, () => _offline);
+#endif
             var title = TitleScreen.Create(_loading.Group);
             try
             {
@@ -476,15 +479,15 @@ namespace WoollyDefense.View
             if (IsLoading) return;
             OpenLoading(toLobby ? "야영지로 귀환" : DB.Text(stage.NameKey),
                 step ?? (toLobby ? "야영지로 돌아가는 중" : "수비대가 출정하는 중"));
-            StartCoroutine(LoadDestination(toLobby, arrive));
+            StartCoroutine(LoadDestination(stage, toLobby, arrive));
         }
 
-        IEnumerator LoadDestination(bool toLobby, System.Action arrive)
+        IEnumerator LoadDestination(StageRow stage, bool toLobby, System.Action arrive)
         {
             try
             {
                 yield return null;
-                yield return Sound.PrepareBgm(toLobby ? "Bgm_Lobby" : "Bgm_Battle", p => _loading.SetProgress(0.5f * p));
+                yield return Sound.PrepareBgm(toLobby ? "Bgm_Lobby" : Sound.BattleTheme(stage.StageIndex), p => _loading.SetProgress(0.5f * p));
                 _loading.SetStep(toLobby ? "야영지를 여는 중" : "전장을 여는 중", 0.5f);
                 yield return null;
                 while (_offline) yield return null;
@@ -530,7 +533,7 @@ namespace WoollyDefense.View
         public bool ResumeRun(RunSave sv)
         {
             if (sv == null || !sv.CanResume) return false;
-            Sound.Bgm("Bgm_Battle");
+            Sound.Bgm(Sound.BattleTheme(sv.Stage.StageIndex));
             Ads.UpdateBanner(true);
             UpdateColumn();
             Cam.enabled = true;
@@ -555,7 +558,7 @@ namespace WoollyDefense.View
                 return false;
             }
             Cam.enabled = true;
-            Sound.Bgm("Bgm_Battle");
+            Sound.Bgm(Sound.BattleTheme(stage.StageIndex));
             Ads.UpdateBanner(true);   // AdPlacement BN_Top.ShowInBattle
             UpdateColumn();
             Swap(() => new InGameScreen(ScreenLayer, stage, loadout, Outgame.P.EntryCheckpoint));

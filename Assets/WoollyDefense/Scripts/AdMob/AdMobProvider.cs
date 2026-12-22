@@ -69,6 +69,7 @@ namespace WoollyDefense.AdMob
         // 광고 노출과 보상은 Google Mobile Ads SDK에서 자동 기록하므로 수동 전송하지 않는다.
         void SetAnalytics(bool consentChecked)
         {
+            WoollyDefense.Run.ProgressAnalytics.SetCollection(false);
 #if UNITY_ANDROID && !UNITY_EDITOR && WOOLLY_STORE && !WOOLLY_INTERNAL_AAB
             try
             {
@@ -77,6 +78,7 @@ namespace WoollyDefense.AdMob
                 using (var sdk = new AndroidJavaClass("com.google.firebase.analytics.FirebaseAnalytics"))
                 using (var analytics = sdk.CallStatic<AndroidJavaObject>("getInstance", UnityEngine.Android.AndroidApplication.currentContext))
                     analytics.Call("setAnalyticsCollectionEnabled", collect);
+                WoollyDefense.Run.ProgressAnalytics.SetCollection(collect);
             }
             catch (Exception e)
             {
@@ -461,6 +463,7 @@ namespace WoollyDefense.AdMob
             if (_consentBusy || Ads.Busy) { done?.Invoke(); return; }
             _consentBusy = true;
             _banner?.Hide();
+            WoollyDefense.Run.ProgressAnalytics.SetCollection(false);
             ConsentForm.ShowPrivacyOptionsForm(err => Main(() =>
             {
                 _consentBusy = false;

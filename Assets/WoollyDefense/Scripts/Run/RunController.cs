@@ -176,7 +176,7 @@ namespace WoollyDefense.Run
                     _todayCleared = true;
                     Phase = RunPhase.Ready;
                     Log.Add(LogStyle.Normal, LogBadge.None, $"이어서 진행합니다. {Rt.Reward(S.Day + "일차")} 보상을 고르세요!");
-                    OpenWaveReward(checkpoint: false);
+                    OpenWaveReward(checkpoint: false, pendingGroup: sv.PendingRewardGroup);
                     break;
                 default:
                     _todayCleared = sv.Started;
@@ -278,6 +278,7 @@ namespace WoollyDefense.Run
             _started = true;
             _todayCleared = false;
             TraceRun("day");
+            Journey?.Day(S.Day);
             // 날마다 시드 고정 — 앱이 꺼졌다 이어 해도 같은 날 판정 · 이벤트가 같다
             S.Rng.Reseed(unchecked(S.Seed * 486187739 + S.Day * 7919));
             VisitDay = StarterVisit;
@@ -646,6 +647,7 @@ namespace WoollyDefense.Run
                 Log.Add(LogStyle.Buff, LogBadge.None, $"MERGE! {Josa.IGa(Rt.Ally(mi.Result.Name))} {Rt.Reward(mi.Result.Star + "성")}이 되었습니다.")
                    .Chip("blue", "Star", $"{mi.Result.Name} {mi.Result.Star}성");
                 Merged?.Invoke(mi);
+                Journey?.Merge(S.Day);
             }
         }
 
@@ -979,6 +981,7 @@ namespace WoollyDefense.Run
             if (!S.ReviveUsed) _origin = RunSave.Capture(this, RunSaveMode.BattleStart);
             Battle = new BattleWorld(S);
             TraceRun("wave_start", S.Today.WaveGroupKey);
+            Journey?.Battle(S.Day);
             Phase = RunPhase.Battle;
             _battleAcc = 0f;
             _endDelay = 0f;
@@ -1087,6 +1090,7 @@ namespace WoollyDefense.Run
             {
                 _todayCleared = true;
                 w.FireWaveEnd();
+                Journey?.Wave(S.Day, w.IsBossWave, w.Outcome == BattleOutcome.Cleared);
                 if (w.Outcome == BattleOutcome.Cleared || rule.GiveRewardOnFail)
                 {
                     coin = Mathf.RoundToInt(S.Today.RunCoinReward * S.CoinGainMul);
@@ -1147,11 +1151,16 @@ namespace WoollyDefense.Run
         /// 오늘 웨이브 보상 카드를 연다 (없는 날은 아무것도 안 함). 카드를 고르기 전에 앱이 꺼져도 이긴 전투를 다시 하지 않게
         /// 먼저 저장하고, 이어 하면 같은 카드가 나오도록 난수를 다시 정한다.
         /// </summary>
-        void OpenWaveReward(bool checkpoint)
+        void OpenWaveReward(bool checkpoint, string pendingGroup = null)
         {
             var rule = S.TodayRule;
             bool bossReward = !string.IsNullOrEmpty(rule.RewardChoiceGroup);
             string group = bossReward ? rule.RewardChoiceGroup : S.Today.ClearChoiceGroup;
+            if (!string.IsNullOrEmpty(pendingGroup))
+            {
+                group = pendingGroup;
+                bossReward = group == DB.WaveRules["WR_Boss"].RewardChoiceGroup;
+            }
             if (string.IsNullOrEmpty(group)) return;
             _afterSteps = null;
             S.Rng.Reseed(unchecked(S.Seed * 486187739 + S.Day * 7919 + 2));
@@ -1229,6 +1238,7 @@ namespace WoollyDefense.Run
             AwaitingBattleStart = false;
             Phase = RunPhase.Finished;
             TraceRun("result", gaveUp ? "gave_up" : victory ? "victory" : LastOutcome.ToString());
+            Journey?.Finish(S.Day, S.RunId, victory, gaveUp);
             Result = new RunResult
             {
                 Cause = LastOutcome, BossHealthPercent = _lastBossPercent,

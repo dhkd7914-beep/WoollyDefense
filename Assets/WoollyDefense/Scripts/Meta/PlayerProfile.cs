@@ -38,6 +38,7 @@ namespace WoollyDefense.Meta
     public class PlayerProfile
     {
         public int Version = 1;
+        public bool TenDayCampaignMigrated;
         public List<Run.PromptReceipt> RunReceipts = new List<Run.PromptReceipt>();
         public string LastSettledRun;
         public WoollyDefense.Run.RunSave EntryCheckpoint;

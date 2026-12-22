@@ -343,14 +343,12 @@ namespace WoollyDefense.Run
             if (amount > 0) CoinEarned += amount;
         }
 
-        public int DaysToNextBoss()
+        // 오늘 보스전은 0일. 전투가 끝난 뒤에는 다음날을 누르기 전에도 다음 보스를 찾는다.
+        public int DaysToNextBoss(bool skipToday = false)
         {
-            for (int d = Mathf.Max(1, Day); d <= TotalDays; d++)
-            {
-                var sd = DB.StageDay(Stage.Key, d);
-                if (sd != null && (sd.WaveRuleKey == "WR_Boss" || sd.WaveRuleKey == "WR_FinalBoss")) return d;
-            }
-            return TotalDays;
+            for (int d = Mathf.Max(1, Day + (skipToday ? 1 : 0)); d <= TotalDays; d++)
+                if (IsBossDay(d)) return d - Day;
+            return Mathf.Max(0, TotalDays - Day);
         }
 
         public bool IsBossDay(int day)

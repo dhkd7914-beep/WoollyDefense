@@ -43,27 +43,112 @@ namespace WoollyDefense.UI
             ShowScene(sp);
         }
 
+        static RectTransform EventCard(RectTransform parent, float h, Color tint, string icon,
+            string heading, string description, out RectTransform card)
+        {
+            var face = UIK.Panel(parent, Pal.Cream, Pal.Outline, 14f, 2.5f, "SceneCard");
+            card = LobbyKit.Outer(face);
+            card.AtCenter(0f, 18f, SceneW, h);
+            var body = face.rectTransform;
+
+            // 머리 — 그림 · 제목 · 설명
+            var badge = UIK.Panel(card, tint, Pal.Outline, 30f, 2.5f, "Badge");
+            LobbyKit.Outer(badge).AtTop(0f, -30f, 64f, 64f);
+            var bi = UIK.Icon(badge.transform, icon, 42f);
+            bi.rectTransform.AtCenter(0f, 0f, 42f, 42f);
+            var title = UIK.Label(body, heading, 18f, Pal.Ink);
+            title.rectTransform.TopBand(38f, 24f, 12f, 12f);
+            title.OneLine();
+            var desc = UIK.BodyLabel(body, description, 12f, Pal.Ink, TextAnchor.UpperCenter);
+            desc.rectTransform.TopBand(66f, 42f, 20f, 20f);
+            desc.fontStyle = FontStyle.Bold;
+            return body;
+        }
+
+        RectTransform _shop;
+        ShopPrompt _shownShop;
+
+        internal string ShopBenefit(ShopOffer offer) =>
+            RC.RepairText(offer.Effect) ?? DB.Text(offer.Effect?.ChipTextKey,
+                DB.Text((offer.Effect?.Key ?? offer.Row.EffectKey) + "_Name", ""));
+
+        // 일반·대형·첫 방문 상인은 만남 이벤트와 같은 카드에서 한 번만 선택한다.
+        void RefreshShop()
+        {
+            var sp = RC.Shop;
+            if (_shownShop == sp && (_shop != null || sp == null)) return;
+            Close(ref _shop);
+            _shownShop = sp;
+            if (sp == null) return;
+
+            _shop = Popup("Shop");
+            var group = UIK.Group(_shop);
+            group.interactable = false;
+            float h = SceneTop + 64f * sp.Offers.Count + (sp.Group.AllowSkip ? 64f : 14f);
+            string desc = $"상품을 하나 골라 주세요.\n보유 양털 {RC.S.Coin:N0}  ·  체력 {Mathf.CeilToInt(RC.S.HeroHp):N0}";
+            var body = EventCard(_shop, h, Pal.Gold, "Shop", "떠돌이 상인", desc, out var card);
+
+            void Select(int index)
+            {
+                if (RC.Shop != sp || !group.interactable) return;
+                if (index >= 0 && !RC.CanBuy(sp.Offers[index])) return;
+                group.interactable = false;
+                if (index < 0) RC.SkipShop();
+                else RC.BuyShop(index);
+            }
+
+            for (int i = 0; i < sp.Offers.Count; i++)
+            {
+                var o = sp.Offers[i];
+                int idx = i;
+                string locked = RC.ShopLockReason(o);
+                string name = o.Effect?.EffectType switch
+                {
+                    "HeroHeal" => "치료", "BarricadeRepair" => "울타리 수리", "SummonMinion" => "양 영입",
+                    "OpenChoice" => "전술 습득", "StatMod" => "훈련", _ => "구입"
+                };
+                var b = UIK.Button(body, null, Pal.Orange, Pal.OrangeDark, 14f, () => Select(idx));
+                b.Rt.name = "ShopOffer_" + idx;
+                b.Rt.AtTop(0f, SceneTop + i * 64f, SceneW - 36f, 58f);
+                var title = UIK.Label(b.Face.transform, locked == null ? name : name + " · " + locked,
+                    15f, locked == null ? Color.white : Pal.Cream, TextAnchor.MiddleLeft, true, Pal.Outline);
+                title.rectTransform.TopBand(4f, 23f, 14f, 94f);
+                title.OneLine();
+                var gain = UIK.Label(b.Face.transform, ShopBenefit(o), 12f, Pal.Cream, TextAnchor.MiddleLeft);
+                gain.rectTransform.TopBand(28f, 18f, 14f, 94f);
+                gain.OneLine().resizeTextMinSize = 9;
+
+                var chip = UIK.Box(b.Face.transform, new Color(0f, 0f, 0f, 0.35f), 8f, "Cost");
+                chip.rectTransform.AtAnchor(1f, .5f, -48f, o.Discounted ? -7f : 0f, 76f, 30f);
+                UIK.Icon(chip.transform, o.PayWithHp ? "Heart" : "Coin", 18f).rectTransform.At(6f, 6f, 18f, 18f);
+                UIK.Label(chip.transform, o.Price.ToString(), 13f, o.PayWithHp ? Pal.Hex("ffb3ad") : Color.white)
+                    .rectTransform.Fill(24f, 0f, 4f, 0f);
+                if (o.Discounted)
+                {
+                    string orig = o.OriginalPrice.ToString();
+                    var old = UIK.Label(chip.transform, orig, 10f, Pal.Cream);
+                    old.rectTransform.AtTop(14f, -15f, 40f, 15f);
+                    UIK.Box(old.transform, Pal.RedDark, 0f, "Strike").rectTransform.AtCenter(0f, 0f, orig.Length * 6f + 4f, 1.5f);
+                    UIK.Label(chip.transform, "할인", 10f, Pal.White, TextAnchor.MiddleCenter, true, Pal.RedDark)
+                        .rectTransform.AtTop(-20f, -15f, 32f, 15f);
+                }
+                b.SetEnabled(locked == null);
+                UIK.FadeUp(b.Rt, 10f, .16f, i * .045f);
+            }
+            if (sp.Group.AllowSkip)
+                UIK.Button(body, "지나가기", Pal.Gray, Pal.GrayDark, 14f, () => Select(-1))
+                    .Rt.AtBottom(0f, 14f, 150f, 42f);
+            UIK.Pop(card, .92f, .18f);
+            UIK.After(.26f, () => { if (group != null && RC.Shop == sp) group.interactable = true; });
+        }
+
         void ShowScene(ScenePrompt sp)
         {
             Close(ref _scene);
             _scene = Popup("Scene");
             float h = SceneTop + (sp.IsWheel ? SceneWheel + 64f : sp.IsBlind ? 168f : Mathf.Max(sp.Options.Count * 64f, 128f)) + 64f;
-            var face = UIK.Panel(_scene, Pal.Cream, Pal.Outline, 14f, 2.5f, "SceneCard");
-            var card = LobbyKit.Outer(face);
-            card.AtCenter(0f, 18f, SceneW, h);
-            var body = face.rectTransform;
-
-            // 머리 — 그림 · 제목 · 설명
-            var badge = UIK.Panel(card, ToneColor(sp.Stage == SceneStage.Choosing ? null : sp.Outcome), Pal.Outline, 30f, 2.5f, "Badge");
-            LobbyKit.Outer(badge).AtTop(0f, -30f, 64f, 64f);
-            var bi = UIK.Icon(badge.transform, sp.Scene.Icon, 42f);
-            bi.rectTransform.AtCenter(0f, 0f, 42f, 42f);
-            var title = UIK.Label(body, sp.Title, 18f, Pal.Ink);
-            title.rectTransform.TopBand(38f, 24f, 12f, 12f);
-            title.OneLine();
-            var desc = UIK.BodyLabel(body, sp.Desc, 12f, Pal.Ink, TextAnchor.UpperCenter);
-            desc.rectTransform.TopBand(66f, 42f, 20f, 20f);
-            desc.fontStyle = FontStyle.Bold;
+            var body = EventCard(_scene, h, ToneColor(sp.Stage == SceneStage.Choosing ? null : sp.Outcome),
+                sp.Scene.Icon, sp.Title, sp.Desc, out var card);
 
             if (sp.IsWheel) BuildSceneWheel(sp, body);
             else if (sp.IsBlind) BuildSceneBoxes(sp, body);

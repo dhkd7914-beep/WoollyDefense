@@ -267,7 +267,7 @@ namespace WoollyDefense.Tests
         [Test]
         public void SlotBlock_FollowsTheMovedLam()
         {
-            var s = NewRun("S_02", 15);
+            var s = NewRun("S_02", 10);
             s.Board.Summon(s.Board.Create("10102_BowLam", 1), new List<MergeInfo>(), out _);
             s.Board.Summon(s.Board.Create("20003_GunSheep", 1), new List<MergeInfo>(), out _);
             var w = new BattleWorld(s);
@@ -289,7 +289,7 @@ namespace WoollyDefense.Tests
         [Test]
         public void SlotBlock_WarningCannotBeDodgedByMoving()
         {
-            var s = NewRun("S_02", 15);
+            var s = NewRun("S_02", 10);
             s.Board.Summon(s.Board.Create("10102_BowLam", 1), new List<MergeInfo>(), out _);
             var w = new BattleWorld(s);
             var bow = w.Minions.Single();
@@ -308,7 +308,7 @@ namespace WoollyDefense.Tests
         [Test]
         public void CheerMushroom_FollowsTheMovedLam()
         {
-            var s = NewRun("S_02", 15, "10007_SporeKeeper");
+            var s = NewRun("S_02", 10, "10007_SporeKeeper");
             s.Board.Summon(s.Board.Create("10102_BowLam", 1), new List<MergeInfo>(), out _);
             var w = new BattleWorld(s);
             var lam = w.Minions.Single();
@@ -562,10 +562,10 @@ namespace WoollyDefense.Tests
             var before = fixedRows.Select(x => x.ContentKey).Distinct().ToDictionary(k => k, k => Outgame.Count(k));
             long equipBefore = DB.RewardGroup(stage.ClearReward).Where(x => x.GrantType == "Random").Sum(x => Outgame.Count(x.ContentKey));
 
-            var st = Outgame.Settle(stage, new RunResult { Victory = false, SurvivedDays = 15, KillExp = 10 }, "lost-run");
+            var st = Outgame.Settle(stage, new RunResult { Victory = false, SurvivedDays = 5, KillExp = 10 }, "lost-run");
             foreach (var key in before.Keys)
             {
-                long expected = fixedRows.Where(x => x.ContentKey == key).Sum(x => x.Amount * rate * 15L / (10000L * stage.TotalDays));
+                long expected = fixedRows.Where(x => x.ContentKey == key).Sum(x => x.Amount * rate * 5L / (10000L * stage.TotalDays));
                 Assert.AreEqual(expected, Outgame.Count(key) - before[key], key);
                 long full = fixedRows.Where(x => x.ContentKey == key).Sum(x => x.Amount);
                 Assert.Less(Outgame.Count(key) - before[key], full, key + " — 이긴 판보다 적게");
@@ -576,7 +576,7 @@ namespace WoollyDefense.Tests
             Assert.IsTrue(Outgame.CanDoubleRunRewards(st), "진 판 보상도 광고 2배");
 
             long gold = Outgame.P.Gold;
-            Outgame.Settle(stage, new RunResult { Victory = false, SurvivedDays = 15 }, "lost-run");
+            Outgame.Settle(stage, new RunResult { Victory = false, SurvivedDays = 5 }, "lost-run");
             Assert.AreEqual(gold, Outgame.P.Gold, "같은 판은 한 번만");
             Assert.AreEqual(0, Outgame.Settle(stage, new RunResult { Victory = false, SurvivedDays = 0 }, "day0-run").Rewards.Count, "버틴 날이 없으면 없음");
             Assert.AreEqual(Outgame.DefeatReward(stage, stage.TotalDays).Sum(x => x.Amount),

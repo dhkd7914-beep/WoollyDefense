@@ -47,7 +47,7 @@ namespace WoollyDefense.Tests
 
         static RunState StunRun()
         {
-            var s = new RunState(DB.Stages["S_03"], RunLoadout.CreateDefault("10003_Carpenter", true), 5) { Day = 25 };
+            var s = new RunState(DB.Stages["S_03"], RunLoadout.CreateDefault("10003_Carpenter", true), 5) { Day = 7 };
             s.RunSkills.Add("PS_Run_QuickFix_2");
             s.RunSkills.Add("PS_Run_QuickFix_2b");
             s.Recompute();
@@ -123,7 +123,7 @@ namespace WoollyDefense.Tests
             var buffs = new HashSet<string>();
             // 공격형 · 수복형 영웅으로 보스 · 정예 · 최종 보스 날을 돈다
             foreach (var hero in new[] { "10001_Captain", "10003_Carpenter", "10002_Shield" })
-                foreach (var day in new[] { 20, 25, 30 })
+                foreach (var day in new[] { 5, 7, 10 })
                     RunWave(LoadedRun(hero, "S_03", day, 3 + day), fired, events, buffs, lowHpAt: 1f, durableTarget: true);   // 성장을 넉넉히 줘서 웨이브가 3~5초에 끝난다 (2026-12-08 등장 시각 0.6배) — 오래 버티는 과녁을 둬서 쿨타임 기술도 돌게
             // 망치질 충격파의 기절은 수리할 때 바리케이드 앞 늑대에게만 걸린다 — 런 기술을 전부 넣으면
             // (선택지 트리 v0.5 의 조합 기술까지) 늑대가 바리케이드에 닿기 전에 쓰러지므로 성장 없는 목수 양으로 따로 확인
@@ -219,8 +219,8 @@ namespace WoollyDefense.Tests
         }
 
         [TestCase("S_01", 10, "80004_RedHoodRider")]
-        [TestCase("S_03", 30, "80013_EclipseWolf")]       // 그림자 숲 최종 보스 = 일식의 늑대 황제 (Codex WolfRoster EncounterChanges)
-        [TestCase("S_10", 30, "80014_BlackHoodRider")]    // 검은모자는 마지막 지역 '기계 요새' 최종 보스로 (chapter_maps REGIONS)
+        [TestCase("S_03", 10, "80013_EclipseWolf")]       // 그림자 숲 최종 보스 = 일식의 늑대 황제 (Codex WolfRoster EncounterChanges)
+        [TestCase("S_10", 10, "80014_BlackHoodRider")]    // 검은모자는 마지막 지역 '기계 요새' 최종 보스로 (chapter_maps REGIONS)
         public void StoryBossPreview_MatchesRestoredBattle(string stage, int day, string expected)
         {
             for (int seed = -12; seed <= 12; seed++)
@@ -244,9 +244,9 @@ namespace WoollyDefense.Tests
             foreach (var (stage, day, boss, kinds) in new[]
             {
                 ("S_01", 10, "80004_RedHoodRider", new[] { FxKind.Summon }),
-                ("S_02", 15, "80002_GreyWolfKing", new[] { FxKind.Roar, FxKind.SlotBlocked }),
-                ("S_03", 30, "80013_EclipseWolf", new[] { FxKind.Roar, FxKind.Summon }),
-                ("S_10", 30, "80014_BlackHoodRider", new[] { FxKind.SlotBlocked, FxKind.Summon }),
+                ("S_02", 10, "80002_GreyWolfKing", new[] { FxKind.Roar, FxKind.SlotBlocked }),
+                ("S_03", 10, "80013_EclipseWolf", new[] { FxKind.Roar, FxKind.Summon }),
+                ("S_10", 10, "80014_BlackHoodRider", new[] { FxKind.SlotBlocked, FxKind.Summon }),
             })
             {
                 var lo = RunLoadout.CreateDefault();

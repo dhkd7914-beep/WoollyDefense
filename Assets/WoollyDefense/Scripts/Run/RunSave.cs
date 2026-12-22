@@ -93,6 +93,8 @@ namespace WoollyDefense.Run
         public int WaveKills, WaveExp, BossPercent = -1;
         public List<SavedMinion> WaveBuffs = new List<SavedMinion>();
         public int Seed, Day;
+        public int ScheduleDays;
+        public string PendingRewardGroup;
         public bool Started, VisitDay;
         /// <summary>RunSaveMode (예전 저장은 0 = Ready).</summary>
         public int Mode;
@@ -135,7 +137,7 @@ namespace WoollyDefense.Run
             var sv = new RunSave
             {
                 RunId = s.RunId, WaveSummary = s.WaveSummary, Outcome = rc.LastOutcome, IsFinished = rc.Result != null, Finished = rc.Result, RetryBossHealth = s.RetryBossHealth,
-                StageKey = s.Stage.Key, Seed = s.Seed, Day = s.Day, Started = rc.Started, VisitDay = rc.VisitDay, Mode = (int)mode,
+                StageKey = s.Stage.Key, ScheduleDays = s.Stage.TotalDays, Seed = s.Seed, Day = s.Day, Started = rc.Started, VisitDay = rc.VisitDay, Mode = (int)mode,
                 HeroHp = s.HeroHp, BarricadeHp = s.BarricadeHp, Coin = s.Coin,
                 NoFailDays = s.NoFailDays, FailStreak = s.FailStreak, FreeRerolls = s.FreeRerolls, Kills = s.Kills, KillExp = s.KillExp, CoinEarned = s.CoinEarned,
                 ReviveUsed = s.ReviveUsed,
@@ -198,6 +200,59 @@ namespace WoollyDefense.Run
             return sv;
         }
 
+        // 10개 지역을 반복하던 이전 버전의 일수. 새 저장은 실제 목표 일수를 기록한다.
+        internal static int LegacyDays(StageRow stage)
+        {
+            int region = (stage.StageIndex - 1) % 10 + 1;
+            return region == 1 ? 10 : region == 2 ? 15 : 30;
+        }
+
+        public void MigrateSchedule()
+        {
+            var stage = Stage;
+            if (Version != CurrentVersion || stage == null || ScheduleDays != 0) return;
+            int oldDays = LegacyDays(stage);
+            int last = stage.TotalDays;
+            if (oldDays <= last || Day < 0 || Day > oldDays) return;
+            ScheduleDays = last;
+            // 다른 편성의 처치·이동 기록으로 부활 전투를 재생할 수 없다.
+            if (WaveFrame > 0 && SaveMode == RunSaveMode.BattleStart && ReviveUsed && WaveStartKnown)
+            {
+                // 부활 직후 종료한 경우 첫 프레임부터 다시 시작하므로 그 전투의 처치는 되돌린다.
+                Kills = WaveKills;
+                KillExp = WaveExp;
+            }
+            WaveOrigin = null;
+            WaveFrame = 0;
+            Moves = null;
+            if (Day < last) return;
+            if (IsFinished && Finished != null)
+            {
+                Day = last;
+                Finished.SurvivedDays = Finished.Victory ? last : Mathf.Min(last - 1, Finished.SurvivedDays);
+                return;
+            }
+
+            // 양털과 성장, 선택 기록은 유지한다. 보상 선택 중이면 종전 카드부터 보여 준다.
+            if (SaveMode == RunSaveMode.WaveReward)
+                PendingRewardGroup = Day % 5 == 0 ? DB.WaveRules["WR_Boss"].RewardChoiceGroup : "CG_Normal";
+            bool cleared = SaveMode == RunSaveMode.Ready || SaveMode == RunSaveMode.WaveReward;
+            Day = cleared ? last - 1 : last;
+            LogDay = Day;
+            LogBoss = !cleared;
+            Log?.Clear();
+            WaveSummary = null;
+            SceneLocks?.Clear();
+            VisitDay = false;
+            // 이전 중간 보스의 잔여 체력이나 시간 초과 판정으로 최종전을 넘기지 않는다.
+            if (!cleared)
+            {
+                if (SaveMode == RunSaveMode.Revive) Outcome = Battle.BattleOutcome.HeroDead;
+                RetryBossHealth = 1f;
+                BossPercent = -1;
+            }
+        }
+
         public static RunSave Load()
         {
             if (!Exists) return null;
@@ -209,8 +264,9 @@ namespace WoollyDefense.Run
                 Delete();
                 return null;
             }
+            sv?.MigrateSchedule();
             if (sv == null || sv.Version != CurrentVersion || sv.Stage == null || sv.Loadout == null || !DB.Units.ContainsKey(sv.Loadout.HeroKey ?? "") ||
-                sv.Day < 0 || sv.Day > sv.Stage.TotalDays)   // 지역의 날 수가 줄어든 업데이트 뒤 등 — 없는 날은 이어 할 수 없다
+                sv.Day < 0 || sv.Day > sv.Stage.TotalDays)
             {
                 if (error != null) Debug.LogWarning("[런 저장] 읽기 실패, 지웁니다: " + error);
                 Delete();

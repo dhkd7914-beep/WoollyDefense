@@ -1270,64 +1270,22 @@
    "71006_EmberWolf",
    "71004_CopperWolf"
   ],
-  "WG_03_15_4": [
-   "71003_BriarWolf",
-   "71005_DuskWolf"
-  ],
-  "WG_03_20_4": [
-   "71004_CopperWolf",
-   "71006_EmberWolf"
-  ],
-  "WG_03_25_4": [
-   "71005_DuskWolf",
-   "71002_RimeWolf"
-  ],
-  "WG_03_30_4": [
-   "71006_EmberWolf",
-   "71003_BriarWolf"
+  "WG_02_07_1": [
+   "80001_WolfChief"
   ],
   "WG_02_10_1": [
-   "80005_FangFist",
-   "80006_OakCrown"
-  ],
-  "WG_02_15_1": [
    "80007_GlacierWolf",
    "80009_SiegeWolf"
   ],
-  "WG_03_10_1": [
-   "80008_StormMask",
-   "80006_OakCrown"
-  ],
-  "WG_03_20_1": [
-   "80010_MoonOracle",
-   "80011_MagmaWolf"
-  ],
-  "WG_03_25_1": [
-   "80012_PlagueWolf",
-   "80013_EclipseWolf"
+  "WG_03_10_4": [
+   "71006_EmberWolf",
+   "71003_BriarWolf"
   ]
  },
  "EncounterChanges": {
-  "StageDay": {
-   "SD_02_07": {
-    "WaveRuleKey": "WR_Boss"
-   },
-   "SD_03_07": {
-    "WaveRuleKey": "WR_Boss"
-   },
-   "SD_03_15": {
-    "WaveRuleKey": "WR_Boss"
-   },
-   "SD_03_25": {
-    "WaveRuleKey": "WR_Boss"
-   }
-  },
   "WaveGroup": {
    "WG_01_10_1": {
     "UnitKey": "80004_RedHoodRider"
-   },
-   "WG_03_30_1": {
-    "UnitKey": "80013_EclipseWolf"
    },
    "WG_02_07_1": {
     "UnitKey": "80005_FangFist",
@@ -1347,23 +1305,8 @@
     "AtkMag": 8600,
     "RushDist": 0
    },
-   "WG_03_15_1": {
-    "UnitKey": "80009_SiegeWolf",
-    "SpawnTime": 2,
-    "SpawnInterval": 0,
-    "SpawnCount": 1,
-    "HpMag": 8000,
-    "AtkMag": 8700,
-    "RushDist": 0
-   },
-   "WG_03_25_1": {
-    "UnitKey": "80003_ShadowWolfLord",
-    "SpawnTime": 2,
-    "SpawnInterval": 0,
-    "SpawnCount": 1,
-    "HpMag": 7800,
-    "AtkMag": 8500,
-    "RushDist": 0
+   "WG_03_10_1": {
+    "UnitKey": "80013_EclipseWolf"
    }
   }
  }

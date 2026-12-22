@@ -65,6 +65,7 @@ namespace WoollyDefense.UI
             // 끝난 만남 이벤트 창은 먼저 닫는다 — 결과가 선택지를 열면(동굴 대박 · 상자 · 돌림판) 아래의 선택지 분기가
             // 일찍 return 해서 RefreshScene 까지 가지 못하고, 남은 창의 어두운 바탕이 화면 전체를 막았다.
             if (RC.Scene == null && _scene != null) RefreshScene();
+            if (RC.Shop == null && _shop != null) RefreshShop();
             // 판정
             if (RC.Phase == RunPhase.Judging && RC.Judge != null && !_judgeShown)
             {
@@ -80,6 +81,7 @@ namespace WoollyDefense.UI
                 if (_shownChoice != RC.Choice || key != _lastChoiceKey) { _lastChoiceKey = key; ShowChoice(); }
             }
             else if (_choice != null) { Close(ref _choice); _shownChoice = null; _lastChoiceKey = null; }
+            if (RC.Shop != null) { RefreshShop(); return; }
             // 만남 이벤트 (v1.0, InGameScenePopup.cs) — 기록 카드를 다 읽은 뒤에 띄운다
             RefreshScene();
             // 칸 초과

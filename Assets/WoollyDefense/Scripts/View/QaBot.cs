@@ -901,8 +901,8 @@ namespace WoollyDefense.View
             Shot("fail_timeout_log");
             yield return Settle();
             Expect(rc.LastOutcome == WoollyDefense.Battle.BattleOutcome.Timeout && rc.Log.Cards.Any(c => c.Text != null && c.Text.Contains("시간 초과")), "시간 초과 로그 카드");
-            // 10일차 중간 보스로 건너뛰기
-            rc.S.Day = 9;
+            // 7일차 중간 보스로 건너뛰기
+            rc.S.Day = 6;
             float hpBefore = rc.S.HeroHp;
             yield return TapNextDay();
             t0 = Time.realtimeSinceStartup;
@@ -918,8 +918,8 @@ namespace WoollyDefense.View
                 if (rc.CanNextDay)
                 {
                     // 결과 기록을 읽는 동안 잠겨 있어 '다음날'이 안 눌렸으면 다시 (예전에는 여기서 그대로 멈춰 1일차에 머묾).
-                    // 보스 날(10일차)이 끝났는데 상위 선택지가 없으면 더 넘기지 않는다 — 아래 Expect 가 잡는다.
-                    if (rc.S.Day >= 10) break;
+                    // 보스 날(7일차)이 끝났는데 상위 선택지가 없으면 더 넘기지 않는다 — 아래 Expect 가 잡는다.
+                    if (rc.S.Day >= 7) break;
                     yield return TapNextDay();
                     continue;
                 }
@@ -936,7 +936,7 @@ namespace WoollyDefense.View
             Expect(rc.S.HeroHp < hpBefore, "보스 놓침 큰 피해");
         }
 
-        /// <summary>후반 — 만렙 성장으로 그림자 숲 30일을 끝까지 (보스 3종 · 정예 · 무리 소환 · 칸 봉쇄 · 성능).</summary>
+        /// <summary>후반 — 만렙 성장으로 그림자 숲 10일을 끝까지 (보스 2종 · 정예 · 무리 소환 · 칸 봉쇄 · 성능).</summary>
         IEnumerator LateGame()
         {
             var p = Outgame.P;
@@ -964,7 +964,7 @@ namespace WoollyDefense.View
             yield return PlayRun("S_03", "stage3", 99);
         }
 
-        /// <summary>4~10지역 화면 — 만렙 성장으로 지역마다 30일을 끝까지 (길 · 배경 · 보스 · 글자 확인용 캡처).
+        /// <summary>4~10지역 화면 — 만렙 성장으로 지역마다 10일을 끝까지 (길 · 배경 · 보스 · 글자 확인용 캡처).
         /// -qaregions S_04,S_07 로 지역을 고를 수 있다 (기본 S_04 ~ S_10). -qaregiondays 2 면 2일차에 포기 (화면만 빠르게 볼 때).</summary>
         IEnumerator Regions()
         {
@@ -1239,7 +1239,7 @@ namespace WoollyDefense.View
             bool didSpeed = false, didPause = false, didInfo = false, didAcq = false, didStat = false, didReplace = false, didReroll = false;
             int choices = 0, shops = 0, revives = 0, overflows = 0, guard = 0, shopTries = 0;
             float t0 = Time.realtimeSinceStartup;
-            float frameSum = 0f, worstFrame = 0f; int frames = 0, bossShots = 0, sceneShots = 0;
+            float frameSum = 0f, worstFrame = 0f; int frames = 0, lastBossDay = 0, sceneShots = 0;
             while (g.RC.Result == null && Time.realtimeSinceStartup - t0 < 900f && guard++ < 100000)
             {
                 var rc = g.RC;
@@ -1306,9 +1306,8 @@ namespace WoollyDefense.View
                     if (o != null && shopTries < 3)
                     {
                         int coin = rc.S.Coin;
-                        // 상인 버튼에 보이는 글자 그대로 (InGameScreen.BuildShopRow — ChipTextKey, 없으면 효과 이름)
-                        string label = DB.Text(o.Effect?.ChipTextKey, DB.Text(o.Row.EffectKey + "_Name", o.Row.EffectKey));
-                        // 상인 버튼은 0.24초 동안 눌리지 않고 떠오른다 — 못 찾으면 몇 번만 다시 (3번째도 못 찾으면 아래에서 이슈 + 지나가기)
+                        string label = g.ShopBenefit(o);
+                        // 상인 버튼은 0.26초 동안 눌리지 않고 떠오른다 — 못 찾으면 몇 번만 다시 (3번째도 못 찾으면 아래에서 이슈 + 지나가기)
                         yield return Tap(label, required: false);
                         if (rc.Shop == shop && rc.S.Coin == coin) { shopTries++; continue; }
                         Expect(rc.S.Coin == coin - o.Price || rc.Shop == null, "상인 구매로 양털 차감");
@@ -1334,8 +1333,8 @@ namespace WoollyDefense.View
                     if (w.Time > 1f) { frameSum += Time.unscaledDeltaTime; frames++; worstFrame = Mathf.Max(worstFrame, Time.unscaledDeltaTime); }
                     bool reg = tag.StartsWith("reg");
                     if (reg && rc.S.Day == 1 && w.Time > 6f && w.Time < 6.2f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d1"); yield return Settle(); }
-                    if ((tag == "stage3" ? bossShots < 3 : reg && (rc.S.Day == 15 || rc.S.Day == 30)) && w.IsBossWave && w.Time > 12f && w.Time < 12.2f + Time.unscaledDeltaTime * _speed) { bossShots++; Shot(tag + "_bossfight_d" + rc.S.Day); yield return Settle(); }
-                    if ((tag == "stage3" || reg) && (rc.S.Day == 15 || rc.S.Day == 29) && w.Time > 14f && w.Time < 14.2f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d" + rc.S.Day); yield return Settle(); }
+                    if ((tag == "stage3" || reg) && lastBossDay != rc.S.Day && w.IsBossWave && w.Time > 12f && w.Time < 12.2f + Time.unscaledDeltaTime * _speed) { lastBossDay = rc.S.Day; Shot(tag + "_bossfight_d" + rc.S.Day); yield return Settle(); }
+                    if ((tag == "stage3" || reg) && (rc.S.Day == 5 || rc.S.Day == 9) && w.Time > 14f && w.Time < 14.2f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d" + rc.S.Day); yield return Settle(); }
                     if (!didSpeed && w.Time > 1f)
                     {
                         didSpeed = true;

@@ -32,12 +32,9 @@ namespace WoollyDefense.Tests
         {
             // 2026-11-28 늑대 16종 (정예 · 보스 변종, Tools/WolfRoster.json) 추가 35 → 51
             Assert.AreEqual(52, DB.T.UnitData.Length); // 버섯지기 램 포함
-            // 2026-11-28 지역 7곳 (S_04 ~ S_10, Tools/chapter_maps.py — 그림자 숲 30일을 복사) 추가 55 → 55 + 7 × 30
             Assert.AreEqual(100, DB.StageList.Count);
-            Assert.AreEqual(2650, DB.T.StageDay.Length);
-            // v0.7 — 모든 스테이지 1~3일차를 무리 출현 (무리마다 한 행) + 3일차 갑옷 늑대로 바꿔 154 → 175
-            // + 새 지역 7곳의 30일 최종 보스 웨이브 (WG_03_30 4행씩) 175 → 203
-            Assert.AreEqual(2520, DB.T.WaveGroup.Length); // 지역별 8 · 15일차 무리 포함
+            Assert.AreEqual(1000, DB.T.StageDay.Length);
+            CollectionAssert.AreEquivalent(DB.T.StageDay.Select(d => d.WaveGroupKey).Distinct(), DB.WaveGroups.Keys);
             // 선택지 트리 v0.5 — 미니언 계열 강화 · 보조 · 완성 · 조합 기술 15종, 기술 트리 카드 · 타입 소환 카드 추가
             // + 새 늑대 기술 (WolfRoster.json) 107 → 123 · 효과 131 → 143
             Assert.AreEqual(123, DB.T.PassiveSkill.Length);
@@ -47,16 +44,38 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
-        public void Campaign_BossHealthRisesThroughEachThirtyDayStageAndBetweenFinals()
+        public void Campaign_HasTenDaysAndAllChestAndBossEncounters()
         {
-            float previousFinalMax = 0f;
+            foreach (var stage in DB.StageList)
+            {
+                var days = DB.T.StageDay.Where(d => d.StageKey == stage.Key).OrderBy(d => d.Day).ToList();
+                bool meadow = (stage.StageIndex - 1) % 10 == 0;
+                Assert.AreEqual(10, stage.TotalDays, stage.Key);
+                CollectionAssert.AreEqual(Enumerable.Range(1, 10), days.Select(d => d.Day), stage.Key);
+                CollectionAssert.AreEqual(new[] { 10 }, days.Where(d => d.WaveRuleKey == "WR_FinalBoss").Select(d => d.Day), stage.Key);
+                CollectionAssert.AreEqual(meadow ? System.Array.Empty<int>() : new[] { 7 },
+                    days.Where(d => d.WaveRuleKey == "WR_Boss").Select(d => d.Day), stage.Key);
+                Assert.AreEqual("WR_Elite", days[4].WaveRuleKey, stage.Key);
+                var rewards = DB.SurviveRewards[stage.Key];
+                CollectionAssert.AreEqual(meadow ? new[] { 5, 10 } : new[] { 3, 6, 10 }, rewards.Select(r => r.Day), stage.Key);
+                foreach (var r in rewards) Assert.IsTrue(DB.RewardGroup(r.RewardKey).Any(), r.Key);
+            }
+            var bosses = DB.T.UnitData.Where(u => u.UnitType == "Boss").Select(u => u.Key);
+            var present = DB.T.WaveGroup.SelectMany(g => new[] { g.UnitKey }.Concat(g.UnitVariants ?? System.Array.Empty<string>()));
+            CollectionAssert.IsSubsetOf(bosses, present.Distinct());
+        }
+
+        [Test]
+        public void Campaign_BossHealthRisesBetweenMidBossAndFinalAndAcrossRegions()
+        {
+            float previousFinalMax = 0f, previousFinalDps = 0f;
             int previousSet = -1;
-            foreach (var stage in DB.StageList.Where(s => s.TotalDays == 30).OrderBy(s => s.StageIndex))
+            foreach (var stage in DB.StageList.OrderBy(s => s.StageIndex))
             {
                 int stageSet = (stage.StageIndex - 1) / 10;
                 if (stageSet != previousSet)
                 {
-                    previousFinalMax = 0f;
+                    previousFinalMax = previousFinalDps = 0f;
                     previousSet = stageSet;
                 }
                 float previousBossMax = 0f;
@@ -68,14 +87,18 @@ namespace WoollyDefense.Tests
                     var boss = DB.WaveGroups[day.WaveGroupKey].Single(r => DB.Units[r.UnitKey].UnitType == "Boss");
                     var world = new BattleWorld(NewRun(stage.Key, day.Day));
                     var variants = new[] { boss.UnitKey }.Concat(boss.UnitVariants ?? System.Array.Empty<string>());
-                    var health = variants.Select(key => world.SpawnEnemy(DB.Units[key],
-                        boss.HpMag / 10000f, boss.AtkMag / 10000f, null).MaxHp).ToArray();
+                    var enemies = variants.Select(key => world.SpawnEnemy(DB.Units[key],
+                        boss.HpMag / 10000f, boss.AtkMag / 10000f, null)).ToArray();
+                    var health = enemies.Select(e => e.MaxHp).ToArray();
                     Assert.Greater(health.Min(), previousBossMax, stage.Key + " " + day.Day + "일차 보스 체력 역전");
                     previousBossMax = health.Max();
                     if (waveType == "FinalBoss")
                     {
                         Assert.Greater(health.Min(), previousFinalMax, stage.Key + " 이전 지역보다 낮은 최종 보스 체력");
                         previousFinalMax = previousBossMax;
+                        var dps = enemies.Select(e => e.Atk / e.AtkInterval).ToArray();
+                        Assert.Greater(dps.Min(), previousFinalDps, stage.Key + " 이전 지역보다 낮은 최종 보스 초당 피해");
+                        previousFinalDps = dps.Max();
                     }
                 }
             }
@@ -251,7 +274,7 @@ namespace WoollyDefense.Tests
             const string key = "10007_SporeKeeper";
             Outgame.UseProfile(Outgame.NewProfile());
             Assert.IsFalse(Outgame.CanUnlockHero(key, out _));
-            Outgame.Settle(DB.Stages["S_03"], new RunResult { Victory = true, SurvivedDays = 30 });
+            Outgame.Settle(DB.Stages["S_03"], new RunResult { Victory = true, SurvivedDays = 10 });
             Assert.AreEqual(0, Outgame.Count(Outgame.HeroShardKey(key)));
             Outgame.Grant(Outgame.HeroShardKey(key), 50);
             Assert.IsFalse(Outgame.UnlockHero(key));

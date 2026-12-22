@@ -1,4 +1,22 @@
 {
+  "71001_RedWolf": {
+    "sha256": "fee152bd01cbad650c5d0ce2248311af7fb202dc0fea86d1ec250e7b10e1460c"
+  },
+  "71002_RimeWolf": {
+    "sha256": "dd896f7c69842d102d37b4ce10c8d106899b1be546b6137399358bbdd7bd2922"
+  },
+  "71003_BriarWolf": {
+    "sha256": "33c96bbe711a5e0574e57cca9debcd963702f5f4f9920282e9d96dced776921c"
+  },
+  "71004_CopperWolf": {
+    "sha256": "405e7149f2c3ef91280a8f438a53202786c388d367a27e9a22c3a589170e930f"
+  },
+  "71005_DuskWolf": {
+    "sha256": "73cc992deb4c995aeb922ea209cb3a58cd63cb48c3ee57df052cff06c161b0fd"
+  },
+  "71006_EmberWolf": {
+    "sha256": "8575722e0e7a875f719277fe0cf578062dba16f057cb00990889abd553470652"
+  },
   "80001_WolfChief": {
     "sha256": "646c8cad2bfa716a6e94dbdae716a403645e134d215d5da46f04a2fac9763850"
   },

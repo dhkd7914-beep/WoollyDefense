@@ -40,7 +40,7 @@ namespace WoollyDefense.UI
         RectTransform _battleArea, _floatLayer, _hud, _bottom;
         Image _flash;
         // HUD
-        RectTransform _track;
+        Text _bossCaption, _bossCountdown, _dayMarker;
         Text _waveLabel;
         Image _waveBg, _timerFill;
         RectTransform _timerBar;
@@ -69,7 +69,7 @@ namespace WoollyDefense.UI
 
         RectTransform _bossBanner;
         Rect _lastSafe;
-        RectTransform _shopRow;
+        readonly string _battleTheme;
         RectTransform _choiceListBtn, _choiceIcon, _choiceLabel;
         // 오버레이 (숫자 · 강조 문구)
         // lift · width: 강조 문구끼리 겹치면 위로 쌓는 높이와 받침 폭 (숫자는 0)
@@ -82,7 +82,7 @@ namespace WoollyDefense.UI
         /// <summary>결과 · 패배 창이 떠 있는지 — 알림을 창 리본과 겹치지 않는 곳에 띄울 때 쓴다 (GameRoot.Toast)</summary>
         public bool ResultPopupOpen => _result != null;
         float _saveRetryAt;
-        string _lastShopKey, _lastChoiceKey;
+        string _lastChoiceKey;
         bool _judgeShown, _overflowShown;
 
         /// <summary>검증용 (TempoCapture) — 다음 런의 시드를 고정한다. 평소에는 null.</summary>
@@ -91,6 +91,7 @@ namespace WoollyDefense.UI
         public InGameScreen(RectTransform parent, StageRow stage, RunLoadout loadout, RunSave resume = null) : base(parent, "InGame")
         {
             Stage = stage;
+            _battleTheme = Sound.BattleTheme(stage.StageIndex);
             var s = resume != null ? resume.CreateState() : new RunState(stage, loadout, ForcedSeed ?? System.Environment.TickCount);
             RC = new RunController(s, manualBattleStart: true);
             _previousDaySummary = s.WaveSummary != null && !s.WaveSummary.StartsWith(s.Day + "일차 ") ? s.WaveSummary : null;
@@ -260,11 +261,7 @@ namespace WoollyDefense.UI
             var gi = UIK.Icon(gear.Face.transform, "Gear", 20f);
             gi.rectTransform.AtCenter(0f, 1f, 20f, 20f);
 
-            var trackBg = UIK.Box(_hud, Pal.Outline, 4f, "Track");
-            _track = trackBg.rectTransform;
-            _track.anchorMin = _track.anchorMax = new Vector2(1f, 0.48f);
-            _track.anchoredPosition = new Vector2(-18f, 0f);
-            _track.sizeDelta = new Vector2(6f, 88f);
+            BuildTrack();
 
             _speedBtn = UIK.Button(_hud, "x1", LobbyKit.TabFace, LobbyKit.TabLine, 14, ToggleSpeed, 8f);
             _speedBtn.Outer.raycastPadding = new Vector4(-4f, -7f, -4f, -7f);
@@ -300,21 +297,41 @@ namespace WoollyDefense.UI
             _bossBar.gameObject.SetActive(false);
         }
 
+        void BuildTrack()
+        {
+            var track = UIK.Box(_hud, Pal.Outline, 4f, "Track").rectTransform;
+            track.anchorMin = track.anchorMax = new Vector2(1f, 0.48f);
+            track.anchoredPosition = new Vector2(-18f, 0f);
+            track.sizeDelta = new Vector2(6f, 88f);
+            var rail = UIK.Box(track, Pal.Gold, 2f, "Route");
+            rail.rectTransform.Fill(2f, 2f, 2f, 2f);
+
+            // 배지 아래는 마지막 날에도 일차 표시와 4dp 간격을 둔다.
+            var goal = UIK.Panel(track, Pal.Purple, Pal.Outline, 8f, 2f, "BossDay");
+            LobbyKit.Outer(goal).AtTop(-7f, -17f, 44f, 36f);
+            _bossCaption = UIK.Label(goal.transform, "", 9f, Color.white).OneLine();
+            _bossCaption.rectTransform.AtCenter(0f, 7.5f, 40f, 14f);
+            UIK.Icon(goal.transform, "Skull").rectTransform.AtCenter(-11f, -7f, 12f, 12f);
+            _bossCountdown = UIK.Label(goal.transform, "", 11f, Pal.Cream).OneLine();
+            _bossCountdown.rectTransform.AtCenter(7f, -7f, 24f, 16f);
+
+            var marker = UIK.Box(track, Pal.Outline, 5f, "DayMarker");
+            _dayMarker = UIK.Label(marker.transform, "", 9f, Pal.Cream);
+            _dayMarker.rectTransform.Fill();
+        }
+
         void RefreshTrack()
         {
-            UIK.Clear(_track);
             var s = RC.S;
-            int bossDay = Mathf.Clamp(s.DaysToNextBoss(), s.Day, s.TotalDays);
-            var rail = UIK.Box(_track, Pal.Gold, 2f, "Route");
-            rail.rectTransform.Fill(2f, 2f, 2f, 2f);
-            var goal = UIK.Panel(_track, Pal.Purple, Pal.Outline, 8f, 2f, "BossDay");
-            LobbyKit.Outer(goal).AtTop(0f, -8f, 29f, 27f);
-            UIK.Icon(goal.transform, "Skull").rectTransform.AtCenter(0f, 3f, 12f, 12f);
-            UIK.Label(goal.transform, bossDay.ToString(), 9f, Color.white).rectTransform.AtBottom(0f, -1f, 24f, 12f);
+            int left = s.DaysToNextBoss(skipToday: RC.Started && RC.Phase == RunPhase.Ready);
+            bool won = RC.Result?.Victory == true;
+            _bossCaption.text = won ? "보스" : left == 0 ? "오늘" : "보스까지";
+            _bossCountdown.text = won ? "격파" : left == 0 ? "보스" : $"{left}일";
+
             float progress = (float)s.Day / Mathf.Max(1, s.TotalDays);
-            var marker = UIK.Box(_track, Pal.Outline, 5f, "DayMarker");
-            marker.rectTransform.AtTop(0f, Mathf.Lerp(83f, 23f, progress), 28f, 17f);
-            UIK.Label(marker.transform, $"{s.Day}/{s.TotalDays}", 9f, Pal.Cream).rectTransform.Fill();
+            var marker = (RectTransform)_dayMarker.transform.parent;
+            marker.AtTop(0f, Mathf.Lerp(83f, 23f, progress), 28f, 17f);
+            _dayMarker.text = $"{s.Day}/{s.TotalDays}";
         }
 
         static string OutcomeName(BattleOutcome outcome)
@@ -858,9 +875,6 @@ namespace WoollyDefense.UI
             _bossActionIcon = UIK.Icon(_mainBtn.Face.transform, "Skull", 18f);
             _bossActionIcon.rectTransform.AtCenter(-62f, 0f, 18f, 18f);
             _bossActionIcon.gameObject.SetActive(false);
-            _shopRow = UIK.Node("Shop", area);
-            _shopRow.Fill(6, 8, 6, 8);
-            _shopRow.gameObject.SetActive(false);
 
             var cl = UIK.Button(area, null, Pal.Orange, Pal.OrangeDark, 10, ShowAcquired, 9f);
             _choiceListBtn = cl.Rt;
@@ -965,19 +979,12 @@ namespace WoollyDefense.UI
                 LayoutChoiceShortcut();
                 Layout();
             }
-            _shopRow.gameObject.SetActive(shop);
             _bossActionIcon.gameObject.SetActive(RC.S.IsBossDay(RC.S.Day) && RC.AwaitingBattleStart);
             bool hasAction = HasPresentationAction || RC.CanNextDay;
             _mainBtn.Show(hasAction && !combat && !shop && !_judgeShown && RC.Result == null);
             _choiceListBtn.gameObject.SetActive(!shop);
 
-            if (shop)
-            {
-                var key = string.Join(",", RC.Shop.Offers.Select(o => o.Row.Key)) + RC.S.Coin + "|" + RC.S.HeroHp;
-                if (key != _lastShopKey) { _lastShopKey = key; BuildShopRow(); }
-                return;
-            }
-            _lastShopKey = null;
+            if (shop) return;
             bool available = !_judgeShown;
             if (OverflowNeedsReview)
             {
@@ -1016,75 +1023,6 @@ namespace WoollyDefense.UI
                 _mainBtn.SetText("다음날");
                 _mainBtn.SetColors(Pal.Green, Pal.GreenDark);
                 _mainBtn.SetEnabled(false);
-            }
-        }
-
-        /// <summary>상인 — 메인 버튼 자리에 상품 버튼 2~3개 + 지나가기 (UI 기획서 p.21).</summary>
-        void BuildShopRow()
-        {
-            UIK.Clear(_shopRow);
-            var sp = RC.Shop;
-            var shopGroup = UIK.Group(_shopRow);
-            shopGroup.interactable = false;
-            UIK.After(0.24f, () => { if (shopGroup != null && RC.Shop == sp) shopGroup.interactable = true; });
-            int n = sp.Offers.Count + (sp.Group.AllowSkip ? 1 : 0);
-            float gap = 6f;
-            float total = 348f;
-            float w = Mathf.Min(108f, (total - gap * (n - 1)) / n);
-            float x0 = -((w + gap) * n - gap) / 2f + w / 2f;
-            for (int i = 0; i < sp.Offers.Count; i++)
-            {
-                var o = sp.Offers[i];
-                int idx = i;
-                string locked = RC.ShopLockReason(o);
-                string gain = RC.RepairText(o.Effect) ?? DB.Text(o.Effect?.ChipTextKey, DB.Text((o.Effect?.Key ?? o.Row.EffectKey) + "_Name", ""));
-                string name = o.Effect?.EffectType switch
-                {
-                    "HeroHeal" => "치료", "BarricadeRepair" => "울타리 수리", "SummonMinion" => "양 영입",
-                    "OpenChoice" => "전술 습득", "StatMod" => "훈련", _ => "구입"
-                };
-                var b = UIK.Button(_shopRow, null, Pal.Orange, Pal.OrangeDark, 12, () => RC.BuyShop(idx), 12f);
-                b.Rt.AtCenter(x0 + i * (w + gap), 0f, w, 58f);
-                var t = UIK.Label(b.Face.transform, name, 11, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
-                t.rectTransform.TopBand(1f, 17f, 4f, 4f);
-                var effect = UIK.Label(b.Face.transform, gain, 9f, Pal.Cream);
-                effect.rectTransform.TopBand(18f, 14f, 3f, 3f);
-                effect.OneLine();
-                t.OneLine();
-                var chip = UIK.Box(b.Face.transform, new Color(0f, 0f, 0f, 0.35f), 8f, "Cost");
-                chip.rectTransform.AtBottom(0f, 5f, w - 16f, 20f);
-                var ic = UIK.Icon(chip.transform, o.PayWithHp ? "Heart" : "Coin", 16f);
-                ic.rectTransform.At(4f, 2f, 16f, 16f);
-                var pt = UIK.Label(chip.transform, o.Price.ToString(), 11, o.PayWithHp ? Pal.Hex("ffb3ad") : Color.white, TextAnchor.MiddleCenter);
-                pt.rectTransform.Fill(18, 0, 2, 0);
-                if (o.Discounted)
-                {
-                    // 원래 가격에 취소선 (UI 기획서 p.21)
-                    string orig = o.OriginalPrice.ToString();
-                    var ol = UIK.Label(chip.transform, orig, 8.5f, Pal.Hex("d8d0c8"), TextAnchor.MiddleCenter, false);
-                    ol.rectTransform.anchorMin = ol.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-                    ol.rectTransform.pivot = new Vector2(0.5f, 0f);
-                    ol.rectTransform.anchoredPosition = new Vector2(8f, 1f);
-                    ol.rectTransform.sizeDelta = new Vector2(40f, 11f);
-                    var strike = UIK.Box(ol.transform, Pal.Hex("b45d63"), 0f, "Strike");
-                    strike.rectTransform.AtCenter(0f, 0f, orig.Length * 5.2f + 4f, 1.4f);
-                    var tag = UIK.Panel(b.Rt, Pal.Red, Pal.Outline, 6f, 1.5f, "Sale");
-                    ((RectTransform)tag.transform.parent).At(w - 30f, -8f, 34f, 15f);
-                    var tl = UIK.Label(tag.transform, "-30%", 9, Color.white);
-                    tl.rectTransform.Fill();
-                }
-                b.SetEnabled(locked == null);
-                if (locked != null) effect.text = locked;
-            }
-            if (sp.Group.AllowSkip)
-            {
-                var skip = UIK.Button(_shopRow, "지나가기", Pal.Gray, Pal.GrayDark, 13, RC.SkipShop, 12f);
-                skip.Rt.AtCenter(x0 + sp.Offers.Count * (w + gap), 0f, w, 58f);
-            }
-            for (int i = 0; i < _shopRow.childCount; i++)
-            {
-                var offer = (RectTransform)_shopRow.GetChild(i);
-                if (offer.gameObject.activeSelf) UIK.FadeUp(offer, 10f, 0.16f, Mathf.Min(i, 3) * 0.045f);
             }
         }
 
@@ -1149,7 +1087,7 @@ namespace WoollyDefense.UI
                 bool fighting = battle != null && !battle.Ended;
                 float heroRatio = RC.S.HeroHp / Mathf.Max(1f, RC.S.HeroMaxHp);
                 _crisisMusic = fighting && heroRatio <= (_crisisMusic ? 0.38f : 0.25f);
-                Sound.Bgm(_crisisMusic ? "Bgm_Crisis" : fighting && battle.IsBossWave ? "Bgm_Boss" : "Bgm_Battle");
+                Sound.Bgm(_crisisMusic ? "Bgm_Crisis" : fighting && battle.IsBossWave ? "Bgm_Boss" : _battleTheme);
             }
             View.Update(paused ? 0f : dt * (RC.Phase == RunPhase.Battle && !intro ? Speed : 1f));
             bool busy = JournalBusy;

@@ -102,7 +102,7 @@ def main():
         key = unit["Key"]
         # Authored humanoid poses supersede the old quadruped eye and foot coordinates.
         authored = Path(__file__).parent / "BossMasters" / "Hit" / (key + ".png")
-        if role == "Boss" and authored.is_file():
+        if role in {"Boss", "Elite"} and authored.is_file():
             (target / authored.name).write_bytes(authored.read_bytes())
             continue
         with Image.open(MOTION / (key + ".png")) as sheet:

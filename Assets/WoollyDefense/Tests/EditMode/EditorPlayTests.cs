@@ -233,6 +233,120 @@ namespace WoollyDefense.Tests
             yield return new ExitPlayMode();
         }
 
+        [Test]
+        public void AllStagesHaveDistinctStreamingMusic()
+        {
+            DB.Load();
+            var themes = DB.StageList.Select(row => Sound.BattleTheme(row.StageIndex)).ToArray();
+            CollectionAssert.AllItemsAreUnique(themes);
+            foreach (string key in themes.Concat(new[] { "Bgm_Lobby", "Bgm_Boss", "Bgm_Crisis" }))
+            {
+                var clip = Resources.Load<AudioClip>("Audio/" + key);
+                Assert.IsNotNull(clip, key);
+                Assert.Greater(clip.length, 20f, key);
+                Assert.AreEqual(AudioClipLoadType.Streaming, clip.loadType, key);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MerchantUsesEventCardForEveryShopAndChargesOnce()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return WaitForScreen();
+            var game = GameRoot.I;
+            var open = typeof(RunController).GetMethod("OpenShop",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            foreach (string key in new[] { "SH_Normal", "SH_Big", "SH_Starter" })
+            {
+                Outgame.UseProfile(Outgame.NewProfile());
+                Assert.True(game.StartRun(DB.Stages["S_01"]));
+                var rc = ((InGameScreen)game.Current).RC;
+                rc.S.Coin = 1000;
+                open.Invoke(rc, new object[] { key });
+                var shop = game.PopupLayer.Find("Shop");
+                Assert.IsNotNull(shop, key);
+                var offers = shop.GetComponentsInChildren<Button>()
+                    .Where(b => b.name.StartsWith("ShopOffer_")).ToArray();
+                Assert.AreEqual(rc.Shop.Offers.Count, offers.Length);
+                Assert.False(offers[0].IsInteractable());
+                float until = Time.realtimeSinceStartup + .55f;
+                while (Time.realtimeSinceStartup < until) yield return null;
+                for (int i = 0; i < offers.Length; i++)
+                {
+                    Assert.AreEqual(rc.CanBuy(rc.Shop.Offers[i]), offers[i].IsInteractable(), key);
+                    if (i > 0) Assert.Less(offers[i].transform.position.y, offers[i-1].transform.position.y);
+                }
+                bool buy = key == "SH_Starter";
+                var tap = buy ? offers[1] : shop.GetComponentsInChildren<Button>()
+                    .Single(b => b.GetComponentsInChildren<Text>().Any(t => t.text == "지나가기"));
+                Assert.True(tap.IsInteractable());
+                tap.onClick.Invoke();
+                tap.onClick.Invoke();
+                Assert.IsNull(rc.Shop);
+                Assert.AreEqual(buy ? 910 : 1000, rc.S.Coin);
+                yield return Frames(2);
+                Assert.IsTrue(shop == null || !shop.gameObject.activeInHierarchy);
+                game.ShowLobby();
+                yield return Frames(2);
+            }
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator BossCountdown_TracksTodayAndSkipsCompletedBossOnResume()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return WaitForScreen();
+            Outgame.UseProfile(Outgame.NewProfile());
+            var game = GameRoot.I;
+
+            void Check(string expected, string day)
+            {
+                var track = game.Current.Root.Find("BattleArea/HUD/Track");
+                var badge = (RectTransform)track.Find("BossDay");
+                var marker = (RectTransform)track.Find("DayMarker");
+                var lines = badge.GetComponentsInChildren<Text>();
+                Assert.AreEqual(expected, string.Join(" ", lines.Select(t => t.text)));
+                Assert.AreEqual(day, marker.GetComponentInChildren<Text>().text);
+                var hud = (RectTransform)track.parent;
+                var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud, badge);
+                Assert.LessOrEqual(bounds.max.x, hud.rect.xMax, "화면 오른쪽 잘림");
+                Assert.LessOrEqual(bounds.max.y, RectTransformUtility.CalculateRelativeRectTransformBounds(hud, hud.Find("SpeedButton")).min.y, "배속 버튼과 겹침");
+                Assert.Greater(badge.anchoredPosition.y - badge.rect.height, marker.anchoredPosition.y, "현재 일차와 겹침");
+                Assert.IsFalse(badge.GetComponentsInChildren<Graphic>().Any(g => g.raycastTarget));
+            }
+
+            Assert.IsTrue(game.StartRun(DB.Stages["S_01"]));
+            Check("보스까지 9일", "1/10");
+            foreach (var (key, day, now, next) in new[]
+            {
+                ("S_11", 4, "보스까지 6일", "보스까지 5일"), // 중간 보스 없는 스테이지
+                ("S_02", 4, "보스까지 3일", "보스까지 2일"),
+                ("S_02", 6, "보스까지 1일", "오늘 보스"),
+                ("S_02", 7, "보스까지 3일", "보스까지 2일"), // 중간 보스전 후 이어하기
+                ("S_02", 9, "보스까지 1일", "오늘 보스")
+            })
+            {
+                var stage = DB.Stages[key];
+                Outgame.StageSave(stage.UnlockStageKey).Cleared = true;
+                var save = RunSave.Capture(new RunController(new RunState(stage, Outgame.BuildLoadout(), 18)));
+                save.Started = true;
+                save.Day = day;
+                Assert.IsTrue(game.ResumeRun(save));
+                Check(now, $"{day}/10");
+                ((InGameScreen)game.Current).RC.NextDay();
+                Check(next, $"{day + 1}/10");
+            }
+            game.ShowLobby();
+            yield return new ExitPlayMode();
+        }
+
         [UnityTest]
         public IEnumerator BattleActorsAreVisibleBeforeTheFirstTick()
         {

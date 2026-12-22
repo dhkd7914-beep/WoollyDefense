@@ -96,7 +96,7 @@ namespace WoollyDefense.Meta
                 P = null;
             }
             if (P == null) P = NewProfile();
-            bool migrated = !P.SharedTrainingMigrated;
+            bool migrated = !P.SharedTrainingMigrated || !P.TenDayCampaignMigrated;
             Normalize();
             UpdateStamina();
             CheckDaily();
@@ -124,6 +124,29 @@ namespace WoollyDefense.Meta
             return p;
         }
 
+        // 이전 일정의 상자는 1/3, 2/3, 마지막 날에 지급했다. 새 상자 일자는 테이블에서 읽는다.
+        static void MigrateCampaignDays()
+        {
+            if (P.TenDayCampaignMigrated) return;
+            foreach (var record in P.Stages)
+            {
+                if (!DB.Stages.TryGetValue(record.Key ?? "", out var stage)) continue;
+                int oldDays = RunSave.LegacyDays(stage);
+                if (oldDays <= stage.TotalDays) continue;
+                var chests = DB.SurviveRewards[stage.Key];
+                int interval = oldDays / chests.Count;
+                var claimed = record.ClaimedChests ?? new List<int>();
+                record.ClaimedChests = chests.Where((c, i) => claimed.Contains((i + 1) * interval))
+                    .Select(c => c.Day).ToList();
+                // 내림한 3·6일차에 한 발 일찍 도달해 미달성 상자가 열리지 않도록 한다.
+                int best = Mathf.Clamp(record.BestDay, 0, oldDays);
+                int unlocked = best / interval;
+                record.BestDay = record.Cleared || unlocked == chests.Count ? stage.TotalDays
+                    : Math.Min(best * stage.TotalDays / oldDays, chests[unlocked].Day - 1);
+            }
+            P.TenDayCampaignMigrated = true;
+        }
+
         static void Normalize()
         {
             if (string.IsNullOrEmpty(P.EntryCheckpoint?.RunId)) P.EntryCheckpoint = null;
@@ -146,6 +169,7 @@ namespace WoollyDefense.Meta
                 if (PlayerProfile.Get(P.MinionLevels, mt.MinionKey) <= 0) PlayerProfile.Set(P.MinionLevels, mt.MinionKey, 1);
             foreach (var s in DB.StageList)
                 if (!P.Stages.Any(x => x.Key == s.Key)) P.Stages.Add(new StageSave { Key = s.Key });
+            MigrateCampaignDays();
             if (P.Equipped == null || P.Equipped.Length != 4) P.Equipped = new int[4];
             // 표에서 사라진 장비가 저장에 남아 있으면 영웅 탭 · 합성 · 출정이 열리지 않는다 — 목록과 장착 칸에서 뺀다
             P.Equips.RemoveAll(e => e == null || !DB.Equips.ContainsKey(e.Key ?? ""));

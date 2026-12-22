@@ -3,7 +3,7 @@ import argparse
 import numpy as np
 
 from woolly_instruments import RATE, cut, mix, save, tone
-from woolly_score import SCORES, make_score
+from stage_score import bake as bake_music
 
 
 def chord(instrument, notes, length):
@@ -123,5 +123,4 @@ if __name__ == "__main__":
                     "Hit", "Hit_2", "Hit_3", "BowRelease", "BowRelease_2", "BowRelease_3"}
         bake_effects(only)
     if not (args.tempo or args.sfx or args.polish):
-        for scene in SCORES:
-            make_score(scene)
+        bake_music()

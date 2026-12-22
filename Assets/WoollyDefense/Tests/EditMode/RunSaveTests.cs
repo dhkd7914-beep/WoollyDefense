@@ -66,6 +66,101 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
+        public void TenDays_MigratesBestAndClaimedChestsOnlyOnce()
+        {
+            var original = Outgame.P;
+            try
+            {
+                var p = new PlayerProfile();
+                p.Stages.Add(new StageSave { Key = "S_11", BestDay = 5, ClaimedChests = { 5 } });
+                p.Stages.Add(new StageSave { Key = "S_02", BestDay = 10, ClaimedChests = { 5, 10 } });
+                p.Stages.Add(new StageSave { Key = "S_03", BestDay = 30, Cleared = true, ClaimedChests = { 10, 20, 30 } });
+                p.Stages.Add(new StageSave { Key = "S_93", BestDay = 19, ClaimedChests = { 10 } });
+                Outgame.UseProfile(p);
+                Outgame.UseProfile(JsonUtility.FromJson<PlayerProfile>(JsonUtility.ToJson(p)));
+                CollectionAssert.AreEqual(new[] { 5 }, Outgame.StageSave("S_11").ClaimedChests);
+                CollectionAssert.AreEqual(new[] { 3, 6 }, Outgame.StageSave("S_02").ClaimedChests);
+                Assert.AreEqual(6, Outgame.StageSave("S_02").BestDay);
+                CollectionAssert.AreEqual(new[] { 3, 6, 10 }, Outgame.StageSave("S_03").ClaimedChests);
+                Assert.AreEqual(10, Outgame.StageSave("S_03").BestDay);
+                Assert.IsTrue(Outgame.StageSave("S_03").Cleared);
+                Assert.IsFalse(Outgame.ChestReady(DB.Stages["S_03"]));
+                Assert.AreEqual(5, Outgame.StageSave("S_93").BestDay);
+                Assert.IsFalse(Outgame.ChestReady(DB.Stages["S_93"]));
+            }
+            finally { Outgame.UseProfile(original ?? new PlayerProfile()); }
+        }
+
+        [TestCase("S_02", 10, RunSaveMode.Ready, null)]
+        [TestCase("S_03", 29, RunSaveMode.Ready, null)]
+        [TestCase("S_12", 10, RunSaveMode.WaveReward, "CG_Boss")]
+        [TestCase("S_93", 28, RunSaveMode.WaveReward, "CG_Normal")]
+        [TestCase("S_02", 15, RunSaveMode.BattleStart, null)]
+        [TestCase("S_100", 25, RunSaveMode.Revive, null)]
+        public void TenDays_LegacyProgressStillRequiresFinalBattle(string stage, int day, RunSaveMode mode, string reward)
+        {
+            var sv = new RunSave { StageKey = stage, Day = day, Started = true, Mode = (int)mode,
+                Loadout = SavedLoadout.From(RunLoadout.CreateDefault()), RunId = "legacy", Coin = 321,
+                HeroHp = 500, Kills = 73, WaveFrame = 135, WaveOrigin = "legacy",
+                Outcome = Battle.BattleOutcome.BossEscaped, BossPercent = 5 };
+            sv = JsonUtility.FromJson<RunSave>(JsonUtility.ToJson(sv));
+            sv.MigrateSchedule();
+            sv.MigrateSchedule();
+            Assert.AreEqual(9, sv.ClearedDays);
+            Assert.AreEqual(0, sv.WaveFrame);
+            var rc = new RunController(sv.CreateState());
+            rc.Resume(sv);
+            Assert.AreEqual("legacy", rc.S.RunId);
+            Assert.AreEqual(321, rc.S.Coin);
+            Assert.AreEqual(73, rc.S.Kills);
+            if (mode == RunSaveMode.Ready) rc.NextDay();
+            if (mode == RunSaveMode.WaveReward)
+            {
+                Assert.AreEqual(reward, rc.Choice?.Group.Key);
+                return;
+            }
+            if (mode == RunSaveMode.Revive)
+            {
+                Assert.IsTrue(rc.AwaitingRevive);
+                rc.Revive();
+                Assert.IsNotNull(rc.Battle);
+            }
+            Assert.IsNull(rc.Result);
+            Assert.AreEqual(10, rc.S.Day);
+            Assert.AreEqual("WR_FinalBoss", rc.S.Today.WaveRuleKey);
+        }
+
+        [Test]
+        public void TenDays_ReplayedLegacyBattleDoesNotCountTheSameKillsTwice()
+        {
+            var sv = new RunSave { StageKey = "S_02", Day = 7, Started = true, WaveFrame = 444,
+                WaveStartKnown = true, ReviveUsed = true, Mode = (int)RunSaveMode.BattleStart,
+                WaveKills = 50, WaveExp = 65, Kills = 55, KillExp = 72 };
+            sv.MigrateSchedule();
+            Assert.AreEqual(7, sv.Day);
+            Assert.AreEqual(50, sv.Kills);
+            Assert.AreEqual(65, sv.KillExp);
+            Assert.IsTrue(sv.ReviveUsed);
+        }
+
+        [Test]
+        public void TenDays_FinishedSaveKeepsSettlementAndNewReviveIsUntouched()
+        {
+            var sv = new RunSave { StageKey = "S_13", Day = 30, IsFinished = true,
+                Finished = new RunResult { Victory = true, SurvivedDays = 30, KillExp = 432 } };
+            sv.MigrateSchedule();
+            Assert.AreEqual(10, sv.Day);
+            Assert.AreEqual(10, sv.Finished.SurvivedDays);
+            Assert.AreEqual(432, sv.Finished.KillExp);
+            var rc = new RunController(new RunState(DB.Stages["S_13"], RunLoadout.CreateDefault(), 42) { Day = 10 });
+            var fresh = RunSave.Capture(rc, RunSaveMode.Revive);
+            fresh.WaveFrame = 66;
+            fresh.MigrateSchedule();
+            Assert.AreEqual(66, fresh.WaveFrame);
+            Assert.AreEqual(10, fresh.Day);
+        }
+
+        [Test]
         public void RetiredMinionsRestoreProgressAndBoard()
         {
             var original = Outgame.P;
