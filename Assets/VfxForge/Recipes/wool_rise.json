@@ -1,0 +1,48 @@
+{
+  "name": "wool_rise",
+  "seed": 879,
+  "judge": {
+    "shape": "none",
+    "start": 0,
+    "end": 0.55
+  },
+  "layers": [
+    {
+      "name": "stroke",
+      "kind": "flash",
+      "role": "body",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.57,
+        0
+      ],
+      "size": 3.28,
+      "order": 20002,
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0,
+        "peak": 0.3773,
+        "sustain": 0,
+        "fade": 0.1127
+      },
+      "params": {
+        "sizeFrom": 1,
+        "sizeTo": 1,
+        "flipbook": [
+          5,
+          3
+        ]
+      },
+      "material": "alpha",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/Combat/rise.png"
+      }
+    }
+  ]
+}

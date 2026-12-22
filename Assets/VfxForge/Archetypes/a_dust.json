@@ -1,0 +1,150 @@
+{
+ "name": "a_dust",
+ "seed": 1107,
+ "about": {
+  "summary": "먼지: 발밑에서 낮게 퍼지는 연기 덩이와 잔돌",
+  "beat": {
+   "anticipation": 0,
+   "peak": 0.06,
+   "dissipate": 0.9
+  },
+  "knobs": [
+   {
+    "path": "layers.puffs.size",
+    "range": [
+     0.5,
+     1.4
+    ],
+    "note": "덩이 크기"
+   },
+   {
+    "path": "layers.puffs.params.count",
+    "range": [
+     3,
+     10
+    ],
+    "note": "덩이 수"
+   },
+   {
+    "path": "layers.puffs.params.spread",
+    "range": [
+     40,
+     89
+    ],
+    "note": "퍼지는 각(89 = 바닥 따라)"
+   },
+   {
+    "path": "layers.grit.params.count",
+    "range": [
+     0,
+     16
+    ],
+    "note": "잔돌 수"
+   }
+  ],
+  "sources": {
+   "layers.puffs": "[추정] 출발 먼지 0.3~0.5초, 강타 먼지 0.6~1.2초 (research 원형별 레시피)"
+  },
+  "status": "추정"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "puffs",
+   "kind": "burst",
+   "role": "ground",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.04,
+    "peak": 0.06,
+    "sustain": 0.25,
+    "fade": 0.5
+   },
+   "color": "smoke",
+   "size": 0.9,
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 6,
+    "speed": 2.4,
+    "speedJitter": 0.6,
+    "sizeJitter": 0.35,
+    "spread": 88,
+    "gravity": -0.03,
+    "drag": 3.2,
+    "life": 1.0,
+    "randomRot": true,
+    "flipbook": [
+     6,
+     6
+    ],
+    "soft": 0.4,
+    "grow": [
+     0.45,
+     1.7
+    ]
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "smoke"
+   },
+   "order": 1
+  },
+  {
+   "name": "grit",
+   "kind": "burst",
+   "role": "residue",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.05,
+    "fade": 0.3
+   },
+   "color": [
+    0.3,
+    0.28,
+    0.26,
+    1
+   ],
+   "size": 0.025,
+   "pos": [
+    0,
+    0.05,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 10,
+    "speed": 3,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.5,
+    "spread": 50,
+    "gravity": 2.2,
+    "drag": 0.6,
+    "life": 0.5,
+    "randomRot": true
+   },
+   "material": "alpha",
+   "order": 0
+  }
+ ]
+}

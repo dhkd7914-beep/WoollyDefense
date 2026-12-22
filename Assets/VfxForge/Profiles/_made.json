@@ -1,0 +1,1216 @@
+{
+  "fx": [
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_sword.prefab",
+      "width": 4.867476,
+      "height": 4.897958,
+      "parts": [
+        {
+          "name": "brush",
+          "width": 4.867476,
+          "height": 4.867476
+        },
+        {
+          "name": "wash",
+          "width": 4.31111956,
+          "height": 4.31111956
+        },
+        {
+          "name": "orbit",
+          "width": 3.80843973,
+          "height": 3.80843973
+        },
+        {
+          "name": "traces",
+          "width": 1.66362846,
+          "height": 0.6623819
+        }
+      ],
+      "duration": 0.85,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF",
+        "#A6A6A6"
+      ],
+      "time": "2026-12-22T15:37:06"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_fire.prefab",
+      "width": 4.97497,
+      "height": 5.323205,
+      "parts": [
+        {
+          "name": "spire",
+          "width": 4.97497,
+          "height": 4.97497
+        },
+        {
+          "name": "brush",
+          "width": 4.97497,
+          "height": 4.97497
+        },
+        {
+          "name": "wash",
+          "width": 4.31111956,
+          "height": 4.31111956
+        },
+        {
+          "name": "orbit",
+          "width": 3.80843973,
+          "height": 3.80843973
+        },
+        {
+          "name": "traces",
+          "width": 3.72647977,
+          "height": 2.28545
+        },
+        {
+          "name": "embers",
+          "width": 1.65204287,
+          "height": 0.899521947
+        }
+      ],
+      "duration": 1.25,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF",
+        "#A6A6A6"
+      ],
+      "time": "2026-12-22T15:37:07"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_ice.prefab",
+      "width": 5.10419,
+      "height": 5.25131464,
+      "parts": [
+        {
+          "name": "spire",
+          "width": 5.10419,
+          "height": 5.10419
+        },
+        {
+          "name": "brush",
+          "width": 5.10419,
+          "height": 5.10419
+        },
+        {
+          "name": "wash",
+          "width": 4.31111956,
+          "height": 4.31111956
+        },
+        {
+          "name": "orbit",
+          "width": 3.80843973,
+          "height": 3.80843973
+        },
+        {
+          "name": "traces",
+          "width": 2.17345285,
+          "height": 1.15150046
+        },
+        {
+          "name": "embers",
+          "width": 1.36889744,
+          "height": 1.03343034
+        }
+      ],
+      "duration": 1.5,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF",
+        "#A6A6A6"
+      ],
+      "time": "2026-12-22T15:37:07"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_bolt.prefab",
+      "width": 6.58879948,
+      "height": 6.58879948,
+      "parts": [
+        {
+          "name": "brush",
+          "width": 6.58879948,
+          "height": 6.58879948
+        },
+        {
+          "name": "wash",
+          "width": 4.31111956,
+          "height": 4.31111956
+        },
+        {
+          "name": "orbit",
+          "width": 3.80843973,
+          "height": 3.80843973
+        },
+        {
+          "name": "traces",
+          "width": 1.74626637,
+          "height": 0.8449508
+        }
+      ],
+      "duration": 0.8,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF",
+        "#A6A6A6"
+      ],
+      "time": "2026-12-22T15:37:07"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_heal.prefab",
+      "width": 5.041,
+      "height": 5.46472,
+      "parts": [
+        {
+          "name": "brush",
+          "width": 5.041,
+          "height": 5.041
+        },
+        {
+          "name": "wash",
+          "width": 4.31111956,
+          "height": 4.31111956
+        },
+        {
+          "name": "orbit",
+          "width": 3.80843973,
+          "height": 3.80843973
+        },
+        {
+          "name": "sun_1",
+          "width": 1.91699994,
+          "height": 2.527
+        },
+        {
+          "name": "sun_3",
+          "width": 1.91699994,
+          "height": 2.527
+        },
+        {
+          "name": "embers",
+          "width": 1.65204287,
+          "height": 0.899521947
+        }
+      ],
+      "duration": 1.84,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF",
+        "#A6A6A6",
+        "#969696"
+      ],
+      "time": "2026-12-22T15:37:07"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_slice.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:16"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_dagger.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:17"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_rake.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        },
+        {
+          "name": "glints",
+          "width": 1.15540206,
+          "height": 0.618709862
+        }
+      ],
+      "duration": 0.64,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:17"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_pierce.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:18"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_shoot.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:18"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_blunt.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:19"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_shield.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:20"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_crystal.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:20"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_magic.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:21"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_soul.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:21"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_spore.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:22"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_prism.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        },
+        {
+          "name": "glints",
+          "width": 1.39131641,
+          "height": 0.7572818
+        }
+      ],
+      "duration": 0.64,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:22"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_crit.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        },
+        {
+          "name": "glints",
+          "width": 1.264493,
+          "height": 0.809447467
+        }
+      ],
+      "duration": 0.64,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:23"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_strike.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:24"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_blast.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        },
+        {
+          "name": "glints",
+          "width": 1.46426964,
+          "height": 0.7041527
+        }
+      ],
+      "duration": 0.64,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:24"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_push.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:25"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_spike.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:25"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_ember.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:26"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_lash.prefab",
+      "width": 3.33699965,
+      "height": 3.33699965,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 3.33699965,
+          "height": 3.33699965
+        }
+      ],
+      "duration": 0.46,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:27"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_rise.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:27"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_charge.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:28"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_haste.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:28"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_rage.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:29"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_ward.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:29"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_fort.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        },
+        {
+          "name": "glints",
+          "width": 3.62287641,
+          "height": 1.60419655
+        }
+      ],
+      "duration": 1.3,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:30"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_mend.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        },
+        {
+          "name": "glints",
+          "width": 3.991015,
+          "height": 2.10249567
+        }
+      ],
+      "duration": 1.3,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:31"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_seal.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:31"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_crown.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        },
+        {
+          "name": "glints",
+          "width": 4.175768,
+          "height": 2.09081435
+        }
+      ],
+      "duration": 1.3,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:32"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_final.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        },
+        {
+          "name": "glints",
+          "width": 3.8890183,
+          "height": 2.24046063
+        }
+      ],
+      "duration": 1.3,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:32"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_coin.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:33"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_bless.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:34"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_arc.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:34"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_stun.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:35"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_slow.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:35"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_thorn.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:36"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_curse.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:37"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_frost.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:37"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_pull.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:38"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_portal.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        },
+        {
+          "name": "glints",
+          "width": 3.65619,
+          "height": 1.89497852
+        }
+      ],
+      "duration": 1.3,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:38"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_warning.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:39"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_quake.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        },
+        {
+          "name": "glints",
+          "width": 2.834758,
+          "height": 2.060696
+        }
+      ],
+      "duration": 1.3,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:40"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_thunder.prefab",
+      "width": 4.6576,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        }
+      ],
+      "duration": 0.98,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:40"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_call.prefab",
+      "width": 4.667426,
+      "height": 4.6576,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.6576,
+          "height": 4.6576
+        },
+        {
+          "name": "glints",
+          "width": 4.38160372,
+          "height": 1.338005
+        }
+      ],
+      "duration": 1.3,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:41"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_roar.prefab",
+      "width": 4.97,
+      "height": 4.97,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.97,
+          "height": 4.97
+        },
+        {
+          "name": "glints",
+          "width": 3.36666274,
+          "height": 1.95487118
+        }
+      ],
+      "duration": 1.12,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:41"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_dust.prefab",
+      "width": 4.2883997,
+      "height": 4.2883997,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.2883997,
+          "height": 4.2883997
+        }
+      ],
+      "duration": 0.84,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:42"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_vanish.prefab",
+      "width": 4.2883997,
+      "height": 4.2883997,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.2883997,
+          "height": 4.2883997
+        },
+        {
+          "name": "glints",
+          "width": 0.97246933,
+          "height": 0.7695181
+        }
+      ],
+      "duration": 0.84,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:43"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_bloom.prefab",
+      "width": 4.2883997,
+      "height": 4.2883997,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 4.2883997,
+          "height": 4.2883997
+        },
+        {
+          "name": "glints",
+          "width": 1.1824286,
+          "height": 0.585744858
+        }
+      ],
+      "duration": 0.84,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:43"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_break.prefab",
+      "width": 6.61719942,
+      "height": 6.61719942,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 6.61719942,
+          "height": 6.61719942
+        },
+        {
+          "name": "glints",
+          "width": 5.44655275,
+          "height": 3.34782529
+        }
+      ],
+      "duration": 1.72,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:44"
+    },
+    {
+      "prefab": "Assets/VfxForge/Baked/Recipe_wool_chipwood.prefab",
+      "width": 6.61719942,
+      "height": 6.61719942,
+      "parts": [
+        {
+          "name": "stroke",
+          "width": 6.61719942,
+          "height": 6.61719942
+        }
+      ],
+      "duration": 0.7,
+      "looping": false,
+      "vfxGraph": false,
+      "colors": [
+        "#FFFFFF"
+      ],
+      "time": "2026-12-22T16:46:44"
+    }
+  ]
+}

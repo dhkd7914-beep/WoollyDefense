@@ -1,0 +1,56 @@
+{
+ "note": "Warm starter look. Copy it, rename it and change the palette to reskin every effect that uses colour slots.",
+ "style": "light",
+ "palette": {
+  "core": [
+   1,
+   0.97,
+   0.9
+  ],
+  "body": [
+   1,
+   0.78,
+   0.4
+  ],
+  "rim": [
+   1,
+   0.55,
+   0.18
+  ],
+  "smoke": [
+   0.7,
+   0.72,
+   0.76,
+   0.32
+  ],
+  "spark": [
+   1,
+   0.86,
+   0.5
+  ],
+  "hot": [
+   1,
+   0.8,
+   0.52
+  ],
+  "ember": [
+   1,
+   0.5,
+   0.16
+  ]
+ },
+ "intensity": {
+  "core": 4.0,
+  "rim": 2.5,
+  "body": 1.0,
+  "spark": 3.0,
+  "hot": 2.6,
+  "ember": 3.5
+ },
+ "textures": {
+  "streak": "Assets/VfxForge/Art/T_SlashStreak.png",
+  "band": "Assets/VfxForge/Art/T_SlashStreak.png",
+  "erode": "Assets/VfxForge/Art/T_Erode.png",
+  "smoke": "Assets/VfxForge/Art/T_SmokePuff_6x6.png"
+ }
+}

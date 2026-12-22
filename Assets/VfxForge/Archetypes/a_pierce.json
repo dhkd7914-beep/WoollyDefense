@@ -1,0 +1,264 @@
+{
+ "name": "a_pierce",
+ "seed": 1103,
+ "about": {
+  "summary": "찌르기 관통: 앞으로 늘어나며 꿰뚫는 창 줄기, 끝의 수직 고리, 뒤로 흐르는 속도선, 맞은 자리 섬광",
+  "beat": {
+   "anticipation": 0,
+   "peak": 0.03,
+   "dissipate": 0.25
+  },
+  "knobs": [
+   {
+    "path": "layers.spear.size",
+    "range": [
+     0.12,
+     0.3
+    ],
+    "note": "줄기 굵기(길이 = 굵기×aspect)"
+   },
+   {
+    "path": "layers.spear.params.aspect",
+    "range": [
+     8,
+     18
+    ],
+    "note": "줄기 길이 배율(도달거리 1.5~3배)"
+   },
+   {
+    "path": "layers.ring.params.radiusTo",
+    "range": [
+     0.3,
+     0.8
+    ],
+    "note": "끝 고리 반지름"
+   },
+   {
+    "path": "layers.lines.params.count",
+    "range": [
+     3,
+     10
+    ],
+    "note": "속도선 수"
+   },
+   {
+    "path": "layers.flash.params.intensity",
+    "range": [
+     2,
+     4
+    ],
+    "note": "맞은 자리 섬광"
+   }
+  ],
+  "sources": {
+   "layers.spear": "[추정] 1~2장에 0→최대, 길이 도달거리 1.5~3배 (research 원형별 레시피)",
+   "layers.ring": "[추정] 링 1~2개 4~8장 (research 원형별 레시피)",
+   "layers.lines": "[추정] 속도선 3~8개 (research 원형별 레시피)"
+  },
+  "status": "추정"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "flash",
+   "kind": "flash",
+   "role": "flash",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0,
+    "fade": 0.04
+   },
+   "color": "core",
+   "size": 0.6,
+   "params": {
+    "sizeFrom": 0.5,
+    "sizeTo": 1.1,
+    "intensity": 3.6
+   },
+   "material": "particle-light",
+   "order": 5
+  },
+  {
+   "name": "spear",
+   "kind": "burst",
+   "role": "body",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.03,
+    "sustain": 0.04,
+    "fade": 0.12
+   },
+   "color": "body",
+   "size": 0.18,
+   "params": {
+    "count": 1,
+    "speed": 2.5,
+    "spread": 0,
+    "align": "velocity",
+    "aspect": 13,
+    "life": 0.2,
+    "spawnOffset": [
+     0,
+     0,
+     -0.9
+    ],
+    "speedKeys": [
+     [
+      0,
+      1
+     ],
+     [
+      0.3,
+      0.25
+     ],
+     [
+      1,
+      0.05
+     ]
+    ],
+    "grow": [
+     0.4,
+     1.0
+    ],
+    "intensity": "body"
+   },
+   "material": "alpha",
+   "texture": {
+    "gen": "streak",
+    "taper": 1
+   },
+   "order": 1
+  },
+  {
+   "name": "core",
+   "kind": "burst",
+   "role": "core",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.02,
+    "fade": 0.08
+   },
+   "color": "core",
+   "size": 0.07,
+   "params": {
+    "count": 1,
+    "speed": 2.5,
+    "spread": 0,
+    "align": "velocity",
+    "aspect": 20,
+    "life": 0.14,
+    "spawnOffset": [
+     0,
+     0,
+     -0.9
+    ],
+    "speedKeys": [
+     [
+      0,
+      1
+     ],
+     [
+      0.3,
+      0.25
+     ],
+     [
+      1,
+      0.05
+     ]
+    ],
+    "grow": [
+     0.4,
+     1.0
+    ],
+    "intensity": "core"
+   },
+   "material": "particle-light",
+   "texture": {
+    "gen": "streak",
+    "taper": 1
+   },
+   "order": 3
+  },
+  {
+   "name": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.02,
+    "appear": 0,
+    "peak": 0.03,
+    "sustain": 0,
+    "fade": 0.1
+   },
+   "color": "rim",
+   "size": 1.0,
+   "pos": [
+    0,
+    0,
+    0.35
+   ],
+   "params": {
+    "flat": false,
+    "radiusFrom": 0.1,
+    "radiusTo": 0.5,
+    "width": 0.045,
+    "intensity": 1.5
+   },
+   "material": "add",
+   "order": 2
+  },
+  {
+   "name": "lines",
+   "kind": "burst",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.02,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.03,
+    "fade": 0.1
+   },
+   "color": "rim",
+   "size": 0.025,
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "count": 6,
+    "over": 0.06,
+    "radius": 0.35,
+    "speed": 7,
+    "speedJitter": 0.3,
+    "sizeJitter": 0.4,
+    "spread": 4,
+    "drag": 1.5,
+    "life": 0.13,
+    "align": "velocity",
+    "aspect": 14,
+    "intensity": 1.2
+   },
+   "material": "alpha",
+   "texture": {
+    "gen": "streak",
+    "taper": 1
+   },
+   "order": 0
+  }
+ ]
+}

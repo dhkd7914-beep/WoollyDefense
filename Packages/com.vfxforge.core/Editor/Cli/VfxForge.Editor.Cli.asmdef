@@ -1,0 +1,17 @@
+{
+  "name": "VfxForge.Editor.Cli",
+  "rootNamespace": "VfxForge.Cli",
+  "references": [
+    "VfxForge.Runtime",
+    "VfxForge.Editor",
+    "Unity.Pipeline.Attributes"
+  ],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "defineConstraints": ["VFXFORGE_PIPELINE"],
+  "versionDefines": [
+    { "name": "com.unity.pipeline", "expression": "1.0.0", "define": "VFXFORGE_PIPELINE" }
+  ],
+  "autoReferenced": false
+}

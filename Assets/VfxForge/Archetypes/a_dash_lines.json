@@ -1,0 +1,199 @@
+{
+ "name": "a_dash_lines",
+ "seed": 1108,
+ "about": {
+  "summary": "돌진 속도선: 나아가는 반대쪽으로 흐르는 얇은 선, 출발 먼지",
+  "beat": {
+   "anticipation": 0,
+   "peak": 0.02,
+   "dissipate": 0.3
+  },
+  "knobs": [
+   {
+    "path": "layers.lines.params.count",
+    "range": [
+     6,
+     15
+    ],
+    "note": "선 수(6~15)"
+   },
+   {
+    "path": "layers.lines.params.aspect",
+    "range": [
+     8,
+     24
+    ],
+    "note": "선 길이 배율(키 0.5~1.5배)"
+   },
+   {
+    "path": "layers.lines.params.over",
+    "range": [
+     0.05,
+     0.3
+    ],
+    "note": "선이 나오는 동안"
+   },
+   {
+    "path": "layers.dust.params.count",
+    "range": [
+     0,
+     8
+    ],
+    "note": "출발 먼지"
+   }
+  ],
+  "sources": {
+   "layers.lines": "[추정] 선 6~15개, 4~10장 (research 원형별 레시피 대시)",
+   "layers.dust": "[추정] 먼지 0.3~0.5초 (research 원형별 레시피)"
+  },
+  "status": "추정",
+  "note": "선은 fx의 dir 반대로 흐른다(대본 dir = 나아가는 쪽)"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "lines",
+   "kind": "burst",
+   "role": "body",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.05,
+    "fade": 0.1
+   },
+   "color": "body",
+   "size": 0.035,
+   "pos": [
+    0,
+    1.0,
+    0.3
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "count": 12,
+    "over": 0.15,
+    "radius": 0.7,
+    "speed": 14,
+    "speedJitter": 0.3,
+    "sizeJitter": 0.4,
+    "spread": 3,
+    "drag": 1,
+    "life": 0.14,
+    "align": "velocity",
+    "aspect": 16,
+    "intensity": "body"
+   },
+   "material": "particle-light",
+   "texture": {
+    "gen": "streak",
+    "taper": 1
+   },
+   "order": 2
+  },
+  {
+   "name": "core",
+   "kind": "burst",
+   "role": "core",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.03,
+    "fade": 0.08
+   },
+   "color": "core",
+   "size": 0.015,
+   "pos": [
+    0,
+    1.0,
+    0.3
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "count": 5,
+    "over": 0.1,
+    "radius": 0.5,
+    "speed": 16,
+    "speedJitter": 0.3,
+    "sizeJitter": 0.4,
+    "spread": 3,
+    "drag": 1,
+    "life": 0.12,
+    "align": "velocity",
+    "aspect": 24,
+    "intensity": "core"
+   },
+   "material": "particle-light",
+   "texture": {
+    "gen": "streak",
+    "taper": 1
+   },
+   "order": 3
+  },
+  {
+   "name": "dust",
+   "kind": "burst",
+   "role": "ground",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.03,
+    "peak": 0.05,
+    "sustain": 0.15,
+    "fade": 0.4
+   },
+   "color": "smoke",
+   "size": 0.5,
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "count": 5,
+    "speed": 2.5,
+    "speedJitter": 0.6,
+    "sizeJitter": 0.35,
+    "spread": 25,
+    "gravity": -0.05,
+    "drag": 2.5,
+    "life": 0.7,
+    "randomRot": true,
+    "flipbook": [
+     6,
+     6
+    ],
+    "soft": 0.3,
+    "grow": [
+     0.5,
+     1.7
+    ]
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "smoke"
+   },
+   "order": 0
+  }
+ ]
+}

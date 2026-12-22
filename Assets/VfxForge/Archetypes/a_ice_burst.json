@@ -1,0 +1,544 @@
+{
+ "name": "a_ice_burst",
+ "seed": 1113,
+ "about": {
+  "summary": "얼음 타격·깨짐: 예고 눈 터짐 → 서리 → 밑동 조각·결정 무리가 파동으로 솟음 → 냉기 → 반짝임 → 흰 번쩍 예고·금 자람 → 깨짐 섬광·조각 → 남는 눈",
+  "beat": {
+   "anticipation": 0.05,
+   "peak": 0.17,
+   "dissipate": 2.4
+  },
+  "knobs": [
+   {
+    "path": "layers.crystals.params.breakAt",
+    "range": [
+     0.6,
+     2.0
+    ],
+    "note": "깨지는 이펙트 나이(초). warn·break_flash·break_mist·snow_after의 start, chips breakAt도 같이 옮긴다. −1이면 대본 signal {fx, name:\"break\"}을 기다린다(그때는 깨짐 겹에 on:\"break\", start를 신호 기준으로: warn 0.15, 나머지 0.35=crack)"
+   },
+   {
+    "path": "layers.crystals.params.count",
+    "range": [
+     5,
+     9
+    ],
+    "note": "결정 수(본체 1 + 위성)"
+   },
+   {
+    "path": "layers.crystals.params.wave",
+    "range": [
+     0,
+     0.3
+    ],
+    "note": "파동: 가운데에서 1 m마다 늦게 솟는 초"
+   },
+   {
+    "path": "layers.crystals.size",
+    "range": [
+     0.8,
+     2.0
+    ],
+    "note": "결정 무리 크기 배(본체 0.9 m × 이 값)"
+   },
+   {
+    "path": "layers.crystals.params.iceBody",
+    "range": [
+     0,
+     1
+    ],
+    "note": "몸 색 [r,g,b](기본 하늘). 그늘 iceDeep, 테 iceRim"
+   },
+   {
+    "path": "layers.frost.size",
+    "range": [
+     2,
+     4
+    ],
+    "note": "서리 지름"
+   }
+  ],
+  "sources": {
+   "layers": "research/2026-12-10-stylized-ice-detail.md 5.4 (열한 겹 순서)",
+   "layers.crystals": "[밝힘] 조각 바깥 1.6~4 m/s·위 1.6~3.4·회전 3~9 rad/s·금 (t/d)^0.7 (S1), 위성 기울기 22~36° (S1), 넘침 1.06 [추정]",
+   "layers.chill": "[추정] 냉기 첫 속도 빠르고 drag 큼, 커지며 옅어짐, 불투명도 0.3 이하 (S11, S14)"
+  },
+  "status": "추정"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "snow_pre",
+   "kind": "burst",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.1,
+    "fade": 0.25
+   },
+   "color": [
+    0.85,
+    0.95,
+    1.0,
+    1
+   ],
+   "size": 0.04,
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 8,
+    "over": 0.15,
+    "speed": 1.5,
+    "speedJitter": 0.5,
+    "spread": 50,
+    "drag": 3,
+    "gravity": 0.2,
+    "life": 0.4,
+    "sizeJitter": 0.4
+   },
+   "material": "particle-light",
+   "texture": {
+    "gen": "dot"
+   },
+   "order": 4
+  },
+  {
+   "name": "frost",
+   "kind": "decal",
+   "role": "ground",
+   "anchor": "origin",
+   "time": {
+    "start": 0.02,
+    "appear": 0.23,
+    "peak": 0.05,
+    "sustain": 2.0,
+    "fade": 0.6
+   },
+   "color": [
+    0.8,
+    0.92,
+    1.0,
+    0.8
+   ],
+   "size": 3.0,
+   "params": {
+    "lift": 0.02,
+    "randomRot": true
+   },
+   "material": "alpha",
+   "texture": {
+    "file": "Packages/com.vfxforge.core/Textures/T_IceFrost.png"
+   },
+   "order": -2
+  },
+  {
+   "name": "frost_wide",
+   "kind": "decal",
+   "role": "ground",
+   "anchor": "origin",
+   "time": {
+    "start": 0.17,
+    "appear": 0.08,
+    "peak": 0.05,
+    "sustain": 1.6,
+    "fade": 0.6
+   },
+   "color": [
+    0.72,
+    0.88,
+    1.0,
+    0.4
+   ],
+   "size": 4.4,
+   "params": {
+    "lift": 0.018,
+    "randomRot": true
+   },
+   "material": "alpha",
+   "texture": {
+    "gen": "crack"
+   },
+   "order": -3
+  },
+  {
+   "name": "chips",
+   "kind": "crystal",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.04,
+    "sustain": 1.5,
+    "fade": 0.2
+   },
+   "color": [
+    0.8,
+    0.92,
+    1.0,
+    1
+   ],
+   "size": 1.0,
+   "params": {
+    "count": 7,
+    "radius": 0.045,
+    "length": 0.22,
+    "satRadius": 6.5,
+    "satHeight": [
+     0.7,
+     1.1
+    ],
+    "tilt": [
+     40,
+     65
+    ],
+    "wave": 0,
+    "rise": 0.08,
+    "breakAt": 1.25,
+    "shards": [
+     2,
+     3
+    ],
+    "shardSpeed": [
+     1.2,
+     2.4
+    ],
+    "shardUp": [
+     0.8,
+     1.8
+    ],
+    "shardLife": 0.6,
+    "iceAlpha": 0.65
+   },
+   "material": "ice",
+   "order": 1
+  },
+  {
+   "name": "crystals",
+   "kind": "crystal",
+   "role": "core",
+   "anchor": "origin",
+   "time": {
+    "start": 0.05,
+    "appear": 0,
+    "peak": 0.05,
+    "sustain": 1.2,
+    "fade": 0.2
+   },
+   "color": [
+    0.8,
+    0.92,
+    1.0,
+    1
+   ],
+   "size": 1.2,
+   "params": {
+    "count": 7,
+    "radius": 0.1,
+    "length": 0.9,
+    "wave": 0.15,
+    "rise": 0.12,
+    "overshoot": 1.06,
+    "breakAt": 1.25,
+    "crack": 0.35,
+    "shards": [
+     4,
+     6
+    ],
+    "shardSpeed": [
+     2,
+     4
+    ],
+    "shardUp": [
+     1.6,
+     3.4
+    ],
+    "spin": [
+     3,
+     9
+    ],
+    "shardLife": 0.8,
+    "floor": 0.22
+   },
+   "material": "ice",
+   "order": 2
+  },
+  {
+   "name": "chill",
+   "kind": "burst",
+   "role": "residue",
+   "anchor": "origin",
+   "time": {
+    "start": 0.05,
+    "appear": 0.05,
+    "peak": 0.08,
+    "sustain": 0.6,
+    "fade": 0.8
+   },
+   "color": [
+    0.85,
+    0.95,
+    1.0,
+    0.25
+   ],
+   "size": 1.0,
+   "pos": [
+    0,
+    0.08,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 6,
+    "speed": 2.6,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.35,
+    "spread": 80,
+    "drag": 3,
+    "gravity": 0.05,
+    "life": 1.5,
+    "randomRot": true,
+    "flipbook": [
+     6,
+     6
+    ],
+    "soft": 0.5,
+    "grow": [
+     0.7,
+     2.2
+    ],
+    "turbulence": 0.3
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "smoke",
+    "else": {
+     "file": "Assets/VfxForge/Art/Made/T_MadeSmoke_6x6.png"
+    }
+   },
+   "order": 0
+  },
+  {
+   "name": "glints",
+   "kind": "burst",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.15,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.8,
+    "fade": 0.2
+   },
+   "color": [
+    0.72,
+    0.92,
+    1.0,
+    1
+   ],
+   "size": 0.06,
+   "pos": [
+    0,
+    0.55,
+    0
+   ],
+   "params": {
+    "count": 9,
+    "over": 1.0,
+    "radius": 0.45,
+    "speed": 0.3,
+    "life": 0.25,
+    "sizeJitter": 0.5,
+    "gravity": 0,
+    "drag": 2.5
+   },
+   "material": "particle-light",
+   "texture": {
+    "gen": "spark"
+   },
+   "order": 5
+  },
+  {
+   "name": "warn",
+   "kind": "flash",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 1.05,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.02,
+    "fade": 0.03
+   },
+   "color": [
+    0.85,
+    0.96,
+    1.0,
+    1
+   ],
+   "size": 1.1,
+   "pos": [
+    0,
+    0.5,
+    0
+   ],
+   "params": {
+    "sizeFrom": 0.9,
+    "sizeTo": 1.0,
+    "intensity": 1.2
+   },
+   "material": "particle-light",
+   "order": 6
+  },
+  {
+   "name": "break_flash",
+   "kind": "flash",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 1.25,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0,
+    "fade": 0.06
+   },
+   "color": [
+    0.85,
+    0.97,
+    1.0,
+    1
+   ],
+   "size": 1.0,
+   "pos": [
+    0,
+    0.5,
+    0
+   ],
+   "params": {
+    "sizeFrom": 0.5,
+    "sizeTo": 1.3,
+    "intensity": 3
+   },
+   "material": "particle-light",
+   "order": 7
+  },
+  {
+   "name": "break_mist",
+   "kind": "burst",
+   "role": "residue",
+   "anchor": "origin",
+   "time": {
+    "start": 1.25,
+    "appear": 0.03,
+    "peak": 0.05,
+    "sustain": 0.4,
+    "fade": 0.6
+   },
+   "color": [
+    0.85,
+    0.95,
+    1.0,
+    0.2
+   ],
+   "size": 0.9,
+   "pos": [
+    0,
+    0.15,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 5,
+    "speed": 3.2,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.35,
+    "spread": 85,
+    "drag": 3.5,
+    "gravity": 0.04,
+    "life": 1.1,
+    "randomRot": true,
+    "flipbook": [
+     6,
+     6
+    ],
+    "soft": 0.5,
+    "grow": [
+     0.6,
+     1.8
+    ],
+    "turbulence": 0.3
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "smoke",
+    "else": {
+     "file": "Assets/VfxForge/Art/Made/T_MadeSmoke_6x6.png"
+    }
+   },
+   "order": 0
+  },
+  {
+   "name": "snow_after",
+   "kind": "burst",
+   "role": "residue",
+   "anchor": "origin",
+   "time": {
+    "start": 1.25,
+    "appear": 0.05,
+    "peak": 0.05,
+    "sustain": 1.2,
+    "fade": 0.8
+   },
+   "color": [
+    0.88,
+    0.96,
+    1.0,
+    1
+   ],
+   "size": 0.035,
+   "pos": [
+    0,
+    0.9,
+    0
+   ],
+   "params": {
+    "count": 14,
+    "over": 1.2,
+    "radius": 0.8,
+    "speed": 0.3,
+    "gravity": 0.05,
+    "turbulence": 0.3,
+    "life": 2.0,
+    "sizeJitter": 0.5
+   },
+   "material": "particle-light",
+   "texture": {
+    "gen": "dot"
+   },
+   "order": 3
+  }
+ ]
+}

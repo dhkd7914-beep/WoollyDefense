@@ -1,0 +1,108 @@
+{
+ "name": "fx_starter_hit",
+ "seed": 110,
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "flash",
+   "kind": "flash",
+   "anchor": "origin",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0,
+    "fade": 0.1
+   },
+   "color": [
+    1,
+    0.8,
+    0.45
+   ],
+   "size": 0.9,
+   "params": {
+    "sizeFrom": 0.4,
+    "sizeTo": 1.1,
+    "intensity": 2.5
+   },
+   "role": "flash"
+  },
+  {
+   "name": "sparks",
+   "kind": "burst",
+   "anchor": "origin",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.03,
+    "sustain": 0,
+    "fade": 0.3
+   },
+   "color": [
+    1.0,
+    0.78,
+    0.38
+   ],
+   "size": 0.03,
+   "params": {
+    "count": 18,
+    "speed": 7,
+    "speedJitter": 0.5,
+    "spread": 55,
+    "gravity": 1,
+    "life": 0.5,
+    "stretch": 0,
+    "intensity": 3,
+    "drag": 2.2,
+    "trail": 0.3
+   },
+   "role": "secondary"
+  },
+  {
+   "name": "cut",
+   "kind": "arc",
+   "anchor": "origin",
+   "pos": [
+    0,
+    0,
+    -0.6
+   ],
+   "time": {
+    "start": 0,
+    "appear": 0.03,
+    "peak": 0.02,
+    "sustain": 0,
+    "fade": 0.08
+   },
+   "color": [
+    1,
+    0.9,
+    0.7
+   ],
+   "material": "arc-light",
+   "params": {
+    "radius": 0.6,
+    "angle": 120,
+    "thickness": 0.03,
+    "tilt": 30,
+    "intensity": 3,
+    "erode": false
+   },
+   "role": "body"
+  }
+ ]
+}

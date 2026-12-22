@@ -1,0 +1,222 @@
+{
+ "name": "a_sigil",
+ "seed": 1113,
+ "about": {
+  "summary": "마법진: 바깥 원 → 안 원 → 문양 순으로 그려지고(호의 sweep) 활성 고리가 퍼진 뒤 흩어짐. 떠오르는 빛가루",
+  "beat": {
+   "anticipation": 0.3,
+   "peak": 0.05,
+   "dissipate": 0.35
+  },
+  "knobs": [
+   {
+    "path": "layers.outer.params.radius",
+    "range": [
+     0.8,
+     2.5
+    ],
+    "note": "바깥 원 반지름(지름 = 키 1.5~3배)"
+   },
+   {
+    "path": "layers.outer.time.appear",
+    "range": [
+     0.15,
+     0.5
+    ],
+    "note": "그려지는 시간"
+   },
+   {
+    "path": "layers.inner.time.start",
+    "range": [
+     0.05,
+     0.12
+    ],
+    "note": "안 원이 늦게 시작(층 사이 0.05~0.1초)"
+   },
+   {
+    "path": "layers.inner.params.spin",
+    "range": [
+     -240,
+     -40
+    ],
+    "note": "안 원이 도는 빠르기(도/초). 바깥 원과 부호를 반대로"
+   },
+   {
+    "path": "layers.motes.params.count",
+    "range": [
+     10,
+     60
+    ],
+    "note": "빛가루 수"
+   }
+  ],
+  "sources": {
+   "layers.outer": "[추정] 드로우인 0.2~0.5초, 층 사이 0.05~0.1초 (research 원형별 레시피 마법진)"
+  },
+  "status": "추정",
+  "note": "바깥 원은 시계 반대 방향 30°/s, 안 원은 반대로 확 돌다 느려진다(-160 → -30). 안 원은 60°를 비워 도는 것이 보인다. 문양 그림을 넣으면 glyph의 spin도 보인다"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "outer",
+   "kind": "arc",
+   "role": "body",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.3,
+    "peak": 0.05,
+    "sustain": 0.35,
+    "fade": 0.25
+   },
+   "color": "body",
+   "params": {
+    "radius": 1.5,
+    "angle": 360,
+    "thickness": 0.05,
+    "tilt": 0,
+    "taper": 0,
+    "tailFade": 0,
+    "intensity": 1.1,
+    "erode": false,
+    "segments": 128,
+    "lift": 0.03,
+    "spin": 30
+   },
+   "material": "arc-light",
+   "order": 2
+  },
+  {
+   "name": "inner",
+   "kind": "arc",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.08,
+    "appear": 0.25,
+    "peak": 0.05,
+    "sustain": 0.3,
+    "fade": 0.25
+   },
+   "color": "rim",
+   "params": {
+    "radius": 1.05,
+    "angle": 300,
+    "thickness": 0.08,
+    "tilt": 0,
+    "taper": 0,
+    "tailFade": 0,
+    "intensity": 0.9,
+    "erode": false,
+    "segments": 112,
+    "lift": 0.03,
+    "spin": -160,
+    "spinTo": -30
+   },
+   "material": "arc-light",
+   "order": 1
+  },
+  {
+   "name": "glyph",
+   "kind": "decal",
+   "role": "under",
+   "anchor": "origin",
+   "time": {
+    "start": 0.15,
+    "appear": 0.2,
+    "peak": 0.05,
+    "sustain": 0.3,
+    "fade": 0.3
+   },
+   "color": "rim",
+   "size": 1.7,
+   "params": {
+    "erode": true,
+    "erodeSoft": 0.3,
+    "lift": 0.02,
+    "randomRot": false,
+    "spin": 20,
+    "intensity": 0.35
+   },
+   "material": "alpha",
+   "texture": {
+    "gen": "ring"
+   },
+   "order": 0
+  },
+  {
+   "name": "pulse",
+   "kind": "ring",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.4,
+    "appear": 0.02,
+    "peak": 0.04,
+    "sustain": 0,
+    "fade": 0.18
+   },
+   "color": "core",
+   "size": 1.0,
+   "pos": [
+    0,
+    0.04,
+    0
+   ],
+   "params": {
+    "flat": true,
+    "radiusFrom": 0.2,
+    "radiusTo": 1.6,
+    "width": 0.06,
+    "intensity": 2.0
+   },
+   "material": "add",
+   "order": 3
+  },
+  {
+   "name": "motes",
+   "kind": "burst",
+   "role": "residue",
+   "anchor": "origin",
+   "time": {
+    "start": 0.65,
+    "appear": 0,
+    "peak": 0.05,
+    "sustain": 0.4,
+    "fade": 0.3
+   },
+   "color": "spark",
+   "size": 0.02,
+   "pos": [
+    0,
+    0.05,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 30,
+    "over": 0.5,
+    "radius": 1.3,
+    "speed": 0.7,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.4,
+    "spread": 10,
+    "gravity": -0.3,
+    "drag": 0.5,
+    "life": 0.8,
+    "intensity": "spark"
+   },
+   "material": "particle-light",
+   "order": 4
+  }
+ ]
+}

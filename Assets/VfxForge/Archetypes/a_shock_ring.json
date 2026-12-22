@@ -1,0 +1,222 @@
+{
+ "name": "a_shock_ring",
+ "seed": 1105,
+ "about": {
+  "summary": "충격 고리: 바닥에 퍼지는 밝은 고리 2개, 공기 일그러짐, 먼지 고리",
+  "beat": {
+   "anticipation": 0,
+   "peak": 0.04,
+   "dissipate": 0.45
+  },
+  "knobs": [
+   {
+    "path": "layers.ring.params.radiusTo",
+    "range": [
+     1.2,
+     3.5
+    ],
+    "note": "고리 끝 반지름(키 2~4배)"
+   },
+   {
+    "path": "layers.ring.time.fade",
+    "range": [
+     0.15,
+     0.4
+    ],
+    "note": "고리가 사라지는 시간"
+   },
+   {
+    "path": "layers.heat.params.distort",
+    "range": [
+     0.02,
+     0.1
+    ],
+    "note": "일그러짐 세기"
+   },
+   {
+    "path": "layers.dust.params.count",
+    "range": [
+     4,
+     14
+    ],
+    "note": "먼지 덩이 수"
+   }
+  ],
+  "sources": {
+   "layers.ring": "[추정] 링 6~10장 ease-out, 4~6장 유지, 10~15장 페이드 (research 원형별 레시피 지면 강타)"
+  },
+  "status": "추정"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "flash",
+   "kind": "flash",
+   "role": "flash",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0,
+    "fade": 0.04
+   },
+   "color": "core",
+   "size": 0.6,
+   "pos": [
+    0,
+    0.3,
+    0
+   ],
+   "params": {
+    "sizeFrom": 0.4,
+    "sizeTo": 1.1,
+    "intensity": 3
+   },
+   "material": "particle-light",
+   "order": 5
+  },
+  {
+   "name": "ring",
+   "kind": "ring",
+   "role": "body",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.02,
+    "peak": 0.06,
+    "sustain": 0.04,
+    "fade": 0.22
+   },
+   "color": "body",
+   "size": 1.0,
+   "pos": [
+    0,
+    0.05,
+    0
+   ],
+   "params": {
+    "flat": true,
+    "radiusFrom": 0.3,
+    "radiusTo": 1.8,
+    "width": 0.11,
+    "intensity": 2
+   },
+   "material": "add",
+   "order": 3
+  },
+  {
+   "name": "ring2",
+   "kind": "ring",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.05,
+    "appear": 0.02,
+    "peak": 0.05,
+    "sustain": 0.02,
+    "fade": 0.18
+   },
+   "color": "rim",
+   "size": 1.0,
+   "pos": [
+    0,
+    0.06,
+    0
+   ],
+   "params": {
+    "flat": true,
+    "radiusFrom": 0.2,
+    "radiusTo": 1.2,
+    "width": 0.05,
+    "intensity": 1.4
+   },
+   "material": "add",
+   "order": 2
+  },
+  {
+   "name": "heat",
+   "kind": "flash",
+   "role": "screen",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.03,
+    "sustain": 0.02,
+    "fade": 0.28
+   },
+   "color": "core",
+   "size": 3.5,
+   "pos": [
+    0,
+    0.5,
+    0
+   ],
+   "params": {
+    "sizeFrom": 0.25,
+    "sizeTo": 1.3,
+    "distort": 0.06
+   },
+   "material": "distort",
+   "texture": {
+    "file": "Assets/VfxForge/Art/T_ShockRing.png"
+   },
+   "order": -1
+  },
+  {
+   "name": "dust",
+   "kind": "burst",
+   "role": "ground",
+   "anchor": "origin",
+   "time": {
+    "start": 0.02,
+    "appear": 0.03,
+    "peak": 0.05,
+    "sustain": 0.3,
+    "fade": 0.4
+   },
+   "color": "smoke",
+   "size": 1.0,
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 9,
+    "speed": 3.2,
+    "speedJitter": 0.6,
+    "sizeJitter": 0.35,
+    "spread": 89,
+    "gravity": -0.05,
+    "drag": 2.8,
+    "life": 1.0,
+    "randomRot": true,
+    "flipbook": [
+     6,
+     6
+    ],
+    "soft": 0.5,
+    "grow": [
+     0.5,
+     1.7
+    ]
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "smoke"
+   },
+   "order": 0
+  }
+ ]
+}

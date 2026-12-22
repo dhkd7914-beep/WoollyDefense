@@ -55,6 +55,7 @@ namespace WoollyDefense.Battle
             var zone = new SporeZone { Center = shot.TargetPos, Radius = shot.Area, Source = shot.Src,
                 NextTick = _sporeInterval };
             SporeZones.Add(zone);
+            Emit(FxKind.SporeLand,zone.Center,0f,0,"PJ_PoisonMushroom",zone.Radius);
             var hit = PulseSpores(zone, true);
             if (hit != null) OnBasicImpact(shot, hit);
         }

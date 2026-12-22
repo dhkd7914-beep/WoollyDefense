@@ -28,7 +28,7 @@ namespace WoollyDefense.View
     /// 전투 장면 렌더링 (월드 스프라이트). 런 상태(RunState)와 진행 중인 전투(BattleWorld)를 읽어 매 프레임 동기화하고,
     /// 시뮬레이션 이벤트를 숫자 · 이펙트로 바꾼다. 화면 위 숫자와 강조 문구는 InGameScreen 이 그린다.
     /// </summary>
-    public class BattleView
+    public partial class BattleView
     {
         public readonly GameObject Root;
         readonly RunController _rc;
@@ -156,6 +156,7 @@ namespace WoollyDefense.View
             public SpriteRenderer Body, HpBg, HpFill, Crack;
             public readonly TrailV HpTrail = new TrailV();
             public float Shake, LastHp;
+            public bool Broken;
             // 위기 (저체력 진입 → 기울며 삐걱) · 회복 (수리로 벗어남 → 다시 서며 맞물림)
             public bool Init, Crisis;
             public float Tilt, TiltVel, CrisisAt = -99f;
@@ -199,6 +200,7 @@ namespace WoollyDefense.View
         readonly ProjectileParticles _shots;
         readonly List<FxV> _fx = new List<FxV>();
         readonly BattleParticles _particles;
+        readonly ForgeBattleEffects _forge;
         readonly Stack<SpriteRenderer> _pool = new Stack<SpriteRenderer>();
         SpriteRenderer _backdrop, _hero, _heroShadow, _heroHpBg, _heroHpFill;
         readonly TrailV _heroTrail = new TrailV();
@@ -318,6 +320,7 @@ namespace WoollyDefense.View
             SyncSlots(0f);
             _shots = new ProjectileParticles(Root.transform, _hero.sharedMaterial, SortFx, SortPlate + 4);
             _particles = new BattleParticles(Root.transform, _hero.sharedMaterial, SortFx + 2);
+            _forge = new ForgeBattleEffects(Root.transform);
         }
 
         SpriteRenderer MakeSr(string name, Sprite s, int order)
@@ -484,6 +487,7 @@ namespace WoollyDefense.View
         {
             _viewTime += dt;
             _particles.Advance(dt);
+            _forge.Advance(dt);
             BeginWaveIfNew();
             AdvanceMerges(dt);
             HandleEvents();
@@ -496,6 +500,8 @@ namespace WoollyDefense.View
             }
             _motionTime += dt;
             var outcome = W?.Outcome ?? BattleOutcome.None;
+            if(outcome==BattleOutcome.HeroDead && _visibleOutcome!=outcome)
+                _forge.Cue("vanish",S.Map.Hero+Vector2.up*.42f,.97f,"hero.down");
             if (_rc.Result != null) outcome = _rc.Result.Victory ? BattleOutcome.Cleared : BattleOutcome.HeroDead;
             _outcomeTime = outcome == _visibleOutcome ? _outcomeTime + dt : 0f;
             _visibleOutcome = outcome;
@@ -814,12 +820,20 @@ namespace WoollyDefense.View
                 bool across = Mathf.Abs(tan.x) > Mathf.Abs(tan.y);
                 float r = Mathf.Clamp01(hp / Mathf.Max(1f, max));
                 bool alive = hp > 0.5f;
+                bool rubble = !alive && Meta.Outgame.P?.ReduceBattleEffects!=true;
+                if(bv.Broken!=rubble)
+                {
+                    bv.Broken=rubble;
+                    bv.Body.sprite=rubble?SpriteLib.ForgeShot("BrokenFence"):SpriteLib.Unit("90001_Barricade");
+                }
                 float shake = 0f;
                 if (W != null && i < W.Barricades.Count && W.Barricades[i].HitFlash > 0f)
                 {
                     shake = 0.04f;
                     if (alive && hp < bv.LastHp) Sound.Play("FenceHit", 0.56f, 0.23f);
                 }
+                if(alive && bv.LastHp>max*.66f && hp<=max*.66f)
+                    _forge.Cue("chipwood",pos,.68f,"wall.crack");
                 bv.LastHp = hp;
                 bv.Shake = Mathf.Max(0f, bv.Shake - dt);
                 UpdateCrisis(bv, pos, r, alive, dt);
@@ -836,9 +850,12 @@ namespace WoollyDefense.View
                 // 파손 3단계 (100~67 온전 · 66~34 금 · 33~1 파손 · 0 무너짐)
                 bv.Body.color = !alive ? new Color(0.45f, 0.35f, 0.3f, 0.45f) : r > 0.66f ? Color.white : r > 0.33f ? new Color(0.95f, 0.88f, 0.8f) : new Color(0.9f, 0.72f, 0.65f);
                 // 파손 단계 겹침 그림 — 금 1개 / 금 3개 (무너지면 반투명만)
+                if(rubble)bv.Body.color=new Color(1f,.97f,.91f,.94f);
                 bv.Crack.sprite = !alive || r > 0.66f ? null : SpriteLib.Unit(r > 0.33f ? "90001_Barricade_Crack1" : "90001_Barricade_Crack3");
                 bv.Crack.sortingOrder = bv.Body.sortingOrder + 1;
                 var c = r > 0.66f ? new Color(0.36f, 0.78f, 0.35f) : r > 0.33f ? new Color(0.98f, 0.8f, 0.25f) : new Color(0.9f, 0.3f, 0.28f);
+                bv.HpBg.enabled=bv.HpFill.enabled=bv.HpTrail.Sr.enabled=!rubble;
+                if(rubble)continue;
                 SetBar(bv.HpBg, bv.HpFill, pos + new Vector2(0f, across ? 1.05f : 0.75f), TileMap ? 1.2f : 1.6f, 0.16f, r, c, bv.HpTrail, dt);
             }
         }
@@ -972,6 +989,9 @@ namespace WoollyDefense.View
                         case BuffKind.Burn: burning = true; break;
                     }
                 }
+                if(e.AuraSlow>0f)ground??=BuffKind.Slow;
+                if(ground==BuffKind.Slow && uv.GroundStatus!=ground)
+                    _forge.Cue("slow",e.Pos,.54f,e.AuraSlow>0f?"aura":"slow");
                 if (ground == BuffKind.Freeze) tint = new Color(0.6f, 0.9f, 1f);
                 else if (head == BuffKind.Paralyze) tint = new Color(1f, 1f, 0.55f);
                 else if (head == BuffKind.Stun) tint = new Color(0.75f, 0.75f, 0.75f);
@@ -1057,6 +1077,13 @@ namespace WoollyDefense.View
 
         static readonly Color MagicMissileTint = new Color32(189, 153, 255, 255);
 
+        readonly Dictionary<string,string> _flightIds=new Dictionary<string,string>();
+        string FlightId(string key)
+        {
+            if(!_flightIds.TryGetValue(key,out var id))_flightIds[key]=id="Flight/"+key;
+            return id;
+        }
+
         void SyncProjectiles()
         {
             _seenProj.Clear();
@@ -1097,7 +1124,7 @@ namespace WoollyDefense.View
                             }
                         }
                         var accent = ShotAccent(p.Def.Key);
-                        if (p.Def.Key != "PJ_Arrow" && p.Def.Key != "PJ_FrostShard")
+                        if (!_forge.Launch(p) && p.Def.Key != "PJ_Arrow" && p.Def.Key != "PJ_FrostShard")
                             PlayCast(accent, p.Origin, 0.14f, 0.68f * p.Scale);
                         if (p.Def.Key == "PJ_Bullet")
                             _particles.Burst(BattleParticles.Shape.Spark, p.Origin, p.Dir, ShotTint(accent),
@@ -1127,11 +1154,23 @@ namespace WoollyDefense.View
                         : magicMissile ? MagicMissileTint : Color.white;
                     if (promotedShot) s *= 1.45f;
                     float scale = s * p.Scale;
-                    _shots.Draw(p.Def.Key, pos, Vector2.one * scale, angle, bodyTint);
+                    bool polished=Meta.Outgame.P?.ReduceBattleEffects!=true;
+                    _shots.Draw(polished ? FlightId(p.Def.Key) : p.Def.Key, pos, Vector2.one * scale, angle, bodyTint);
                     float length = Mathf.Min(p.Traveled, Mathf.Clamp(p.Speed * 0.065f, 0.32f, 1.05f)
                         * scale * (promotedShot ? 1.65f : 1f));
                     float width = 1f;
                     Color wakeTint = promotedShot || magicMissile ? bodyTint : ShotTint(ShotAccent(p.Def.Key));
+                    if(polished && !promotedShot)
+                    {
+                        wakeTint=p.Def.Key switch
+                        {
+                            "PJ_Arrow" or "PJ_CheerMushroom"=>new Color32(157,251,125,198),
+                            "PJ_HeroSlash" or "PJ_SwordWavePierce" or "PJ_Hammer" or "PJ_PaladinDash"=>new Color32(255,207,90,203),
+                            "PJ_Illusion" or "PJ_PoisonMushroom"=>new Color32(213,132,255,203),
+                            "PJ_FrostShard" or "PJ_SwordWaveSkill" or "PJ_SwordWave"=>new Color32(117,224,255,207),
+                            "PJ_SoulOrb"=>new Color32(68,255,201,220),_=>wakeTint
+                        };
+                    }
                     switch (p.Def.Key)
                     {
                         case "PJ_Arrow":
@@ -1177,6 +1216,7 @@ namespace WoollyDefense.View
                     _strikeWorld = W;
                     FirstStrike?.Invoke();
                 }
+                ForgeEvent(ev);
                 bool featured = ShowFirstAction(ev);
                 switch (ev.Kind)
                 {
@@ -1206,16 +1246,17 @@ namespace WoollyDefense.View
                         if (featured) break;   // 큰 숫자 · 선 · 고리는 ShowFirstAction 이 그렸다
                         if (ev.Key == "hero") { Sound.Play("Hurt", 0.6f, 0.25f); Haptics.Light(); }
                         else if (ev.Key != "burn") Sound.Play(ev.Crit ? "Crit" : "Hit", ev.Crit ? 0.80f : 0.63f, ev.Crit ? 0.14f : 0.09f);
-                        if (ev.Key == "hero") FloatText?.Invoke(ev.Pos, "-" + ev.Value, new Color(1f, 0.35f, 0.3f), 15f);
+                        if (ev.Key == "hero") FloatText?.Invoke(ev.Pos+Vector2.right*.85f, "-" + ev.Value, new Color(1f, 0.35f, 0.3f), 15f);
                         else if (ev.Key == "burn") FloatText?.Invoke(ev.Pos, ev.Value.ToString(), new Color(1f, 0.6f, 0.2f), 10f);
                         else if (!ev.Crit && ev.EntityId > 0) NormalDamage?.Invoke(ev.EntityId, ev.Pos, Mathf.RoundToInt(ev.Value));
                         else FloatText?.Invoke(ev.Pos + new Vector2(UnityEngine.Random.Range(-0.2f, 0.2f), 0f), ev.Value.ToString(),
                             ev.Crit ? new Color(1f, 0.85f, 0.2f) : Color.white, ev.Crit ? 16f : 12f);
                         break;
                     case FxKind.Heal:
+                        bool restored = _forge.Restore(ev, W.Hero.Pos);
                         if (featured) break;
-                        if (ev.Key == "hero") FloatText?.Invoke(ev.Pos, "+" + Mathf.RoundToInt(ev.Value), new Color(0.45f, 1f, 0.5f), 14f);
-                        _shots.Play("PJ_Heal", ev.Pos + new Vector2(0f, 0.6f), 0.5f, 0.6f, 1f, new Vector2(0f, 1f));
+                        if (ev.Key == "hero") FloatText?.Invoke(W.Hero.Pos+new Vector2(-.84f,1.35f), "+" + Mathf.RoundToInt(ev.Value), new Color(0.45f, 1f, 0.5f), 14f);
+                        if (!restored) _shots.Play("PJ_Heal", ev.Pos + new Vector2(0f, 0.6f), 0.5f, 0.6f, 1f, new Vector2(0f, 1f));
                         break;
                     case FxKind.Repair:
                         if (ev.Source != 0) { _lastRepairAt = _viewTime; _lastRepairSrc = ev.Source; }
@@ -1268,15 +1309,16 @@ namespace WoollyDefense.View
                         Sound.Play("FenceBreak", 1f, 0.3f);
                         Haptics.Heavy();
                         ShakeCamera(0.13f, 0.35f);
+                        if (!_forge.Cue("break",ev.Pos,ev.EntityId==0?1.06f:.89f,"wall.break"))
                         for (int i = 0; i < 6; i++)
                             Spawn("Icon:Fence", ev.Pos + new Vector2(UnityEngine.Random.Range(-1f, 1f), 0.3f), 0.6f, 0.4f, 0.1f,
                                 new Vector2(UnityEngine.Random.Range(-2f, 2f), UnityEngine.Random.Range(1f, 3f)));
-                        FloatText?.Invoke(ev.Pos + new Vector2(0f, 1.2f), "울타리가 무너졌다!", new Color(1f, 0.45f, 0.4f), 13f);
+                        FloatText?.Invoke(ev.Pos + new Vector2(0f, 2.94f), "울타리가 무너졌다!", new Color(1f, 0.45f, 0.4f), 13f);
                         // 마지막 울타리까지 무너지면 늑대가 대장을 직접 문다 — 피해가 커진다는 것을 한 번 알려 준다
                         bool anyStanding = false;
                         foreach (var b in W.Barricades) if (b.Alive) { anyStanding = true; break; }
                         if (!anyStanding && W.FenceDownHeroDamage > 1.001f)
-                            FloatText?.Invoke(S.Map.Hero + new Vector2(0f, 2.2f), $"대장이 받는 피해 ×{W.FenceDownHeroDamage:0.#}", new Color(1f, 0.45f, 0.4f), 13f);
+                            FloatText?.Invoke(ev.Pos + new Vector2(0f, 3.86f), $"대장이 받는 피해 ×{W.FenceDownHeroDamage:0.#}", new Color(1f, 0.45f, 0.4f), 13f);
                         break;
                     case FxKind.CastWarning:
                         FloatText?.Invoke(ev.Pos + Vector2.up * 1.6f, ev.Key, new Color(1f, 0.77f, 0.25f), 13f);
@@ -1304,6 +1346,7 @@ namespace WoollyDefense.View
                         break;
                     case FxKind.Explosion:
                         PlayWeaponImpact(ev.Key, area: true);
+                        if (_forge.Area(ev)) break;
                         _shots.Play("PJ_Shockwave", ev.Pos, 0.34f, 0.3f, Mathf.Max(0.8f, ev.Radius * 2f),
                             Vector2.zero, new Color32(229, 195, 155, 172));
                         if (ev.Key != "PJ_Shockwave")
@@ -1328,6 +1371,7 @@ namespace WoollyDefense.View
                         PlayMinionSkill(ev);
                         break;
                     case FxKind.Ice:
+                        if (_forge.Area(ev)) break;
                         _particles.Burst(BattleParticles.Shape.Shard, ev.Pos + Vector2.up * 0.18f,
                             Vector2.up, Color.white, 5, 115f, 3.2f, 0.22f);
                         break;
@@ -1410,6 +1454,13 @@ namespace WoollyDefense.View
         void HitFx(BattleEvent ev)
         {
             PlayWeaponImpact(ev.Key);
+            string role=ev.SourceSlot>=0 && ev.SourceSlot<_slots.Length ? S.Board.Slots[ev.SourceSlot]?.Type.SkillTag : null;
+            if (_forge.Contact(ev,role))
+            {
+                ForgeBeam(ev);
+                if (ev.Key == "PJ_HeroSlash") FloatText?.Invoke(ev.Pos + Vector2.up * 1.9f, "강타!", new Color(1f,.85f,.3f), 14f);
+                return;
+            }
             var contact = ev.Pos + Vector2.up * 0.35f;
             var incoming = (ev.Pos - ev.SrcPos).normalized;
             if (ev.Key == "PJ_Arrow")
@@ -1540,6 +1591,7 @@ namespace WoollyDefense.View
             if (_eventProp == null) return;
             Vector2 pos = _eventProp.transform.position;
             SetEventProp(null);
+            _forge.Cue("coin",pos,.86f,"chest");
             SpawnSprite(SpriteLib.Icon("ChestOpen"), pos, 0.38f, 1.25f, 1.55f, Vector2.up * 0.3f, Color.white, false);
             for (int i = -2; i <= 2; i++)
                 Spawn("Icon:Star", pos, 0.42f, 0.35f, 0.12f, new Vector2(i, 2f - Mathf.Abs(i) * 0.2f), WoollyDefense.UI.Pal.Gold);
@@ -1547,6 +1599,7 @@ namespace WoollyDefense.View
 
         public void PulseFence(bool repair)
         {
+            _forge.Cue(repair?"mend":"chipwood",S.Map.Barricade,.91f,"wall.event");
             Vector2 pos = S.Map.Barricade + Vector2.up * 0.65f;
             _shots.Play("Glow", pos, 0.36f, 0.6f, 1.4f, Vector2.zero,
                 repair ? new Color32(163, 194, 143, 255) : new Color32(220, 140, 125, 255));
@@ -1713,6 +1766,7 @@ namespace WoollyDefense.View
             var sv = _slots[slot];
             Trace?.Invoke($"합성 도착 · 착지 · ★{fromStar}→★{toStar} · 효과음");
             if (S.Board.Slots[slot] == result) sv.FirstAction = result;
+            _forge.Cue("crown",sv.Pos,.94f,"promotion");
             Sound.Play("Merge");
             _particles.Burst(BattleParticles.Shape.Spark, sv.Pos + Vector2.up * 0.65f, Vector2.up,
                 new Color(1f, 0.76f, 0.24f), Mathf.Min(8 + toStar * 2, 20), 155f, 4f, 0.17f);
@@ -1746,6 +1800,7 @@ namespace WoollyDefense.View
             sv.Landing = 0.28f;
             sv.Squash = SquashTime;
             SyncSlot(slot, 0f);
+            _forge.Cue("call",sv.Pos,.91f,"summon");
             _particles.Burst(BattleParticles.Shape.Mote, sv.Pos + Vector2.up * 0.2f, Vector2.up,
                 RoleColor(unit.Type.SkillTag), 8, 62f, 2.7f, 0.16f);
             FloatText?.Invoke(sv.Pos + Vector2.up * 1.7f, unit.Name, RoleColor(unit.Type.SkillTag), 13f);
@@ -2024,9 +2079,11 @@ namespace WoollyDefense.View
                 bv.Crisis = true;
                 bv.CrisisAt = _viewTime;
                 bv.TiltVel += 160f;
+                _forge.Cue("chipwood",pos,.87f,"wall.crisis");
+                _forge.Cue("warning",pos,.78f,"wall.crisis");
                 Sound.Play("Creak", 0.85f, 0.4f);
                 Haptics.Light();
-                FloatText?.Invoke(pos + new Vector2(0f, 1.6f), "울타리가 기울었다!", new Color(1f, 0.62f, 0.3f), 13f);
+                FloatText?.Invoke(pos + new Vector2(0f, 2.74f), "울타리가 기울었다!", new Color(1f, 0.62f, 0.3f), 13f);
                 Trace?.Invoke($"울타리 위기 진입 {r * 100f:0}%");
             }
             else if (bv.Crisis && (!alive || r >= CrisisOut))
@@ -2035,6 +2092,7 @@ namespace WoollyDefense.View
                 if (alive)
                 {
                     bv.TiltVel -= 220f;
+                    _forge.Cue("fort",pos,.91f,"wall.lock",.12f);
                     bv.Shake = Mathf.Max(bv.Shake, 0.22f);
                     Sound.Play("WoodLock", 0.9f, 0.3f);
                     string who = _viewTime - _lastRepairAt < 1.2f ? SourceName(_lastRepairSrc) : null;
@@ -2067,6 +2125,7 @@ namespace WoollyDefense.View
         {
             if (W == null || W == _lastWorld) return;
             _lastWorld = W;
+            _nextBite=0f;
             _previousShots.Clear();
             _firstHitShown = false;
             _eliteAnnounced = false;
@@ -2081,6 +2140,11 @@ namespace WoollyDefense.View
         public void ChoiceApplied(ChoiceRow card, Sprite icon, Vector2 origin)
         {
             if (!string.IsNullOrEmpty(card.SkillKey)) _firstSkills.Add(card.SkillKey);
+            if (Meta.Outgame.P?.ReduceBattleEffects!=true)
+            {
+                ForgeChoice(card,icon,origin);
+                return;
+            }
             if (card.TagTarget == "Hero")
             {
                 var destination = S.Map.Hero + Vector2.up;

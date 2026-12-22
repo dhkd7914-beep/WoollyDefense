@@ -1,0 +1,6 @@
+{
+  "name": "VfxForge.Runtime",
+  "rootNamespace": "VfxForge",
+  "references": [],
+  "autoReferenced": true
+}

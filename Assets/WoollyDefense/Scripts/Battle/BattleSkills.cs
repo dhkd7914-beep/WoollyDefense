@@ -301,7 +301,7 @@ namespace WoollyDefense.Battle
             }
             else if (si.HeroOwned) Hero.AbilityAnim = 0.45f;
             // 플레이어 기술이 실제로 발동 — 뷰가 이름 · 주인을 띄운다 (효과 · 피해는 위에서 이미 처리됨)
-            if (si.Enemy == null && (si.Minion != null || si.HeroOwned))
+            if (si.Enemy == null && (si.Minion != null || si.HeroOwned || !string.IsNullOrEmpty(si.OwnerTag)))
                 Events.Add(new BattleEvent { Kind = FxKind.SkillProc, Pos = aim, Key = si.S.Key, Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
         }
 
@@ -385,6 +385,7 @@ namespace WoollyDefense.Battle
                         target.KnockToDist = Mathf.Max(target.Dist, Mathf.Min(FrontDist(FindBlock(target)), target.Dist + fx.Value / 10000f));
                         target.KnockTime = 0f;
                         target.KnockDur = 0.25f;
+                        Emit(FxKind.Pull,target.Pos,0f,target.Id,si.S.Key);
                         break;
                     case "Heal":
                     {

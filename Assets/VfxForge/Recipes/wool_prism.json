@@ -1,0 +1,100 @@
+{
+  "name": "wool_prism",
+  "seed": 871,
+  "judge": {
+    "shape": "none",
+    "start": 0,
+    "end": 0.38
+  },
+  "layers": [
+    {
+      "name": "stroke",
+      "kind": "flash",
+      "role": "body",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "size": 2.35,
+      "order": 20002,
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0,
+        "peak": 0.2464,
+        "sustain": 0,
+        "fade": 0.0736
+      },
+      "params": {
+        "sizeFrom": 1,
+        "sizeTo": 1,
+        "flipbook": [
+          4,
+          4
+        ]
+      },
+      "material": "alpha",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/Combat/prism.png"
+      }
+    },
+    {
+      "name": "glints",
+      "kind": "burst",
+      "role": "secondary",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "size": 0.161,
+      "order": 20003,
+      "color": [
+        1.0,
+        0.9490196078431372,
+        0.6313725490196078
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0,
+        "peak": 0.11264,
+        "sustain": 0,
+        "fade": 0.16896
+      },
+      "params": {
+        "shape": "circle",
+        "arc": 164,
+        "arcStart": 8,
+        "count": 7,
+        "speed": 2.773,
+        "speedJitter": 0.46,
+        "gravity": 0.58,
+        "life": 0.2816,
+        "drag": 1.3,
+        "over": 0.036,
+        "spin": [
+          -175,
+          175
+        ],
+        "lifeJitter": 0.12,
+        "sizeJitter": 0.42,
+        "grow": [
+          1,
+          0.2
+        ],
+        "intensity": 1.23
+      },
+      "material": "add",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/star.png"
+      }
+    }
+  ]
+}

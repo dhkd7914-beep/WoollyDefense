@@ -1,0 +1,233 @@
+{
+ "name": "a_spirit",
+ "seed": 1111,
+ "about": {
+  "summary": "영물 소환: 캐릭터 뒤 약간 위로 그림판 영물이 커지며 나타나 머물고(1초) 흩어짐. 일그러짐 고리, 불씨",
+  "beat": {
+   "anticipation": 0.1,
+   "peak": 0.1,
+   "dissipate": 0.5
+  },
+  "knobs": [
+   {
+    "path": "layers.beast.size",
+    "range": [
+     2.5,
+     5
+    ],
+    "note": "영물 크기(키 2~5배)"
+   },
+   {
+    "path": "layers.beast.params.intensity",
+    "range": [
+     0.8,
+     2.0
+    ],
+    "note": "영물 밝기(캐릭터보다 낮게)"
+   },
+   {
+    "path": "layers.beast.time.sustain",
+    "range": [
+     0.4,
+     1.4
+    ],
+    "note": "머무는 시간"
+   },
+   {
+    "path": "layers.embers.params.count",
+    "range": [
+     40,
+     150
+    ],
+    "note": "불씨 수"
+   }
+  ],
+  "sources": {
+   "layers.beast": "[추정] 출현 0.3~0.6초, 스케일 0.8→1.05→1.0, 알파 30~60% (research 원형별 레시피 영물 소환)"
+  },
+  "status": "추정",
+  "note": "그림판은 texture.file로 바꾼다(T_TigerRoar 4×4). 대본에서 offset [0,0,-1.1]로 캐릭터 뒤에 둔다. 소환은 일부러 늦게 커지므로 shot의 peak 경고는 의도일 수 있다"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "aura",
+   "kind": "flash",
+   "role": "under",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.08,
+    "peak": 0.1,
+    "sustain": 0.9,
+    "fade": 0.5
+   },
+   "color": "rim",
+   "size": 5.0,
+   "pos": [
+    0,
+    1.95,
+    0.05
+   ],
+   "params": {
+    "sizeKeys": [
+     [
+      0,
+      0.5
+     ],
+     [
+      0.12,
+      1.05
+     ],
+     [
+      1,
+      1.15
+     ]
+    ],
+    "intensity": 0.45
+   },
+   "material": "add",
+   "order": 0
+  },
+  {
+   "name": "beast",
+   "kind": "flash",
+   "role": "body",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.05,
+    "peak": 0.1,
+    "sustain": 0.95,
+    "fade": 0.45
+   },
+   "color": "core",
+   "size": 3.9,
+   "pos": [
+    0,
+    1.95,
+    0
+   ],
+   "params": {
+    "sizeKeys": [
+     [
+      0,
+      0.55
+     ],
+     [
+      0.09,
+      1.12
+     ],
+     [
+      0.2,
+      0.97
+     ],
+     [
+      0.38,
+      1.03
+     ],
+     [
+      1,
+      1.08
+     ]
+    ],
+    "intensity": 1.6,
+    "flipbook": [
+     4,
+     4
+    ],
+    "erode": true,
+    "erodeSoft": 0.25,
+    "erodeTiling": 1.6
+   },
+   "material": "add",
+   "texture": {
+    "file": "Assets/VfxForge/Art/T_TigerRoar.png"
+   },
+   "order": 2
+  },
+  {
+   "name": "heat",
+   "kind": "ring",
+   "role": "screen",
+   "anchor": "origin",
+   "time": {
+    "start": 0.1,
+    "appear": 0.03,
+    "peak": 0.05,
+    "sustain": 0.1,
+    "fade": 0.45
+   },
+   "color": "core",
+   "size": 1.0,
+   "pos": [
+    0,
+    1.5,
+    -0.1
+   ],
+   "params": {
+    "flat": false,
+    "radiusFrom": 0.3,
+    "radiusTo": 3.4,
+    "width": 0.35,
+    "distort": 0.07
+   },
+   "material": "distort",
+   "order": 1
+  },
+  {
+   "name": "embers",
+   "kind": "burst",
+   "role": "residue",
+   "anchor": "origin",
+   "time": {
+    "start": 0.06,
+    "appear": 0,
+    "peak": 0.05,
+    "sustain": 0.1,
+    "fade": 0.4
+   },
+   "color": {
+    "keys": [
+     [
+      0,
+      "core"
+     ],
+     [
+      0.3,
+      "hot"
+     ],
+     [
+      1,
+      "ember"
+     ]
+    ]
+   },
+   "size": 0.035,
+   "pos": [
+    0,
+    1.9,
+    0
+   ],
+   "params": {
+    "count": 110,
+    "over": 0.7,
+    "radius": 1.3,
+    "speed": 2.2,
+    "speedJitter": 0.6,
+    "gravity": -0.15,
+    "life": 0.9,
+    "drag": 1.2,
+    "turbulence": 1.1,
+    "intensity": 3.0,
+    "space": "world"
+   },
+   "material": "particle-light",
+   "order": 4
+  }
+ ]
+}

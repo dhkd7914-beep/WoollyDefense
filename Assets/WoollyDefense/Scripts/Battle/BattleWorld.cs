@@ -852,6 +852,8 @@ namespace WoollyDefense.Battle
                     {
                         b.Hp = Mathf.Max(0f, b.Hp - atk);
                         b.HitFlash = 0.12f;
+                        Events.Add(new BattleEvent { Kind=FxKind.WallImpact, Pos=b.Pos, SrcPos=e.Pos,
+                            EntityId=bi, Value=atk, Key=e.Def.Key });
                         // 가시 반사로 늑대가 죽으면 대열에서 빠져 BlockIndex 가 초기화되므로 미리 잡아 둔 인덱스를 쓴다
                         if (ThornsRate > 0f) DealDamage(e, atk * ThornsRate, default, false, true, "thorns");
                         FireMinionEvent("WallHit", e);
@@ -1033,6 +1035,8 @@ namespace WoollyDefense.Battle
                 ex.SourceAttack = Mathf.Max(ex.SourceAttack, srcAtk);
             }
             else e.Buffs.Add(nb);
+            if (ex == null && nb.Kind == BuffKind.StatUp)
+                Emit(FxKind.EnemyBoost, e.Pos, nb.Remaining, e.Id, srcKey);
             if (nb.IsCc)
             {
                 LeaveQueueIfFront(e);

@@ -1243,6 +1243,35 @@ namespace WoollyDefense.UI
             bool label = size >= 11.5f && text.Any(ch => !char.IsDigit(ch) && ch != '+' && ch != '-' && ch != '!' && ch != ' ');
             if (Outgame.P.ReduceBattleEffects && !label) return;
             if (label && MergeLabel(world, text, color, size)) return;
+            if(!label && !Outgame.P.ReduceBattleEffects && _floats.Count>0)
+            {
+                // Only offset tightly clustered numbers. Account for the camera's actual world-to-HUD ratio.
+                var p=WorldToLocal(world);
+                float dp=Mathf.Abs(WorldToLocal(world+Vector2.right).x-p.x);
+                if(dp>1f)
+                {
+                    int occupied=0;
+                    for(int j=_floats.Count-1;j>=0;--j)
+                    {
+                        var older=_floats[j];
+                        if(older.width>0f || older.life>.36f)continue;
+                        var delta=(older.world-world)*dp;
+                        if(Mathf.Abs(delta.y)>15f)continue;
+                        int slot=Mathf.RoundToInt(delta.x/22f);
+                        if(slot>=-2 && slot<=2)occupied|=1<<(slot+2);
+                    }
+                    if((occupied&4)!=0)
+                    {
+                        for(int j=1;j<=4;j++)
+                        {
+                            int lane=(j+1)/2*(j%2==0?1:-1);
+                            if((occupied&(1<<(lane+2)))!=0 || Mathf.Abs(p.x+lane*22f)>_floatLayer.rect.width*.5f-15f)continue;
+                            world.x+=lane*22f/dp;
+                            break;
+                        }
+                    }
+                }
+            }
             var pool = label ? _labelPool : _damagePool;
             RectTransform rt;
             Text t;

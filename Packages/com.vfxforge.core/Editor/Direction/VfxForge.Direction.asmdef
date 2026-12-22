@@ -1,0 +1,13 @@
+{
+    "name": "VfxForge.Direction",
+    "references": ["VfxForge.Editor", "Unity.Timeline", "Unity.Cinemachine"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["Newtonsoft.Json.dll"],
+    "autoReferenced": true,
+    "versionDefines": [
+        { "name":"com.unity.timeline", "expression":"1.8.0", "define":"VF_TIMELINE" },
+        { "name":"com.unity.cinemachine", "expression":"3.1.0", "define":"VF_CINEMACHINE" }
+    ],
+    "defineConstraints": ["VF_TIMELINE", "VF_CINEMACHINE"]
+}

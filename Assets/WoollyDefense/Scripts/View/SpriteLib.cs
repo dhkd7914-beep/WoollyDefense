@@ -154,6 +154,7 @@ namespace WoollyDefense.View
             return frames;
         }
 
+        internal static Sprite ForgeShot(string key) => Load("ForgeShots/" + key, Vector2.one*.5f, 200f);
         public static Sprite Fx(string key) => Load("Sprites/FX/" + key, new Vector2(0.5f, 0.5f), 100f);
 
         public static Sprite Battle(string name, Vector2 pivot, float ppu) => Load("Sprites/Battle/" + name, pivot, ppu);

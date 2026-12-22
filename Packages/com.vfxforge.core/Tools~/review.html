@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file: blob:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>VfxForge · 장면 검수</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0d1015;--pane:#171c24;--line:#303743;--muted:#a9b4c5;--ink:#edf2fa;--accent:#74e4c7}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+main{max-width:1580px;margin:auto;padding:20px clamp(14px,3vw,48px) 32px}
+.row,header,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between,header,nav{justify-content:space-between}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.07em;color:var(--accent)}
+.muted,small,summary,header{color:var(--muted)}
+small,header,.time{font-size:12px}
+.time,.num,input{font-variant-numeric:tabular-nums}
+h1,h2,p,figure,ul{margin:0}
+h1{font-size:clamp(19px,2vw,26px);letter-spacing:-.03em;line-height:1.25}
+h2{font-size:15px}
+nav{margin:18px 0 6px}
+#intent{color:#cdd6e2}
+#motif{color:var(--accent)}
+button,select,input:not([type=range]){font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--pane);color:var(--ink);min-width:0}
+button,select,summary,input[type=range]{cursor:pointer}
+button:hover:enabled,select:hover{border-color:var(--muted)}
+button:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true],button[aria-current=true]{color:var(--accent);border-color:var(--accent);background:#16332e}
+button.primary{background:var(--accent);border-color:var(--accent);font-weight:700;color:#08211b}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+input[type=range]{margin:0;min-width:60px;accent-color:var(--accent)}
+#beats{display:flex;gap:7px;overflow:auto;padding:12px 2px 15px}
+#beats button{text-align:left;flex:1 0 auto;max-width:310px;white-space:normal;padding:8px 14px}
+#beats small{display:block;margin-top:2px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(245px,23vw,350px);gap:20px}
+.screen{background:#050609;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+#stage{--ratio:1.77778;position:relative;width:min(100%,calc(62vh * var(--ratio)));aspect-ratio:var(--ratio);margin:auto;overflow:hidden}
+#main,#video,#gate{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#gate{overflow:hidden;pointer-events:none}
+#overlay{position:absolute;height:auto;max-width:none}
+#divider{position:absolute;top:0;bottom:0;border-left:2px solid white;box-shadow:0 0 5px #0009}
+.align #stage,#source{touch-action:none;cursor:crosshair;user-select:none}
+.pin{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border:2px solid white;box-shadow:0 0 1px 1px #111;border-radius:50%;pointer-events:none}
+.pin:after{content:"";position:absolute;inset:4px;background:white;border-radius:50%;box-shadow:0 0 3px #000}
+#player{padding:12px;background:var(--pane);display:grid;gap:10px}
+#seek,.grow{flex:1;min-width:50px}
+#clock{min-width:120px;text-align:right}
+#videoWarning,#refWarning,#error{color:#ffd39c}
+#compare{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+#compare .row{gap:6px}
+#mix{width:min(28vw,210px)}
+#amount{min-width:35px;text-align:right}
+details{margin-top:12px}
+summary{font-size:13px}
+#settings{display:grid;grid-template-columns:minmax(110px,28%) 1fr;gap:16px;margin-top:12px}
+#source{align-self:start;position:relative}
+#art{display:block;width:100%;border-radius:5px}
+#numbers{display:grid;grid-template-columns:max-content repeat(2,minmax(0,1fr));align-items:center;gap:6px;margin:8px 0}
+#numbers input{width:100%;padding:5px}
+#json{width:100%;font-family:monospace;background:var(--bg)}
+aside{min-width:0}
+.desc{margin-bottom:16px;padding:2px 0 2px 14px;border-left:2px solid var(--accent)}
+#expect{margin:6px 0}
+#measure{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;color:var(--accent);font-size:12px}
+#views{display:grid;gap:10px;margin-top:10px}
+#views button{padding:0;text-align:left;border-radius:7px;overflow:hidden}
+#views img{display:block;width:100%;height:auto}
+#views span{display:block;padding:6px 10px}
+dialog{background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;max-width:96vw}
+dialog::backdrop{background:#03060bdb}
+dialog img{display:block;max-width:90vw;max-height:78vh;margin-top:10px}
+footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+ul{padding-left:18px;margin-top:6px}
+@media(max-width:820px){.workspace{grid-template-columns:1fr}#views{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}#stage{width:100%}}
+@media(max-width:540px){main{padding:12px}.row{gap:6px}#settings{grid-template-columns:1fr}#source{width:50%}#player{padding:8px}#seek{min-width:100%}#beats button{max-width:180px}}
+</style>
+</head>
+<body>
+<main>
+  <header><div class="row"><span class="brand">VFXFORGE</span> / 장면 검수</div><span id="info"></span></header>
+  <nav aria-label="검수 지점">
+    <h1 id="scene"></h1>
+    <div class="row"><button id="prevBeat">‹ 이전 지점</button><span class="num" id="position"></span><button id="nextBeat">다음 지점 ›</button></div>
+  </nav>
+  <p id="intent"></p><p id="motif"></p>
+  <div id="beats" aria-label="시점 선택"></div>
+  <p id="error" role="alert"></p>
+  <div class="workspace" id="workspace">
+    <section aria-label="기본 카메라">
+      <div class="screen">
+        <div id="stage">
+          <img id="main" alt="선택 지점의 기본 시점" draggable="false">
+          <video hidden id="video" preload="metadata" playsinline></video>
+          <div id="gate" hidden><img id="overlay" alt=""><i id="divider" hidden></i></div>
+          <i class="pin" id="mark" hidden></i>
+        </div>
+        <div id="player">
+          <div class="row"><strong id="camera">기본 시점</strong><input id="seek" hidden type="range" min="0" step="1" aria-label="영상 프레임"><span id="clock" class="time"></span></div>
+          <div class="row between" id="transport" hidden>
+            <div class="row">
+              <button id="play" class="primary">▶ 재생</button>
+              <button id="mute" aria-pressed="false">음소거</button>
+              <button id="backFrame" aria-label="영상 한 프레임 이전">−1F</button><button id="nextFrame" aria-label="영상 한 프레임 다음">+1F</button>
+              <select id="speed" aria-label="재생 속도"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+              <button id="still">선택 지점 정지컷</button>
+            </div>
+            <small>빠른 섬광에 유의하세요.</small>
+          </div>
+          <small id="videoWarning" hidden>영상을 열 수 없어 정지컷만 표시합니다.</small>
+        </div>
+      </div>
+      <small id="refWarning" hidden>기준 이미지를 열 수 없습니다.</small>
+      <section id="compare" hidden aria-label="기준 이미지 비교">
+        <div class="row between">
+          <div class="row">
+            <strong>기준 이미지</strong>
+            <button id="blend">겹치기</button><button id="wipe">가르기</button><button id="off">끄기</button>
+          </div>
+          <label class="row" id="mixRow"><span id="mixName"></span><input id="mix" type="range" min="0" max="100"><output id="amount" for="mix"></output></label>
+        </div>
+        <details id="registration">
+          <summary>기준점과 배율 조절 · 기본 시점에만 고정</summary>
+          <div id="settings">
+            <div id="source"><img id="art" alt="기준점 선택용 원화" draggable="false"><i id="origin" class="pin"></i></div>
+            <div>
+              <small>작은 원화와 큰 화면에서 같은 지점을 클릭하세요. 좌상단이 (0, 0), 우하단이 (1, 1)입니다. 배율 1은 두 화면의 너비를 맞춥니다.</small>
+              <div id="numbers">
+                <span>원화</span><input id="ax" aria-label="원화 X"><input id="ay" aria-label="원화 Y">
+                <span>화면</span><input id="tx" aria-label="화면 X"><input id="ty" aria-label="화면 Y">
+                <label for="scale">배율</label><input id="scale"><button id="reset">초기화</button>
+              </div>
+              <div class="row"><input class="grow" id="json" readonly aria-label="보정값 JSON"><button id="copy">보정값 복사</button></div>
+              <small id="copied" role="status"></small>
+            </div>
+          </div>
+        </details>
+      </section>
+    </section>
+    <aside>
+      <div class="desc"><h2 id="beat"></h2><p id="expect"></p><small id="stamp" class="num"></small><div id="measure" class="num"></div></div>
+      <div id="additional"><h2>선택 지점의 고정 시점</h2><small>정지컷을 눌러 확대합니다.</small><div id="views"></div></div>
+      <details id="notes" open hidden><summary>검수 메모</summary><ul></ul></details>
+    </aside>
+  </div>
+  <footer>← → 지점 이동　·　영상이 있을 때 Space 재생 및 일시정지, 쉼표와 마침표로 한 프레임 이동</footer>
+</main>
+<dialog id="zoom"><div class="row between"><strong id="title"></strong><button id="close">닫기</button></div><img id="detail" alt="고정 시점 확대"></dialog>
+<script id="manifest" type="application/json">__VFX_REVIEW_JSON__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('manifest').textContent);
+const { beats, fps, reference: ref } = data;
+const video = $('video'), main = $('main'), stage = $('stage'), seek = $('seek');
+const time = seconds => Number(seconds).toFixed(3) + '초';
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const place = (el, u, v) => { el.style.left = 100*u + '%'; el.style.top = 100*v + '%'; };
+const pressed = (el, on) => el.setAttribute('aria-pressed', String(on));
+// Only the local review files are used, including the sibling shot video.
+function local(file) {
+  if (!file || /^\s*(?:[a-z]+:|[\\/])/i.test(file)) throw Error('로컬 파일 경로가 필요합니다.');
+  const url = new URL(file, location.href);
+  if (url.protocol !== location.protocol || url.host !== location.host) throw Error('외부 경로입니다.');
+  return url.href;
+}
+let current = -1, hasVideo = false, lastFrame = 0;
+function fit() {
+  const ratio = video.hidden ? main.naturalWidth / main.naturalHeight : video.videoWidth / video.videoHeight;
+  if (ratio > 0) stage.style.setProperty('--ratio', ratio);
+}
+function frameAt(t) { return clamp(Math.floor(t * fps + .001), 0, lastFrame); }
+function clock() {
+  const still = video.hidden, b = beats[current];
+  const frame = still ? b.frame : frameAt(video.currentTime);
+  seek.value = still ? Math.round(b.wall * fps) : frame;
+  $('clock').textContent = time(still ? b.wall : video.currentTime) + '  ·  ' + frame + 'F';
+  $('camera').textContent = still ? '기본 시점 · 정지컷' : '기본 시점 · 영상';
+  pressed($('still'), still);
+}
+function display(still) {
+  video.hidden = still;
+  main.hidden = !still;
+  fit();
+  clock();
+}
+function select(index) {
+  if (index < 0 || index >= beats.length) return;
+  video.pause();
+  const b = beats[index];
+  current = index;
+  if (hasVideo) video.currentTime = Math.min(b.wall, lastFrame/fps);
+  $('position').textContent = (index+1) + ' / ' + beats.length;
+  $('prevBeat').disabled = !index;
+  $('nextBeat').disabled = index === beats.length - 1;
+  Array.from($('beats').children).forEach((el,i) => el.setAttribute('aria-current', String(i === index)));
+  $('beats').children[index].scrollIntoView({block:'nearest',inline:'nearest'});
+  $('beat').textContent = b.name;
+  $('expect').textContent = b.expect || '';
+  $('stamp').textContent = '대본 ' + time(b.at) + (b.holdFrame ? ' (정지 +' + b.holdFrame + 'F)' : '') + '  ·  영상 ' + time(b.wall) + '  ·  ' + b.frame + 'F';
+  $('measure').replaceChildren();
+  for (const [key, caption, help] of [
+    ['fxArea','효과 면적','이펙트가 바꾼 화면 픽셀의 비율'],
+    ['blowout','과노출','바뀐 픽셀 중 밝기가 0.98 이상인 비율'],
+    ['occlusion','몸 가림','배우 실루엣 중 이펙트가 덮은 비율']
+  ]) {
+    const value = b.metrics?.[key];
+    if (!Number.isFinite(value) || value < 0) continue;
+    const item = document.createElement('span');
+    item.title = help;
+    item.textContent = caption + ' ' + (100*value).toFixed(1) + '%';
+    $('measure').append(item);
+  }
+  $('error').textContent = '';
+  main.src = local(b.images.main);
+  display(true);
+  const views = $('views');
+  views.replaceChildren();
+  for (const [name, file] of Object.entries(b.images)) {
+    if (name === 'main' || !file) continue;
+    const key = document.createElement('button'), thumb = new Image(), label = document.createElement('span');
+    label.textContent = name + '  ↗';
+    thumb.alt = b.name + ' · ' + name;
+    thumb.onerror = () => { key.disabled = true; label.textContent = name + ' 로드 실패'; };
+    thumb.src = local(file);
+    key.append(thumb, label);
+    key.onclick = () => {
+      video.pause();
+      $('title').textContent = thumb.alt;
+      $('detail').src = thumb.src;
+      $('zoom').showModal();
+    };
+    views.append(key);
+  }
+  $('additional').hidden = !views.childElementCount;
+}
+function playback() {
+  if (!hasVideo) return;
+  if (!video.paused) return video.pause();
+  if (video.ended) video.currentTime = 0;
+  display(false);
+  video.play().catch(e => { if (e.name !== 'AbortError') $('error').textContent = '영상을 재생할 수 없습니다.'; });
+}
+function jump(n) {
+  if (!hasVideo) return;
+  video.pause();
+  video.currentTime = clamp(n,0,lastFrame) / fps;
+  display(false);
+}
+function step(delta) { jump(Number(seek.value) + delta); }
+async function initVideo() {
+  video.onloadedmetadata = () => {
+    hasVideo = true;
+    lastFrame = Math.max(0, Math.round(video.duration * fps)-1);
+    seek.max = lastFrame;
+    seek.hidden = $('transport').hidden = false;
+    video.currentTime = Math.min(beats[current].wall, lastFrame/fps);
+    clock();
+  };
+  video.onerror = () => {
+    hasVideo = false;
+    seek.hidden = $('transport').hidden = true;
+    $('videoWarning').hidden = false;
+    display(true);
+  };
+  video.onplay = () => { $('play').textContent = 'Ⅱ 일시정지'; };
+  video.onpause = () => { $('play').textContent = '▶ 재생'; };
+  video.ontimeupdate = video.onseeked = clock;
+  $('play').onclick = playback;
+  $('mute').onclick = () => { video.muted = !video.muted; pressed($('mute'), video.muted); };
+  $('backFrame').onclick = () => step(-1);
+  $('nextFrame').onclick = () => step(1);
+  $('still').onclick = () => select(current);
+  $('speed').onchange = e => { video.playbackRate = Number(e.target.value); };
+  seek.oninput = () => jump(Number(seek.value));
+  const src = local(data.video);
+  // Local static servers may ignore Range and return the entire clip. Make that
+  // single response seekable, while preserving streaming and direct file access.
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      const response = await fetch(src,{headers:{Range:'bytes=0-1'}, redirect:'error'});
+      if (response.status === 200) {
+        video.src = URL.createObjectURL(await response.blob());
+        return;
+      }
+      await response.body?.cancel();
+    } catch { /* Fall back to the media element's native loader. */ }
+  }
+  video.src = src;
+}
+function initReference() {
+  const reg = $('registration'), overlay = $('overlay'), gate = $('gate'), mix = $('mix');
+  let mode = 'blend', split = 50, ax, ay, tx, ty, scale, opacity;
+  const fields = ['ax','ay','tx','ty','scale'].map($);
+  function paint() {
+    const wipe = mode === 'wipe';
+    for (const id of ['blend','wipe','off']) pressed($(id), mode === id);
+    gate.hidden = $('mixRow').hidden = mode === 'off';
+    $('mixName').textContent = wipe ? '경계' : '불투명도';
+    mix.value = wipe ? split : opacity * 100;
+    $('amount').textContent = mix.value + '%';
+    gate.style.clipPath = wipe ? 'inset(0 ' + (100-split) + '% 0 0)' : 'none';
+    $('divider').hidden = !wipe;
+    $('divider').style.left = split + '%';
+    // Match width once and use the reference's own height for its Y anchor.
+    overlay.style.width = (100*scale) + '%';
+    overlay.style.opacity = wipe ? 1 : opacity;
+    place(overlay,tx,ty);
+    overlay.style.transform = 'translate(' + (-100*ax) + '%, ' + (-100*ay) + '%)';
+    place($('origin'),ax,ay);
+    place($('mark'),tx,ty);
+    $('json').value = JSON.stringify({anchor:[ax,ay],target:[tx,ty],scale,opacity});
+    $('copied').textContent = '';
+  }
+  function sync() {
+    fields.forEach((f,i) => { f.value = [ax,ay,tx,ty,scale][i]; });
+    paint();
+  }
+  function reset() {
+    [ax,ay] = ref.anchor;
+    [tx,ty] = ref.target;
+    scale = ref.scale;
+    opacity = ref.opacity;
+    split = 50;
+    mode = 'blend';
+    sync();
+  }
+  fields.forEach((f,i) => {
+    f.type = 'number'; f.min = i === 4 ? '.05' : '0'; f.max = i === 4 ? '10' : '1';
+    f.step = i === 4 ? '.01' : '.001';
+    f.oninput = () => {
+      const nums = fields.map(n => n.valueAsNumber);
+      if (nums.some((n,j) => !Number.isFinite(n) || n < +fields[j].min || n > +fields[j].max)) return;
+      [ax,ay,tx,ty,scale] = nums;
+      paint();
+    };
+    f.onchange = sync;
+  });
+  for (const id of ['blend','wipe','off']) $(id).onclick = () => { mode = id; paint(); };
+  mix.oninput = () => {
+    if (mode === 'wipe') split = Number(mix.value);
+    else opacity = Number(mix.value)/100;
+    paint();
+  };
+  reg.ontoggle = () => {
+    $('mark').hidden = !reg.open;
+    document.body.classList.toggle('align',reg.open);
+  };
+  for (const el of [stage,$('source')]) {
+    const point = e => {
+      const box = el.getBoundingClientRect();
+      const u = +clamp((e.clientX-box.left)/box.width,0,1).toFixed(5);
+      const v = +clamp((e.clientY-box.top)/box.height,0,1).toFixed(5);
+      if (el === stage) [tx,ty] = [u,v];
+      else [ax,ay] = [u,v];
+      sync();
+    };
+    el.onpointerdown = e => {
+      if (!reg.open || e.button !== 0) return;
+      video.pause();
+      el.setPointerCapture(e.pointerId);
+      point(e);
+    };
+    el.onpointermove = e => { if (reg.open && el.hasPointerCapture(e.pointerId)) point(e); };
+  }
+  $('reset').onclick = reset;
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('json').value);
+      $('copied').textContent = '보정값을 복사했습니다.';
+    } catch {
+      $('json').select();
+      $('copied').textContent = '선택된 보정값을 Ctrl+C로 복사하세요.';
+    }
+  };
+  reset();
+  overlay.onload = () => { $('compare').hidden = false; };
+  overlay.onerror = () => { gate.hidden = true; $('refWarning').hidden = false; };
+  overlay.src = $('art').src = local(ref.file);
+}
+function init() {
+  $('scene').textContent = data.scene;
+  document.title = data.scene + ' · VfxForge 검수';
+  $('info').textContent = +fps.toFixed(3) + ' fps  /  ' + beats.length + '개 지점';
+  $('intent').textContent = data.intent || '';
+  $('motif').textContent = data.motif || '';
+  if (!beats.length) { $('workspace').hidden = true; throw Error('검수 지점이 없습니다.'); }
+  main.onload = fit;
+  main.onerror = () => { $('error').textContent = '기본 시점 정지컷을 열 수 없습니다.'; };
+  beats.forEach((b,i) => {
+    const button = document.createElement('button'), label = document.createElement('small');
+    label.textContent = time(b.wall) + (b.name === ref?.beat ? '  ·  기준' : '');
+    button.append(b.name, label);
+    button.onclick = () => select(i);
+    $('beats').append(button);
+  });
+  for (const note of data.notes || []) {
+    $('notes').hidden = false;
+    const li = document.createElement('li');
+    li.textContent = note;
+    $('notes').querySelector('ul').append(li);
+  }
+  $('prevBeat').onclick = () => select(current-1);
+  $('nextBeat').onclick = () => select(current+1);
+  $('close').onclick = () => $('zoom').close();
+  document.addEventListener('keydown', e => {
+    if ($('zoom').open || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,select')) return;
+    if (e.key === 'ArrowLeft') select(current-1);
+    else if (e.key === 'ArrowRight') select(current+1);
+    else if (hasVideo && e.key === ' ' && !e.target.matches('button,summary')) playback();
+    else if (hasVideo && e.key === ',') step(-1);
+    else if (hasVideo && e.key === '.') step(1);
+    else return;
+    e.preventDefault();
+  });
+  select(Math.max(0,beats.findIndex(b => b.name === ref?.beat)));
+  if (data.video) initVideo();
+  if (ref) initReference();
+}
+try { init(); }
+catch (e) { $('error').textContent = '검수 자료를 확인하세요. ' + e.message; }
+</script>
+</body>
+</html>

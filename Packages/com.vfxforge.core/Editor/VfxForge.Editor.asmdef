@@ -1,0 +1,13 @@
+{
+  "name": "VfxForge.Editor",
+  "rootNamespace": "VfxForge.Editor",
+  "references": [
+    "VfxForge.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": true
+}

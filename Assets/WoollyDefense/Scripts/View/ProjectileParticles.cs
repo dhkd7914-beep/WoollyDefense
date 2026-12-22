@@ -41,7 +41,10 @@ namespace WoollyDefense.View
         Batch Get(string key, Sprite frame = null)
         {
             if (batches.TryGetValue(key, out var batch)) return batch;
-            var sprite = frame != null ? frame : SpriteLib.Fx(key) ?? SpriteLib.Fx("Glow");
+            bool custom = key.StartsWith("Flight/",StringComparison.Ordinal);
+            var sprite = custom ? SpriteLib.ForgeShot(key.Substring(7)) ?? SpriteLib.Fx(key.Substring(7)) :
+                frame != null ? frame : SpriteLib.Fx(key) ?? SpriteLib.Fx("Glow");
+            if(sprite==null)sprite=SpriteLib.Fx("Glow");
             var go = new GameObject("Projectile particles " + key);
             go.transform.SetParent(parent, false);
             var ps = go.AddComponent<ParticleSystem>();

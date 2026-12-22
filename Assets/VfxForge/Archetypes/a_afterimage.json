@@ -1,0 +1,182 @@
+{
+ "name": "a_afterimage",
+ "seed": 1112,
+ "about": {
+  "summary": "분신 잔상의 곁들임: 잔상이 남는 자리의 세로 번쩍임, 뒤로 흩어지는 속도선, 발밑 먼지. 몸 잔상은 대본 ghost 키",
+  "beat": {
+   "anticipation": 0,
+   "peak": 0.02,
+   "dissipate": 0.3
+  },
+  "knobs": [
+   {
+    "path": "layers.glint.size",
+    "range": [
+     0.15,
+     0.4
+    ],
+    "note": "번쩍임 크기"
+   },
+   {
+    "path": "layers.smear.params.count",
+    "range": [
+     2,
+     10
+    ],
+    "note": "속도선 수"
+   },
+   {
+    "path": "layers.puff.params.count",
+    "range": [
+     0,
+     6
+    ],
+    "note": "먼지"
+   }
+  ],
+  "sources": {
+   "layers.smear": "[추정] 잔상 2~4개를 2~3장 간격 (research 원형별 레시피 대시)"
+  },
+  "status": "추정",
+  "note": "몸 잔상: 대본 \"ghost\": [{\"actor\": \"hero\", \"from\": 0.6, \"to\": 0.85, \"every\": 0.04, \"life\": 0.25, \"color\": [1, 0.8, 0.4]}] (reference.md)"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "glint",
+   "kind": "flash",
+   "role": "core",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.01,
+    "fade": 0.07
+   },
+   "color": "core",
+   "size": 0.25,
+   "pos": [
+    0,
+    1.1,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "params": {
+    "sizeFrom": 0.5,
+    "sizeTo": 1.2,
+    "aspect": 6,
+    "intensity": "core"
+   },
+   "material": "particle-light",
+   "texture": {
+    "gen": "streak",
+    "taper": 1
+   },
+   "order": 3
+  },
+  {
+   "name": "smear",
+   "kind": "burst",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.03,
+    "fade": 0.1
+   },
+   "color": "body",
+   "size": 0.03,
+   "pos": [
+    0,
+    1.0,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "params": {
+    "count": 5,
+    "over": 0.06,
+    "radius": 0.45,
+    "speed": 8,
+    "speedJitter": 0.3,
+    "sizeJitter": 0.4,
+    "spread": 4,
+    "drag": 1.5,
+    "life": 0.13,
+    "align": "velocity",
+    "aspect": 12,
+    "intensity": "body"
+   },
+   "material": "particle-light",
+   "texture": {
+    "gen": "streak",
+    "taper": 1
+   },
+   "order": 2
+  },
+  {
+   "name": "puff",
+   "kind": "burst",
+   "role": "ground",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.03,
+    "peak": 0.04,
+    "sustain": 0.1,
+    "fade": 0.35
+   },
+   "color": "smoke",
+   "size": 0.4,
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 3,
+    "speed": 1.5,
+    "speedJitter": 0.6,
+    "sizeJitter": 0.35,
+    "spread": 70,
+    "gravity": -0.05,
+    "drag": 3,
+    "life": 0.6,
+    "randomRot": true,
+    "flipbook": [
+     6,
+     6
+    ],
+    "soft": 0.3,
+    "grow": [
+     0.5,
+     1.5
+    ]
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "smoke"
+   },
+   "order": 0
+  }
+ ]
+}

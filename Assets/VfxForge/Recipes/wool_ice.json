@@ -1,0 +1,306 @@
+{
+  "name": "wool_ice",
+  "seed": 822,
+  "judge": {
+    "shape": "none",
+    "start": 0,
+    "end": 1.36
+  },
+  "layers": [
+    {
+      "name": "wash",
+      "kind": "flash",
+      "role": "under",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.49,
+        0
+      ],
+      "size": 2.3,
+      "order": -122,
+      "color": [
+        0.4,
+        0.8470588235294118,
+        1.0
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0,
+        "peak": 0.279,
+        "sustain": 0,
+        "fade": 0.4185
+      },
+      "params": {
+        "sizeFrom": 0.44,
+        "sizeTo": 1.32,
+        "intensity": 0.65
+      },
+      "material": "add"
+    },
+    {
+      "name": "orbit",
+      "kind": "flash",
+      "role": "ground",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.16,
+        0
+      ],
+      "size": 0.9,
+      "order": -121,
+      "color": [
+        0.4,
+        0.8470588235294118,
+        1.0
+      ],
+      "time": {
+        "start": 0.008,
+        "appear": 0,
+        "peak": 0.08775,
+        "sustain": 0,
+        "fade": 0.49725
+      },
+      "params": {
+        "aspect": 2.98,
+        "sizeFrom": 0.28,
+        "sizeTo": 1,
+        "intensity": 1.24
+      },
+      "material": "add",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/ring.png"
+      }
+    },
+    {
+      "name": "spire",
+      "kind": "flash",
+      "role": "under",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.9550000000000001,
+        0
+      ],
+      "size": 3.5945000000000005,
+      "order": -110,
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0,
+        "peak": 0.5625,
+        "sustain": 0,
+        "fade": 0.1875
+      },
+      "params": {
+        "sizeFrom": 1,
+        "sizeTo": 1,
+        "flipbook": [
+          6,
+          6
+        ]
+      },
+      "material": "alpha",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/ice_behind.png"
+      }
+    },
+    {
+      "name": "brush",
+      "kind": "flash",
+      "role": "body",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.9550000000000001,
+        0
+      ],
+      "size": 3.5945000000000005,
+      "order": 20002,
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0,
+        "peak": 0.5625,
+        "sustain": 0,
+        "fade": 0.1875
+      },
+      "params": {
+        "sizeFrom": 1,
+        "sizeTo": 1,
+        "flipbook": [
+          6,
+          6
+        ]
+      },
+      "material": "alpha",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/ice.png"
+      }
+    },
+    {
+      "name": "contact",
+      "kind": "flash",
+      "role": "flash",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.47,
+        0
+      ],
+      "size": 0.8,
+      "order": 20004,
+      "color": [
+        1.0,
+        0.9803921568627451,
+        0.8156862745098039
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0,
+        "peak": 0.00488,
+        "sustain": 0,
+        "fade": 0.11712
+      },
+      "params": {
+        "sizeFrom": 0.67,
+        "sizeTo": 1.14,
+        "intensity": 1.1
+      },
+      "material": "add"
+    },
+    {
+      "name": "edge_light",
+      "kind": "flash",
+      "role": "core",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.48,
+        0
+      ],
+      "size": 0.11,
+      "order": 20005,
+      "color": [
+        0.4,
+        0.8470588235294118,
+        1.0
+      ],
+      "time": {
+        "start": 0,
+        "appear": 0,
+        "peak": 0.0153,
+        "sustain": 0,
+        "fade": 0.1547
+      },
+      "params": {
+        "aspect": 18,
+        "sizeFrom": 0.8,
+        "sizeTo": 1.4,
+        "intensity": 1.9
+      },
+      "material": "add"
+    },
+    {
+      "name": "traces",
+      "kind": "burst",
+      "role": "secondary",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.48,
+        0
+      ],
+      "size": 0.214,
+      "order": 20003,
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "time": {
+        "start": 0.28,
+        "appear": 0,
+        "peak": 0.1804,
+        "sustain": 0,
+        "fade": 0.2596
+      },
+      "params": {
+        "shape": "circle",
+        "arc": 155,
+        "arcStart": 11,
+        "count": 13,
+        "speed": 4.5,
+        "speedJitter": 0.47,
+        "gravity": 1.16,
+        "life": 0.44,
+        "drag": 1.25,
+        "over": 0.039,
+        "spin": [
+          -170,
+          170
+        ],
+        "lifeJitter": 0.34,
+        "sizeJitter": 0.4,
+        "grow": [
+          1,
+          0.2
+        ],
+        "intensity": 1.33
+      },
+      "material": "alpha",
+      "texture": {
+        "file": "Assets/VfxForge/Art/Woolly/chip.png"
+      }
+    },
+    {
+      "name": "embers",
+      "kind": "burst",
+      "role": "residue",
+      "anchor": "origin",
+      "pos": [
+        0,
+        0.35,
+        0
+      ],
+      "size": 0.103,
+      "order": 20004,
+      "color": [
+        0.8392156862745098,
+        1.0,
+        1.0
+      ],
+      "time": {
+        "start": 0.14,
+        "appear": 0,
+        "peak": 0.1518,
+        "sustain": 0,
+        "fade": 0.5382
+      },
+      "params": {
+        "shape": "circle",
+        "arc": 154,
+        "arcStart": 14,
+        "count": 12,
+        "speed": 2.22,
+        "speedJitter": 0.51,
+        "life": 0.69,
+        "drag": 0.84,
+        "gravity": -0.1,
+        "over": 0.15,
+        "lifeJitter": 0.43,
+        "intensity": 2.1
+      },
+      "material": "add"
+    }
+  ]
+}

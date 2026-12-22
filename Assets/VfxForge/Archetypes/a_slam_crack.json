@@ -1,0 +1,276 @@
+{
+ "name": "a_slam_crack",
+ "seed": 1106,
+ "about": {
+  "summary": "땅 강타: 균열 무늬와 그 틈의 빛, 섬광, 바닥 고리, 튀어오르는 파편, 먼지",
+  "beat": {
+   "anticipation": 0.03,
+   "peak": 0.03,
+   "dissipate": 0.9
+  },
+  "knobs": [
+   {
+    "path": "layers.crack.size",
+    "range": [
+     2,
+     5
+    ],
+    "note": "균열 지름"
+   },
+   {
+    "path": "layers.glow.time.sustain",
+    "range": [
+     0.05,
+     0.4
+    ],
+    "note": "틈 빛이 남는 시간"
+   },
+   {
+    "path": "layers.ring.params.radiusTo",
+    "range": [
+     1.5,
+     4
+    ],
+    "note": "고리 끝 반지름"
+   },
+   {
+    "path": "layers.debris.params.count",
+    "range": [
+     8,
+     20
+    ],
+    "note": "파편 수(8~20)"
+   },
+   {
+    "path": "layers.dust.params.count",
+    "range": [
+     4,
+     12
+    ],
+    "note": "먼지 덩이 수"
+   }
+  ],
+  "sources": {
+   "layers.crack": "[추정] 균열 f−2~0 (research 원형별 레시피 지면 강타)",
+   "layers.debris": "[추정] 파편 8~20개 (research 원형별 레시피)",
+   "layers.dust": "[추정] 먼지 0.6~1.2초 (research 원형별 레시피)"
+  },
+  "status": "추정"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "crack",
+   "kind": "decal",
+   "role": "ground",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.02,
+    "peak": 0.03,
+    "sustain": 0.6,
+    "fade": 0.4
+   },
+   "color": [
+    0.06,
+    0.05,
+    0.05,
+    0.85
+   ],
+   "size": 3.2,
+   "params": {
+    "erode": false,
+    "lift": 0.02,
+    "randomRot": true
+   },
+   "material": "alpha",
+   "texture": {
+    "gen": "crack"
+   },
+   "order": -2
+  },
+  {
+   "name": "glow",
+   "kind": "decal",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.02,
+    "peak": 0.03,
+    "sustain": 0.15,
+    "fade": 0.4
+   },
+   "color": "ember",
+   "size": 3.2,
+   "params": {
+    "erode": true,
+    "erodeSoft": 0.4,
+    "lift": 0.025,
+    "randomRot": false,
+    "intensity": 1.2
+   },
+   "material": "add",
+   "texture": {
+    "gen": "crack"
+   },
+   "order": -1
+  },
+  {
+   "name": "flash",
+   "kind": "flash",
+   "role": "flash",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0,
+    "fade": 0.04
+   },
+   "color": "core",
+   "size": 0.7,
+   "pos": [
+    0,
+    0.4,
+    0
+   ],
+   "params": {
+    "sizeFrom": 0.4,
+    "sizeTo": 1.2,
+    "intensity": 3
+   },
+   "material": "particle-light",
+   "order": 5
+  },
+  {
+   "name": "ring",
+   "kind": "ring",
+   "role": "body",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.02,
+    "peak": 0.06,
+    "sustain": 0.05,
+    "fade": 0.2
+   },
+   "color": "body",
+   "size": 1.0,
+   "pos": [
+    0,
+    0.05,
+    0
+   ],
+   "params": {
+    "flat": true,
+    "radiusFrom": 0.4,
+    "radiusTo": 2.0,
+    "width": 0.09,
+    "intensity": 1.8
+   },
+   "material": "add",
+   "order": 3
+  },
+  {
+   "name": "debris",
+   "kind": "burst",
+   "role": "residue",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.05,
+    "fade": 0.4
+   },
+   "color": [
+    0.22,
+    0.2,
+    0.19,
+    1
+   ],
+   "size": 0.07,
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 14,
+    "speed": 5,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.5,
+    "spread": 35,
+    "gravity": 2.5,
+    "drag": 0.5,
+    "life": 0.6,
+    "randomRot": true
+   },
+   "material": "alpha",
+   "texture": {
+    "gen": "voronoi"
+   },
+   "order": 1
+  },
+  {
+   "name": "dust",
+   "kind": "burst",
+   "role": "ground",
+   "anchor": "origin",
+   "time": {
+    "start": 0.02,
+    "appear": 0.04,
+    "peak": 0.06,
+    "sustain": 0.4,
+    "fade": 0.5
+   },
+   "color": "smoke",
+   "size": 1.1,
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "params": {
+    "count": 8,
+    "speed": 3,
+    "speedJitter": 0.6,
+    "sizeJitter": 0.35,
+    "spread": 89,
+    "gravity": -0.04,
+    "drag": 3,
+    "life": 1.1,
+    "randomRot": true,
+    "flipbook": [
+     6,
+     6
+    ],
+    "soft": 0.5,
+    "grow": [
+     0.5,
+     1.8
+    ]
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "smoke"
+   },
+   "order": 0
+  }
+ ]
+}

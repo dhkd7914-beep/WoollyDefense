@@ -1,0 +1,173 @@
+{
+ "name": "a_charge",
+ "seed": 1109,
+ "about": {
+  "summary": "기 모으기: 둘레에서 빨려 드는 불티, 떨며 커지는 빛, 빨려 드는 고리, 끝의 완충 섬광(0.62초)",
+  "beat": {
+   "anticipation": 0.6,
+   "peak": 0.02,
+   "dissipate": 0.15
+  },
+  "knobs": [
+   {
+    "path": "layers.inflow.params.count",
+    "range": [
+     20,
+     80
+    ],
+    "note": "빨려 드는 불티 수"
+   },
+   {
+    "path": "layers.inflow.params.radius",
+    "range": [
+     0.6,
+     1.6
+    ],
+    "note": "모이는 반경(키 0.5~1배)"
+   },
+   {
+    "path": "layers.glow.size",
+    "range": [
+     0.6,
+     1.6
+    ],
+    "note": "커지는 빛 크기"
+   },
+   {
+    "path": "layers.release.params.intensity",
+    "range": [
+     2,
+     5
+    ],
+    "note": "완충 섬광 세기"
+   }
+  ],
+  "sources": {
+   "layers.inflow": "[추정] 입자 수명 0.3~0.5초 (research 원형별 레시피 기 모으기)",
+   "layers.ringIn": "[추정] 링 1.5R→0을 6~10장 (research 원형별 레시피)"
+  },
+  "status": "추정",
+  "note": "release(섬광)가 0.62초에 오므로 peak 경고가 난다. 의도(모으기는 끝에서 터진다). 대본 at은 맞는 때보다 0.62초 앞"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "inflow",
+   "kind": "burst",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.05,
+    "peak": 0.05,
+    "sustain": 0.35,
+    "fade": 0.1
+   },
+   "color": "spark",
+   "size": 0.022,
+   "params": {
+    "count": 50,
+    "over": 0.55,
+    "radius": 1.1,
+    "speed": -3,
+    "speedJitter": 0.3,
+    "sizeJitter": 0.4,
+    "drag": 0.6,
+    "life": 0.34,
+    "stretch": 0.03,
+    "intensity": "spark",
+    "space": "world"
+   },
+   "material": "particle-light",
+   "order": 2
+  },
+  {
+   "name": "glow",
+   "kind": "flash",
+   "role": "body",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.45,
+    "peak": 0.1,
+    "sustain": 0.05,
+    "fade": 0.1
+   },
+   "color": "body",
+   "size": 1.0,
+   "params": {
+    "sizeKeys": [
+     [
+      0,
+      0.2
+     ],
+     [
+      0.7,
+      0.9
+     ],
+     [
+      0.8,
+      1.15
+     ],
+     [
+      1,
+      1.2
+     ]
+    ],
+    "intensity": 0.9
+   },
+   "material": "add",
+   "order": 1
+  },
+  {
+   "name": "ringIn",
+   "kind": "ring",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.44,
+    "appear": 0,
+    "peak": 0.16,
+    "sustain": 0,
+    "fade": 0.03
+   },
+   "color": "rim",
+   "size": 1.0,
+   "params": {
+    "flat": false,
+    "radiusFrom": 1.5,
+    "radiusTo": 0.05,
+    "width": 0.04,
+    "intensity": 1.4
+   },
+   "material": "add",
+   "order": 3
+  },
+  {
+   "name": "release",
+   "kind": "flash",
+   "role": "flash",
+   "anchor": "origin",
+   "time": {
+    "start": 0.62,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0,
+    "fade": 0.05
+   },
+   "color": "core",
+   "size": 1.4,
+   "params": {
+    "sizeFrom": 0.5,
+    "sizeTo": 1.2,
+    "intensity": 3.5
+   },
+   "material": "particle-light",
+   "order": 5
+  }
+ ]
+}

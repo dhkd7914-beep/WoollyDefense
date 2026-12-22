@@ -1,0 +1,222 @@
+{
+ "name": "a_hitstar",
+ "seed": 1101,
+ "about": {
+  "summary": "타격 별빛: 맞은 자리에 2~3장 흰 섬광, 별 쐐기, 얇은 고리, 튀는 불티, 작은 연기",
+  "beat": {
+   "anticipation": 0,
+   "peak": 0.02,
+   "dissipate": 0.3
+  },
+  "knobs": [
+   {
+    "path": "layers.flash.params.intensity",
+    "range": [
+     2,
+     4
+    ],
+    "note": "섬광 세기(가장 밝아야 한다)"
+   },
+   {
+    "path": "layers.flash.size",
+    "range": [
+     0.5,
+     1.4
+    ],
+    "note": "섬광 크기 = 피격체 키 0.3~0.6배"
+   },
+   {
+    "path": "layers.sparks.params.count",
+    "range": [
+     6,
+     24
+    ],
+    "note": "불티 수"
+   },
+   {
+    "path": "layers.ring.params.radiusTo",
+    "range": [
+     0.5,
+     1.4
+    ],
+    "note": "고리가 퍼지는 끝 반지름"
+   },
+   {
+    "path": "layers.star.time.fade",
+    "range": [
+     0.04,
+     0.12
+    ],
+    "note": "쐐기가 남는 시간"
+   }
+  ],
+  "sources": {
+   "layers.flash.time": "[검색요약] 섬광 1~3장 (research 원형별 레시피)",
+   "layers.ring": "[추정] 고리 4~8장에 2~3배 (research 원형별 레시피)",
+   "layers.sparks": "[추정] 불티 6~20개, 6~15장 (research 원형별 레시피)"
+  },
+  "status": "추정"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "flash",
+   "kind": "flash",
+   "role": "flash",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.01,
+    "fade": 0.04
+   },
+   "color": "core",
+   "size": 0.55,
+   "params": {
+    "sizeFrom": 0.5,
+    "sizeTo": 1.1,
+    "intensity": 3
+   },
+   "material": "particle-light",
+   "order": 5
+  },
+  {
+   "name": "star",
+   "kind": "flash",
+   "role": "core",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.02,
+    "fade": 0.07
+   },
+   "color": "hot",
+   "size": 1.0,
+   "params": {
+    "sizeFrom": 0.6,
+    "sizeTo": 1.15,
+    "intensity": 2.6
+   },
+   "material": "add",
+   "texture": {
+    "gen": "spark"
+   },
+   "order": 4
+  },
+  {
+   "name": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.01,
+    "appear": 0,
+    "peak": 0.03,
+    "sustain": 0,
+    "fade": 0.07
+   },
+   "color": "rim",
+   "size": 1.0,
+   "params": {
+    "flat": false,
+    "radiusFrom": 0.12,
+    "radiusTo": 0.5,
+    "width": 0.05,
+    "intensity": 1.6
+   },
+   "material": "alpha",
+   "order": 3
+  },
+  {
+   "name": "sparks",
+   "kind": "burst",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.03,
+    "fade": 0.25
+   },
+   "color": {
+    "keys": [
+     [
+      0,
+      "core"
+     ],
+     [
+      0.3,
+      "hot"
+     ],
+     [
+      1,
+      "ember"
+     ]
+    ]
+   },
+   "size": 0.022,
+   "params": {
+    "count": 14,
+    "speed": 7,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.4,
+    "spread": 70,
+    "gravity": 1.5,
+    "drag": 2.2,
+    "life": 0.32,
+    "stretch": 0.05,
+    "intensity": 2.4
+   },
+   "material": "particle-light",
+   "order": 2
+  },
+  {
+   "name": "smoke",
+   "kind": "burst",
+   "role": "residue",
+   "anchor": "origin",
+   "time": {
+    "start": 0.02,
+    "appear": 0.03,
+    "peak": 0.04,
+    "sustain": 0.1,
+    "fade": 0.35
+   },
+   "color": "smoke",
+   "size": 0.45,
+   "params": {
+    "count": 3,
+    "speed": 0.8,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.3,
+    "spread": 80,
+    "gravity": -0.2,
+    "drag": 2.5,
+    "life": 0.6,
+    "randomRot": true,
+    "flipbook": [
+     6,
+     6
+    ],
+    "soft": 0.3,
+    "grow": [
+     0.5,
+     1.5
+    ]
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "smoke"
+   },
+   "order": 0
+  }
+ ]
+}

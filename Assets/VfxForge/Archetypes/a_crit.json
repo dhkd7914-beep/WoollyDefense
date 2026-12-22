@@ -1,0 +1,138 @@
+{
+ "name": "a_crit",
+ "seed": 1102,
+ "about": {
+  "summary": "큰 타격: 타격 별빛 ×1.6, 금·적 쪽 색 이동, 늦은 두 번째 고리, 파편 더",
+  "beat": {
+   "anticipation": 0,
+   "peak": 0.02,
+   "dissipate": 0.4
+  },
+  "knobs": [
+   {
+    "path": "layers.flash.size",
+    "range": [
+     1.0,
+     2.2
+    ],
+    "note": "섬광 크기"
+   },
+   {
+    "path": "layers.ring2.params.radiusTo",
+    "range": [
+     1.2,
+     2.4
+    ],
+    "note": "두 번째 고리 끝 반지름"
+   },
+   {
+    "path": "layers.shards.params.count",
+    "range": [
+     10,
+     40
+    ],
+    "note": "튀는 파편 수"
+   },
+   {
+    "path": "layers.flash.params.intensity",
+    "range": [
+     3,
+     5
+    ],
+    "note": "섬광 세기"
+   }
+  ],
+  "sources": {
+   "layers.flash.size": "[추정] 크기 ×1.5~2 (research 원형별 레시피)",
+   "layers.ring2": "[추정] 2차 링 (research 원형별 레시피)"
+  },
+  "status": "추정",
+  "note": "히트스톱 ×1.5·흔들림 +0.2는 대본(hitstop, shake)에서 준다"
+ },
+ "extends": "a_hitstar",
+ "layers": [
+  {
+   "name": "flash",
+   "size": 0.9,
+   "params": {
+    "intensity": 4
+   }
+  },
+  {
+   "name": "star",
+   "size": 1.2,
+   "color": "core"
+  },
+  {
+   "name": "ring",
+   "params": {
+    "radiusTo": 0.85,
+    "width": 0.06
+   },
+   "color": "hot"
+  },
+  {
+   "name": "sparks",
+   "params": {
+    "count": 24,
+    "speed": 9
+   }
+  },
+  {
+   "name": "ring2",
+   "kind": "ring",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.08,
+    "appear": 0,
+    "peak": 0.03,
+    "sustain": 0,
+    "fade": 0.14
+   },
+   "color": "ember",
+   "size": 1.0,
+   "params": {
+    "flat": false,
+    "radiusFrom": 0.3,
+    "radiusTo": 1.3,
+    "width": 0.04,
+    "intensity": 1.3
+   },
+   "material": "add",
+   "order": 3
+  },
+  {
+   "name": "shards",
+   "kind": "burst",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.01,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.02,
+    "fade": 0.3
+   },
+   "color": "ember",
+   "size": 0.05,
+   "params": {
+    "count": 18,
+    "speed": 6,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.5,
+    "spread": 60,
+    "gravity": 2.0,
+    "drag": 1.2,
+    "life": 0.45,
+    "randomRot": true,
+    "intensity": 1.5
+   },
+   "material": "alpha",
+   "texture": {
+    "gen": "spark"
+   },
+   "order": 2
+  }
+ ]
+}

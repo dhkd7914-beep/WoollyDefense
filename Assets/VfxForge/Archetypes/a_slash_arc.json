@@ -1,0 +1,255 @@
+{
+ "name": "a_slash_arc",
+ "seed": 1104,
+ "about": {
+  "summary": "베기 호: 얇은 흰 심 호, 테마색 몸통 호, 살짝 두꺼운 어두운 밑 호, 맞은 자리 불티. 접촉 1~2장에 펼침. 맞는 섬광은 a_hitstar를 함께",
+  "beat": {
+   "anticipation": 0,
+   "peak": 0.04,
+   "dissipate": 0.3
+  },
+  "knobs": [
+   {
+    "path": "layers.body.params.radius",
+    "range": [
+     0.9,
+     1.8
+    ],
+    "note": "호 반지름(키 0.6~1배). pos z도 -반지름으로"
+   },
+   {
+    "path": "layers.body.params.angle",
+    "range": [
+     90,
+     200
+    ],
+    "note": "호 각도"
+   },
+   {
+    "path": "layers.body.params.thickness",
+    "range": [
+     0.12,
+     0.4
+    ],
+    "note": "두께 = 반지름 10~25%"
+   },
+   {
+    "path": "layers.body.params.tilt",
+    "range": [
+     -40,
+     40
+    ],
+    "note": "기울기(가로·사선)"
+   },
+   {
+    "path": "layers.core.params.intensity",
+    "range": [
+     2,
+     4
+    ],
+    "note": "심 밝기"
+   }
+  ],
+  "sources": {
+   "layers.body": "[추정] 반지름·두께, 1~2장 펼침, 3~6장 유지 (research 원형별 레시피)",
+   "layers.under": "[추정] 어두운 밑 호 (research 원형별 레시피)"
+  },
+  "status": "추정",
+  "note": "동작 묶음에 쓸 때는 겹마다 params.mesh를 \"swing\"으로 덮고 radius·angle을 지운다"
+ },
+ "judge": {
+  "shape": "none",
+  "start": 0,
+  "end": 0
+ },
+ "layers": [
+  {
+   "name": "under",
+   "kind": "arc",
+   "role": "under",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.04,
+    "peak": 0.02,
+    "sustain": 0.04,
+    "fade": 0.18
+   },
+   "color": "rim",
+   "pos": [
+    0,
+    0,
+    -1.3
+   ],
+   "params": {
+    "radius": 1.3,
+    "angle": 150,
+    "thickness": 0.34,
+    "tilt": 25,
+    "taper": 0.8,
+    "tailFade": 0.7,
+    "intensity": 0.8,
+    "erode": true,
+    "erodeTexture": {
+     "look": "erode"
+    },
+    "lift": 0
+   },
+   "material": "alpha",
+   "texture": {
+    "look": "band",
+    "else": {
+     "gen": "streak",
+     "taper": 0
+    }
+   },
+   "order": 0
+  },
+  {
+   "name": "body",
+   "kind": "arc",
+   "role": "body",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.04,
+    "peak": 0.02,
+    "sustain": 0.05,
+    "fade": 0.2
+   },
+   "color": {
+    "keys": [
+     [
+      0,
+      "core"
+     ],
+     [
+      0.3,
+      "body"
+     ],
+     [
+      1,
+      "rim"
+     ]
+    ]
+   },
+   "pos": [
+    0,
+    0,
+    -1.3
+   ],
+   "params": {
+    "radius": 1.3,
+    "angle": 150,
+    "thickness": 0.26,
+    "tilt": 25,
+    "taper": 0.8,
+    "tailFade": 0.85,
+    "edgeFade": 0.4,
+    "intensity": "body",
+    "erode": true,
+    "erodeTexture": {
+     "look": "streak",
+     "else": {
+      "gen": "fbm",
+      "scale": 6
+     }
+    },
+    "erodeSoft": 0.2,
+    "erodeSweep": 0.95,
+    "fadeByErode": 0.7,
+    "lift": 0
+   },
+   "material": "arc-light",
+   "texture": {
+    "look": "band",
+    "else": {
+     "gen": "streak",
+     "taper": 0
+    }
+   },
+   "order": 1
+  },
+  {
+   "name": "core",
+   "kind": "arc",
+   "role": "core",
+   "anchor": "origin",
+   "time": {
+    "start": 0,
+    "appear": 0.04,
+    "peak": 0.02,
+    "sustain": 0.02,
+    "fade": 0.1
+   },
+   "color": "core",
+   "pos": [
+    0,
+    0,
+    -1.3
+   ],
+   "params": {
+    "radius": 1.36,
+    "angle": 140,
+    "thickness": 0.05,
+    "tilt": 25,
+    "taper": 0.7,
+    "tailFade": 1.0,
+    "headGlow": 1.5,
+    "intensity": 3,
+    "erode": false,
+    "lift": 0
+   },
+   "material": "arc-light",
+   "order": 2
+  },
+  {
+   "name": "sparks",
+   "kind": "burst",
+   "role": "secondary",
+   "anchor": "origin",
+   "time": {
+    "start": 0.03,
+    "appear": 0,
+    "peak": 0.02,
+    "sustain": 0.03,
+    "fade": 0.25
+   },
+   "color": {
+    "keys": [
+     [
+      0,
+      "core"
+     ],
+     [
+      0.3,
+      "hot"
+     ],
+     [
+      1,
+      "ember"
+     ]
+    ]
+   },
+   "size": 0.02,
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "params": {
+    "count": 16,
+    "speed": 6,
+    "speedJitter": 0.5,
+    "sizeJitter": 0.4,
+    "spread": 60,
+    "gravity": 1.2,
+    "drag": 2.5,
+    "life": 0.35,
+    "intensity": 2.2
+   },
+   "material": "particle-light",
+   "order": 3
+  }
+ ]
+}
