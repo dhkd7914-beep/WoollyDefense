@@ -364,7 +364,8 @@ namespace WoollyDefense.View
             _mapGo.name = "Map";
             var decor = MapBaker.Layer(_mapGo, MapBaker.Deco);
             var theme = WoollyDefense.Meta.Outgame.LobbyStageTheme(S.Stage);
-            var art = SpriteLib.RegionArt(theme);
+            bool painted = TryBuildField(theme);
+            var art = painted ? null : SpriteLib.RegionArt(theme);
             if (art != null)
             {
                 _regionArt = MakeSr("RegionTerrain", art, -31950);
@@ -381,7 +382,7 @@ namespace WoollyDefense.View
                     if (branch != null) branch.GetComponent<TilemapRenderer>().enabled = false;
                 }
             }
-            else if (decor != null)
+            else if (!painted && decor != null)
             {
                 foreach (var cell in decor.cellBounds.allPositionsWithin)
                 {
@@ -429,6 +430,7 @@ namespace WoollyDefense.View
                     continue;
                 }
 
+                if (_field != null) tiles.SetTile(cell, _steppingStone);
                 tiles.RemoveTileFlags(cell, TileFlags.LockColor);
                 _slots[i].Floor = tiles;
             }
@@ -458,6 +460,11 @@ namespace WoollyDefense.View
 
         public void FitBackdrop(float bottom, float top, float width)
         {
+            if (_field != null)
+            {
+                FitField(width, top - bottom);
+                return;
+            }
             if (_regionArt != null)
             {
                 var cam = GameRoot.I.Cam;
@@ -476,6 +483,7 @@ namespace WoollyDefense.View
 
         public void Dispose()
         {
+            ReleaseField();
             _shots.Dispose();
             _particles.Dispose();
             UnityEngine.Object.Destroy(Root);
@@ -640,9 +648,14 @@ namespace WoollyDefense.View
             sv.FloorStar = star;
             // 타일맵은 실제 좌표, 예전 두 열 배치판은 행과 열을 더해 빈칸 명도를 번갈아 준다.
             var cell = TileMap ? S.Map.SlotCells[i] : new Vector3Int(i % 2, i / 2, 0);
+            float light = star == 0 && ((cell.x + cell.y) & 1) != 0 ? 0.92f : 1f;
+            if (_field != null && sv.Floor != null)
+            {
+                sv.Floor.SetColor(cell, StoneTint(star, light));
+                return;
+            }
             Color face = star == 0 ? EmptySlot : StarColor(star);
             var tint = new Color(face.r / _slotBase.r, face.g / _slotBase.g, face.b / _slotBase.b);
-            float light = star == 0 && ((cell.x + cell.y) & 1) != 0 ? 0.92f : 1f;
             // 어두운 원화에서 한 채널만 잘려 색상이 바뀌지 않게 세 채널을 같이 낮춘다.
             tint *= light / Mathf.Max(1f, tint.maxColorComponent);
             tint.a = 1f;
