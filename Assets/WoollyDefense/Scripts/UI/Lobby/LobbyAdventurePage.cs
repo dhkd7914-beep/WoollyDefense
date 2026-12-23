@@ -75,14 +75,14 @@ namespace WoollyDefense.UI
                     if (!received)
                     {
                         if (!Outgame.ClaimWelcome()) { GameRoot.I.Toast("보유 한도와 저장 상태를 확인해 주세요."); return; }
-                        GameRoot.I.Toast($"다이아 +{Outgame.WelcomeGems:N0}", icon: SpriteLib.Icon("Gem"));
+                        GameRoot.I.Toast($"보석 +{Outgame.WelcomeGems:N0}", icon: SpriteLib.Icon("Gem"));
                     }
                     p.Close();
                     L.ShowRecruitment();
                 }).Rt.AtTop(0f, 135f, 225f, 46f);
                 if (refund)
                 {
-                    LK.Txt(p.Body, $"훈련·특성 환급 잔액\n골드 {Outgame.P.PendingTrainingGold:N0} · 다이아 {Outgame.P.PendingTalentGems:N0}", 12, LK.Brown)
+                    LK.Txt(p.Body, $"훈련·특성 환급 잔액\n골드 {Outgame.P.PendingTrainingGold:N0} · 보석 {Outgame.P.PendingTalentGems:N0}", 12, LK.Brown)
                         .rectTransform.TopBand(188f, 41f);
                     UIK.Button(p.Body, "환급금 받기", Pal.Gold, Pal.GoldDark, 13, () =>
                     {
@@ -409,10 +409,46 @@ namespace WoollyDefense.UI
             {
                 var view = UIK.VScroll(p.Body, out var sr, 10f, new RectOffset(8, 8, 4, 8));
                 LK.RT(sr).Fill(2f, 30f, 2f, 68f);
-                foreach (var s in DB.StageList) Card(view, s, p);
+                BuildList(view, sr, p);
                 var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 16, p.Close);
                 close.Rt.AtBottom(0f, 12f, 150f, 46f);
             });
+        }
+
+        const float CardHeight = 124f, CardStep = CardHeight + 10f;
+
+        /// <summary>자리만 먼저 만들고 카드는 화면 근처만 채운다. 고른 스테이지가 가운데 오게 연다.</summary>
+        static void BuildList(RectTransform view, ScrollRect sr, LobbyPopup popup)
+        {
+            var stages = DB.StageList;
+            var slots = new RectTransform[stages.Count];
+            var filled = new bool[stages.Count];
+            int selected = 0;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = LK.Row(view, CardHeight, "Stage_" + stages[i].Key);
+                if (stages[i].Key == Outgame.P.SelectedStage) selected = i;
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(view);
+
+            float height = sr.viewport.rect.height;
+            float max = Mathf.Max(0f, view.rect.height - height);
+            view.anchoredPosition = new Vector2(0f, Mathf.Clamp(selected * CardStep - (height - CardHeight) * 0.5f, 0f, max));
+
+            void Fill()
+            {
+                float top = view.anchoredPosition.y;
+                int from = Mathf.Max(0, Mathf.FloorToInt(top / CardStep) - 1);
+                int to = Mathf.Min(slots.Length - 1, Mathf.CeilToInt((top + height) / CardStep) + 1);
+                for (int i = from; i <= to; i++)
+                {
+                    if (filled[i]) continue;
+                    filled[i] = true;
+                    Card(slots[i], stages[i], popup);
+                }
+            }
+            Fill();
+            sr.onValueChanged.AddListener(_ => Fill());
         }
 
         const string StageSeenPrefix = "C:StageSeen:";
@@ -441,13 +477,12 @@ namespace WoollyDefense.UI
             UIK.After(0.6f, () => Sound.Play("Great", 0.6f));
         }
 
-        static void Card(RectTransform content, StageRow s, LobbyPopup popup)
+        static void Card(RectTransform holder, StageRow s, LobbyPopup popup)
         {
             bool unlocked = Outgame.StageUnlocked(s);
             bool selected = Outgame.P.SelectedStage == s.Key;
             var save = Outgame.StageSave(s.Key);
 
-            var holder = LK.Row(content, 124f, "Stage_" + s.Key);
             var fill = UIK.Panel(holder, Pal.PanelDark, selected ? Pal.Gold : Pal.Outline, 14f, selected ? 4f : 2.5f, "Card");
             var outer = LK.Outer(fill);
             outer.Fill();
@@ -478,7 +513,7 @@ namespace WoollyDefense.UI
             Color lineColor;
             if (!unlocked)
             {
-                string prev = !string.IsNullOrEmpty(s.UnlockStageKey) && DB.Stages.TryGetValue(s.UnlockStageKey, out var ps) ? DB.Text(ps.NameKey) : "이전 스테이지";
+                string prev = !string.IsNullOrEmpty(s.UnlockStageKey) && DB.Stages.TryGetValue(s.UnlockStageKey, out var ps) ? $"{ps.StageIndex}. {DB.Text(ps.NameKey)}" : "이전 스테이지";
                 line = $"‘{prev}’ 클리어 시 열림";
                 lineColor = Pal.Hex("ff6b5e");
             }

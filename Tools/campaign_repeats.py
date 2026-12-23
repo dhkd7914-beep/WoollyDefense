@@ -10,10 +10,16 @@ SPAWN_TIME_FACTORS = (0.96, 1.04, 0.94, 1.06, 0.92, 1.08, 0.90, 1.10, 0.88)
 # 단축된 반복 지역의 첫 도전 성장에 맞춘 제안값 (스테이지, 적 배율, 권장 전투력).
 # BalanceSimulator의 장비 교체 지점(28, 76) 전후는 별도로 보간한다.
 ARRIVAL_CURVE = (
-    (12, 1.09, 15000), (27, 1.24, 18000), (28, 1.51, 21000),
+    (11, 1.08, 14700), (12, 1.09, 15000), (27, 1.24, 18000), (28, 1.51, 21000),
     (51, 1.99, 27500), (75, 2.71, 38000), (76, 3.00, 39000),
     (100, 4.06, 52500),
 )
+
+
+# 1지역은 원본이 첫 도전용으로 약해, 반복할 때 주변 지역과 비슷한 승률이 되도록 더 올린다 (제안값).
+FIRST_REGION_BOOST = {11: 2.15, 21: 2.15, 31: 1.95, 41: 1.93, 51: 1.88, 61: 1.87, 71: 1.85, 81: 1.78, 91: 1.78}
+# 마지막 날은 다음 지역 최종 보스보다 세지지 않는 선까지만 올린다.
+FIRST_REGION_FINAL_CAP = {'HpMag': 1.95, 'AtkMag': 1.25}
 
 
 def arrival(index):
@@ -56,8 +62,7 @@ def repeat_campaign(name, rows):
                 if name == 'Stage':
                     index = row['StageIndex'] + offset
                     copy = dict(row, Key=f'S_{index:02}', StageIndex=index, UnlockStageKey=f'S_{index - 1:02}')
-                    if row['StageIndex'] != 1:
-                        copy['RecommendPower'] = arrival(index)[1]
+                    copy['RecommendPower'] = arrival(index)[1]
                     additions.append(copy)
                     continue
 
@@ -67,19 +72,23 @@ def repeat_campaign(name, rows):
                             Key=row['Key'].replace(f'_{stage_key[2:]}_', f'_{index:02}_', 1))
                 if name == 'StageDay':
                     copy['WaveGroupKey'] = repeated_group(row['WaveGroupKey'], repeat)
-                    if stage_key != 'S_01':
-                        scale = arrival(index)[0]
-                        # 2지역은 첫 진입 때만 영웅·장비 성장이 한 단계 낮다.
-                        if stage_key == 'S_02':
-                            scale *= 1.30 if row['WaveRuleKey'] == 'WR_FinalBoss' else 1.50
-                        for stat in ('HpMag', 'AtkMag'):
-                            copy[stat] = round(row[stat] * scale)
-                        # 후반에도 첫 무리가 울타리를 바로 부수지 않도록 초반 이틀 공격력만 제한한다.
-                        if row['Day'] <= 2:
-                            cap = 48000 if row['Day'] == 1 else 62000
-                            copy['AtkMag'] = min(copy['AtkMag'], cap)
+                    base = arrival(index)[0]
+                    boost = FIRST_REGION_BOOST.get(index, 1)
+                    scale = base * boost
+                    # 2지역은 첫 진입 때만 영웅·장비 성장이 한 단계 낮다.
+                    if stage_key == 'S_02':
+                        scale *= 1.30 if row['WaveRuleKey'] == 'WR_FinalBoss' else 1.50
+                    for stat in ('HpMag', 'AtkMag'):
+                        copy[stat] = round(row[stat] * scale)
+                    if stage_key == 'S_01' and row['WaveRuleKey'] == 'WR_FinalBoss':
+                        for stat, cap in FIRST_REGION_FINAL_CAP.items():
+                            copy[stat] = round(row[stat] * base * min(boost, cap))
+                    # 후반에도 첫 무리가 울타리를 바로 부수지 않도록 초반 이틀 공격력만 제한한다.
+                    if row['Day'] <= 2:
+                        cap = 48000 if row['Day'] == 1 else 62000
+                        copy['AtkMag'] = min(copy['AtkMag'], cap)
                 additions.append(copy)
-    # 반복 지역(S_11 등)은 기존 난이도 유지. 첫 스테이지에만 기존 1.10배 보정을 해제한다.
+    # 첫 스테이지에만 기존 1.10배 보정을 해제한다.
     if name == 'StageDay':
         for row in rows:
             if row['StageKey'] == 'S_01':

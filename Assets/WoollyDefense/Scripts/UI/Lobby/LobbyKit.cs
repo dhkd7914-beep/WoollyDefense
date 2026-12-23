@@ -504,8 +504,9 @@ namespace WoollyDefense.UI
             b.Label = t;
             var row = HRow(b.Rt, 3f);
             if (icon != null) RowIcon(row, icon, Mathf.Round(titleSize * 1.15f));
-            RowText(row, sub, Mathf.Round(titleSize * 0.85f), Color.white, true);
+            b.SubLabel = RowText(row, sub, Mathf.Round(titleSize * 0.85f), Color.white, true);
             row.AtAnchor(0.5f, 0.3f, 0f, 1f, 0f, titleSize + 4f);
+            b.SetColors(face, band);
             return b;
         }
 

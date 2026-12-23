@@ -148,7 +148,22 @@ namespace WoollyDefense.UI
                 Face.color = _enabled ? _face : Color.Lerp(_face, Pal.Gray, 0.75f);
                 Band.color = _enabled ? _band : Color.Lerp(_band, Pal.GrayDark, 0.75f);
             }
-            if (Label != null) Label.color = _enabled ? Color.white : new Color(1f, 1f, 1f, 0.6f);
+            // 꿀색·크림색 바탕에서는 흰 글자가 묻힌다.
+            bool dark = _board == null && (_face == Pal.Gold || _face == Pal.Cream);
+            if (Label != null) Ink(Label, dark, _enabled ? 1f : 0.6f);
+            if (SubLabel != null) Ink(SubLabel, dark, 1f);
+        }
+
+        /// <summary>두 줄 버튼의 아랫줄 (없으면 null).</summary>
+        public Text SubLabel;
+
+        static void Ink(Text text, bool dark, float alpha)
+        {
+            var color = dark ? Pal.Hex("482934") : Color.white;
+            color.a = alpha;
+            text.color = color;
+            var outline = text.GetComponent<Outline>();
+            if (outline != null) outline.enabled = !dark;
         }
 
         public void SetText(string s) { if (Label != null) Label.text = s; }

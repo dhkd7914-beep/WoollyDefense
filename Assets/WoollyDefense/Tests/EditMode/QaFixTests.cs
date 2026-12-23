@@ -34,6 +34,25 @@ namespace WoollyDefense.Tests
         static RunSave RoundTrip(RunController rc, RunSaveMode mode) =>
             JsonUtility.FromJson<RunSave>(JsonUtility.ToJson(RunSave.Capture(rc, mode)));
 
+        // ------------------------------------------------------------------ 2026-12-23 전체 QA
+
+        [Test]
+        public void RecommendPower_NeverDropsAtRepeatedRegions()
+        {
+            for (int i = 1; i < DB.StageList.Count; i++)
+                Assert.GreaterOrEqual(DB.StageList[i].RecommendPower, DB.StageList[i - 1].RecommendPower, DB.StageList[i].Key);
+        }
+
+        [Test]
+        public void PlayerText_UsesOneNameForFenceAndGem()
+        {
+            foreach (var row in JsonUtility.FromJson<LocTable>(Resources.Load<TextAsset>("Data/Localization").text).rows)
+            {
+                StringAssert.DoesNotContain("바리케이드", row.Ko, row.Key);
+                StringAssert.DoesNotContain("다이아", row.Ko, row.Key);
+            }
+        }
+
         // ------------------------------------------------------------------ H1 처치 경험치
 
         [Test]

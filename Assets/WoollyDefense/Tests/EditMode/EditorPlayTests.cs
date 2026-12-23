@@ -177,6 +177,54 @@ namespace WoollyDefense.Tests
         public IEnumerator MainScene_LobbyToBattle() => PlayScene("Assets/WoollyDefense/Scenes/Main.unity");
 
         [UnityTest]
+        public IEnumerator StageList_OpensAtSelectedStage_AndFillsCardsWhileScrolling()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return WaitForScreen();
+            Outgame.UseProfile(Outgame.NewProfile());
+            foreach (var stage in DB.StageList.Take(59))
+                Outgame.Settle(stage, new RunResult { Victory = true, SurvivedDays = stage.TotalDays });
+            GameRoot.I.ShowLobby();
+            yield return Frames(3);
+
+            foreach (var key in new[] { "S_01", "S_60", DB.StageList.Last().Key })
+            {
+                LobbyPopup.CloseAll();
+                Outgame.P.SelectedStage = key;
+                LobbyStagePopup.Show();
+                yield return Frames(3);
+                var scroll = LobbyPopup.Top.Body.GetComponentInChildren<ScrollRect>();
+                var slot = (RectTransform)scroll.content.Find("Stage_" + key);
+                Assert.IsNotNull(slot.GetComponentInChildren<Button>(), $"{key}: 카드가 비어 있음");
+                var view = scroll.viewport;
+                var center = view.InverseTransformPoint(slot.TransformPoint(slot.rect.center));
+                Assert.IsTrue(view.rect.Contains(center), $"{key}: 고른 스테이지가 화면 밖");
+                int cards = scroll.content.GetComponentsInChildren<Button>().Length;
+                Assert.Less(cards, 15, $"{key}: 카드를 한꺼번에 {cards}장 만듦");
+            }
+
+            var list = LobbyPopup.Top.Body.GetComponentInChildren<ScrollRect>();
+            StringAssert.Contains("99. ", list.content.Find("Stage_S_100").GetComponentsInChildren<Text>()
+                .Single(t => t.text.Contains("클리어 시 열림")).text);
+            for (float y = 1f; y >= 0f; y -= 0.05f)
+            {
+                list.verticalNormalizedPosition = y;
+                yield return Frames(1);
+                foreach (RectTransform slot in list.content)
+                {
+                    var center = list.viewport.InverseTransformPoint(slot.TransformPoint(slot.rect.center));
+                    if (list.viewport.rect.Contains(center))
+                        Assert.IsNotNull(slot.GetComponentInChildren<Button>(), $"{slot.name}: 보이는데 카드가 비어 있음");
+                }
+            }
+            LobbyPopup.CloseAll();
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
         public IEnumerator ClearedCardOnlyGrantsChests_AndEachGemButtonShowsOneAd()
         {
             Outgame.SaveEnabled = false;

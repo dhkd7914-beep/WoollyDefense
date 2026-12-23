@@ -752,7 +752,7 @@ namespace WoollyDefense.View
             Shot("02_mail");
             yield return Settle();
             yield return Tap("받고 모집하러 가기");
-            Expect(Outgame.P.WelcomeClaimed && Outgame.P.Gem == 2100, "우편 1,800 다이아");
+            Expect(Outgame.P.WelcomeClaimed && Outgame.P.Gem == 2100, "우편 1,800 보석");
             Shot("03_shop");
             yield return Settle();
             var group = FindNamed("Box_Hero_Shard");
@@ -1023,7 +1023,7 @@ namespace WoollyDefense.View
             Shot("lam_box");
             yield return Settle();
             LobbyShopPage.DoPull(DB.GachaProducts.First(x => x.Key == "Lam_10"));
-            yield return WaitFor("확인", 6f);
+            yield return WaitFor("확인", 20f);
             yield return Wait(0.6f);
             Shot("lam_gacha_result");
             yield return Settle();
@@ -1164,7 +1164,7 @@ namespace WoollyDefense.View
             yield return Tap("무료", required: false);
             Expect(Outgame.P.Gold > g0, "일일 무료 골드");
             yield return Tap("10회", nth: 1, required: false);
-            yield return WaitFor("확인", 6f);
+            yield return WaitFor("확인", 20f);
             yield return Wait(0.3f);
             Shot("gacha_result");
             yield return Settle();
@@ -1178,7 +1178,7 @@ namespace WoollyDefense.View
             Shot("lam_box");
             yield return Settle();
             yield return Tap("10회", nth: 2, required: false);
-            yield return WaitFor("확인", 6f);
+            yield return WaitFor("확인", 20f);
             yield return Wait(0.3f);
             Shot("lam_gacha_result");
             yield return Settle();

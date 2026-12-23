@@ -94,7 +94,7 @@ namespace WoollyDefense.UI
                 UIK.Clear(box.transform);
                 var lines = Outgame.TotalRewards(st.Rewards);
                 var keys = new[] { "AccountExp", "Gold", "Gem", "HeroScroll" };
-                var titles = new[] { "경험치", "골드", "다이아", "주문서" };
+                var titles = new[] { "경험치", "골드", "보석", "주문서" };
                 for (int i = 0; i < keys.Length; i++)
                 {
                     string key = keys[i];
@@ -135,7 +135,7 @@ namespace WoollyDefense.UI
                 bool limited = Outgame.TotalRewards(st.Rewards).Any(l => (l.Key == "Gold" || l.Key == "Gem") &&
                     (l.Amount == 0 || Outgame.RunBonusAmount(l) < l.Amount));
                 UIButton bonus = null;
-                bonus = UIK.Button(body, limited ? "광고 보고 추가 보상 받기" : "광고 보고 골드·다이아 2배", Pal.Blue, Pal.BlueDark, 14, () =>
+                bonus = UIK.Button(body, limited ? "광고 보고 추가 보상 받기" : "광고 보고 골드·보석 2배", Pal.Blue, Pal.BlueDark, 14, () =>
                 {
                     if (!Outgame.CanDoubleRunRewards(st)) { bonus.SetEnabled(false); return; }
                     Ads.ShowRewarded("AD_DoubleReward", () =>

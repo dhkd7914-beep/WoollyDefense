@@ -1315,7 +1315,7 @@ namespace WoollyDefense.View
                     case FxKind.BarricadeBuilt:
                         Sound.Play("FenceHit", 0.8f);
                         PlayCast("ShieldBuild", ev.Pos + Vector2.up * 0.65f, 0.55f, 1.8f);
-                        FloatText?.Invoke(ev.Pos + new Vector2(0f, 1.1f), "바리케이드 설치!", new Color(0.6f, 0.85f, 1f), 12f);
+                        FloatText?.Invoke(ev.Pos + new Vector2(0f, 1.1f), "울타리 설치!", new Color(0.6f, 0.85f, 1f), 12f);
                         break;
                     case FxKind.BarricadeBroken:
                         WallBroken?.Invoke();

@@ -295,7 +295,7 @@ namespace WoollyDefense.UI
         void HeroSwitcher(RectTransform content)
         {
             int n = DB.Heroes.Count;
-            const int columns = 3;
+            const int columns = 4;
             const float rowHeight = 66f;
             var row = LK.Row(content, rowHeight * Mathf.CeilToInt(n / (float)columns));
             for (int i = 0; i < n; i++)
@@ -307,7 +307,7 @@ namespace WoollyDefense.UI
                 bool view = _view == hr.Key;
                 var fill = UIK.Panel(row, view ? Pal.Hex("565566") : PanelDark, sel ? Pal.Gold : PanelDarkLine, 12f, sel ? 3f : 2.5f, "Hero");
                 var rt = LK.Outer(fill);
-                rt.AtTop((i % columns - (Mathf.Min(columns, n - i / columns * columns) - 1) * 0.5f) * 94f, 2f + rowHeight * (i / columns), 86f, 62f);
+                rt.AtTop((i % columns - (Mathf.Min(columns, n - i / columns * columns) - 1) * 0.5f) * 83f, 2f + rowHeight * (i / columns), 78f, 62f);
                 var av = LK.Avatar(fill.transform, hr.Key, 38f, Pal.Hex("6a5944"), hs.Unlocked ? Pal.CardCream : Pal.Gray, out var face);
                 av.AtTop(0f, 2f, 38f, 38f);
                 if (!hs.Unlocked)

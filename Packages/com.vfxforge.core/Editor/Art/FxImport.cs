@@ -41,11 +41,13 @@ namespace VfxForge.Editor
             t.sRGBTexture = false;
             t.alphaSource = TextureImporterAlphaSource.FromInput;
             t.alphaIsTransparency = true;
-            t.mipmapEnabled = true;
+            // 2의 거듭제곱이 아닌 그림은 밉맵이 있으면 압축되지 않아 설치 용량이 크게 늘어난다.
+            t.mipmapEnabled = false;
             t.textureCompression = TextureImporterCompression.CompressedHQ;
             bool sheet = Regex.IsMatch(Path.GetFileNameWithoutExtension(assetPath), @"_\d+x\d+$");
             t.wrapMode = sheet ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
-            t.maxTextureSize = 2048;
+            // 줄어든 크기가 4의 배수가 아니면(2304×1920 → 2048×1707) 압축되지 않으므로 원본 크기를 지킨다.
+            t.maxTextureSize = 4096;
         }
 
         void OnPreprocessModel()
