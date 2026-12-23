@@ -130,42 +130,44 @@ namespace WoollyDefense.UI
             _shownStage = stage.Key;
             var col = LK.Column(root);
             var plaque = UIK.Panel(col, Pal.Cream, Pal.GoldDark, 8f, 2f, "StageSelector");
-            LK.Outer(plaque).AtTop(0f, 34f, 230f, 64f);
+            UIK.Frame(plaque, "Sign", 4.8f);
+            LK.Outer(plaque).AtTop(0f, 31f, 230f, 67f);
             var title = LK.Txt(plaque.transform, $"{stage.StageIndex}. {DB.Text(stage.NameKey)}", 22, Pal.Ink);
-            title.rectTransform.TopBand(5f, 31f, 23f, 23f);
+            title.rectTransform.TopBand(12f, 27f, 22f, 28f);
             title.OneLine();
             title.resizeTextMinSize = 13;
-            UIK.Icon(plaque.transform, "ArrowDown", 13f).rectTransform.AtRight(9f, 21f, 13f, 13f);
+            var arrow = UIK.Icon(plaque.transform, "ArrowDown", 13f);
+            arrow.color = Pal.GoldDark;
+            arrow.rectTransform.AtRight(11f, 31f, 12f, 12f);
             var titleHit = UIK.Node("TitleHit", col);
             titleHit.AtTop(0f, 34f, 230f, 64f);
-            UIK.Hit(titleHit, () => LobbyStagePopup.Show(), visual: title.rectTransform);
+            UIK.Hit(titleHit, () => LobbyStagePopup.Show(), visual: LK.Outer(plaque));
             // 탭의 빨간 점은 모든 지역의 상자를 본다 — 다른 지역에 받을 상자가 있으면 지역 이름판에도 점을 찍어 어디인지 알린다
             if (DB.StageList.Any(s => s.Key != stage.Key && Outgame.StageUnlocked(s) && Outgame.ChestReady(s))) LK.Dot(titleHit, -3f, -3f);
 
             string best = $"최고 생존 일수: {LK.C(save.BestDay + "일", LK.Brown)}";
             if (save.Cleared) best += "  ·  " + LK.C("클리어", LK.GreenText);
             var bestT = LK.Txt(plaque.transform, best, 11, LK.BrownSoft);
-            bestT.rectTransform.BottomBand(5f, 19f, 8f, 8f);
+            bestT.rectTransform.BottomBand(7f, 17f, 12f, 12f);
             bestT.OneLine();
 
             // 햄버거 메뉴
             var menu = UIK.Button(col, "", LK.TabFace, LK.TabLine, 12, () => L.OpenMenu(), 9f);
+            menu.SetBoard("Cream");
             menu.Rt.At(10f, 12f, 46f, 46f);
-            UIK.Icon(menu.Rt, "Menu", 20f).rectTransform.AtCenter(0f, 2f, 20f, 20f);
+            for (int i = -1; i <= 1; i++)
+                UIK.Box(menu.Rt, Pal.Ink, 2f, "MenuLine").rectTransform.AtCenter(0f, 1f + 6f * i, 21f, 3.5f);
 
             // 지역 제목 양옆에 로비 바로가기를 둔다.
             var mission = UIK.Button(col, "", Pal.Gold, Pal.GoldDark, 12, () => LobbyMissionPopup.Show(), 9f);
             mission.Rt.name = "MissionButton";
             mission.Rt.At(10f, 104f, 52f, 56f);
-            UIK.Icon(mission.Rt, "Check", 20f).rectTransform.AtCenter(0f, 7f, 20f, 20f);
-            var ml = LK.Txt(mission.Rt, "미션", 10, Color.white, TextAnchor.MiddleCenter, true);
-            ml.rectTransform.BottomBand(2f, 15f);
+            LK.Shortcut(mission, "Honey", "Mission", "미션");
             if (Outgame.AnyMissionClaimable()) LK.Dot(mission.Rt, -3f, -3f);
             var mail = UIK.Button(col, "", Pal.Blue, Pal.BlueDark, 12, ShowMail, 9f);
             mail.Rt.name = "Mailbox";
             mail.Rt.At(10f, 168f, 52f, 56f);
-            UIK.Icon(mail.Rt, "Gem", 25f).rectTransform.AtCenter(0f, 7f, 25f, 25f);
-            LK.Txt(mail.Rt, "우편함", 10, Color.white, TextAnchor.MiddleCenter, true).rectTransform.BottomBand(2f, 15f);
+            LK.Shortcut(mail, "Mint", "Mail", "우편함");
             if (Outgame.HasMail) LK.Dot(mail.Rt, -3f, -3f);
             LobbyWheelPopup.LobbyButton(col)?.AtRight(10f, 132f, 52f, 56f);
 
@@ -177,9 +179,10 @@ namespace WoollyDefense.UI
             var chest = UIK.Button(col, "", ready ? Pal.Green : Pal.Hex("314f4c"),
                 ready ? Pal.GreenDark : Pal.Outline, 12, () => OnChest(stage), 9f);
             chest.Rt.name = "Chest";
+            if (!ready) chest.SetBoard("Counter");
             chest.Rt.AtBottom(0f, 114f, 164f, 56f);
             var ci = UIK.Icon(chest.Rt, "Chest", 30f);
-            ci.rectTransform.At(8f, 12f, 26f, 26f);
+            ci.rectTransform.At(6f, 10f, 32f, 32f);
             var chestName = LK.Txt(chest.Rt, "생존 상자", 11, LK.GoldText, TextAnchor.MiddleLeft, true);
             chestName.rectTransform.At(39f, 7f, 96f, 17f);
             string progress = next == null ? "모든 보상 수령 완료" : ready ? "보상 받기" : $"최고 기록 {save.BestDay}/{next.Day}일";
@@ -203,6 +206,7 @@ namespace WoollyDefense.UI
             // 시작 버튼
             bool playable = Outgame.StagePlayable(stage);
             var start = UIK.Button(col, "", Pal.Green, Pal.GreenDark, 26, () => OnStart(), 14f);
+            start.SetBoard("Start");
             start.Rt.AtBottom(0f, 34f, 212f, 68f);
             bool first = !Outgame.P.NextDayCoachSeen && PlayerProfile.Get(Outgame.P.Counters, "C:PlayStage") == 0;
             string caption = save.Cleared ? "원정 완주" : first ? "첫 모험 시작" : "시작";
@@ -210,14 +214,14 @@ namespace WoollyDefense.UI
             st.rectTransform.anchorMin = new Vector2(0f, playable ? 0.4f : 0f);
             st.rectTransform.anchorMax = new Vector2(1f, 1f);
             st.rectTransform.offsetMin = new Vector2(4f, 0f);
-            st.rectTransform.offsetMax = new Vector2(-4f, -3f);
+            st.rectTransform.offsetMax = new Vector2(-4f, -6f);
             start.Label = st;
             if (playable)
             {
                 var cost = LK.HRow(start.Rt, 2f);
                 LK.RowIcon(cost, SpriteLib.Icon("Bolt"), 16f);
                 LK.RowText(cost, "x" + stage.StaminaCost, 13, Outgame.P.Stamina >= stage.StaminaCost ? Color.white : LK.RedLight, true);
-                cost.AtAnchor(0.5f, 0.27f, 0f, 0f, 0f, 18f);
+                cost.AtAnchor(0.5f, 0.30f, 0f, 0f, 0f, 18f);
             }
             start.SetEnabled(playable);
 

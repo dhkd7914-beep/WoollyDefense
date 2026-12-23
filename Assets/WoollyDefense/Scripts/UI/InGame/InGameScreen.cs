@@ -190,9 +190,7 @@ namespace WoollyDefense.UI
 
             _bottom = UIK.Node("Bottom", Root);
             _bottom.BottomBand(0f, BottomH);
-            var bbg = UIK.Box(_bottom, LobbyKit.TabBarColor, 0f, "Bg");
-            bbg.rectTransform.Fill();
-            bbg.raycastTarget = true;
+            LobbyKit.Rail(_bottom, false);
             BuildStatBar();
             BuildLog();
             BuildButtons();
@@ -264,6 +262,7 @@ namespace WoollyDefense.UI
         void BuildHud()
         {
             var gear = UIK.Button(_hud, null, LobbyKit.TabFace, LobbyKit.TabLine, 12, ShowPause, 8f);
+            gear.SetBoard("Cream");
             gear.Rt.At(8f, 8f, 30f, 30f);
             gear.Outer.raycastPadding = new Vector4(-7f, -7f, -7f, -7f);
             gear.Rt.name = "PauseButton";
@@ -272,7 +271,7 @@ namespace WoollyDefense.UI
 
             BuildTrack();
 
-            _speedBtn = UIK.Button(_hud, "x1", LobbyKit.TabFace, LobbyKit.TabLine, 14, ToggleSpeed, 8f);
+            _speedBtn = UIK.Button(_hud, "x1", Pal.Green, Pal.GreenDark, 14, ToggleSpeed, 8f);
             _speedBtn.Outer.raycastPadding = new Vector4(-4f, -7f, -4f, -7f);
             _speedBtn.Rt.name = "SpeedButton";
             var srt = _speedBtn.Rt;
@@ -282,7 +281,7 @@ namespace WoollyDefense.UI
             srt.sizeDelta = new Vector2(38f, 30f);
 
             _waveBg = UIK.Box(_hud, LobbyKit.PillColor, 6f, "Wave");
-            UIK.Surface(_waveBg);
+            UIK.Paint(_waveBg, InterfaceArt.Board("Counter"), 10f);
             _waveBg.rectTransform.At(8f, 44f, 150f, 20f);
             _waveLabel = UIK.Label(_waveBg.transform, "", 10.5f, Color.white, TextAnchor.MiddleCenter);
             _waveLabel.rectTransform.Fill(6, 0, 6, 0);
@@ -320,11 +319,12 @@ namespace WoollyDefense.UI
 
             // 배지 아래는 마지막 날에도 일차 표시와 4dp 간격을 둔다.
             var goal = UIK.Panel(track, Pal.Purple, Pal.Outline, 8f, 2f, "BossDay");
+            UIK.Frame(goal, "Purple", 8f);
             LobbyKit.Outer(goal).AtTop(-7f, -17f, 44f, 36f);
-            _bossCaption = UIK.Label(goal.transform, "", 9f, Color.white).OneLine();
-            _bossCaption.rectTransform.AtCenter(0f, 7.5f, 40f, 14f);
+            _bossCaption = UIK.Label(goal.transform, "", 9f, Color.white, outline: Pal.Outline).OneLine();
+            _bossCaption.rectTransform.AtCenter(0f, 6.2f, 39f, 14f);
             UIK.Icon(goal.transform, "Skull").rectTransform.AtCenter(-11f, -7f, 12f, 12f);
-            _bossCountdown = UIK.Label(goal.transform, "", 11f, Pal.Cream).OneLine();
+            _bossCountdown = UIK.Label(goal.transform, "", 11f, Pal.Cream, outline: Pal.Outline).OneLine();
             _bossCountdown.rectTransform.AtCenter(7f, -7f, 24f, 16f);
 
             var marker = UIK.Box(track, Pal.Outline, 5f, "DayMarker");
@@ -388,7 +388,7 @@ namespace WoollyDefense.UI
                 if (w != null && !w.Ended && w.TimeLeft <= 3f) label += $" · {Mathf.CeilToInt(w.TimeLeft)}초";
                 _waveLabel.text = label;
             }
-            _waveBg.color = boss || (w != null && w.Ended && w.Outcome != BattleOutcome.Cleared) ? new Color(0.75f, 0.18f, 0.16f, 0.9f) : new Color(0.08f, 0.07f, 0.12f, 0.72f);
+            _waveBg.color = boss || (w != null && w.Ended && w.Outcome != BattleOutcome.Cleared) ? new Color(1f, 0.49f, 0.45f, 1f) : Color.white;
             _timerBar.gameObject.SetActive(w != null);
             if (w != null)
             {
@@ -454,10 +454,10 @@ namespace WoollyDefense.UI
         RectTransform StatCell(string title, float x, float w)
         {
             var plate = UIK.Box(_bottom, LobbyKit.PillColor, 6f, "Cell");
-            UIK.Surface(plate);
+            UIK.Paint(plate, InterfaceArt.Board("Counter"), 9f);
             var cell = plate.rectTransform;
             cell.At(x, 16f, w, 26f);
-            var t = UIK.Label(_bottom, title, 8, Pal.Cream, TextAnchor.MiddleCenter, false);
+            var t = UIK.Label(_bottom, title, 9, Pal.Cream, TextAnchor.MiddleCenter, true, Pal.Outline);
             t.rectTransform.At(x, 4f, w, 12f);
             return cell;
         }
@@ -498,7 +498,7 @@ namespace WoollyDefense.UI
 
             _minionCell = StatCell("미니언", 302f, 52f);
             var sheep = UIK.Icon(_minionCell, "TabMinion", 20f);
-            sheep.rectTransform.At(2f, 3f, 20f, 20f);
+            sheep.rectTransform.At(2f, 3f, 22f, 20f);
             UIK.Label(_minionCell, "목록", 11, Color.white, TextAnchor.MiddleRight)
                 .OneLine().rectTransform.Fill(22, 5, 5, 5);
             UIK.Hit(_minionCell, () => ShowStatDetail("minion"));
@@ -570,7 +570,7 @@ namespace WoollyDefense.UI
         void BuildLog()
         {
             var toggle = UIK.Box(_bottom, LobbyKit.PillColor, 5f, "JournalToggle");
-            UIK.Surface(toggle);
+            UIK.Paint(toggle, InterfaceArt.Board("Counter"), 9f);
             _journalToggle = toggle.rectTransform.TopBand(StatH, LogToggleH, 6f, 6f);
             _journalCaption = UIK.Label(toggle.transform, "", 12f, Pal.Cream, TextAnchor.MiddleLeft);
             _journalCaption.OneLine();
@@ -591,6 +591,7 @@ namespace WoollyDefense.UI
             _journal.BottomBand(BottomH, LogH);
             var paper = UIK.Box(_journal, Pal.PanelDark, 8f, "JournalBack");
             UIK.Surface(paper, true);
+            UIK.Paint(paper, InterfaceArt.Board("Counter"), 8f);
             paper.rectTransform.Fill();
             paper.raycastTarget = true;
             _journal.gameObject.SetActive(false);
@@ -894,11 +895,12 @@ namespace WoollyDefense.UI
             _bossActionIcon.gameObject.SetActive(false);
 
             var cl = UIK.Button(area, null, Pal.Orange, Pal.OrangeDark, 10, ShowAcquired, 9f);
+            cl.SetBoard("Honey");
             _choiceListBtn = cl.Rt;
             _choiceListBtn.name = "AcquiredButton";
             var st = UIK.Icon(cl.Face.transform, "Star", 26f);
             _choiceIcon = st.rectTransform;
-            _choiceLabel = UIK.Label(cl.Face.transform, "기술 트리", 10, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline).rectTransform;
+            _choiceLabel = UIK.Label(cl.Face.transform, "기술 트리", 10, Pal.Ink, TextAnchor.MiddleCenter).rectTransform;
             LayoutChoiceShortcut();
         }
 

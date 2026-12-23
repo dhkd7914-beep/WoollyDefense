@@ -44,10 +44,7 @@ namespace WoollyDefense.UI
             if (!LuckyWheel.Available()) return null;
             var b = UIK.Button(parent, "", Pal.Purple, Pal.PurpleDark, 12, () => Show(), 9f);
             b.Rt.name = "WheelButton";
-            UIK.Icon(b.Rt, "Wheel", 24f).rectTransform.AtCenter(0f, 7f, 24f, 24f);
-            var t = LK.Txt(b.Rt, "돌림판", 10, Color.white, TextAnchor.MiddleCenter, true);
-            t.rectTransform.BottomBand(2f, 15f);
-            t.OneLine();
+            LK.Shortcut(b, "Cream", "Wheel", "돌림판");
             if (LuckyWheel.HasFree()) LK.Dot(b.Rt, -3f, -3f);
             return b.Rt;
         }

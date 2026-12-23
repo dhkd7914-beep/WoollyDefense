@@ -12,29 +12,29 @@ namespace WoollyDefense.UI
     public static class Pal
     {
         public static Color HeroHealth(float fraction) => fraction <= 0.25f ? Red : HealthLeaf;
-        static readonly Color HealthLeaf = Hex("8aad64");
-        public static readonly Color Outline = Hex("38292f");
-        public static readonly Color Ink = Hex("403033");
-        public static readonly Color InkSoft = Hex("675a60");
+        static readonly Color HealthLeaf = Hex("97c547");
+        public static readonly Color Outline = Hex("432535");
+        public static readonly Color Ink = Hex("482931");
+        public static readonly Color InkSoft = Hex("74504a");
         public static readonly Color White = Color.white;
 
-        public static readonly Color Green = Hex("708746"), GreenDark = Hex("405439");
-        public static readonly Color Red = Hex("b75f5c"), RedDark = Hex("743d48");
-        public static readonly Color Orange = Hex("ac6950"), OrangeDark = Hex("724740");
-        public static readonly Color Gold = Hex("e6ba71"), GoldDark = Hex("92643e");
-        public static readonly Color Blue = Hex("687e94"), BlueDark = Hex("47586e");
-        public static readonly Color Gray = Hex("9a9193"), GrayDark = Hex("645e69");
-        public static readonly Color Purple = Hex("897294"), PurpleDark = Hex("594a67");
+        public static readonly Color Green = Hex("74a438"), GreenDark = Hex("42632d");
+        public static readonly Color Red = Hex("e95152"), RedDark = Hex("93323d");
+        public static readonly Color Orange = Hex("e88741"), OrangeDark = Hex("985029");
+        public static readonly Color Gold = Hex("ffc453"), GoldDark = Hex("ab602c");
+        public static readonly Color Blue = Hex("429fcd"), BlueDark = Hex("2f6185");
+        public static readonly Color Gray = Hex("a88d83"), GrayDark = Hex("735150");
+        public static readonly Color Purple = Hex("ac72cd"), PurpleDark = Hex("6e468b");
 
-        public static readonly Color CardCream = Hex("e7dbc4"), CardCreamLine = Hex("a58b72");
-        public static readonly Color CardSky = Hex("c9d4d4"), CardSkyLine = Hex("798b9d");
-        public static readonly Color CardPink = Hex("e3cac1"), CardPinkLine = Hex("a47275");
-        public static readonly Color CardGold = Hex("e8d3a2"), CardGoldLine = Hex("a78a53");
-        public static readonly Color CardPlain = Hex("e1d8cc"), CardPlainLine = Hex("9d9090");
+        public static readonly Color CardCream = Hex("ffedc9"), CardCreamLine = Hex("b87843");
+        public static readonly Color CardSky = Hex("d7f1fa"), CardSkyLine = Hex("6597b6");
+        public static readonly Color CardPink = Hex("ffddd0"), CardPinkLine = Hex("cf7965");
+        public static readonly Color CardGold = Hex("ffdf99"), CardGoldLine = Hex("bd7e31");
+        public static readonly Color CardPlain = Hex("f4e6d5"), CardPlainLine = Hex("b29380");
 
-        public static readonly Color PanelDark = Hex("40343c");
-        public static readonly Color PanelDark2 = Hex("5e4d50");
-        public static readonly Color Cream = Hex("f4e6c9");
+        public static readonly Color PanelDark = Hex("492b27");
+        public static readonly Color PanelDark2 = Hex("754232");
+        public static readonly Color Cream = Hex("fff0cf");
         public static readonly Color Dim = new Color(0f, 0f, 0f, 0.74f);
 
         // 장비 등급 색 (일반 회색 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 주황 · 신화 빨강)
@@ -89,6 +89,17 @@ namespace WoollyDefense.UI
             Apply();
         }
 
+        // 상시 사용하는 로비 단축키에는 탭별로 다른 바탕을 씌운다.
+        public void SetBoard(string name)
+        {
+            _board = InterfaceArt.Board(name);
+            Apply();
+        }
+
+        Sprite _board;
+        bool _painted;
+        static readonly Color DisabledTint = Pal.Hex("aaa39f");
+
         public void SetEnabled(bool on)
         {
             _enabled = on;
@@ -109,8 +120,34 @@ namespace WoollyDefense.UI
         void Apply()
         {
             if (Face == null || Band == null) return;
-            Face.color = _enabled ? _face : Color.Lerp(_face, Pal.Gray, 0.75f);
-            Band.color = _enabled ? _band : Color.Lerp(_band, Pal.GrayDark, 0.75f);
+            var art = _board != null ? _board : UIK.ActionArt(_face);
+            if (art != null)
+            {
+                if (!_painted)
+                {
+                    // 터치 판정과 PressScale은 원래 루트에 둔다. 눌리는 중에는 위치를 다시 잡지 않는다.
+                    Outer.color = Color.clear;
+                    Band.enabled = false;
+                    Face.rectTransform.Fill();
+                    _painted = true;
+                }
+                if (Face.sprite != art) UIK.Paint(Face, art, art.name == "Start" ? 4.8f : 6.8f);
+                Face.color = _enabled ? Color.white : DisabledTint;
+            }
+            else
+            {
+                if (_painted)
+                {
+                    Outer.color = Pal.Outline;
+                    Band.enabled = true;
+                    UIK.Surface(Face);
+                    Face.pixelsPerUnitMultiplier = 1f;
+                    Face.rectTransform.Fill(2f, 2f, 2f, 4f);
+                    _painted = false;
+                }
+                Face.color = _enabled ? _face : Color.Lerp(_face, Pal.Gray, 0.75f);
+                Band.color = _enabled ? _band : Color.Lerp(_band, Pal.GrayDark, 0.75f);
+            }
             if (Label != null) Label.color = _enabled ? Color.white : new Color(1f, 1f, 1f, 0.6f);
         }
 
@@ -384,7 +421,38 @@ namespace WoollyDefense.UI
             var inner = Box(outer.transform, fill, Mathf.Max(1f, radius - lineW), "Fill");
             if (radius >= 6f) Surface(inner, true);
             inner.rectTransform.Fill(lineW, lineW, lineW, lineW);
+            if (fill == Pal.Cream && line == Pal.CardCreamLine && lineW >= 3f)
+                Frame(inner, "Cream", 5.8f);
             return inner;
+        }
+
+        internal static Sprite ActionArt(Color face)
+        {
+            if (face == Pal.Green) return InterfaceArt.Board("Green");
+            if (face == Pal.Red) return InterfaceArt.Board("Red");
+            if (face == Pal.Blue) return InterfaceArt.Board("Blue");
+            if (face == Pal.Orange) return InterfaceArt.Board("Orange");
+            if (face == Pal.Purple) return InterfaceArt.Board("Purple");
+            if (face == Pal.Gray) return InterfaceArt.Board("Gray");
+            if (face == Pal.Gold) return InterfaceArt.Board("Honey");
+            if (face == Pal.Cream) return InterfaceArt.Board("Cream");
+            return null;
+        }
+
+        internal static void Paint(Image image, Sprite art, float scale)
+        {
+            image.sprite = art;
+            image.color = Color.white;
+            image.preserveAspect = false;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = scale;
+        }
+
+        // 원래의 루트와 안쪽 여백을 유지해 동적 높이, 마스크, 터치 영역은 바뀌지 않는다.
+        internal static void Frame(Image fill, string board, float scale)
+        {
+            Paint(fill.transform.parent.GetComponent<Image>(), InterfaceArt.Board(board), scale);
+            fill.color = Color.clear;
         }
 
         public static void Surface(Image image, bool paper = false)
@@ -565,6 +633,8 @@ namespace WoollyDefense.UI
             root.sizeDelta = new Vector2(w, h);
             var body = Panel(root, face, Pal.Outline, 8f, 2.5f, "Body");
             body.transform.parent.GetComponent<RectTransform>().Fill();
+            var ribbon = ActionArt(face);
+            if (ribbon != null) Frame(body, ribbon.name, 7f);
             for (int side = 0; side < 2; side++)
             {
                 var fold = Box(root, dark, 3f, "Fold");

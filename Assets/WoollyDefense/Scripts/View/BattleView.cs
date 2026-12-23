@@ -127,12 +127,12 @@ namespace WoollyDefense.View
                     scale = new Vector3(0.88f, 0.38f, 1f);
                     break;
                 case BuffKind.Stun:
-                    sprite = SpriteLib.Icon("Star");
+                    sprite = SpriteLib.FieldIcon("Star");
                     position = new Vector3(0.32f, 1.03f, 0f);
                     scale = Vector3.one * 0.45f;
                     break;
                 default:
-                    sprite = SpriteLib.Icon("Bolt");
+                    sprite = SpriteLib.FieldIcon("Bolt");
                     position = new Vector3(0.32f, 1.03f, 0f);
                     scale = Vector3.one * 0.46f;
                     break;
@@ -273,7 +273,7 @@ namespace WoollyDefense.View
                 if (TileMap && usable)
                 {
                     // 빈 칸 표시 '+' (전투 기획서 p.04) — 칸 타일 가운데
-                    sv.Plus = MakeSr("Plus", SpriteLib.Icon("Plus"), SortPlate + 1);
+                    sv.Plus = MakeSr("Plus", SpriteLib.FieldIcon("Plus"), SortPlate + 1);
                     sv.Plus.transform.position = sv.Center;
                     sv.Plus.transform.localScale = Vector3.one * 0.3f;
                     sv.Plus.color = new Color(0.45f, 0.38f, 0.3f, 0.45f);
@@ -439,12 +439,12 @@ namespace WoollyDefense.View
         void DrawPortal(BattleMapInfo map, float dist, bool exit)
         {
             var pos = map.Eval(dist);
-            var gate = MakeSr(exit ? "PortalExit" : "PortalEntry", SpriteLib.Icon("Altar"), SortPlate + 1);
+            var gate = MakeSr(exit ? "PortalExit" : "PortalEntry", SpriteLib.FieldIcon("Altar"), SortPlate + 1);
             gate.transform.position = pos + Vector2.up * 0.27f;
             gate.transform.localScale = Vector3.one * 1.06f;
             gate.color = exit ? new Color(0.73f, 0.98f, 1f) : new Color(0.89f, 0.63f, 1f);
             var dir = map.Tangent(exit ? dist + 0.1f : dist - 0.1f);
-            var arrow = MakeSr(exit ? "PortalExitArrow" : "PortalEntryArrow", SpriteLib.Icon("ArrowDown"), SortPlate + 2);
+            var arrow = MakeSr(exit ? "PortalExitArrow" : "PortalEntryArrow", SpriteLib.FieldIcon("ArrowDown"), SortPlate + 2);
             arrow.transform.position = pos + dir * (exit ? 0.66f : -0.66f);
             arrow.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 90f);
             arrow.transform.localScale = Vector3.one * 0.42f;
@@ -453,7 +453,7 @@ namespace WoollyDefense.View
 
         void DrawEntrance(BattleMapInfo route)
         {
-            var den = MakeSr("WolfEntrance", SpriteLib.Icon("Cave"), SortBg + 10);
+            var den = MakeSr("WolfEntrance", SpriteLib.FieldIcon("Cave"), SortBg + 10);
             den.transform.position = route.Eval(-0.68f);
             den.transform.localScale = Vector3.one * 1.2f;
         }
@@ -904,7 +904,7 @@ namespace WoollyDefense.View
                         uv.HpFill.transform.SetParent(uv.Go.transform, true);
                         if (e.IsElite && !e.IsBoss)
                         {
-                            uv.EliteMark = MakeSr("EliteMark", SpriteLib.Icon("Star"), SortFx - 38);
+                            uv.EliteMark = MakeSr("EliteMark", SpriteLib.FieldIcon("Star"), SortFx - 38);
                             uv.EliteMark.transform.SetParent(uv.Go.transform, false);
                             uv.EliteMark.transform.localScale = Vector3.one * 0.32f;
                         }
@@ -1567,7 +1567,7 @@ namespace WoollyDefense.View
 
         void Spawn(string key, Vector2 pos, float dur, float s0, float s1, Vector2 vel, Color? color = null)
         {
-            if (key.StartsWith("Icon:")) SpawnSprite(SpriteLib.Icon(key.Substring(5)), pos, dur, s0, s1, vel, color);
+            if (key.StartsWith("Icon:")) SpawnSprite(SpriteLib.FieldIcon(key.Substring(5)), pos, dur, s0, s1, vel, color);
             else _shots.Play(key, pos, dur, s0, s1, vel, color);
         }
 
@@ -1593,7 +1593,7 @@ namespace WoollyDefense.View
                 return;
             }
             if (_eventProp == null) _eventProp = MakeSr("EventProp", null, SortFx - 1);
-            _eventProp.sprite = SpriteLib.Icon(icon);
+            _eventProp.sprite = SpriteLib.FieldIcon(icon);
             _eventProp.enabled = true;
             _eventProp.transform.position = S.Map.Eval(0.9f) + Vector2.up * 0.65f;
             _eventProp.transform.localScale = Vector3.one * 1.25f;
@@ -1605,7 +1605,7 @@ namespace WoollyDefense.View
             Vector2 pos = _eventProp.transform.position;
             SetEventProp(null);
             _forge.Cue("coin",pos,.86f,"chest");
-            SpawnSprite(SpriteLib.Icon("ChestOpen"), pos, 0.38f, 1.25f, 1.55f, Vector2.up * 0.3f, Color.white, false);
+            SpawnSprite(SpriteLib.FieldIcon("ChestOpen"), pos, 0.38f, 1.25f, 1.55f, Vector2.up * 0.3f, Color.white, false);
             for (int i = -2; i <= 2; i++)
                 Spawn("Icon:Star", pos, 0.42f, 0.35f, 0.12f, new Vector2(i, 2f - Mathf.Abs(i) * 0.2f), WoollyDefense.UI.Pal.Gold);
         }
@@ -1652,7 +1652,7 @@ namespace WoollyDefense.View
             for (int i = 0; i < 3; i++)
             {
                 Vector2 pos = route.Eval(0.2f + 0.42f * i) + Vector2.right * (i % 2 == 0 ? 0.1f : -0.1f);
-                SpawnSprite(SpriteLib.Icon("WolfPrint"), pos, 0.48f, 0.28f, 0.32f, Vector2.zero,
+                SpawnSprite(SpriteLib.FieldIcon("WolfPrint"), pos, 0.48f, 0.28f, 0.32f, Vector2.zero,
                     new Color(0.26f, 0.17f, 0.13f), false, i * 0.07f);
             }
         }
@@ -1669,7 +1669,7 @@ namespace WoollyDefense.View
             var pos = map.Eval(0.35f) + new Vector2(0f, 0.45f);
             for (int i = 0; i < 2; i++)
             {
-                var a = SpawnSprite(SpriteLib.Icon("ArrowDown"), pos + dir * (0.45f * i), 0.9f, 0.42f, 0.55f, dir * 0.35f, new Color(1f, 0.25f, 0.2f, 1f - i * 0.35f), false);
+                var a = SpawnSprite(SpriteLib.FieldIcon("ArrowDown"), pos + dir * (0.45f * i), 0.9f, 0.42f, 0.55f, dir * 0.35f, new Color(1f, 0.25f, 0.2f, 1f - i * 0.35f), false);
                 a.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 90f);
                 a.sortingOrder = SortFx + 5;
             }
@@ -1793,7 +1793,7 @@ namespace WoollyDefense.View
                 for (int i = 0; i < toStar; i++)
                 {
                     float spread = toStar <= 1 ? 0f : (i / (float)(toStar - 1) - 0.5f) * 2.2f;
-                    var star = SpawnSprite(SpriteLib.Icon("Star"), sv.Pos + Vector2.up * 1.1f, 0.62f, 0.2f, 0.42f,
+                    var star = SpawnSprite(SpriteLib.FieldIcon("Star"), sv.Pos + Vector2.up * 1.1f, 0.62f, 0.2f, 0.42f,
                         new Vector2(spread, 3.2f - Mathf.Abs(spread) * 0.4f), new Color(1f, 0.9f, 0.35f), true, 0.12f + i * 0.04f);
                     star.sortingOrder = SortFx + 6;
                 }
@@ -2063,7 +2063,7 @@ namespace WoollyDefense.View
             for (int k = 0; k < 8; k++)
             {
                 float a = k / 8f * Mathf.PI * 2f;
-                SpawnSprite(SpriteLib.Icon("Star"), p, 0.55f, 0.32f, 0.12f, new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.8f + 0.6f) * 3.2f, new Color(1f, 0.9f, 0.4f), true);
+                SpawnSprite(SpriteLib.FieldIcon("Star"), p, 0.55f, 0.32f, 0.12f, new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.8f + 0.6f) * 3.2f, new Color(1f, 0.9f, 0.4f), true);
             }
             string finisher = SourceName(ev.Source);
             string label = boss ? "보스 처치!" : "마지막 늑대!";

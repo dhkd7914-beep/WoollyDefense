@@ -133,6 +133,13 @@ namespace WoollyDefense.View
         public static Sprite Icon(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
+            return InterfaceArt.Badge(name) ?? FieldIcon(name);
+        }
+
+        /// <summary>월드 효과는 기존 픽셀 크기로 재생한다. 버튼 원화의 해상도가 이펙트 크기를 바꾸지 않도록 분리한다.</summary>
+        public static Sprite FieldIcon(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
             if (name.StartsWith("Sheep:")) return Portrait(name.Substring(6));
             return Load("Sprites/UI/Icon_" + name, new Vector2(0.5f, 0.5f), 100f) ?? Load("Sprites/UI/Icon_Star", new Vector2(0.5f, 0.5f), 100f);
         }

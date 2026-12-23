@@ -467,6 +467,7 @@ namespace WoollyDefense.UI
             outer.raycastTarget = true;
             outer.rectTransform.AtCenter(0f, 78f - i * 108f, 320f, 104f);
             var face = UIK.Box(outer.transform, upper ? Pal.Hex("fff4cf") : Pal.CardCream, 10f, "Face");
+            UIK.Paint(face, InterfaceArt.Board(upper ? "Honey" : "Cream"), 8f);
             face.rectTransform.Fill(3, 3, 3, 3);
             Image ic;
             var lam = ChoiceMinionKey(c);
@@ -474,7 +475,7 @@ namespace WoollyDefense.UI
                 LobbyKit.LamPortrait(face.transform, lam, out ic).At(9f, 9f, 66f, 66f);
             else
             {
-                var iconBg = UIK.Box(face.transform, Pal.Hex("e5d2a9"), 7f, "IconBg");
+                var iconBg = UIK.Box(face.transform, Pal.Hex("f2c37e"), 10f, "IconBg");
                 iconBg.rectTransform.At(9f, 9f, 66f, 66f);
                 ic = UIK.Pic(iconBg.transform, ChoiceIcon(c));
                 ic.rectTransform.Fill(5, 5, 5, 5);

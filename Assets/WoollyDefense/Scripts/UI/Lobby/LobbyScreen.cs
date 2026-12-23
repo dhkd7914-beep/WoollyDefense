@@ -149,35 +149,32 @@ namespace WoollyDefense.UI
         {
             var top = UIK.Node("Top", Root);
             top.TopBand(0f, TopH);
-            var bg = UIK.Box(top, LK.TopBarColor, 0f, "Bg");
-            bg.rectTransform.Fill();
-            bg.raycastTarget = true;
-            var line = UIK.Box(top, Pal.GoldDark, 0f, "Line");
-            line.rectTransform.BottomBand(0f, 2f);
+            LK.Rail(top, true);
 
             var col = LK.Column(top);
 
-            // 프로필 — 누르면 영웅 탭
+            // 지휘관 초상은 편성 중인 영웅을 따라간다.
             _avatarHolder = UIK.Node("AvatarHolder", col);
             _avatarHolder.At(6f, 4f, 38f, 38f);
             // 프로필 = 지휘관 (v0.8) — 누르면 지휘관 정보 (레벨 · 경험치 · 레벨 효과)
             UIK.Hit(_avatarHolder, () => LobbyCommanderPopup.Show());
             var cmd = UIK.Box(col, Pal.Gold, 5f, "CmdLv");
-            cmd.rectTransform.At(2f, 32f, 24f, 13f);
+            UIK.Paint(cmd, InterfaceArt.Board("Honey"), 14f);
+            cmd.rectTransform.At(2f, 30f, 25f, 15f);
             cmd.raycastTarget = false;
             _cmdLv = LK.Txt(cmd.transform, "", 9f, LK.Brown);
             _cmdLv.rectTransform.Fill();
 
-            _name = LK.Txt(col, "", 9, LK.Lavender, TextAnchor.MiddleLeft);
+            _name = LK.Txt(col, "", 10, LK.Lavender, TextAnchor.MiddleLeft);
             _name.rectTransform.At(50f, 3f, 98f, 13f);
             _name.OneLine();
             _title = LK.Txt(col, "", 11, LK.GoldText, TextAnchor.MiddleLeft, true);
             _title.rectTransform.At(50f, 16f, 98f, 14f);
             _title.OneLine();
-            var sw = UIK.Icon(col, "Sword", 11f);
-            sw.rectTransform.At(50f, 31f, 11f, 11f);
+            var sw = UIK.Icon(col, "Sword", 13f);
+            sw.rectTransform.At(49f, 29f, 13f, 13f);
             _power = LK.Txt(col, "", 10, Color.white, TextAnchor.MiddleLeft, true);
-            _power.rectTransform.At(64f, 30f, 84f, 13f);
+            _power.rectTransform.At(64f, 29f, 84f, 13f);
             _power.OneLine();
 
             // 재화 — 스태미나는 충전 팝업, 보석 · 골드는 상점
@@ -194,13 +191,13 @@ namespace WoollyDefense.UI
         static Text Pill(RectTransform parent, string icon, float x, float w, Action onClick)
         {
             var p = UIK.Box(parent, LK.PillColor, 10f, "Pill");
-            UIK.Surface(p);
-            p.rectTransform.At(x, 9f, w, 22f);
-            var ic = UIK.Icon(p.transform, icon, 18f);
-            ic.rectTransform.AtAnchor(0f, 0.5f, 11f, 0f, 19f, 19f);
+            UIK.Paint(p, InterfaceArt.Board("Counter"), 8.5f);
+            p.rectTransform.AtAnchor(0f, 1f, x + w * 0.5f, -20f, w, 25f);
+            var ic = UIK.Icon(p.transform, icon, 22f);
+            ic.rectTransform.AtAnchor(0f, 0.5f, 8f, 0f, 22f, 22f);
             var label = LK.Txt(p.transform, "", 11, Color.white, TextAnchor.MiddleRight, true);
-            label.rectTransform.Fill(21f, 0f, 5f, 0f);
-            label.OneLine();
+            label.rectTransform.Fill(18f, 1f, 5f, 1f);
+            label.OneLine().resizeTextMinSize = 7;
             var hit = UIK.Node("CurrencyHit", parent);
             hit.At(x, 1f, w, 44f);
             UIK.Hit(hit, onClick, visual: p.rectTransform);
@@ -251,8 +248,9 @@ namespace WoollyDefense.UI
             {
                 _avatarKey = h.Key;
                 LK.ClearChildren(_avatarHolder);
-                var av = LK.Avatar(_avatarHolder, h.Key, 38f, Pal.Hex("3a3346"), Color.white);
+                var av = LK.Avatar(_avatarHolder, h.Key, 38f, Pal.Hex("ffe9bb"), Pal.Gold, out var portrait);
                 av.Fill();
+                portrait.rectTransform.AtCenter(-4f, -4f, 71f, 71f);
             }
         }
 
@@ -322,11 +320,7 @@ namespace WoollyDefense.UI
         void BuildTabs()
         {
             LK.ClearChildren(_tabs);
-            var bg = UIK.Box(_tabs, LK.TabBarColor, 0f, "Bg");
-            bg.rectTransform.Fill();
-            bg.raycastTarget = true;
-            var line = UIK.Box(_tabs, Pal.GoldDark, 0f, "Line");
-            line.rectTransform.TopBand(0f, 2f);
+            LK.Rail(_tabs, false);
 
             MarkSeen(_tab);   // 지금 열린 탭은 본 것으로
             var col = LK.Column(_tabs);
@@ -337,28 +331,33 @@ namespace WoollyDefense.UI
                 var tab = (Tab)i;
                 bool sel = tab == _tab;
                 float h = sel ? 70f : 58f;
-                var fill = UIK.Panel(col, sel ? Pal.Cream : LK.TabFace, sel ? Pal.GoldDark : LK.TabLine, 8f, 2f, "Tab" + i);
-                var rt = LK.Outer(fill);
+                var rt = UIK.Node("Tab" + i, col);
+                var fill = UIK.Pic(rt, InterfaceArt.Board(sel ? "Mint" : "Cream"), "Fill");
+                fill.preserveAspect = false;
+                if (sel) fill.color = Pal.Hex("dfffde");
+                fill.rectTransform.Fill();
                 rt.anchorMin = rt.anchorMax = Vector2.zero;
                 rt.pivot = Vector2.zero;
                 rt.anchoredPosition = new Vector2(x, sel ? 8f : 7f);
                 rt.sizeDelta = new Vector2(tabWidth, h);
-                TabIcon(fill.transform, tab, sel ? 7f : 4f);
-                var lbl = LK.Txt(fill.transform, TabNames[i], 12, sel ? Pal.Ink : Pal.Cream, TextAnchor.MiddleCenter, !sel);
-                lbl.rectTransform.BottomBand(4f, 16f, 2f, 2f);
+                TabIcon(fill.transform, tab, sel ? 3f : 2f);
+                var lbl = LK.Txt(fill.transform, TabNames[i], sel ? 13 : 12, sel ? Pal.GreenDark : Pal.Ink);
+                lbl.rectTransform.BottomBand(sel ? 8f : 7f, 16f, 3f, 3f);
                 lbl.OneLine();
 
                 if (TabDot(tab)) LK.Dot(rt, -4f, -4f);
-                UIK.Hit(rt, () => OnTab(tab));
+                UIK.Hit(rt, () => OnTab(tab), visual: fill.rectTransform);
                 x += tabWidth + gap;
             }
         }
 
         void TabIcon(Transform parent, Tab t, float y)
         {
-            float size = _tab == t ? 39f : 32f;
+            float size = _tab == t ? 43f : 35f;
+            // 메에램의 축하 포즈는 양옆으로 벌린 두 손까지 담는다.
+            float width = t == Tab.Minion ? size + 7f : size;
             var symbol = UIK.Icon(parent, "Tab" + t, size);
-            symbol.rectTransform.AtTop(0f, y, size, size);
+            symbol.rectTransform.AtTop(0f, y, width, size);
             symbol.rectTransform.pivot = Vector2.one * 0.5f;
             symbol.rectTransform.anchoredPosition = Vector2.down * (y + size * 0.5f);
             // 새로 고른 탭 아이콘이 톡 튀어 오른다 (같은 탭을 다시 그릴 때는 가만히)
@@ -375,8 +374,8 @@ namespace WoollyDefense.UI
             }
             if (t == Tab.Talent && !Outgame.LobbyTalentOpen)
             {
-                symbol.color = new Color(1f, 1f, 1f, 0.55f);
-                UIK.Icon(parent, "Lock", 13f).rectTransform.AtTop(12f, y + 18f, 13f, 13f);
+                symbol.color = new Color(0.8f, 0.77f, 0.78f, 0.72f);
+                UIK.Icon(parent, "Lock", 16f).rectTransform.AtTop(13f, y + 19f, 16f, 16f);
             }
         }
 

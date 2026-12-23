@@ -11,21 +11,21 @@ namespace WoollyDefense.UI
     /// <summary>로비(아웃게임) 공용 도우미 — 색 · 글자 · 아이콘 · 등급 틀 · 막대 · 빨간 점 · 비용 줄.</summary>
     public static class LobbyKit
     {
-        public static readonly Color Brown = Pal.Hex("39303b");
-        public static readonly Color BrownSoft = Pal.Hex("75636a");
-        public static readonly Color TopBarColor = Pal.Hex("524448");
-        public static readonly Color PillColor = Pal.Hex("41373d");
-        public static readonly Color TabBarColor = Pal.Hex("524341");
-        public static readonly Color TabFace = Pal.Hex("796459");
+        public static readonly Color Brown = Pal.Hex("482934");
+        public static readonly Color BrownSoft = Pal.Hex("765044");
+        public static readonly Color TopBarColor = Pal.Hex("784330");
+        public static readonly Color PillColor = Pal.Hex("492823");
+        public static readonly Color TabBarColor = Pal.Hex("975339");
+        public static readonly Color TabFace = Pal.Hex("98603c");
         public static readonly Color TabLine = Pal.Outline;
-        public static readonly Color GoldText = Pal.Hex("edcf89");
-        public static readonly Color GreenText = Pal.Hex("2f9e3c");
-        public static readonly Color GreenLight = Pal.Hex("a6c495");
-        public static readonly Color RedText = Pal.Hex("d9443a");
-        public static readonly Color RedLight = Pal.Hex("efa69c");
-        public static readonly Color SkyText = Pal.Hex("b3ccdb");
-        public static readonly Color Lavender = Pal.Hex("c9c0e6");
-        public static readonly Color DarkBtn = Pal.Hex("5e5867");
+        public static readonly Color GoldText = Pal.Hex("ffdc7b");
+        public static readonly Color GreenText = Pal.Hex("398024");
+        public static readonly Color GreenLight = Pal.Hex("b8e36d");
+        public static readonly Color RedText = Pal.Hex("c33932");
+        public static readonly Color RedLight = Pal.Hex("ffaaa0");
+        public static readonly Color SkyText = Pal.Hex("c6f3ff");
+        public static readonly Color Lavender = Pal.Hex("ffefd0");
+        public static readonly Color DarkBtn = Pal.Hex("795245");
         public static readonly Color DarkBtnBand = Pal.Hex("2c221d");
         public static readonly Color GradePurple = Pal.Hex("8a4fc8");
 
@@ -244,17 +244,42 @@ namespace WoollyDefense.UI
 
         // ------------------------------------------------------------------ 위젯
 
+        public static void Shortcut(UIButton button, string board, string icon, string text)
+        {
+            button.SetBoard(board);
+            UIK.Icon(button.Rt, icon, 31f).rectTransform.AtCenter(0f, 9f, 34f, 30f);
+            Txt(button.Rt, text, 11, Pal.Ink).OneLine().rectTransform.BottomBand(6f, 15f);
+        }
+
+        // 고정 크기의 가장자리만 남겨 세로가 긴 화면에서도 띠의 두께를 유지한다.
+        public static void Rail(RectTransform parent, bool top)
+        {
+            var bg = UIK.Box(parent, top ? TopBarColor : TabBarColor, 0f, "Bg");
+            bg.rectTransform.Fill();
+            bg.raycastTarget = true;
+            void Trim(float edge, float height, string color)
+            {
+                var strip = UIK.Box(bg.transform, Pal.Hex(color), 0f, "Trim").rectTransform;
+                if (top) strip.BottomBand(edge, height);
+                else strip.TopBand(edge, height);
+            }
+            Trim(0f, 2f, "492422");
+            Trim(2f, 2f, "f5b960");
+            Trim(4f, 1f, "9c552a");
+        }
+
         /// <summary>빨간 점 (오른쪽 위 모서리 기준).</summary>
         public static RectTransform Dot(Transform parent, float x = -3f, float y = -3f)
         {
-            var o = UIK.Box(parent, Color.white, 6f, "Dot");
+            var o = UIK.Box(parent, Pal.Hex("fff6d7"), 7f, "Dot");
             var rt = o.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(x, y);
             rt.sizeDelta = new Vector2(13f, 13f);
             var i = UIK.Box(o.transform, Pal.Red, 5f, "In");
-            i.rectTransform.Fill(2f, 2f, 2f, 2f);
+            i.rectTransform.Fill(1.5f, 1.5f, 1.5f, 1.5f);
+            UIK.Box(i.transform, Color.white.A(0.83f), 1.5f, "Shine").rectTransform.At(2f, 1.5f, 3f, 2.5f);
             UIK.Breathe(rt, 0.2f, 0.55f);
             return rt;
         }
