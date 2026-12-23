@@ -106,7 +106,7 @@ namespace WoollyDefense.UI
             var stage = Outgame.LobbyStage;
             var save = Outgame.StageSave(stage.Key);
 
-            // 맵 배경 (선택한 스테이지의 전투 맵)
+            // 선택한 지역의 원경. 위쪽 풍경과 아래쪽 장식 사이의 여백만 화면 높이에 맞춘다.
             var scene = UIK.Node("Scene", root);
             scene.Fill();
             scene.gameObject.AddComponent<RectMask2D>();
@@ -115,11 +115,11 @@ namespace WoollyDefense.UI
             if (bgSprite != null)
             {
                 var bg = UIK.Pic(scene, bgSprite, "Map");
-                bg.color = new Color(1f, 1f, 1f, 0.24f);
+                bg.color = new Color(1f, 1f, 1f, 0.68f);
                 bg.preserveAspect = false;
-                var arf = bg.gameObject.AddComponent<AspectRatioFitter>();
-                arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                arf.aspectRatio = bgSprite.rect.width / Mathf.Max(1f, bgSprite.rect.height);
+                bg.type = Image.Type.Sliced;
+                bg.pixelsPerUnitMultiplier = bgSprite.rect.width / 360f;
+                bg.rectTransform.Fill();
             }
             if (_shownStage != null && _shownStage != stage.Key)
             {
@@ -241,13 +241,17 @@ namespace WoollyDefense.UI
         void BuildCamp(RectTransform parent, string theme)
         {
             var camp = UIK.Node("Camp", parent);
-            camp.AtAnchor(0.5f, 0.52f, 0f, 0f, 288f, 246f);
+            // 제목판 아래(98)부터 생존 상자 위(170)까지의 공간을 기준으로 섬과 양을 함께 배치한다.
+            camp.AtAnchor(0.5f, 0.5f, 0f, 36f, 280f, 256f);
             var terrain = Resources.Load<Texture2D>("LobbyDiorama/" + theme);
             if (terrain != null)
             {
                 var picture = camp.gameObject.AddComponent<RawImage>();
                 picture.texture = terrain;
                 picture.raycastTarget = false;
+                var shadow = camp.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0.12f, 0.07f, 0.16f, 0.24f);
+                shadow.effectDistance = new Vector2(0f, -3f);
             }
 
             var deck = Outgame.Deck;
@@ -449,12 +453,14 @@ namespace WoollyDefense.UI
             if (bgSprite != null)
             {
                 var bg = UIK.Pic(fill.transform, bgSprite, "Map");
+                // 목록의 가로 썸네일에는 캠프 뒤 빈터 위쪽의 지역 풍경을 담는다.
+                bg.rectTransform.pivot = new Vector2(0.5f, 0.88f);
                 bg.preserveAspect = false;
                 var arf = bg.gameObject.AddComponent<AspectRatioFitter>();
                 arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
                 arf.aspectRatio = bgSprite.rect.width / Mathf.Max(1f, bgSprite.rect.height);
             }
-            var shade = UIK.Box(fill.transform, new Color(0f, 0f, 0f, 0.28f), 0f, "Shade");
+            var shade = UIK.Box(fill.transform, new Color(0f, 0f, 0f, 0.42f), 0f, "Shade");
             shade.rectTransform.Fill();
 
             var nm = LK.Txt(fill.transform, $"{s.StageIndex}. {DB.Text(s.NameKey)}", 19, Color.white, TextAnchor.MiddleLeft, true);

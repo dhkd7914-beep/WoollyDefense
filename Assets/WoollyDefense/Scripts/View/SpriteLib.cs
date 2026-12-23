@@ -36,6 +36,9 @@ namespace WoollyDefense.View
                      path.StartsWith("LobbyCamp/", System.StringComparison.Ordinal) ||
                      path.StartsWith("Routes/", System.StringComparison.Ordinal))
                 tex.filterMode = FilterMode.Bilinear;
+            // 로비 원화의 위쪽 30%와 아래쪽 28%에만 주요 풍경이 있다.
+            if (path.StartsWith("LobbyCamp/", System.StringComparison.Ordinal))
+                border = new Vector4(0f, tex.height * 0.28f, 0f, tex.height * 0.30f);
             s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, ppu, 0, SpriteMeshType.FullRect, border);
             s.name = path;
             Cache[key] = s;
