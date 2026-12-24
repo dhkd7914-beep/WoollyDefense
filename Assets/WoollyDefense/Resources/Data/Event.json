@@ -116,7 +116,7 @@
    "EventType": "Repair",
    "CardStyle": "Buff",
    "EffectKeys": [
-    "RE_Repair_30"
+    "RE_Repair_50"
    ],
    "LogTextKey": "Log_EV_N_Repair"
   },

@@ -443,7 +443,7 @@ namespace WoollyDefense.Tests
                     if (rc.LastOutcome == BattleOutcome.Timeout) timeouts++;
                     continue;
                 }
-                if (rc.CanNextDay) { rc.NextDay(); continue; }
+                if (rc.CanNextDay) { AutoPlayer.PrepareDay(rc); rc.NextDay(); continue; }
                 Assert.Fail("진행 불가 상태: " + rc.Phase);
             }
             reachedDay = s.Day;

@@ -46,7 +46,7 @@ namespace WoollyDefense.Meta
     }
 
     /// <summary>
-    /// 아웃게임 성장 (아웃게임 기획서 v0.2) — 재화 · 스태미나 · 계정 레벨 · 영웅 레벨/각성/훈련 · 장비 · 미니언 · 특성 · 뽑기 · 상점 · 스테이지 정산.
+    /// 아웃게임 성장 (아웃게임 기획서 v0.2) — 재화 · 스태미나 · 계정 레벨 · 영웅 레벨/초월/훈련 · 장비 · 미니언 · 특성 · 뽑기 · 상점 · 스테이지 정산.
     /// </summary>
     public static partial class Outgame
     {
@@ -185,6 +185,11 @@ namespace WoollyDefense.Meta
                 P.GuideBaselineLevel = Math.Max(1, P.AccountLevel);
                 P.NextDayCoachSeen = P.ChoiceCoachSeen || P.Stages.Any(s => s.BestDay > 0);
             }
+            // 구 모집 2종의 전설 진행도를 합산한다. 기준을 넘긴 분량은 다음 추첨에서 이월 정산.
+            P.Pity ??= new List<KV>();
+            long previous = PlayerProfile.Get(P.Pity, "Hero_Shard");
+            if (previous > 0) PlayerProfile.Add(P.Pity, RecruitGroup, previous);
+            P.Pity.RemoveAll(kv => kv.K == "Hero_Shard");
             NormalizeLams();
             GrantMissedHeroShards();
             foreach (var u in DB.HeroUnlocks.Values)
@@ -493,7 +498,7 @@ namespace WoollyDefense.Meta
             var h = GetHero(key);
             if (h == null || h.Unlocked) return false;
             if (!DB.HeroUnlocks.TryGetValue(key, out var u)) return false;
-            if (u.UnlockType == "Gacha") { reason = "영웅 모집에서 획득"; return false; }
+            if (u.UnlockType == "Gacha") { reason = "수비대 모집에서 획득"; return false; }
             if (u.UnlockType == "StageClear" && !StageSave(u.ConditionKey).Cleared)
             {
                 reason = $"'{DB.Text(DB.Stages[u.ConditionKey].NameKey)}' 첫 클리어 시 합류";
@@ -559,22 +564,32 @@ namespace WoollyDefense.Meta
             return true;
         }
 
-        public static HeroAwakenRow NextAwaken(HeroSave h) => DB.HeroAwakens.TryGetValue(h.Awaken + 1, out var a) ? a : null;
+        // 저장 파일의 Awaken과 HeroAwaken 표를 그대로 사용해 이전 각성 단계가 초월로 이어진다.
+        public static HeroAwakenRow NextAwaken(HeroSave h) => h != null && DB.HeroAwakens.TryGetValue(h.Awaken + 1, out var a) ? a : null;
 
         public static bool CanAwaken(HeroSave h)
         {
             var a = NextAwaken(h);
-            return h.Unlocked && a != null && h.Level >= a.RequireLevel && Count(HeroShardKey(h.Key)) >= a.MaterialsValue;
+            return a != null && h.Unlocked && a.MaterialsValue > 0 && Count(HeroShardKey(h.Key)) >= a.MaterialsValue;
         }
 
         public static bool Awaken(HeroSave h)
         {
-            if (!CanAwaken(h)) return false;
+            if (h == null || h != GetHero(h.Key) || !CanAwaken(h)) return false;
+            CheckDaily();
+            CheckWeekly();
             var a = NextAwaken(h);
-            Spend(new[] { (HeroShardKey(h.Key), (long)a.MaterialsValue) });
+            string before = JsonUtility.ToJson(P);
+            if (!Spend(new[] { (HeroShardKey(h.Key), (long)a.MaterialsValue) })) return false;
             h.Awaken++;
-            Track("Growth");   // 일일 미션 · 성장
-            Commit();
+            Track("Growth");
+            if (!TrySave())
+            {
+                h.Awaken--;
+                JsonUtility.FromJsonOverwrite(before, P);
+                return false;
+            }
+            Changed?.Invoke();
             return true;
         }
 
@@ -1108,17 +1123,23 @@ namespace WoollyDefense.Meta
 
         // ------------------------------------------------------------------ 뽑기
 
+        public const string RecruitGroup = "Lam_Box", EquipmentGroup = "Equip_Premium";
+        public const string NormalKey = "ChestKey_Normal", PremiumKey = "ChestKey_Premium";
+        public static long EquipmentKeys => Count(NormalKey) + Count(PremiumKey);
+
         public static int Pity(string group) => (int)PlayerProfile.Get(P.Pity, group);
 
         public static bool CanPull(GachaProductRow p, out string payWith)
         {
             payWith = null;
+            if (p == null || !DB.GachaProducts.Contains(p)) return false;
             if (p.CostType == "AD")
             {
                 payWith = "AD";
                 return p.LimitCount <= 0 || DailyCount(p.Key) < p.LimitCount;
             }
-            if (!string.IsNullOrEmpty(p.SubCostKey) && Count(p.SubCostKey) >= p.SubCostValue) { payWith = p.SubCostKey; return true; }
+            if (!string.IsNullOrEmpty(p.SubCostKey) &&
+                (p.GachaGroup == EquipmentGroup ? EquipmentKeys : Count(p.SubCostKey)) >= p.SubCostValue) { payWith = p.SubCostKey; return true; }
             payWith = p.CostKey;
             return Count(p.CostKey) >= p.CostValue;
         }
@@ -1127,19 +1148,23 @@ namespace WoollyDefense.Meta
         {
             if (!CanPull(p, out var pay)) return null;
             if (pay == "AD") AddDaily(p.Key);
-            else if (pay == p.SubCostKey) Spend(new[] { (p.SubCostKey, (long)p.SubCostValue) });
-            else Spend(new[] { (p.CostKey, (long)p.CostValue) });
+            else if (pay == p.SubCostKey && p.GachaGroup == EquipmentGroup)
+            {
+                long normal = Math.Min(Count(NormalKey), p.SubCostValue);
+                if (!Spend(new[] { (NormalKey, normal), (PremiumKey, p.SubCostValue - normal) })) return null;
+            }
+            else if (!Spend(new[] { (pay, pay == p.SubCostKey ? (long)p.SubCostValue : p.CostValue) })) return null;
             Track("GachaPull", p.PullCount);
 
             var g = DB.GachaGroups[p.GachaGroup];
             var res = new List<GachaItem>();
-            bool firstTen = p.GachaGroup == "Hero_Shard" && p.PullCount == 10 && !P.FirstHeroTenUsed;
+            bool firstTen = p.GachaGroup == RecruitGroup && p.PullCount == 10 && !P.FirstHeroTenUsed;
             var owned = new HashSet<string>(P.Equips.Select(e => e.Key));
             for (int i = 0; i < p.PullCount; i++)
             {
                 bool tenLast = p.PullCount >= 10 && i == p.PullCount - 1 && !string.IsNullOrEmpty(g.TenPullMinGrade);
-                var item = PullOne(g, tenLast, firstTen && tenLast && !res.Any(r => r.IsNew));
-                if (p.GachaGroup == "Hero_Shard" && RecruitFromDraw(item))
+                var item = PullOne(g, tenLast, firstTen && tenLast && HeroGuarantee && !res.Any(r => r.RewardType == "Hero"));
+                if (p.GachaGroup == RecruitGroup && RecruitFromDraw(item))
                 {
                     res.Add(item);
                     continue;
@@ -1169,7 +1194,14 @@ namespace WoollyDefense.Meta
                 return item;
             }
             GachaGradeRow gr;
-            if (forcePity) gr = Rnd.Weighted(grades.Where(x => x.PityRate > 0).ToList(), x => x.PityRate);
+            // 첫 10회 보장과 전설 보장이 겹치면 전설 영웅을 지급한다. 신화는 미니언 전용이다.
+            if (guaranteeNew)
+            {
+                var eligible = grades.Where(x => (x.GachaGrade == "Epic" || x.GachaGrade == "Legendary")
+                    && (forcePity ? x.PityRate : x.BonusRate) > 0).ToList();
+                gr = Rnd.Weighted(eligible, x => forcePity ? x.PityRate : x.BonusRate);
+            }
+            else if (forcePity) gr = Rnd.Weighted(grades.Where(x => x.PityRate > 0).ToList(), x => x.PityRate);
             else if (tenLast) gr = Rnd.Weighted(grades.Where(x => x.BonusRate > 0).ToList(), x => x.BonusRate);
             else gr = Rnd.Weighted(grades, x => x.GradeRate);
             var pool = DB.GachaPool.TryGetValue(g.GroupKey + "|" + gr.GachaGrade, out var pl) ? pl : new List<EquipGachaRow>();
@@ -1181,7 +1213,7 @@ namespace WoollyDefense.Meta
             var row = Rnd.Weighted(pool, x => x.RewardRate);
             item = new GachaItem { Grade = gr.GachaGrade, RewardType = row?.RewardType ?? "Item", Key = row?.RewardKey ?? "Gold", Amount = row?.RewardValue ?? 1 };
             bool hitPity = g.PityCount > 0 && !string.IsNullOrEmpty(g.PityGrade) && GradeUtil.Parse(gr.GachaGrade) >= GradeUtil.Parse(g.PityGrade);
-            PlayerProfile.Set(P.Pity, g.GroupKey, hitPity ? 0 : pity);
+            PlayerProfile.Set(P.Pity, g.GroupKey, hitPity ? Math.Max(0, pity - g.PityCount) : pity);
             return item;
         }
 

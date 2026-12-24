@@ -82,49 +82,28 @@
    "Key": "OG_Smith_Fix_1",
    "OutcomeGroup": "OG_Smith_Fix",
    "Slot": 1,
-   "Weight": 5000,
-   "LuckMul": 5000,
+   "Weight": 10000,
+   "LuckMul": 0,
    "Tone": "Good",
    "EffectKeys": [
-    "RE_Repair_50"
+    "RE_Repair_100"
    ],
    "TextKey": "OG_Smith_Fix_1_Text",
    "LabelKey": "OG_Smith_Fix_1_Label"
   },
   {
-   "Key": "OG_Smith_Fix_2",
-   "OutcomeGroup": "OG_Smith_Fix",
-   "Slot": 2,
-   "Weight": 5000,
-   "LuckMul": -5000,
-   "Tone": "Bad",
-   "EffectKeys": [],
-   "TextKey": "OG_Smith_Fix_2_Text",
-   "LabelKey": "OG_Smith_Fix_2_Label"
-  },
-  {
    "Key": "OG_Smith_Reinforce_1",
    "OutcomeGroup": "OG_Smith_Reinforce",
    "Slot": 1,
-   "Weight": 4000,
-   "LuckMul": 5000,
+   "Weight": 10000,
+   "LuckMul": 0,
    "Tone": "Jackpot",
    "EffectKeys": [
-    "RE_BarricadeMax_20"
+    "RE_BarricadeMax_20",
+    "RE_Repair_50"
    ],
    "TextKey": "OG_Smith_Reinforce_1_Text",
    "LabelKey": "OG_Smith_Reinforce_1_Label"
-  },
-  {
-   "Key": "OG_Smith_Reinforce_2",
-   "OutcomeGroup": "OG_Smith_Reinforce",
-   "Slot": 2,
-   "Weight": 6000,
-   "LuckMul": -5000,
-   "Tone": "Bad",
-   "EffectKeys": [],
-   "TextKey": "OG_Smith_Reinforce_2_Text",
-   "LabelKey": "OG_Smith_Reinforce_2_Label"
   },
   {
    "Key": "OG_Altar_Blood_1",
@@ -517,7 +496,8 @@
    "LuckMul": 0,
    "Tone": "Good",
    "EffectKeys": [
-    "RE_BarricadeMax_20"
+    "RE_BarricadeMax_20",
+    "RE_Repair_50"
    ],
    "TextKey": "OG_Weaver_Fence_1_Text",
    "LabelKey": "OG_Weaver_Fence_1_Label"

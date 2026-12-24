@@ -109,7 +109,12 @@ namespace WoollyDefense.Run
                 case "RunCoin":
                     float v = o.CostValue;
                     if (o.CostScaleByDay) v *= S.Today.RunCoinReward / (float)Mathf.Max(1, DB.EventRuleInt("DayScaleBase", 40));
-                    return Mathf.Max(0, Mathf.RoundToInt(v));
+                    int cost = Mathf.Max(0, Mathf.RoundToInt(v));
+                    var outcomes = SceneOutcomes(o);
+                    if (outcomes.Count == 1 && outcomes[0].EffectKeys.Length == 1 &&
+                        DB.RunEffects.TryGetValue(outcomes[0].EffectKeys[0], out var effect))
+                        return RepairPrice(cost, effect);
+                    return cost;
                 case "HeroHpRate": return Mathf.CeilToInt(S.HeroMaxHp * o.CostValue / 10000f);
                 case "BarricadeRate": return Mathf.CeilToInt(S.BarricadeMax * o.CostValue / 10000f);
                 default: return 0;

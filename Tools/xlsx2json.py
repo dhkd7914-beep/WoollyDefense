@@ -219,6 +219,12 @@ def main():
             data = [obj for obj, _ in pairs]
             raw = [note for _, note in pairs]
             additions = extra.pop(name, [])
+            if name == 'EquipGacha' and any(row['RewardKey'].startswith('MinionCard_') for row in data):
+                # 통합 모집 표는 램과 영웅의 등급 내 상대 비중을 함께 관리한다.
+                cards = {row['RewardKey'] for row in data if row['RewardKey'].startswith('MinionCard_')}
+                if cards != {row['RewardKey'] for row in additions}:
+                    raise ValueError('램 목록 변경 후 Gacha.xlsx를 다시 생성하세요.')
+                additions = []
             existing = {row['Key'] for row in data} if additions else set()
             if any(row['Key'] in existing for row in additions):
                 raise ValueError(f'{name}: duplicate roster key')

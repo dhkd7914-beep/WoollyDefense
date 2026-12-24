@@ -28,8 +28,8 @@
    "OptionNo": 1,
    "TextKey": "SC_Smith_1_Text",
    "CostType": "RunCoin",
-   "CostValue": 60,
-   "CostScaleByDay": true,
+   "CostValue": 50,
+   "CostScaleByDay": false,
    "Require": "None",
    "OutcomeGroup": "OG_Smith_Fix"
   },
@@ -39,8 +39,8 @@
    "OptionNo": 2,
    "TextKey": "SC_Smith_2_Text",
    "CostType": "RunCoin",
-   "CostValue": 120,
-   "CostScaleByDay": true,
+   "CostValue": 100,
+   "CostScaleByDay": false,
    "Require": "None",
    "OutcomeGroup": "OG_Smith_Reinforce"
   },

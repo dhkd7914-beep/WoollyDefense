@@ -9,7 +9,7 @@ using LK = WoollyDefense.UI.LobbyKit;
 
 namespace WoollyDefense.UI
 {
-    /// <summary>영웅 탭 — ‘성장’ (레벨 · 각성 · 훈련) / ‘장비’ (4슬롯 · 보관함) 하위 탭 (UI 기획서 p.27).</summary>
+    /// <summary>영웅 탭 — ‘성장’ (레벨 · 초월 · 훈련) / ‘장비’ (4슬롯 · 보관함) 하위 탭 (UI 기획서 p.27).</summary>
     public class LobbyHeroPage : LobbyPage
     {
         bool _equipTab;
@@ -163,17 +163,17 @@ namespace WoollyDefense.UI
             }
             prow.AtAnchor(0.5f, 0.5f, 0f, 0f, 0f, 26f);
 
-            // 레벨 바 (다음 각성 레벨)
+            // 레벨과 초월을 나란히 표시한다.
             var na = Outgame.NextAwaken(h);
             var lvRow = LK.Row(content, 34f);
             LK.Bar(lvRow, (float)h.Level / Mathf.Max(1, cap), Pal.Gold, Pal.Hex("302a34"), 9f).AtTop(0f, 2f, 300f, 11f);
             var lvText = LK.Txt(lvRow, $"Lv.{h.Level} / {cap}", 11, Color.white, TextAnchor.MiddleLeft, true);
             lvText.rectTransform.At(20f, 15f, 150f, 16f);
             if (leveled) UIK.Pop(lvText.transform, 1.6f, 0.3f);
-            string right = na != null ? $"Lv.{na.RequireLevel} · {na.Step}성 각성" : (h.Awaken > 0 ? $"{h.Awaken}성 각성 완료" : "");
+            string right = na != null ? $"초월 {h.Awaken}단계 · 다음 능력 Lv.{na.Step + 1}" : $"초월 {h.Awaken}단계 완료";
             LK.Txt(lvRow, right, 10, LK.Lavender, TextAnchor.MiddleRight, true).rectTransform.At(170f, 15f, 150f, 16f);
 
-            // 레벨업 / 각성 버튼
+            // 레벨업 / 초월 버튼
             var btnRow = LK.Row(content, 58f);
             string key = h.Key;
             if (hasNext && h.Level < cap)
@@ -190,7 +190,7 @@ namespace WoollyDefense.UI
                     if (ok) GameRoot.I.Toast($"Lv.{hh.Level - 1} → {hh.Level} · 전투력 {LK.Num(power)} → {LK.Num(Outgame.LobbyPowerIfLevel(hh, hh.Level))}", icon: SpriteLib.Portrait(key));
                     else GameRoot.I.Toast("성장을 저장하지 못했습니다. 공간을 확인한 뒤 다시 시도해 주세요.");
                 }, 15f, true, ShowMaterialSource);
-                b.Rt.AtTop(0f, 2f, 210f, 54f);
+                b.Rt.AtTop(-75f, 2f, 174f, 54f);
                 b.SetEnabled(Outgame.CanLevelUpHero(h));
                 foreach (var material in cost)
                 {
@@ -203,22 +203,33 @@ namespace WoollyDefense.UI
                     UIK.Pic(source.Face.transform, LK.ItemSprite(material.key)).rectTransform.At(8f, 5f, 22f, 22f);
                 }
             }
-            else if (na != null)
+            else
             {
-                var cost = new List<(string key, long n)> { (Outgame.HeroShardKey(h.Key), na.MaterialsValue) };
-                var b = LK.CostButton(btnRow, $"{na.Step}성 각성", cost, Pal.Orange, Pal.OrangeDark, () =>
+                var b = UIK.Button(btnRow, hasNext ? "초월 시 레벨 상한 증가" : "최대 레벨", Pal.Gray, Pal.GrayDark, 13, null);
+                b.Rt.AtTop(-75f, 2f, 174f, 54f);
+                b.SetEnabled(false);
+            }
+            if (na != null)
+            {
+                var cost = new List<(string key, long n)> { (Outgame.HeroShardKey(key), na.MaterialsValue) };
+                var transcend = LK.CostButton(btnRow, $"{na.Step}단계 초월", cost, Pal.Orange, Pal.OrangeDark, () =>
                 {
                     var hh = Outgame.GetHero(key);
-                    if (hh != null && Outgame.Awaken(hh)) LK.ShowGrowth("영웅 각성", SpriteLib.Portrait(key), DB.UnitName(key), $"{hh.Awaken - 1}성 → {hh.Awaken}성 · 레벨 상한 {cap} → {Outgame.HeroLevelCap(hh)}", stars: hh.Awaken);
-                }, 15f, true);
-                b.Rt.AtTop(0f, 2f, 210f, 54f);
-                b.SetEnabled(Outgame.CanAwaken(h));
+                    if (hh == null || Outgame.NextAwaken(hh) != na || !Outgame.CanAwaken(hh)) return;
+                    if (!Outgame.Awaken(hh)) { GameRoot.I.Toast("초월을 저장하지 못했습니다. 저장 공간을 확인해 주세요."); return; }
+                    LK.ShowGrowth("영웅 초월", SpriteLib.Portrait(key), DB.UnitName(key),
+                        $"{na.Step}단계 · 능력 Lv.{na.Step + 1} · 전투력 {LK.Num(power)} → {LK.Num(Outgame.LobbyPowerIfLevel(hh, hh.Level))}", stars: hh.Awaken);
+                }, 14f, true);
+                transcend.Rt.name = "HeroTranscend";
+                transcend.Rt.AtTop(91f, 2f, 142f, 54f);
+                transcend.SetEnabled(Outgame.CanAwaken(h));
+                var info = LK.Row(content, 19f);
+                LK.Txt(info, $"초월 시 공격력·체력·방어력 +{na.StatBonusRate / 100f:0.#}%  ·  고유 능력 Lv.{na.Step + 1}", 11, Pal.Gold)
+                    .rectTransform.Fill();
             }
             else
             {
-                var b = UIK.Button(btnRow, "최대 레벨", Pal.Gray, Pal.GrayDark, 16, null);
-                b.Rt.AtTop(0f, 2f, 210f, 50f);
-                b.SetEnabled(false);
+                LK.Txt(btnRow, "최대 초월", 14, Pal.Gold).rectTransform.AtTop(91f, 2f, 142f, 54f);
             }
 
             // 고유 능력
@@ -227,7 +238,7 @@ namespace WoollyDefense.UI
                 var abRow = LK.Row(content, 96f);
                 var abp = UIK.Panel(abRow, Pal.CardCream, Pal.CardCreamLine, 12f, 2.5f, "Ability");
                 LK.Outer(abp).AtTop(0f, 0f, 330f, 94f);
-                // 각성 단계 = 능력 레벨 (Lv.1~4) — 지금 수치와 다음 각성 수치 (아웃게임 기획서 p.14~15)
+                // 초월 단계 = 능력 레벨 (Lv.1~4) — 지금 수치와 다음 초월 수치 (아웃게임 기획서 p.14~15)
                 int abLv = Mathf.Clamp(1 + h.Awaken, 1, 4);
                 var cur = DB.AbilityLevel(ab.Key, abLv);
                 var nxt = abLv < 4 ? DB.AbilityLevel(ab.Key, abLv + 1) : null;
@@ -248,7 +259,7 @@ namespace WoollyDefense.UI
                 at.rectTransform.TopBand(6f, 16f, 12f, 12f);
                 var ad = UIK.BodyLabel(abp.transform, LK.CleanDesc(DB.Text(ab.DescKey)) + (abLv > 1 ? " (Lv.1 기준)" : ""), 11f, LK.Brown, TextAnchor.UpperLeft);
                 ad.rectTransform.Fill(12f, 24f, 12f, 34f);
-                var stat = LK.Txt(abp.transform, Line(cur) + (nxt != null ? $"\n<color=#8a6a4f>다음 각성 Lv.{abLv + 1}: {Line(nxt)}</color>" : "\n<color=#8a6a4f>최대 레벨</color>"), 9.5f, LK.Brown, TextAnchor.LowerLeft);
+                var stat = LK.Txt(abp.transform, Line(cur) + (nxt != null ? $"\n<color=#8a6a4f>다음 초월 Lv.{abLv + 1}: {Line(nxt)}</color>" : "\n<color=#8a6a4f>최대 레벨</color>"), 9.5f, LK.Brown, TextAnchor.LowerLeft);
                 stat.rectTransform.Fill(12f, 58f, 12f, 5f);
             }
 
@@ -259,7 +270,7 @@ namespace WoollyDefense.UI
                 TrainCard(trRow, h, DB.HeroTrainings[i], (i - 1) * 110f);
 
             var note = LK.Row(content, 20f);
-            LK.Txt(note, "훈련은 모든 영웅에게 적용됩니다. 레벨과 각성은 개별입니다.", 10, LK.Lavender).rectTransform.Fill();
+            LK.Txt(note, "훈련은 모든 영웅에게 적용됩니다. 레벨과 초월은 개별입니다.", 10, LK.Lavender).rectTransform.Fill();
         }
 
         void ShowMaterialSource(string key, long missing)
@@ -323,7 +334,7 @@ namespace WoollyDefense.UI
                     var tag = LK.Badge(rt, "출전", Pal.Gold, 30f, 15f);
                     tag.AtAnchor(0f, 1f, 12f, -4f, 30f, 15f);
                 }
-                string action = !hs.Unlocked && Outgame.CanUnlockHero(hr.Key, out _) ? "해금" : hs.Unlocked && Outgame.CanAwaken(hs) ? "각성" : hs.Unlocked && Outgame.CanLevelUpHero(hs) ? "성장" : "";
+                string action = !hs.Unlocked && Outgame.CanUnlockHero(hr.Key, out _) ? "해금" : hs.Unlocked && Outgame.CanAwaken(hs) ? "초월" : hs.Unlocked && Outgame.CanLevelUpHero(hs) ? "성장" : "";
                 if (action.Length > 0) LK.Badge(rt, action, Pal.GreenDark, 29f, 15f).AtAnchor(1f, 1f, -10f, -4f, 29f, 15f);
                 string key = hr.Key;
                 UIK.Hit(rt, () => OnHero(key));
@@ -346,10 +357,10 @@ namespace WoollyDefense.UI
 
             if (u.UnlockType == "Gacha")
             {
-                LK.Txt(p.transform, "영웅 모집 전용", 16, LK.Brown).rectTransform.TopBand(34f, 23f);
+                LK.Txt(p.transform, "수비대 모집 전용", 16, LK.Brown).rectTransform.TopBand(34f, 23f);
                 LK.Txt(p.transform, Outgame.HeroGuarantee ? "첫 10회 모집에서 미보유 영웅 1명 이상 확정" :
                     "모집에서 이 영웅이 영웅 등급 이상으로 나오면 합류합니다", 11, LK.BrownSoft).rectTransform.TopBand(59f, 24f);
-                UIK.Button(p.transform, "영웅 모집으로", Pal.Orange, Pal.OrangeDark, 15, L.ShowRecruitment)
+                UIK.Button(p.transform, "수비대 모집으로", Pal.Orange, Pal.OrangeDark, 15, L.ShowRecruitment)
                     .Rt.AtBottom(0f, 10f, 180f, 44f);
             }
             else if (DB.Stages.TryGetValue(u.ConditionKey, out var stage))

@@ -109,14 +109,14 @@ namespace WoollyDefense.UI
                 int current = Outgame.Pity(g.GroupKey);
                 int credited = DB.RuleInt("GachaCardCountsPity", 1) != 0 ? n : items.Count(it => !it.IsCard);
                 int start = hit ? 0 : Mathf.Max(0, current - credited);
-                string pity = $"{GradeUtil.Ko(pg)} 확정까지 {current} / {g.PityCount}" + (hit ? " (초기화)" : "");
+                string pity = $"{GradeUtil.Ko(pg)} 이상 확정까지 {current} / {g.PityCount}" + (hit ? " (달성)" : "");
                 var label = LK.Txt(inner, pity, 11, Pal.Hex("ffe9bb"));
                 label.rectTransform.AtCenter(0f, bottom - 36f, 330f, 16f);
                 var track = UIK.Box(inner, Pal.Hex("63503c"), 3f, "PityTrack");
                 track.rectTransform.AtCenter(0f, bottom - 49f, 172f, 6f);
                 var bar = UIK.Box(track.transform, Pal.Hex("ffbc42"), 3f, "PityFill");
                 bar.rectTransform.Fill();
-                bar.rectTransform.anchorMax = new Vector2((float)start / g.PityCount, 1f);
+                bar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01((float)start / g.PityCount), 1f);
                 st.ShowMeter = () =>
                 {
                     float goal = Mathf.Clamp01((float)current / g.PityCount);
@@ -136,7 +136,7 @@ namespace WoollyDefense.UI
                 };
             }
 
-            var duplicates = items.Where(it => !it.IsNew && Outgame.CardUnit(it.Key) != null)
+            var duplicates = items.Where(it => !it.IsNew && LK.IsPortraitKey(it.Key))
                 .GroupBy(it => it.Key).ToList();
             float byy = bottom - 104f;
             if (duplicates.Count > 0)
@@ -144,7 +144,14 @@ namespace WoollyDefense.UI
                 var lines = new List<string>();
                 foreach (var group in duplicates)
                 {
-                    string unit = Outgame.CardUnit(group.Key);
+                    string unit = LK.PortraitUnit(group.Key);
+                    if (group.Key.StartsWith("HeroShard_"))
+                    {
+                        var next = Outgame.NextAwaken(Outgame.GetHero(unit));
+                        string progress = next == null ? "최대 초월" : $"초월 {Outgame.Count(group.Key)}/{next.MaterialsValue}";
+                        lines.Add($"{DB.UnitName(unit)} 조각 +{group.Sum(it => it.Amount)} · {progress}");
+                        continue;
+                    }
                     if (DB.MinionTypeOf(unit) == null) continue;
                     long owned = Outgame.Count(group.Key);
                     long need = Outgame.MinionLevelCost(unit).FirstOrDefault(x => x.key == group.Key).n;
@@ -160,7 +167,7 @@ namespace WoollyDefense.UI
                     scroll.GetComponent<RectTransform>().Fill();
                     foreach (var line in lines) UIK.Layout(LK.Txt(list, line, 12, Color.white), 18f);
                     byy -= areaH + 13f;
-                    var ready = duplicates.Select(gp => Outgame.CardUnit(gp.Key)).FirstOrDefault(Outgame.CanLevelUpMinion);
+                    var ready = duplicates.Select(gp => Outgame.CardUnit(gp.Key)).Where(k => k != null).FirstOrDefault(Outgame.CanLevelUpMinion);
                     if (ready != null)
                         UIK.Button(inner, "레벨업 보기", Pal.Green, Pal.GreenDark, 13, () => { LK.Kill(root); if (GameRoot.I.Current is LobbyScreen lobby) LobbyLamPopup.Show(ready, lobby.ChooseMinionSlot); }).Rt.AtCenter(0f, byy - 49f, 156f, 36f);
                 }

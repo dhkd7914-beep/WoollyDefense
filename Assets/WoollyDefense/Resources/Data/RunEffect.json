@@ -181,6 +181,21 @@
    "ChipTextKey": "Chip_RE_Repair_50"
   },
   {
+   "Key": "RE_Repair_100",
+   "EffectType": "BarricadeRepair",
+   "Target": "Barricade",
+   "StatType": "",
+   "ApplyType": "Rate",
+   "Value": 10000,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_Repair_100"
+  },
+  {
    "Key": "RE_Coin_30",
    "EffectType": "RunCoin",
    "Target": "Run",
@@ -749,6 +764,36 @@
    "ScaleByDay": false,
    "ChipColor": "blue",
    "ChipTextKey": "Chip_RE_Atk_20"
+  },
+  {
+   "Key": "RE_Atk_4",
+   "EffectType": "StatMod",
+   "Target": "Hero",
+   "StatType": "Attack",
+   "ApplyType": "Rate",
+   "Value": 400,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_Atk_4"
+  },
+  {
+   "Key": "RE_MinionAtk_2",
+   "EffectType": "StatMod",
+   "Target": "Minion",
+   "StatType": "MinionAttack",
+   "ApplyType": "Rate",
+   "Value": 200,
+   "DurationDays": 0,
+   "RefKey": "",
+   "Star": 0,
+   "Count": 0,
+   "ScaleByDay": false,
+   "ChipColor": "blue",
+   "ChipTextKey": "Chip_RE_MinionAtk_2"
   },
   {
    "Key": "RE_Atk_15",

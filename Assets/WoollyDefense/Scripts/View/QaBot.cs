@@ -726,6 +726,7 @@ namespace WoollyDefense.View
             else if (scenario == "late") yield return LateGame();
             else if (scenario == "fail") yield return FailFlows();
             else if (scenario == "lam") yield return LamScreens();
+            else if (scenario == "workshop") yield return WorkshopAndRecruitment();
             else if (scenario == "feedback") yield return ReleaseFeedback();
             else if (scenario == "regions") yield return Regions();
             else
@@ -744,6 +745,75 @@ namespace WoollyDefense.View
             Application.Quit(0);
         }
 
+        IEnumerator WorkshopAndRecruitment()
+        {
+            var root = GameRoot.I;
+            var hero = Outgame.CurrentHero;
+            Outgame.Grant(Outgame.HeroShardKey(hero.Key), 20);
+            Outgame.Grant(Outgame.NormalKey, 6);
+            Outgame.Grant(Outgame.PremiumKey, 4);
+            Outgame.Grant("Gem", 900);
+            Outgame.Commit();
+            var lobby = (LobbyScreen)root.Current;
+            lobby.ShowTab(LobbyScreen.Tab.Hero);
+            yield return Wait(1.6f);
+            var transcend = FindNamed("HeroTranscend");
+            if (transcend == null) { Issue("초월 버튼 없음"); yield break; }
+            yield return ScrollIntoView(transcend);
+            Shot("01_hero");
+            yield return Settle();
+            yield return TapNamed("HeroTranscend", .8f);
+            Expect(hero.Level == 1 && hero.Awaken == 1, "레벨 1 초월");
+            Shot("02_transcend");
+            yield return Settle();
+            yield return Tap("확인", required: false);
+            LobbyPopup.CloseAll();
+            lobby.ShowRecruitment();
+            yield return Wait(.65f);
+            Shot("03_recruit");
+            yield return Settle();
+            LobbyShopPage.ShowRates(Outgame.RecruitGroup);
+            yield return Wait(.5f);
+            Shot("04_rates");
+            yield return Settle();
+            yield return Tap("닫기");
+            yield return TapNamedScroll("Pull_Lam_10");
+            yield return WaitFor("확인", 20f);
+            yield return Wait(.55f);
+            Shot("05_results");
+            yield return Settle();
+            Expect(Outgame.P.Heroes.Count(h => h.Unlocked) >= 2, "첫 10회 영웅 합류");
+            yield return Tap("확인");
+            var equipment = FindNamed("Box_Equip_Premium");
+            if (equipment == null) { Issue("장비 상자 없음"); yield break; }
+            yield return ScrollIntoView(equipment);
+            Shot("06_equipment");
+            yield return Settle();
+            long gem = Outgame.P.Gem;
+            yield return TapNamedScroll("Pull_Premium_10");
+            yield return WaitFor("확인", 20f);
+            Expect(Outgame.EquipmentKeys == 0 && Outgame.P.Gem == gem, "장비 열쇠 합산");
+            yield return Tap("확인");
+            var initial = new RunState(DB.Stages["S_01"], Outgame.BuildLoadout(), 1009) { Day = 5, Coin = 125, BarricadeHp = 0 };
+            var save = RunSave.Capture(new RunController(initial), RunSaveMode.BattleStart);
+            save.LogDay = initial.Day;
+            save.Started = true;
+            root.ResumeRun(save);
+            var rc = ((InGameScreen)root.Current).RC;
+            yield return Wait(.65f);
+            Shot("07_prepare");
+            yield return Settle();
+            yield return TapNamed("WorkshopButton", .65f);
+            Shot("08_workshop");
+            yield return Settle();
+            yield return TapNamed("ShopOffer_0", .7f);
+            Shot("09_repaired");
+            yield return Settle();
+            Expect(rc.S.Coin == 85 && Mathf.Approximately(rc.S.BarricadeHp, rc.S.BarricadeMax * .5f), "무너진 울타리 복구");
+            yield return TapNamed("DayAction");
+            Expect(rc.Battle != null, "구매 뒤 전투 시작");
+        }
+
         IEnumerator ReleaseFeedback()
         {
             Shot("01_lobby");
@@ -755,10 +825,10 @@ namespace WoollyDefense.View
             Expect(Outgame.P.WelcomeClaimed && Outgame.P.Gem == 2100, "우편 1,800 보석");
             Shot("03_shop");
             yield return Settle();
-            var group = FindNamed("Box_Hero_Shard");
+            var group = FindNamed("Box_Lam_Box");
             var ten = group == null ? null : group.GetComponentsInChildren<Button>().FirstOrDefault(b => LabelOf(b) == "10회");
-            if (ten == null) { Issue("영웅 10회 모집 버튼을 찾을 수 없음"); yield break; }
-            TapAt(CenterOf((RectTransform)ten.transform), ten.gameObject, "영웅 10회 모집");
+            if (ten == null) { Issue("수비대 10회 모집 버튼을 찾을 수 없음"); yield break; }
+            TapAt(CenterOf((RectTransform)ten.transform), ten.gameObject, "수비대 10회 모집");
             yield return WaitFor("확인", 12f);
             yield return Wait(.6f);
             Shot("04_heroes");
@@ -1001,7 +1071,7 @@ namespace WoollyDefense.View
             }
         }
 
-        /// <summary>v0.8 램 · 지휘관 화면 확인용 — 지휘관 레벨업 연출 · 램 모집 10회 결과 · 램 탭 · 미보유 / 얻은 램 정보.</summary>
+        /// <summary>v0.8 램 · 지휘관 화면 확인용 — 지휘관 레벨업 연출 · 수비대 모집 10회 결과 · 램 탭 · 미보유 / 얻은 램 정보.</summary>
         IEnumerator LamScreens()
         {
             var p = Outgame.P;
@@ -1036,7 +1106,7 @@ namespace WoollyDefense.View
             string rare = DB.MinionTypes.Select(m => m.MinionKey).FirstOrDefault(k => Outgame.MinionOwned(k) && DB.LamGrade(k) != "Common");
             if (unowned != null) { LobbyLamPopup.Show(unowned, null); yield return Wait(0.5f); Shot("lam_info_unowned"); yield return Settle(); LobbyPopup.CloseAll(); }
             if (rare != null) { LobbyLamPopup.Show(rare, null); yield return Wait(0.5f); Shot("lam_info_rare"); yield return Settle(); LobbyPopup.CloseAll(); }
-            Expect(Outgame.OwnedLamCount > 6, "램 모집 10회 → 새 램 보유");
+            Expect(Outgame.P.FirstHeroTenUsed && Outgame.P.Heroes.Count(h => h.Unlocked) >= 2, "수비대 모집 10회 → 신규 영웅 합류");
         }
 
         IEnumerator LobbyTour()
@@ -1058,7 +1128,7 @@ namespace WoollyDefense.View
             yield return Settle();
             yield return Tap("골드 +10,000");
             yield return Tap("골드 +10,000");
-            for (int i = 0; i < 3; i++) yield return Tap("보석 +1,000");   // 장비 10회 + 램 모집 10회
+            for (int i = 0; i < 3; i++) yield return Tap("보석 +1,000");   // 장비 10회 + 수비대 모집 10회
             yield return Tap("각종 재료 지급");
             yield return Tap("장비 지급");
             for (int i = 0; i < 3; i++) yield return Tap("계정 경험치 +100");
@@ -1163,28 +1233,28 @@ namespace WoollyDefense.View
             long g0 = Outgame.P.Gold;
             yield return Tap("무료", required: false);
             Expect(Outgame.P.Gold > g0, "일일 무료 골드");
-            yield return Tap("10회", nth: 1, required: false);
+            yield return TapNamedScroll("Pull_Premium_10");
             yield return WaitFor("확인", 20f);
             yield return Wait(0.3f);
             Shot("gacha_result");
             yield return Settle();
             yield return Tap("확인", required: false);
             LobbyPopup.CloseAll();
-            // 램 모집 (v0.8) — 세 번째 '10회' 버튼
+            // 수비대 모집은 위치 대신 상품으로 찾는다
             int owned0 = Outgame.OwnedLamCount;
             long gemLam = Outgame.P.Gem;
             var lamBox = FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).FirstOrDefault(r => r.name == "Box_Lam_Box");
-            if (lamBox != null) yield return ScrollIntoView(lamBox); else Issue("상점에 램 모집 상자가 없음");
+            if (lamBox != null) yield return ScrollIntoView(lamBox); else Issue("상점에 수비대 모집 상자가 없음");
             Shot("lam_box");
             yield return Settle();
-            yield return Tap("10회", nth: 2, required: false);
+            yield return TapNamedScroll("Pull_Lam_10");
             yield return WaitFor("확인", 20f);
             yield return Wait(0.3f);
             Shot("lam_gacha_result");
             yield return Settle();
             var lamTen = DB.GachaProducts.Single(p => p.Key == "Lam_10");
             Expect(Outgame.OwnedLamCount >= owned0 && Outgame.P.Gem == gemLam - lamTen.CostValue,
-                $"램 모집 10회 — 보석 {lamTen.CostValue:N0} 사용 · 결과 반영");
+                $"수비대 모집 10회 — 보석 {lamTen.CostValue:N0} 사용 · 결과 반영");
             yield return Tap("확인", required: false);
             LobbyPopup.CloseAll();
 
@@ -1235,7 +1305,7 @@ namespace WoollyDefense.View
             yield return Settle();
             yield return CheckBattleVisible(tag);
             bool injected = false;
-            bool didResume = false;
+            bool didResume = false, didWorkshop = false;
             bool didSpeed = false, didPause = false, didInfo = false, didAcq = false, didStat = false, didReplace = false, didReroll = false;
             int choices = 0, shops = 0, revives = 0, overflows = 0, guard = 0, shopTries = 0;
             float t0 = Time.realtimeSinceStartup;
@@ -1411,6 +1481,21 @@ namespace WoollyDefense.View
                     Expect(rc.Overflow != null, "두 번째 칸 초과 (판매 경로)");
                     continue;
                 }
+                if (!didWorkshop && rc.CanOpenWorkshop && rc.CanNextDay && rc.S.Coin >= 40)
+                {
+                    didWorkshop = true;
+                    yield return TapNamed("WorkshopButton");
+                    if (rc.Shop?.IsWorkshop == true)
+                    {
+                        Shot(tag + "_workshop");
+                        yield return Settle();
+                        int amount = rc.S.Coin, price = rc.Shop.Offers[1].Price;
+                        yield return TapNamed("ShopOffer_1");
+                        Expect(rc.Shop == null && rc.S.Coin == amount - price && !rc.CanOpenWorkshop, "공방 구매 1회");
+                    }
+                    else Issue("양털 공방이 열리지 않음");
+                    continue;
+                }
                 if (rc.CanNextDay && tag == "lite" && rc.S.Day == 2 && !didResume)
                 {
                     didResume = true;
@@ -1515,11 +1600,11 @@ namespace WoollyDefense.View
             yield return Tap("출전하기", required: false);
             for (int i = 0; i < 19; i++) yield return Tap("레벨업", after: 0.2f);
             var sh = Outgame.GetHero("10002_Shield");
-            if (Outgame.CanAwaken(sh)) yield return Tap($"{Outgame.NextAwaken(sh).Step}성 각성", required: false);
+            if (Outgame.CanAwaken(sh)) yield return Tap($"{Outgame.NextAwaken(sh).Step}단계 초월", required: false);
             if (LobbyPopup.Opened.Any(p => p.Body.Find("GrowthIcon") != null)) yield return Tap("확인");
             Shot("hero_shield");
             yield return Settle();
-            Log($"방패 양 Lv.{Outgame.GetHero("10002_Shield").Level} 각성 {Outgame.GetHero("10002_Shield").Awaken}");
+            Log($"방패 양 Lv.{Outgame.GetHero("10002_Shield").Level} 초월 {Outgame.GetHero("10002_Shield").Awaken}");
             Expect(Outgame.P.SelectedHero == "10002_Shield", "방패 양 해금 · 선택");
             // 스테이지 2 선택
             yield return Tap("모험", bottomFirst: true);

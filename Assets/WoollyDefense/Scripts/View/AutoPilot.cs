@@ -183,6 +183,7 @@ namespace WoollyDefense.View
                     if (!shotLog && rc.S.Day >= 2) { Shot("wave_end_log"); shotLog = true; }
                     yield return Settle();
                     if (rc.S.Day >= _maxDays) { rc.GiveUp(); yield return null; continue; }
+                    AutoPlayer.PrepareDay(rc);
                     rc.NextDay();
                 }
                 yield return null;

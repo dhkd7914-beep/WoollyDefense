@@ -16,7 +16,7 @@ namespace WoollyDefense.UI
     {
         static readonly string[] FixedNotices =
         {
-            "<color=#ffd84a>[이벤트]</color> 고급 상자는 40회 안에 전설 장비가 확정됩니다.",
+            "<color=#ffd84a>[이벤트]</color> 장비 상자는 40회 안에 전설 장비가 확정됩니다.",
             "<color=#ffd84a>[공지]</color> 최고 생존 일수를 늘려 스테이지별 생존 상자를 받아 가세요.",
             "<color=#ffd84a>[공지]</color> 특성은 계정 레벨이 오르면 하나씩 열립니다.",
         };

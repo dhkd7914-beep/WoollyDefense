@@ -96,6 +96,31 @@ namespace WoollyDefense.Run
             }
         }
 
+        // 공방에서는 내구도가 절반 이하일 때 수리 우선, 평소에는 미니언 훈련 비용을 모은다.
+        public static int WorkshopPick(RunController rc)
+        {
+            var shop = rc.Shop;
+            if (shop == null || !shop.IsWorkshop) return -1;
+            var s = rc.S;
+            if (s.BarricadeHp <= s.BarricadeMax * .5f)
+            {
+                int fix = shop.Offers.FindIndex(o => o.Effect.EffectType == "BarricadeRepair" && rc.CanBuy(o));
+                if (fix >= 0) return fix;
+            }
+            int train = shop.Offers.FindIndex(o => o.Effect.StatType == "MinionAttack" && rc.CanBuy(o));
+            return train >= 0 || rc.PreparationDay < s.TotalDays ? train :
+                shop.Offers.FindIndex(o => o.Effect.StatType == "Attack" && rc.CanBuy(o));
+        }
+
+        public static void PrepareDay(RunController rc)
+        {
+            if (!rc.CanOpenWorkshop) return;
+            rc.OpenWorkshop();
+            int i = WorkshopPick(rc);
+            if (i >= 0) rc.BuyShop(i);
+            else rc.SkipShop();
+        }
+
         /// <summary>자동 진행 한 걸음 (판정 확인 · 선택 · 상인 · 만남 이벤트 · 칸 초과 · 전투 · 다음날 중 하나). 할 일이 없으면 false.</summary>
         public static bool Step(RunController rc, bool useRevive = true, Report rep = null)
         {
@@ -128,7 +153,8 @@ namespace WoollyDefense.Run
                 if (rep != null && rc.LastOutcome == Battle.BattleOutcome.Timeout) rep.Timeouts++;
                 return true;
             }
-            if (rc.CanNextDay) { rc.NextDay(); return true; }
+            if (rc.AwaitingBattleStart) { rc.ConfirmBattleStart(); return true; }
+            if (rc.CanNextDay) { PrepareDay(rc); rc.NextDay(); return true; }
             return false;
         }
 

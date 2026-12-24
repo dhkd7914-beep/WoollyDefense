@@ -1,406 +1,6 @@
 {
  "rows": [
   {
-   "Key": "Equip_Normal_C_W01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W01_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_W02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W02_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_W03",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W03_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_A01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A01_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_A02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A02_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_A03",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A03_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_R01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_R01_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_R02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_R02_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_N01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_N01_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_C_N02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Common",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_N02_C",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_W01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W01_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_W02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W02_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_W03",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W03_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_A01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A01_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_A02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A02_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_A03",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A03_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_R01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_R01_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_R02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_R02_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_N01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_N01_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_U_N02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Uncommon",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_N02_U",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_W01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W01_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_W02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W02_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_W03",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W03_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_A01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A01_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_A02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A02_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_A03",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A03_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_R01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_R01_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_R02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_R02_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_N01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_N01_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_R_N02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Rare",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_N02_R",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_W01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W01_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_W02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W02_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_W03",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_W03_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_A01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A01_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_A02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A02_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_A03",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_A03_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_R01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_R01_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_R02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_R02_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_N01",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_N01_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
-   "Key": "Equip_Normal_E_N02",
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "GachaGrade": "Epic",
-   "RewardType": "Equip",
-   "RewardKey": "EQ_N02_E",
-   "RewardValue": 1,
-   "RewardRate": 1000
-  },
-  {
    "Key": "Equip_Premium_U_W01",
    "GroupKey": "Equip_Premium",
    "GradeGroupKey": "Grade_Premium",
@@ -801,216 +401,6 @@
    "RewardRate": 1000
   },
   {
-   "Key": "Hero_Shard_R_Captain",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Rare",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10001_Captain",
-   "RewardValue": 5,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_R_Shield",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Rare",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10002_Shield",
-   "RewardValue": 5,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_R_Carpenter",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Rare",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10003_Carpenter",
-   "RewardValue": 5,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_R_SporeKeeper",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Rare",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10007_SporeKeeper",
-   "RewardValue": 5,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_R_MeeNecro",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Rare",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10004_MeeNecro",
-   "RewardValue": 5,
-   "RewardRate": 1428
-  },
-  {
-   "Key": "Hero_Shard_R_BlackMeadow",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Rare",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10005_BlackMeadow",
-   "RewardValue": 5,
-   "RewardRate": 1428
-  },
-  {
-   "Key": "Hero_Shard_R_MeeSnow",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Rare",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10006_MeeSnow",
-   "RewardValue": 5,
-   "RewardRate": 1428
-  },
-  {
-   "Key": "Hero_Shard_E_Captain",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Epic",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10001_Captain",
-   "RewardValue": 15,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_E_Shield",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Epic",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10002_Shield",
-   "RewardValue": 15,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_E_Carpenter",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Epic",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10003_Carpenter",
-   "RewardValue": 15,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_E_SporeKeeper",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Epic",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10007_SporeKeeper",
-   "RewardValue": 15,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_E_MeeNecro",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Epic",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10004_MeeNecro",
-   "RewardValue": 15,
-   "RewardRate": 1428
-  },
-  {
-   "Key": "Hero_Shard_E_BlackMeadow",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Epic",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10005_BlackMeadow",
-   "RewardValue": 15,
-   "RewardRate": 1428
-  },
-  {
-   "Key": "Hero_Shard_E_MeeSnow",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Epic",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10006_MeeSnow",
-   "RewardValue": 15,
-   "RewardRate": 1428
-  },
-  {
-   "Key": "Hero_Shard_L_Captain",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Legendary",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10001_Captain",
-   "RewardValue": 40,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_L_Shield",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Legendary",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10002_Shield",
-   "RewardValue": 40,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_L_Carpenter",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Legendary",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10003_Carpenter",
-   "RewardValue": 40,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_L_SporeKeeper",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Legendary",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10007_SporeKeeper",
-   "RewardValue": 40,
-   "RewardRate": 1429
-  },
-  {
-   "Key": "Hero_Shard_L_MeeNecro",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Legendary",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10004_MeeNecro",
-   "RewardValue": 40,
-   "RewardRate": 1428
-  },
-  {
-   "Key": "Hero_Shard_L_BlackMeadow",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Legendary",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10005_BlackMeadow",
-   "RewardValue": 40,
-   "RewardRate": 1428
-  },
-  {
-   "Key": "Hero_Shard_L_MeeSnow",
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "GachaGrade": "Legendary",
-   "RewardType": "Item",
-   "RewardKey": "HeroShard_10006_MeeSnow",
-   "RewardValue": 40,
-   "RewardRate": 1428
-  },
-  {
    "Key": "Lam_Box_C_Gun",
    "GroupKey": "Lam_Box",
    "GradeGroupKey": "Grade_Lam",
@@ -1018,7 +408,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_20003_GunSheep",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_C_MeeLam",
@@ -1028,7 +418,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10101_MeeLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_C_BowLam",
@@ -1038,7 +428,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10102_BowLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_C_WizLam",
@@ -1048,7 +438,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10103_WizLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_C_MedicLam",
@@ -1058,7 +448,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10104_MedicLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_C_SwordLam",
@@ -1068,7 +458,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10201_SwordLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_R_DancerLam",
@@ -1078,7 +468,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10202_DancerLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_R_SlingLam",
@@ -1088,7 +478,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10203_SlingLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_R_RobeLam",
@@ -1098,7 +488,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10204_RobeLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_R_TankLam",
@@ -1108,7 +498,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10301_TankLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_R_BoomLam",
@@ -1118,7 +508,77 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10302_BoomLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
+  },
+  {
+   "Key": "Hero_Shard_R_Captain",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10001_Captain",
+   "RewardValue": 5,
+   "RewardRate": 5
+  },
+  {
+   "Key": "Hero_Shard_R_Shield",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10002_Shield",
+   "RewardValue": 5,
+   "RewardRate": 5
+  },
+  {
+   "Key": "Hero_Shard_R_Carpenter",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10003_Carpenter",
+   "RewardValue": 5,
+   "RewardRate": 5
+  },
+  {
+   "Key": "Hero_Shard_R_SporeKeeper",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10007_SporeKeeper",
+   "RewardValue": 5,
+   "RewardRate": 5
+  },
+  {
+   "Key": "Hero_Shard_R_MeeNecro",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10004_MeeNecro",
+   "RewardValue": 5,
+   "RewardRate": 5
+  },
+  {
+   "Key": "Hero_Shard_R_BlackMeadow",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10005_BlackMeadow",
+   "RewardValue": 5,
+   "RewardRate": 5
+  },
+  {
+   "Key": "Hero_Shard_R_MeeSnow",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Rare",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10006_MeeSnow",
+   "RewardValue": 5,
+   "RewardRate": 5
   },
   {
    "Key": "Lam_Box_E_DeliveryLam",
@@ -1128,7 +588,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10303_DeliveryLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_E_WitchLam",
@@ -1138,7 +598,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10304_WitchLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_E_DarkLam",
@@ -1148,7 +608,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10401_DarkLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_E_WindLam",
@@ -1158,7 +618,77 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10403_WindLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
+  },
+  {
+   "Key": "Hero_Shard_E_Captain",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10001_Captain",
+   "RewardValue": 15,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_E_Shield",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10002_Shield",
+   "RewardValue": 15,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_E_Carpenter",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10003_Carpenter",
+   "RewardValue": 15,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_E_SporeKeeper",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10007_SporeKeeper",
+   "RewardValue": 15,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_E_MeeNecro",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10004_MeeNecro",
+   "RewardValue": 15,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_E_BlackMeadow",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10005_BlackMeadow",
+   "RewardValue": 15,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_E_MeeSnow",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Epic",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10006_MeeSnow",
+   "RewardValue": 15,
+   "RewardRate": 4
   },
   {
    "Key": "Lam_Box_L_ShadowLam",
@@ -1168,7 +698,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10402_ShadowLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_L_IdolLam",
@@ -1178,7 +708,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10501_IdolLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_L_AngelLam",
@@ -1188,7 +718,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10502_AngelLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_L_ArcLam",
@@ -1198,7 +728,77 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10503_ArcLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
+  },
+  {
+   "Key": "Hero_Shard_L_Captain",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10001_Captain",
+   "RewardValue": 40,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_L_Shield",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10002_Shield",
+   "RewardValue": 40,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_L_Carpenter",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10003_Carpenter",
+   "RewardValue": 40,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_L_SporeKeeper",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10007_SporeKeeper",
+   "RewardValue": 40,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_L_MeeNecro",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10004_MeeNecro",
+   "RewardValue": 40,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_L_BlackMeadow",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10005_BlackMeadow",
+   "RewardValue": 40,
+   "RewardRate": 4
+  },
+  {
+   "Key": "Hero_Shard_L_MeeSnow",
+   "GroupKey": "Lam_Box",
+   "GradeGroupKey": "Grade_Lam",
+   "GachaGrade": "Legendary",
+   "RewardType": "Item",
+   "RewardKey": "HeroShard_10006_MeeSnow",
+   "RewardValue": 40,
+   "RewardRate": 4
   },
   {
    "Key": "Lam_Box_M_GoddessLam",
@@ -1208,7 +808,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10601_GoddessLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   },
   {
    "Key": "Lam_Box_M_PaladinLam",
@@ -1218,7 +818,7 @@
    "RewardType": "Item",
    "RewardKey": "MinionCard_10602_PaladinLam",
    "RewardValue": 1,
-   "RewardRate": 1000
+   "RewardRate": 7
   }
  ]
 }

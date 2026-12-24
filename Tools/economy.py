@@ -46,6 +46,9 @@ def apply_economy(name, rows):
             rows.append(dict(LOGIN_REWARD))
     elif name == 'GachaProduct':
         products = {row['Key']: row for row in rows}
+        # 통합 상자부터는 Gacha.xlsx의 가격을 그대로 사용한다.
+        if 'Hero_1' not in products:
+            return rows
         for group, price in DRAW_PRICES.items():
             products[group + '_1']['CostValue'] = price
             products[group + '_10']['CostValue'] = price * 9

@@ -187,9 +187,9 @@ namespace WoollyDefense.Tests
                 Assert.IsTrue(Outgame.Buy(scrolls));
             }
 
-            // 고급 장비 40회는 전설 이상 확정 구간. 나머지 세 모집도 각 10회 이용한다.
+            // 장비 40회는 전설 이상 확정 구간. 통합 모집도 30회 이용한다.
             foreach (var key in new[] { "Premium_10", "Premium_10", "Premium_10", "Premium_10",
-                                        "Normal_10", "Hero_10", "Lam_10" })
+                                        "Lam_10", "Lam_10", "Lam_10" })
             {
                 var product = DB.GachaProducts.Single(p => p.Key == key);
                 Assert.IsTrue(Outgame.CanPull(product, out string pay), key);

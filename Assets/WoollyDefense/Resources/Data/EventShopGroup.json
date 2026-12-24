@@ -1,6 +1,13 @@
 {
  "rows": [
   {
+   "ShopGroupKey": "SH_Camp",
+   "ProductCount": 3,
+   "AllowSkip": true,
+   "DiscountChance": 0,
+   "DiscountRate": 0
+  },
+  {
    "ShopGroupKey": "SH_Starter",
    "ProductCount": 3,
    "AllowSkip": true,

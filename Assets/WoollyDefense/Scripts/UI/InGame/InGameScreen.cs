@@ -64,7 +64,7 @@ namespace WoollyDefense.UI
         Text _logHeader;
         bool _logDirty;
         // 하단
-        UIButton _mainBtn;
+        UIButton _mainBtn, _workshopBtn;
         Image _bossActionIcon;
 
         RectTransform _bossBanner;
@@ -894,6 +894,13 @@ namespace WoollyDefense.UI
             _bossActionIcon.rectTransform.AtCenter(-62f, 0f, 18f, 18f);
             _bossActionIcon.gameObject.SetActive(false);
 
+            _workshopBtn = UIK.Button(area, null, Pal.Orange, Pal.OrangeDark, 10, RC.OpenWorkshop, 9f);
+            _workshopBtn.SetBoard("Honey");
+            _workshopBtn.Rt.name = "WorkshopButton";
+            _workshopBtn.Rt.AtAnchor(0f, 0f, 36f, 37f, 56f, 58f);
+            UIK.Icon(_workshopBtn.Face.transform, "Coin", 23f).rectTransform.AtCenter(0f, 6f, 23f, 23f);
+            UIK.Label(_workshopBtn.Face.transform, "양털 공방", 10, Pal.Ink).rectTransform.AtCenter(0f, -12f, 52f, 14f);
+
             var cl = UIK.Button(area, null, Pal.Orange, Pal.OrangeDark, 10, ShowAcquired, 9f);
             cl.SetBoard("Honey");
             _choiceListBtn = cl.Rt;
@@ -936,13 +943,13 @@ namespace WoollyDefense.UI
             RC.Choice.Group.Key == "CG_Start" && !Outgame.P.ChoiceCoachSeen);
         bool ChoiceNeedsOpening => RC.Choice != null && RC.Choice != _openedChoice && RC.Choice.Group.Key != "CG_Start" &&
             (IsChest || RC.Choice.Source == ChoiceSource.Event);
-        public bool HasPresentationAction => OverflowNeedsReview || ChoiceNeedsOpening || RC.AwaitingBattleStart;
+        public bool HasPresentationAction => OverflowNeedsReview || ChoiceNeedsOpening || (RC.AwaitingBattleStart && RC.Shop == null);
         static string ResultIcon(LogBadge badge) => badge == LogBadge.Great ? "CrownedHoof" :
             badge == LogBadge.Fail ? "TornFlag" : badge == LogBadge.Normal ? "Hoof" : null;
 
         void UpdateFieldProp()
         {
-            string icon = ChoiceNeedsOpening ? (IsChest ? "Chest" : "Card") : RC.Shop != null ? "Shop" : null;
+            string icon = ChoiceNeedsOpening ? (IsChest ? "Chest" : "Card") : RC.Shop != null && !RC.Shop.IsWorkshop ? "Shop" : null;
             View.SetEventProp(icon);
         }
 
@@ -963,7 +970,7 @@ namespace WoollyDefense.UI
                 RefreshAll();
                 return true;
             }
-            if (!RC.AwaitingBattleStart) return false;
+            if (!RC.AwaitingBattleStart || RC.HasPrompt) return false;
             SetJournalOpen(false);
             var boss = RC.TodayBoss();
             _battleIntro = boss == null ? 0.26f : 0.55f;
@@ -1003,6 +1010,7 @@ namespace WoollyDefense.UI
             bool hasAction = HasPresentationAction || RC.CanNextDay;
             _mainBtn.Show(hasAction && !combat && !shop && !_judgeShown && RC.Result == null);
             _choiceListBtn.gameObject.SetActive(!shop);
+            _workshopBtn.Show(!combat && !_judgeShown && RC.CanOpenWorkshop);
 
             if (shop) return;
             bool available = !_judgeShown;

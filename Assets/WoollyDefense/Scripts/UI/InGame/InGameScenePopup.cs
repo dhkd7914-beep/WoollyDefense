@@ -68,9 +68,20 @@ namespace WoollyDefense.UI
         RectTransform _shop;
         ShopPrompt _shownShop;
 
-        internal string ShopBenefit(ShopOffer offer) =>
-            RC.RepairText(offer.Effect) ?? DB.Text(offer.Effect?.ChipTextKey,
-                DB.Text((offer.Effect?.Key ?? offer.Row.EffectKey) + "_Name", ""));
+        internal string ShopBenefit(ShopOffer offer)
+        {
+            if (offer.Effect?.EffectType == "BarricadeRepair")
+            {
+                float hp = RC.S.BarricadeHp, max = RC.S.BarricadeMax;
+                float next = Mathf.Min(max, hp + RC.RepairCapacity(offer.Effect));
+                return $"내구도 {hp:0} → {next:0} / {max:0}";
+            }
+            return DB.Text(offer.Effect?.ChipTextKey, DB.Text((offer.Effect?.Key ?? offer.Row.EffectKey) + "_Name", ""));
+        }
+
+        string ShopReceipt(ShopOffer offer) => offer.Effect.EffectType == "BarricadeRepair"
+            ? $"울타리 수리 완료 · 내구도 {RC.S.BarricadeHp:0}/{RC.S.BarricadeMax:0}"
+            : DB.Text(offer.Effect.ChipTextKey, "훈련 완료") + " · 모험 끝까지";
 
         // 일반·대형·첫 방문 상인은 만남 이벤트와 같은 카드에서 한 번만 선택한다.
         void RefreshShop()
@@ -86,7 +97,9 @@ namespace WoollyDefense.UI
             group.interactable = false;
             float h = SceneTop + 64f * sp.Offers.Count + (sp.Group.AllowSkip ? 64f : 14f);
             string desc = $"상품을 하나 골라 주세요.\n보유 양털 {RC.S.Coin:N0}  ·  체력 {Mathf.CeilToInt(RC.S.HeroHp):N0}";
-            var body = EventCard(_shop, h, Pal.Gold, "Shop", "떠돌이 상인", desc, out var card);
+            if (sp.IsWorkshop) desc = $"{RC.PreparationDay}일차 준비 · 한 가지 선택  |  양털 {RC.S.Coin:N0}개\n수리·훈련은 각각 쓸수록 비싸져요.";
+            var body = EventCard(_shop, h, Pal.Gold, sp.IsWorkshop ? "Coin" : "Shop",
+                sp.IsWorkshop ? "양털 공방" : "떠돌이 상인", desc, out var card);
 
             void Select(int index)
             {
@@ -94,7 +107,13 @@ namespace WoollyDefense.UI
                 if (index >= 0 && !RC.CanBuy(sp.Offers[index])) return;
                 group.interactable = false;
                 if (index < 0) RC.SkipShop();
-                else RC.BuyShop(index);
+                else
+                {
+                    var offer = sp.Offers[index];
+                    RC.BuyShop(index);
+                    if (sp.IsWorkshop && RC.Shop == null)
+                        GameRoot.I.Toast(ShopReceipt(offer), icon: SpriteLib.Icon(offer.Effect.EffectType == "BarricadeRepair" ? "Fence" : "Sword"));
+                }
             }
 
             for (int i = 0; i < sp.Offers.Count; i++)
@@ -107,6 +126,8 @@ namespace WoollyDefense.UI
                     "HeroHeal" => "치료", "BarricadeRepair" => "울타리 수리", "SummonMinion" => "양 영입",
                     "OpenChoice" => "전술 습득", "StatMod" => "훈련", _ => "구입"
                 };
+                if (sp.IsWorkshop && o.Effect?.EffectType == "StatMod")
+                    name = o.Effect.Target == "Hero" ? "영웅 훈련" : "미니언 훈련";
                 var b = UIK.Button(body, null, Pal.Orange, Pal.OrangeDark, 14f, () => Select(idx));
                 b.Rt.name = "ShopOffer_" + idx;
                 b.Rt.AtTop(0f, SceneTop + i * 64f, SceneW - 36f, 58f);
@@ -114,7 +135,9 @@ namespace WoollyDefense.UI
                     15f, locked == null ? Color.white : Pal.Cream, TextAnchor.MiddleLeft, true, Pal.Outline);
                 title.rectTransform.TopBand(4f, 23f, 14f, 94f);
                 title.OneLine();
-                var gain = UIK.Label(b.Face.transform, ShopBenefit(o), 12f, Pal.Cream, TextAnchor.MiddleLeft);
+                var benefit = ShopBenefit(o);
+                if (sp.IsWorkshop && o.Effect?.EffectType == "StatMod") benefit += " · 모험 끝까지";
+                var gain = UIK.Label(b.Face.transform, benefit, 12f, locked == null ? Pal.Ink : Pal.Cream, TextAnchor.MiddleLeft);
                 gain.rectTransform.TopBand(28f, 18f, 14f, 94f);
                 gain.OneLine().resizeTextMinSize = 9;
 
@@ -136,7 +159,7 @@ namespace WoollyDefense.UI
                 UIK.FadeUp(b.Rt, 10f, .16f, i * .045f);
             }
             if (sp.Group.AllowSkip)
-                UIK.Button(body, "지나가기", Pal.Gray, Pal.GrayDark, 14f, () => Select(-1))
+                UIK.Button(body, sp.IsWorkshop ? "닫기" : "지나가기", Pal.Gray, Pal.GrayDark, 14f, () => Select(-1))
                     .Rt.AtBottom(0f, 14f, 150f, 42f);
             UIK.Pop(card, .92f, .18f);
             UIK.After(.26f, () => { if (group != null && RC.Shop == sp) group.interactable = true; });

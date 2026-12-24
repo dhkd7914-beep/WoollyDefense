@@ -482,7 +482,7 @@
   },
   {
    "Key": "AD_GachaNormal_Name",
-   "Ko": "일반 상자 광고 뽑기"
+   "Ko": "장비 상자 광고 뽑기"
   },
   {
    "Key": "AD_GemBig_Name",
@@ -518,15 +518,15 @@
   },
   {
    "Key": "Awaken_1_Desc",
-   "Ko": "2성 각성 — 레벨 상한 40 · 고유 능력 Lv2 (쿨타임 90% · 수치 120%)"
+   "Ko": "1단계 초월 — 레벨 상한 40 · 고유 능력 Lv2 (쿨타임 90% · 수치 120%)"
   },
   {
    "Key": "Awaken_2_Desc",
-   "Ko": "3성 각성 — 레벨 상한 60 · 고유 능력 Lv3 (80% · 140%)"
+   "Ko": "2단계 초월 — 레벨 상한 60 · 고유 능력 Lv3 (80% · 140%)"
   },
   {
    "Key": "Awaken_3_Desc",
-   "Ko": "4성 각성 — 고유 능력 Lv4 (70% · 160%) · 단계별 수치는 Character.xlsx HeroAbilityLevel"
+   "Ko": "3단계 초월 — 고유 능력 Lv4 (70% · 160%) · 단계별 수치는 Character.xlsx HeroAbilityLevel"
   },
   {
    "Key": "BN_Top_Name",
@@ -575,6 +575,10 @@
   {
    "Key": "Chip_RE_Atk_25",
    "Ko": "공격력 +25%"
+  },
+  {
+   "Key": "Chip_RE_Atk_4",
+   "Ko": "영웅 공격력 +4%"
   },
   {
    "Key": "Chip_RE_BarricadeDmg_20",
@@ -889,6 +893,10 @@
    "Ko": "미니언 공격력 +15%"
   },
   {
+   "Key": "Chip_RE_MinionAtk_2",
+   "Ko": "미니언 공격력 +2%"
+  },
+  {
    "Key": "Chip_RE_MinionAtk_25",
    "Ko": "미니언 공격력 +25%"
   },
@@ -1183,6 +1191,10 @@
   {
    "Key": "Chip_RE_Path_WitchLam_4",
    "Ko": "마녀램 공격력 +28%"
+  },
+  {
+   "Key": "Chip_RE_Repair_100",
+   "Ko": "내구도 100% 수리"
   },
   {
    "Key": "Chip_RE_Repair_30",
@@ -2270,11 +2282,11 @@
   },
   {
    "Key": "Desc_Item_ChestKey_Normal",
-   "Ko": "일반 상자 열쇠 — 일반 장비 뽑기"
+   "Ko": "일반 열쇠 — 장비 상자 공용"
   },
   {
    "Key": "Desc_Item_ChestKey_Premium",
-   "Ko": "고급 상자 열쇠 — 고급 장비 뽑기"
+   "Ko": "고급 열쇠 — 장비 상자 공용"
   },
   {
    "Key": "Desc_Item_EquipScroll_Armor",
@@ -2306,31 +2318,31 @@
   },
   {
    "Key": "Desc_Item_HeroShard_10001_Captain",
-   "Ko": "대장 양 조각 — 각성 재료"
+   "Ko": "대장 양 조각 — 초월 재료"
   },
   {
    "Key": "Desc_Item_HeroShard_10002_Shield",
-   "Ko": "방패 양 조각 — 해금·각성"
+   "Ko": "방패 양 조각 — 초월"
   },
   {
    "Key": "Desc_Item_HeroShard_10003_Carpenter",
-   "Ko": "목수 양 조각 — 해금·각성"
+   "Ko": "목수 양 조각 — 초월"
   },
   {
    "Key": "Desc_Item_HeroShard_10004_MeeNecro",
-   "Ko": "메에크로맨서 각성 재료"
+   "Ko": "메에크로맨서 초월 재료"
   },
   {
    "Key": "Desc_Item_HeroShard_10005_BlackMeadow",
-   "Ko": "블랙메에도우 각성 재료"
+   "Ko": "블랙메에도우 초월 재료"
   },
   {
    "Key": "Desc_Item_HeroShard_10006_MeeSnow",
-   "Ko": "메에스노우 각성 재료"
+   "Ko": "메에스노우 초월 재료"
   },
   {
    "Key": "Desc_Item_HeroShard_10007_SporeKeeper",
-   "Ko": "버섯지기 램 조각 — 각성"
+   "Ko": "버섯지기 램 조각 — 초월"
   },
   {
    "Key": "Desc_Item_MinionCard_10101_MeeLam",
@@ -2881,20 +2893,12 @@
    "Ko": "출정 준비"
   },
   {
-   "Key": "Equip_Normal_Desc",
-   "Ko": "일반~영웅 등급 · 광고·일반 열쇠·보석 · v0.8부터 램 카드는 램 모집에서만"
-  },
-  {
-   "Key": "Equip_Normal_Name",
-   "Ko": "일반 상자"
-  },
-  {
    "Key": "Equip_Premium_Desc",
-   "Ko": "고급~전설 · 40회 안에 전설 1개 확정 · v0.8부터 램 카드는 램 모집에서만"
+   "Ko": "고급~전설 장비 · 일반 및 고급 열쇠 합산 · 40회 내 전설 보장"
   },
   {
    "Key": "Equip_Premium_Name",
-   "Ko": "고급 상자"
+   "Ko": "장비 상자"
   },
   {
    "Key": "F_A01_Name",
@@ -2937,36 +2941,20 @@
    "Ko": "뿔 망치"
   },
   {
-   "Key": "Hero_10_Name",
-   "Ko": "영웅 모집 10회"
-  },
-  {
-   "Key": "Hero_1_Name",
-   "Ko": "영웅 모집 1회"
-  },
-  {
-   "Key": "Hero_Shard_Desc",
-   "Ko": "영웅 및 각성 조각 · 첫 10연속 모집 미보유 영웅 1명 보장"
-  },
-  {
-   "Key": "Hero_Shard_Name",
-   "Ko": "영웅 모집"
-  },
-  {
    "Key": "Lam_10_Name",
-   "Ko": "램 모집 10회"
+   "Ko": "수비대 모집 10회"
   },
   {
    "Key": "Lam_1_Name",
-   "Ko": "램 모집 1회"
+   "Ko": "수비대 모집 1회"
   },
   {
    "Key": "Lam_Box_Desc",
-   "Ko": "램 전용 뽑기 (v0.8) · 처음 얻으면 보유, 다시 얻으면 레벨업 재료(MinionCard) · 10회 시 희귀 이상 1마리 · 50회 안에 전설 이상"
+   "Ko": "미니언과 영웅을 함께 모집 · 첫 10회 상품은 미보유 모집 영웅 1명 보장"
   },
   {
    "Key": "Lam_Box_Name",
-   "Ko": "램 모집"
+   "Ko": "수비대 모집"
   },
   {
    "Key": "Log_EV_F_Ambush",
@@ -3110,7 +3098,7 @@
   },
   {
    "Key": "MS_D_Growth_Desc",
-   "Ko": "영웅 레벨업 · 훈련 · 각성 · 장비 강화 · 미니언 레벨업 · 특성"
+   "Ko": "영웅 레벨업 · 훈련 · 초월 · 장비 강화 · 미니언 레벨업 · 특성"
   },
   {
    "Key": "MS_D_Kill_Desc",
@@ -4318,11 +4306,11 @@
   },
   {
    "Key": "Name_Item_ChestKey_Normal",
-   "Ko": "일반 상자 열쇠"
+   "Ko": "일반 열쇠"
   },
   {
    "Key": "Name_Item_ChestKey_Premium",
-   "Ko": "고급 상자 열쇠"
+   "Ko": "고급 열쇠"
   },
   {
    "Key": "Name_Item_EquipScroll_Armor",
@@ -5005,16 +4993,8 @@
    "Ko": "목걸이"
   },
   {
-   "Key": "Normal_10_Name",
-   "Ko": "일반 상자 10회"
-  },
-  {
-   "Key": "Normal_1_Name",
-   "Ko": "일반 상자 1회"
-  },
-  {
    "Key": "Normal_AD_Name",
-   "Ko": "일반 상자 광고"
+   "Ko": "장비 상자 광고"
   },
   {
    "Key": "OG_Altar_Blood_1_Label",
@@ -5209,28 +5189,12 @@
    "Ko": "대장장이가 울타리를 말끔히 고쳐 주었습니다!"
   },
   {
-   "Key": "OG_Smith_Fix_2_Label",
-   "Ko": "실패"
-  },
-  {
-   "Key": "OG_Smith_Fix_2_Text",
-   "Ko": "망치질이 영 서툴렀습니다… 울타리는 그대로입니다."
-  },
-  {
    "Key": "OG_Smith_Reinforce_1_Label",
    "Ko": "보강"
   },
   {
    "Key": "OG_Smith_Reinforce_1_Text",
-   "Ko": "울타리가 몰라보게 튼튼해졌습니다! 이번 모험 내내 든든합니다."
-  },
-  {
-   "Key": "OG_Smith_Reinforce_2_Label",
-   "Ko": "실패"
-  },
-  {
-   "Key": "OG_Smith_Reinforce_2_Text",
-   "Ko": "보강하다 그만 망치가 부러졌습니다… 달라진 게 없습니다."
+   "Ko": "울타리를 보강하고 부서진 곳도 고쳤습니다!"
   },
   {
    "Key": "OG_Train_Hard_1_Label",
@@ -5482,11 +5446,11 @@
   },
   {
    "Key": "Premium_10_Name",
-   "Ko": "고급 상자 10회"
+   "Ko": "장비 상자 10회"
   },
   {
    "Key": "Premium_1_Name",
-   "Ko": "고급 상자 1회"
+   "Ko": "장비 상자 1회"
   },
   {
    "Key": "RE_Aspd_10_Name",
@@ -5515,6 +5479,10 @@
   {
    "Key": "RE_Atk_25_Name",
    "Ko": "공격력 +25%"
+  },
+  {
+   "Key": "RE_Atk_4_Name",
+   "Ko": "영웅 공격력 +4%"
   },
   {
    "Key": "RE_BarricadeDmg_20_Name",
@@ -5845,6 +5813,10 @@
    "Ko": "미니언 공격력 +25%"
   },
   {
+   "Key": "RE_MinionAtk_2_Name",
+   "Ko": "미니언 공격력 +2%"
+  },
+  {
    "Key": "RE_MinionAtk_30_Name",
    "Ko": "미니언 공격력 +30%"
   },
@@ -5855,6 +5827,10 @@
   {
    "Key": "RE_NoFail_3d_Name",
    "Ko": "3일간 실패 없음"
+  },
+  {
+   "Key": "RE_Repair_100_Name",
+   "Ko": "울타리 100% 수리"
   },
   {
    "Key": "RE_Repair_30_Name",
@@ -6062,15 +6038,15 @@
   },
   {
    "Key": "SC_Smith_1_Text",
-   "Ko": "수리 · 현재 내구도 회복"
+   "Ko": "수리 · 내구도 전부 회복"
   },
   {
    "Key": "SC_Smith_2_Text",
-   "Ko": "보강 · 최대 내구도 증가"
+   "Ko": "보강 · 최대 +20% 및 50% 수리"
   },
   {
    "Key": "SC_Smith_Desc",
-   "Ko": "“수리에 성공하면 최대 내구도의 절반만큼 고쳐 주지. 보강에 성공하면 이번 모험 동안 최대 내구도가 20% 오른다네.”"
+   "Ko": "“무너진 울타리도 고쳐 주지. 보강을 고르면 이번 모험 내내 더 튼튼해진다네.”"
   },
   {
    "Key": "SC_Smith_Name",
@@ -6106,7 +6082,7 @@
   },
   {
    "Key": "SC_Weaver_2_Text",
-   "Ko": "털 덧대기 · 울타리 최대 내구도 +20%"
+   "Ko": "털 덧대기 · 최대 +20% 및 50% 수리"
   },
   {
    "Key": "SC_Weaver_3_Text",
@@ -6143,6 +6119,10 @@
   {
    "Key": "SH_Big_Name",
    "Ko": "상인 대목"
+  },
+  {
+   "Key": "SH_Camp_Name",
+   "Ko": "양털 공방"
   },
   {
    "Key": "SH_Normal_Name",
@@ -6218,7 +6198,7 @@
   },
   {
    "Key": "SP_D_Shard_SporeKeeper_Desc",
-   "Ko": "각성 재료"
+   "Ko": "초월 재료"
   },
   {
    "Key": "SP_D_Shard_SporeKeeper_Name",

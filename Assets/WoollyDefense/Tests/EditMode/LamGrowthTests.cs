@@ -48,7 +48,7 @@ namespace WoollyDefense.Tests
                 Assert.Less(total, prevTotal, g + " — 높은 등급일수록 필요 중복 수가 적다");
                 prevTotal = total;
             }
-            var pool = DB.T.EquipGacha.Where(r => r.GroupKey == "Lam_Box").ToList();
+            var pool = DB.T.EquipGacha.Where(r => r.GroupKey == Outgame.RecruitGroup && Outgame.CardUnit(r.RewardKey) != null).ToList();
             Assert.AreEqual(DB.MinionTypes.Count, pool.Count, "램 모집 풀 = 램 전부");
             foreach (var mt in DB.MinionTypes)
             {
@@ -56,7 +56,7 @@ namespace WoollyDefense.Tests
                 Assert.AreEqual(mt.Grade, row.GachaGrade, mt.MinionKey);
             }
             Assert.AreEqual(10000, DB.GachaGrades["Grade_Lam"].Sum(r => r.GradeRate));
-            Assert.AreEqual(0, DB.GachaGroups["Equip_Normal"].CardRate, "장비 상자에서 램 카드가 나오지 않음");
+            Assert.AreEqual(0, DB.GachaGroups[Outgame.EquipmentGroup].CardRate, "장비 상자에서 램 카드가 나오지 않음");
         }
 
         [Test]

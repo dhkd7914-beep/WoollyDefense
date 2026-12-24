@@ -407,11 +407,11 @@ namespace WoollyDefense.UI
             var scroll = _pages[(int)Tab.Shop].Scroll;
             if (scroll == null) return;
             Canvas.ForceUpdateCanvases();
-            var box = scroll.content.Find("Box_Hero_Shard") as RectTransform;
+            var box = scroll.content.Find("Box_" + Outgame.RecruitGroup) as RectTransform;
             if (box == null) return;
             scroll.StopMovement();
             float max = Mathf.Max(0f, scroll.content.rect.height - ((RectTransform)scroll.transform).rect.height);
-            scroll.content.anchoredPosition = new Vector2(0f, Mathf.Clamp(-box.anchoredPosition.y - 38f, 0f, max));
+            scroll.content.anchoredPosition = new Vector2(0f, Mathf.Clamp(-box.anchoredPosition.y - box.rect.yMax - 38f, 0f, max));
         }
 
         public void ShowTab(Tab t)

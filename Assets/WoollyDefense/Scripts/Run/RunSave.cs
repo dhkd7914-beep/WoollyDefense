@@ -100,7 +100,8 @@ namespace WoollyDefense.Run
         public int Mode;
         public List<SceneLockEntry> SceneLocks = new List<SceneLockEntry>();
         public float HeroHp, BarricadeHp;
-        public int Coin, NoFailDays, FailStreak, FreeRerolls, Kills, KillExp, CoinEarned;
+        public int WorkshopTraining, WorkshopRepairs;
+        public int Coin, WorkshopDay, NoFailDays, FailStreak, FreeRerolls, Kills, KillExp, CoinEarned;
         public bool ReviveUsed;
         public List<float> ExtraHp = new List<float>(), ExtraMax = new List<float>();
         public List<string> RunSkills = new List<string>(), AcquiredChoices = new List<string>();
@@ -138,7 +139,8 @@ namespace WoollyDefense.Run
             {
                 RunId = s.RunId, WaveSummary = s.WaveSummary, Outcome = rc.LastOutcome, IsFinished = rc.Result != null, Finished = rc.Result, RetryBossHealth = s.RetryBossHealth,
                 StageKey = s.Stage.Key, ScheduleDays = s.Stage.TotalDays, Seed = s.Seed, Day = s.Day, Started = rc.Started, VisitDay = rc.VisitDay, Mode = (int)mode,
-                HeroHp = s.HeroHp, BarricadeHp = s.BarricadeHp, Coin = s.Coin,
+                HeroHp = s.HeroHp, BarricadeHp = s.BarricadeHp, Coin = s.Coin, WorkshopDay = s.WorkshopDay,
+                WorkshopTraining = s.WorkshopTraining, WorkshopRepairs = s.WorkshopRepairs,
                 NoFailDays = s.NoFailDays, FailStreak = s.FailStreak, FreeRerolls = s.FreeRerolls, Kills = s.Kills, KillExp = s.KillExp, CoinEarned = s.CoinEarned,
                 ReviveUsed = s.ReviveUsed,
                 SceneLocks = s.SceneLocks.Select(l => new SceneLockEntry { Day = l.Day, SceneKey = l.SceneKey, Option = l.Option, Box = l.Box, OutcomeKey = l.OutcomeKey }).ToList(),
@@ -313,6 +315,9 @@ namespace WoollyDefense.Run
             s.BarricadeHp = Mathf.Clamp(BarricadeHp, 0f, s.BarricadeMax);
             for (int i = 0; i < ExtraHp.Count && i < ExtraMax.Count; i++) s.Extras.Add(new ExtraBarricade { Hp = ExtraHp[i], Max = ExtraMax[i] });
             s.Coin = Coin;
+            s.WorkshopDay = WorkshopDay;
+            s.WorkshopTraining = WorkshopTraining;
+            s.WorkshopRepairs = WorkshopRepairs;
             s.NoFailDays = NoFailDays;
             s.FailStreak = FailStreak;
             s.FreeRerolls = FreeRerolls;

@@ -11,7 +11,7 @@ namespace WoollyDefense.UI
     /// <summary>
     /// 램 탭 (v0.8) — 위: 편성 (영웅 1 + 램 5), 아래: 등급별 램 도감 (일반 · 희귀 · 영웅 · 전설 · 신화).
     /// 램을 누르면 램 정보 팝업 (레벨업 · 레벨별 강화 · 편성하기). '편성하기' 뒤 편성 칸을 누르면 그 칸과 바뀐다.
-    /// 램은 상점의 램 모집에서 얻고, 같은 램을 다시 얻으면 레벨업 재료가 된다.
+    /// 램은 상점의 수비대 모집에서 얻고, 같은 램을 다시 얻으면 레벨업 재료가 된다.
     /// </summary>
     public class LobbyMinionPage : LobbyPage
     {
@@ -75,7 +75,7 @@ namespace WoollyDefense.UI
             }
 
             var note = LK.Row(content, 34f);
-            var nt = UIK.BodyLabel(note, "램은 상점의 '램 모집'에서 얻어요. 같은 램을 다시 얻으면 레벨업 재료가 됩니다.", 11, Pal.Cream);
+            var nt = UIK.BodyLabel(note, "램은 상점의 '수비대 모집'에서 얻어요. 같은 램을 다시 얻으면 레벨업 재료가 됩니다.", 11, Pal.Cream);
             nt.rectTransform.Fill(6f, 0f, 6f, 0f);
         }
 

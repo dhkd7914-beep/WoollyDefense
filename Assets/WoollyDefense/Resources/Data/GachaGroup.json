@@ -1,36 +1,18 @@
 {
  "rows": [
   {
-   "GroupKey": "Equip_Normal",
-   "GradeGroupKey": "Grade_Normal",
-   "PityCount": 0,
-   "PityGrade": "",
-   "TenPullMinGrade": "Uncommon",
-   "CardRate": 0,
-   "CardReward": "RW_Gacha_Card_Normal"
-  },
-  {
    "GroupKey": "Equip_Premium",
    "GradeGroupKey": "Grade_Premium",
    "PityCount": 40,
    "PityGrade": "Legendary",
    "TenPullMinGrade": "Rare",
    "CardRate": 0,
-   "CardReward": "RW_Gacha_Card_Premium"
-  },
-  {
-   "GroupKey": "Hero_Shard",
-   "GradeGroupKey": "Grade_Hero",
-   "PityCount": 40,
-   "PityGrade": "Legendary",
-   "TenPullMinGrade": "Epic",
-   "CardRate": 0,
    "CardReward": ""
   },
   {
    "GroupKey": "Lam_Box",
    "GradeGroupKey": "Grade_Lam",
-   "PityCount": 50,
+   "PityCount": 40,
    "PityGrade": "Legendary",
    "TenPullMinGrade": "Rare",
    "CardRate": 0,

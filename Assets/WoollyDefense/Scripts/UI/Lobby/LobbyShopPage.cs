@@ -11,7 +11,7 @@ using LK = WoollyDefense.UI.LobbyKit;
 namespace WoollyDefense.UI
 {
     /// <summary>
-    /// 상점 탭 (UI 기획서 p.29 · 아웃게임 기획서 05장) — 일일 상점 · 스태미나 · 장비 상자 · 영웅 모집 · 광고 보석.
+    /// 상점 탭 (UI 기획서 p.29 · 아웃게임 기획서 05장) — 일일 상점 · 스태미나 · 장비 상자 · 수비대 모집 · 광고 보석.
     /// v0.6 BM: 인앱 없음 — 보석은 광고 · 미션 · 스테이지 보상으로 얻는다. 광고 상품은 Ads.ShowRewarded 를 끝까지 본 뒤 지급.
     /// </summary>
     public class LobbyShopPage : LobbyPage
@@ -56,13 +56,9 @@ namespace WoollyDefense.UI
             ProductGrid(content, "Daily");
             Header(content, "스태미나", $"{Outgame.StaminaInterval / 60}분마다 1 회복 · 자연 회복 {Outgame.StaminaNaturalMax}까지");
             ProductGrid(content, "Stamina");
-            Header(content, "장비 상자", "열쇠가 모자라지 않으면 보석 대신 열쇠를 씁니다");
-            BoxCard(content, "Equip_Normal", false);
-            BoxCard(content, "Equip_Premium", true);
-            Header(content, "램 모집", "처음 얻으면 보유 · 다시 얻으면 레벨업 재료");
-            BoxCard(content, "Lam_Box", true);
-            Header(content, "영웅 모집", "신규 영웅 · 각성 조각");
-            BoxCard(content, "Hero_Shard", false);
+            Header(content, "뽑기", "영웅과 미니언은 같은 상자에서 만나요");
+            BoxCard(content, Outgame.RecruitGroup);
+            BoxCard(content, Outgame.EquipmentGroup);
             Header(content, "광고 보석", "광고를 끝까지 보면 보석 · 매일 자정 초기화");
             ProductGrid(content, "Gem");
             var note = LK.Row(content, 30f, "GemNote");
@@ -192,40 +188,24 @@ namespace WoollyDefense.UI
             }
         }
 
-        // ------------------------------------------------------------------ 상자 · 영웅 모집 카드
-
+        // ------------------------------------------------------------------ 수비대 모집 · 장비 상자
         static string Subtitle(GachaGroupRow g)
         {
-            var grades = DB.GachaGrades.TryGetValue(g.GradeGroupKey, out var gl) ? gl : new List<GachaGradeRow>();
-            string s;
-            if (g.GroupKey == "Hero_Shard")
+            if (g.GroupKey == Outgame.RecruitGroup)
             {
-                s = Outgame.HeroGuarantee ? "첫 10회 모집 · 미보유 영웅 1명 이상 확정" : "모집 전용 영웅 4명 · 영웅 7종의 각성 조각";
+                string tip = Outgame.HeroGuarantee ? "첫 10회 상품 · 미보유 모집 영웅 1명 확정" : "10회 상품 · 마지막은 희귀 이상 확정";
+                return $"미니언 {DB.MinionTypes.Count}종 · 영웅 {DB.Heroes.Count()}종 및 초월 조각\n{tip}";
             }
-            else if (g.GroupKey == "Lam_Box")
-            {
-                s = $"일반 ~ 신화 램 {DB.MinionTypes.Count}종 · 중복은 레벨업 재료";
-            }
-            else if (grades.Count > 0)
-            {
-                var lo = grades.Min(x => GradeUtil.Parse(x.GachaGrade));
-                var hi = grades.Max(x => GradeUtil.Parse(x.GachaGrade));
-                s = $"{GradeUtil.Ko(lo)} ~ {GradeUtil.Ko(hi)} 등급 장비";
-                if (g.CardRate > 0) s += $" · {g.CardRate / 100}%는 미니언 카드";
-            }
-            else s = "";
-            if (g.GroupKey == "Hero_Shard") return s + "\n영웅 등급 이상에서 미보유 모집 영웅이 나오면 합류";
-            if (!string.IsNullOrEmpty(g.TenPullMinGrade)) s += $"\n10회 시 {GradeUtil.Ko(g.TenPullMinGrade)} 이상 1개 확정";
-            return s;
+            return "무기 · 갑옷 · 반지 · 목걸이  |  10회 시 희귀 이상\n일반·고급 열쇠를 합쳐 보석보다 먼저 사용해요";
         }
 
-        void BoxCard(RectTransform content, string group, bool premium)
+        void BoxCard(RectTransform content, string group)
         {
             if (!DB.GachaGroups.TryGetValue(group, out var g)) return;
             var prods = DB.GachaProducts.Where(x => x.GachaGroup == group).ToList();
             if (prods.Count == 0) return;
-            bool hero = group == "Hero_Shard";
-            bool lam = group == "Lam_Box";
+            bool recruits = group == Outgame.RecruitGroup;
+            bool premium = !recruits;
             bool pity = g.PityCount > 0;
 
             float h = pity ? 252f : 218f;
@@ -234,7 +214,7 @@ namespace WoollyDefense.UI
             LK.Outer(fill).Fill();
             var f = fill.transform;
 
-            LK.Txt(f, DB.Text(group + "_Name", hero ? "영웅 모집" : lam ? "램 모집" : group), 17, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(16f, 10f, 200f, 24f);
+            LK.Txt(f, DB.Text(group + "_Name", group), 17, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(16f, 10f, 200f, 24f);
             var sub = LK.Txt(f, Subtitle(g), 9.5f, LK.BrownSoft, TextAnchor.UpperLeft);
             sub.rectTransform.At(16f, 35f, 220f, 28f);
 
@@ -243,7 +223,7 @@ namespace WoollyDefense.UI
             {
                 var kr = LK.HRow(f, 3f);
                 LK.RowIcon(kr, SpriteLib.Icon("Key"), 16f);
-                LK.RowText(kr, $"{DB.ItemName(keyItem)} ×{Outgame.Count(keyItem)}", 10.5f, LK.Brown);
+                LK.RowText(kr, $"일반 {Outgame.Count(Outgame.NormalKey)} · 고급 {Outgame.Count(Outgame.PremiumKey)}", 10.5f, LK.Brown);
                 kr.AtRight(14f, 22f, 0f, 18f);
             }
             var ratesHit = UIK.Node("Rates", f);
@@ -254,22 +234,17 @@ namespace WoollyDefense.UI
             arrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             UIK.Hit(ratesHit, () => ShowRates(group));
 
-            if (hero)
+            if (recruits)
             {
-                var targets = DB.Heroes.Where(u => DB.HeroUnlocks.TryGetValue(u.Key, out var unlock) && unlock.UnlockType == "Gacha").ToList();
-                for (int i = 0; i < targets.Count; i++)
-                    LK.Avatar(f, targets[i].Key, 54f, Pal.Hex("b9a6e6"), Pal.Outline).AtTop((i - 1.5f) * 64f, 70f, 54f, 54f);
-            }
-            else if (lam)
-            {
-                // 신화 · 전설 · 영웅 램 하나씩 (등급 테두리)
+                var heroes = DB.Heroes.Where(u => DB.HeroUnlocks.TryGetValue(u.Key, out var unlock) && unlock.UnlockType == "Gacha").ToList();
+                for (int i = 0; i < heroes.Count; i++)
+                    LK.Avatar(f, heroes[i].Key, 46f, Pal.Hex("e4d6ff"), Pal.Outline).AtTop((i - 1.5f) * 56f, 65f, 46f, 46f);
                 string[] show = { "Epic", "Mythic", "Legendary" };
                 for (int i = 0; i < show.Length; i++)
                 {
-                    var mt = DB.MinionTypes.FirstOrDefault(m => DB.LamGrade(m.MinionKey) == show[i]);
-                    if (mt == null) continue;
-                    float sz = i == 1 ? 66f : 54f;
-                    LK.Avatar(f, mt.MinionKey, sz, Pal.Hex("e8f5dc"), Pal.Grade(GradeUtil.Parse(show[i]))).AtTop((i - 1) * 72f, i == 1 ? 64f : 72f, sz, sz);
+                    var mt = DB.MinionTypes.First(m => DB.LamGrade(m.MinionKey) == show[i]);
+                    LK.Avatar(f, mt.MinionKey, 41f, Pal.Hex("e8f5dc"), Pal.Grade(GradeUtil.Parse(show[i])))
+                        .AtTop((i - 1) * 56f, 100f, 41f, 41f);
                 }
             }
             else
@@ -283,9 +258,9 @@ namespace WoollyDefense.UI
             if (pity)
             {
                 int cur = Outgame.Pity(group);
-                LK.Txt(f, $"{GradeUtil.Ko(g.PityGrade)} 확정까지", 11, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(18f, 146f, 160f, 18f);
+                LK.Txt(f, cur >= g.PityCount ? "다음 뽑기 전설 이상 확정" : $"{GradeUtil.Ko(g.PityGrade)} 이상 확정까지", 11, LK.Brown, TextAnchor.MiddleLeft).rectTransform.At(18f, 146f, 160f, 18f);
                 LK.Txt(f, $"{cur} / {g.PityCount}", 11, LK.Brown, TextAnchor.MiddleRight).rectTransform.AtRight(18f, 155f, 100f, 18f);
-                LK.Bar(f, (float)cur / g.PityCount, Pal.Gold, Pal.Hex("3a2f28"), 9f).TopBand(166f, 11f, 18f, 18f);
+                LK.Bar(f, Mathf.Clamp01((float)cur / g.PityCount), Pal.Gold, Pal.Hex("3a2f28"), 9f).TopBand(166f, 11f, 18f, 18f);
                 by = 186f;
             }
 
@@ -296,6 +271,7 @@ namespace WoollyDefense.UI
             for (int i = 0; i < n; i++)
             {
                 var b = GachaButton(f, prods[i], face, band);
+                b.Rt.name = "Pull_" + prods[i].Key;
                 b.Rt.At(15f + i * (w + 8f), by, w, 50f);
             }
         }
@@ -356,19 +332,21 @@ namespace WoollyDefense.UI
         {
             if (!DB.GachaGroups.TryGetValue(group, out var g)) return;
             var grades = DB.GachaGrades.TryGetValue(g.GradeGroupKey, out var gl) ? gl : new List<GachaGradeRow>();
-            float h = 250f + grades.Count * 26f + (group == "Hero_Shard" ? 62f : 0f);
-            // 장비 중 확률 · 실제 확률(미니언 카드 몫을 뺀 값) · 10회 마지막 · 장비 1종당 실제 확률 (아웃게임 기획서 p.26)
+            bool recruits = group == Outgame.RecruitGroup;
+            float h = 250f + grades.Count * 26f + (recruits ? 82f : 0f);
+            // 일반 추첨과 10회 보정, 천장을 구분하고 중복 조각도 영웅 비중에 포함한다.
             float equipShare = 1f - Mathf.Clamp01(g.CardRate / 10000f);
             string Pct(float v) => (v * 100f).ToString(v * 100f < 1f ? "0.00" : "0.##") + "%";
             var popup = LobbyPopup.Show("확률 보기", 336f, h, p =>
             {
                 LK.Txt(p.Body, DB.Text(group + "_Name", group), 14, LK.Brown).rectTransform.TopBand(30f, 20f, 10f, 10f);
+                float heroTotal = 0f;
                 float y = 56f;
                 LK.Txt(p.Body, "등급", 9.5f, LK.BrownSoft).rectTransform.At(12f, y, 62f, 16f);
-                LK.Txt(p.Body, group == "Hero_Shard" ? "모집 중" : group == "Lam_Box" ? "램 중" : "장비 중", 9.5f, LK.BrownSoft).rectTransform.At(78f, y, 58f, 16f);
-                LK.Txt(p.Body, "실제", 9.5f, LK.BrownSoft).rectTransform.At(136f, y, 58f, 16f);
+                LK.Txt(p.Body, recruits ? "미니언" : "장비", 9.5f, LK.BrownSoft).rectTransform.At(78f, y, 58f, 16f);
+                LK.Txt(p.Body, recruits ? "영웅·조각" : "1종당", 9.5f, LK.BrownSoft).rectTransform.At(136f, y, 58f, 16f);
                 LK.Txt(p.Body, "10회 마지막", 9.5f, LK.BrownSoft).rectTransform.At(194f, y, 66f, 16f);
-                LK.Txt(p.Body, "1종당", 9.5f, LK.BrownSoft).rectTransform.At(262f, y, 60f, 16f);
+                LK.Txt(p.Body, "천장", 9.5f, LK.BrownSoft).rectTransform.At(262f, y, 60f, 16f);
                 y += 20f;
                 foreach (var gr in grades)
                 {
@@ -377,25 +355,28 @@ namespace WoollyDefense.UI
                     chip.rectTransform.At(12f, y, 60f, 20f);
                     LK.Txt(chip.transform, GradeUtil.Ko(eg), 10f, Color.white, TextAnchor.MiddleCenter, true).rectTransform.Fill();
                     float real = gr.GradeRate / 10000f * equipShare;
-                    int kinds = DB.GachaPool.TryGetValue(g.GroupKey + "|" + gr.GachaGrade, out var pool) ? pool.Count : 0;
-                    LK.Txt(p.Body, Rate(gr.GradeRate), 11.5f, LK.Brown).rectTransform.At(78f, y, 58f, 20f);
-                    LK.Txt(p.Body, Pct(real), 11.5f, LK.Brown).rectTransform.At(136f, y, 58f, 20f);
+                    var pool = DB.GachaPool[g.GroupKey + "|" + gr.GachaGrade];
+                    float hero = pool.Where(r => r.RewardKey.StartsWith("HeroShard_")).Sum(r => r.RewardRate) / (float)pool.Sum(r => r.RewardRate);
+                    heroTotal += real * hero;
+                    LK.Txt(p.Body, Pct(real * (1 - hero)), 11.5f, LK.Brown).rectTransform.At(78f, y, 58f, 20f);
+                    LK.Txt(p.Body, Pct(recruits ? real * hero : real / pool.Count), 11.5f, LK.Brown).rectTransform.At(136f, y, 58f, 20f);
                     LK.Txt(p.Body, gr.BonusRate > 0 ? Rate(gr.BonusRate) : "—", 11.5f, LK.Brown).rectTransform.At(194f, y, 66f, 20f);
-                    LK.Txt(p.Body, kinds > 0 ? Pct(real / kinds) : "—", 11.5f, LK.Brown).rectTransform.At(262f, y, 60f, 20f);
+                    LK.Txt(p.Body, gr.PityRate > 0 ? Rate(gr.PityRate) : "—", 11.5f, LK.Brown).rectTransform.At(262f, y, 60f, 20f);
                     y += 26f;
                 }
                 var notes = new List<string>();
-                if (group == "Hero_Shard")
+                if (recruits)
                 {
-                    notes.Add("· 모집 대상 " + string.Join(" · ", ShardHeroes(g, grades).Select(k => DB.UnitName(k))));
-                    notes.Add("· 모집 전용 4명은 영웅 등급 이상에서 처음 나오면 즉시 합류합니다. 그 외에는 희귀 5개, 영웅 15개, 전설 40개의 조각을 받습니다.");
-                    if (Outgame.HeroGuarantee) notes.Add("· 첫 10회 모집 중 9장까지 새 영웅이 없으면 마지막은 미보유 모집 영웅 중에서 추첨합니다.");
+                    notes.Add($"· 일반 1회는 미니언 {Pct(1f - heroTotal)}, 영웅·조각 {Pct(heroTotal)}입니다. 같은 등급과 종류 안에서는 각 캐릭터의 확률이 같습니다.");
+                    notes.Add("· 영웅·조각 대상  " + string.Join(" · ", ShardHeroes(g, grades).Select(k => DB.UnitName(k))));
+                    notes.Add("· 모집 전용 영웅은 영웅 등급 이상으로 처음 나오면 합류합니다. 그 외에는 희귀 5개, 영웅 15개, 전설 40개의 조각을 받습니다.");
+                    if (Outgame.HeroGuarantee) notes.Add("· 첫 10회 상품에서 9번째까지 새 영웅이 없으면 마지막에 미보유 모집 영웅이 합류합니다. 천장과 겹치면 전설입니다.");
                 }
                 if (g.CardRate > 0) notes.Add($"· {Rate(g.CardRate)} 확률로 장비 대신 미니언 카드가 나옵니다 (등급 확률은 장비가 나올 때의 비율)");
                 if (!string.IsNullOrEmpty(g.TenPullMinGrade)) notes.Add($"· 10회 뽑기의 마지막 1회는 {GradeUtil.Ko(g.TenPullMinGrade)} 이상");
-                if (g.PityCount > 0) notes.Add($"· {g.PityCount}회 안에 {GradeUtil.Ko(g.PityGrade)} 확정 (천장)");
+                if (g.PityCount > 0) notes.Add($"· {g.PityCount}회 안에 {GradeUtil.Ko(g.PityGrade)} 이상 확정 (천장)");
                 var nt = LK.Txt(p.Body, string.Join("\n", notes), 9.5f, LK.BrownSoft, TextAnchor.UpperLeft);
-                nt.rectTransform.At(16f, y + 6f, 300f, group == "Hero_Shard" ? 142f : 80f);
+                nt.rectTransform.At(16f, y + 6f, 300f, recruits ? 172f : 80f);
                 var close = UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 15, p.Close);
                 close.Rt.AtBottom(0f, 12f, 140f, 44f);
             });

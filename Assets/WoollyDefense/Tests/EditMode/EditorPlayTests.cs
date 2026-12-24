@@ -297,6 +297,61 @@ namespace WoollyDefense.Tests
         }
 
         [UnityTest]
+        public IEnumerator WorkshopRecruitmentAndTranscendenceButtons()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return WaitForScreen();
+            Outgame.UseProfile(Outgame.NewProfile());
+            var game = GameRoot.I;
+            game.ShowLobby();
+            yield return Frames(2);
+            var lobby = (LobbyScreen)game.Current;
+            lobby.ShowRecruitment();
+            yield return Frames(3);
+            var boxes = game.ScreenLayer.GetComponentsInChildren<RectTransform>().Where(t => t.name.StartsWith("Box_")).Select(t => t.name);
+            CollectionAssert.AreEquivalent(new[] { "Box_Lam_Box", "Box_Equip_Premium" }, boxes);
+            LobbyShopPage.ShowRates(Outgame.RecruitGroup);
+            yield return Frames(3);
+            Assert.True(LobbyPopup.Top.Body.GetComponentsInChildren<Text>().Any(t => t.text.Contains("75%")));
+            LobbyPopup.CloseAll();
+            var hero = Outgame.CurrentHero;
+            Outgame.Grant(Outgame.HeroShardKey(hero.Key), 100);
+            lobby.ShowTab(LobbyScreen.Tab.Hero);
+            yield return Frames(3);
+            var upgrade = game.ScreenLayer.GetComponentsInChildren<Button>().Single(b => b.name == "HeroTranscend");
+            Assert.True(upgrade.IsInteractable());
+            upgrade.onClick.Invoke();
+            upgrade.onClick.Invoke();
+            Assert.AreEqual(1, hero.Awaken);
+            Assert.AreEqual(80, Outgame.Count(Outgame.HeroShardKey(hero.Key)));
+            LobbyPopup.CloseAll();
+            var s = new RunState(DB.Stages["S_01"], Outgame.BuildLoadout(), 18) { Day = 2, Coin = 100, BarricadeHp = 0 };
+            var save = RunSave.Capture(new RunController(s), RunSaveMode.BattleStart);
+            save.Started = true;
+            Assert.True(game.ResumeRun(save));
+            yield return Frames(3);
+            var g = (InGameScreen)game.Current;
+            var button = game.ScreenLayer.GetComponentsInChildren<Button>().Single(b => b.name == "WorkshopButton");
+            button.onClick.Invoke();
+            Assert.False(g.HasPresentationAction);
+            float until = Time.realtimeSinceStartup + .55f;
+            while (Time.realtimeSinceStartup < until) yield return null;
+            var repair = game.PopupLayer.GetComponentsInChildren<Button>().Single(b => b.name == "ShopOffer_0");
+            Assert.True(repair.IsInteractable());
+            repair.onClick.Invoke();
+            repair.onClick.Invoke();
+            Assert.AreEqual(60, g.RC.S.Coin);
+            Assert.True(g.HasPresentationAction);
+            Assert.False(button.gameObject.activeInHierarchy);
+            Assert.True(g.AdvancePresentation());
+            Assert.IsNotNull(g.RC.Battle);
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
         public IEnumerator MerchantUsesEventCardForEveryShopAndChargesOnce()
         {
             Outgame.SaveEnabled = false;

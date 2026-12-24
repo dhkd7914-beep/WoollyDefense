@@ -49,6 +49,7 @@ namespace WoollyDefense.Run
     public class ShopPrompt
     {
         public EventShopGroupRow Group;
+        public bool IsWorkshop => Group.ShopGroupKey == "SH_Camp";
         public List<ShopOffer> Offers = new List<ShopOffer>();
     }
 
@@ -496,7 +497,7 @@ namespace WoollyDefense.Run
                     float before = S.BarricadeHp;
                     bool repair = e.EffectType == "BarricadeRepair";
                     float amount = S.BarricadeMax * e.Value / 10000f;
-                    if (repair) S.RepairBarricade(amount * S.RepairMul);   // 상인 · 이벤트 · 만남의 즉시 수리에도 '수리량 +%' 가 붙는다
+                    if (repair) S.RepairBarricade(RepairCapacity(e));   // 상인 · 이벤트 · 만남의 즉시 수리에도 '수리량 +%' 가 붙는다
                     else S.BarricadeHp = Mathf.Max(0f, before - amount);
                     int change = Mathf.RoundToInt(S.BarricadeHp) - Mathf.RoundToInt(before);
                     card?.Chip(repair ? "green" : "red", "Fence", $"울타리 {change:+0;-0;0}");
@@ -868,18 +869,52 @@ namespace WoollyDefense.Run
 
         // ------------------------------------------------------------------ 상인
 
+        // 다음날을 누르기 전과 당일 전투 직전은 같은 준비 기회다. 판정이나 전투 난수는 쓰지 않는다.
+        public int PreparationDay => S.Day + (Phase == RunPhase.Ready && Started ? 1 : 0);
+        public bool CanOpenWorkshop => Started && !HasPrompt && Result == null && (CanNextDay || AwaitingBattleStart)
+            && PreparationDay <= S.TotalDays && S.WorkshopDay < PreparationDay;
+
+        public void OpenWorkshop()
+        {
+            if (CanOpenWorkshop) OpenShop("SH_Camp");
+        }
+
+        public float RepairCapacity(RunEffectRow effect) =>
+            S.BarricadeMax * Mathf.Clamp01(effect.Value * S.RepairMul / 10000f);
+
+        // 수리량 보너스 포함, 실제로 채울 수 있는 분량만 올림 결제. 가득 찼으면 표시 가격을 두고 잠근다.
+        int RepairPrice(int price, RunEffectRow effect)
+        {
+            if (effect?.EffectType != "BarricadeRepair" || S.BarricadeHp >= S.BarricadeMax) return price;
+            float portion = (S.BarricadeMax - S.BarricadeHp) / RepairCapacity(effect);
+            return Mathf.Clamp(Mathf.CeilToInt(price * portion - 0.0001f), 1, price);
+        }
+
         void OpenShop(string groupKey)
         {
             if (!DB.EventShopGroups.TryGetValue(groupKey, out var g) || !DB.EventShops.TryGetValue(groupKey, out var rows)) return;
             var sp = new ShopPrompt { Group = g };
-            foreach (var r in S.Rng.WeightedDistinct(rows.Where(x => !OffDeckSummon(x)).ToList(), x => x.Weight, g.ProductCount))
+            var stock = sp.IsWorkshop ? rows : S.Rng.WeightedDistinct(rows.Where(x => !OffDeckSummon(x)).ToList(), x => x.Weight, g.ProductCount);
+            foreach (var r in stock)
             {
                 int price = r.BaseCost + r.CostPerDay * (S.Day - 1);
-                var o = new ShopOffer { Row = r, Effect = DB.RunEffects.TryGetValue(r.EffectKey, out var re) ? re : null, Price = price, OriginalPrice = price };
-                if (S.Rng.Chance(g.DiscountChance))
+                if (!DB.RunEffects.TryGetValue(r.EffectKey, out var effect)) continue;
+                if (sp.IsWorkshop)
+                {
+                    if (effect.EffectType == "BarricadeRepair") price += S.WorkshopRepairs * DB.EventRuleInt("CampRepairStep", 20);
+                    else if (effect.EffectType == "StatMod") price += S.WorkshopTraining * DB.EventRuleInt("CampTrainStep", 120);
+                    else continue;
+                }
+                var o = new ShopOffer { Row = r, Effect = effect, Price = price, OriginalPrice = price };
+                if (!sp.IsWorkshop && S.Rng.Chance(g.DiscountChance))
                 {
                     o.Discounted = true;
                     o.Price = Mathf.RoundToInt(price * (1f - g.DiscountRate / 10000f));
+                }
+                if (!o.PayWithHp)
+                {
+                    o.Price = RepairPrice(o.Price, o.Effect);
+                    o.OriginalPrice = RepairPrice(o.OriginalPrice, o.Effect);
                 }
                 sp.Offers.Add(o);
             }
@@ -904,7 +939,8 @@ namespace WoollyDefense.Run
 
         public string ShopLockReason(ShopOffer o)
         {
-            if (o.Effect?.EffectType == "HeroHeal" && S.HeroHp - (o.PayWithHp ? o.Price : 0) >= S.HeroMaxHp) return "체력 가득 참";
+            if (o.Effect == null) return "상품 없음";
+            if (o.Effect.EffectType == "HeroHeal" && S.HeroHp - (o.PayWithHp ? o.Price : 0) >= S.HeroMaxHp) return "체력 가득 참";
             if (o.Effect?.EffectType == "BarricadeRepair" && S.BarricadeHp >= S.BarricadeMax) return "수리 불필요";
             if (o.PayWithHp) return S.HeroHp - o.Price < 1f ? "체력 부족" : null;
             return S.Coin < o.Price ? "양털 부족" : null;
@@ -916,21 +952,38 @@ namespace WoollyDefense.Run
         {
             if (Shop == null || index < 0 || index >= Shop.Offers.Count) return;
             var o = Shop.Offers[index];
-            if (!CanBuy(o)) return;
+            if (!CanBuy(o) || Result != null) return;
+            bool workshop = Shop.IsWorkshop;
+            if (workshop)
+            {
+                S.WorkshopDay = PreparationDay;
+                if (o.Effect.EffectType == "BarricadeRepair") S.WorkshopRepairs++;
+                else S.WorkshopTraining++;
+            }
             Shop = null;
             if (o.PayWithHp) { S.DamageHero(o.Price); StatPing?.Invoke("hp-"); }
             else { S.GainCoin(-o.Price); StatPing?.Invoke("coin-"); }
             var name = DB.Text(o.Effect?.Key + "_Name", o.Row.EffectKey);
-            var card = Log.Add(LogStyle.Buff, LogBadge.None, $"상인에게서 {Josa.EulReul(Rt.Reward(name))} 샀습니다.");
+            var card = Log.Add(LogStyle.Buff, LogBadge.None, workshop ? $"양털 공방 · {Rt.Reward(name)}" :
+                $"상인에게서 {Josa.EulReul(Rt.Reward(name))} 샀습니다.");
             card.Chip("red", o.PayWithHp ? "Heart" : "Coin", o.PayWithHp ? $"체력 -{o.Price}" : $"양털 -{o.Price}");
-            _steps.Insert(0, () => ApplyEffect(o.Effect?.Key ?? o.Row.EffectKey, card));
+            if (workshop)
+            {
+                ApplyEffect(o.Effect.Key, card);
+                Checkpoint?.Invoke(AwaitingBattleStart ? RunSaveMode.BattleStart : RunSaveMode.Ready);
+                Raise();
+                return;
+            }
+            _steps.Insert(0, () => ApplyEffect(o.Effect.Key, card));
             Proceed();
         }
 
         public void SkipShop()
         {
             if (Shop == null) return;
+            bool workshop = Shop.IsWorkshop;
             Shop = null;
+            if (workshop) { Raise(); return; }
             Log.Add(LogStyle.Normal, LogBadge.None, "상인을 그냥 지나쳤습니다.");
             Proceed();
         }

@@ -66,22 +66,19 @@ namespace WoollyDefense.Tests
             var sp = Open(rc, "Smith");
             Assert.AreEqual(2, sp.Options.Count);
             var small = sp.Options[0];
-            int expect = Mathf.RoundToInt(60f * rc.S.Today.RunCoinReward / 40f);
-            Assert.AreEqual(expect, small.Cost, "비용 = 60 × 그날 웨이브 양털 ÷ 40");
-            Assert.AreEqual((5000f + rc.S.Luck * 0.5f) / 10000f, small.GoodChance, 0.001f, "행운이 승률을 올림");
+            Assert.AreEqual(35, small.Cost, "내구도가 30% 남으면 완전 수리 비용의 70%만 낸다");
+            Assert.AreEqual(1f, small.GoodChance, "수리는 확정");
             int before = rc.S.Coin;
-            float barBefore = rc.S.BarricadeHp;
             Assert.IsTrue(rc.PickScene(0));
             Assert.AreEqual(SceneStage.Revealed, sp.Stage);
             Assert.AreEqual(before - small.Cost, rc.S.Coin, "고르면 바로 비용");
-            bool win = sp.Outcome.Tone != "Bad";
+            Assert.AreEqual("Good", sp.Outcome.Tone);
             int cards = rc.Log.Cards.Count;
             rc.ConfirmScene();
             Assert.IsNull(rc.Scene, "버튼형은 한 번만");
             Assert.AreEqual(cards + 1, rc.Log.Cards.Count, "결과 로그 카드");
             Assert.AreEqual(before - small.Cost, rc.S.Coin, "양털은 비용으로만 나가고 돌려받지 않는다 (도박 아님)");
-            if (win) Assert.Greater(rc.S.BarricadeHp, barBefore, "성공하면 울타리 수리");
-            else Assert.AreEqual(barBefore, rc.S.BarricadeHp, 0.01f, "실패하면 그대로");
+            Assert.AreEqual(rc.S.BarricadeMax, rc.S.BarricadeHp, 0.01f);
         }
 
         [Test]
@@ -105,6 +102,23 @@ namespace WoollyDefense.Tests
             var altar = Open(rc, "Altar");
             Assert.AreEqual("체력 부족", altar.Options[0].LockReason, "체력 15% 를 내면 1 아래");
             Assert.IsFalse(altar.Options[1].Locked, "울타리는 그대로");
+        }
+
+        [TestCase("Smith")]
+        [TestCase("Weaver")]
+        public void ReinforceAlsoRebuildsBrokenFence(string scene)
+        {
+            var rc = NewRun();
+            rc.S.Coin = 100;
+            rc.S.BarricadeHp = 0;
+            float old = rc.S.BarricadeMax;
+            var sp = Open(rc, scene);
+            Assert.AreEqual(1f, sp.Options[1].GoodChance);
+            Assert.True(rc.PickScene(1));
+            rc.ConfirmScene();
+            Assert.AreEqual(0, rc.S.Coin);
+            Assert.Greater(rc.S.BarricadeMax, old);
+            Assert.AreEqual(rc.S.BarricadeMax * .5f, rc.S.BarricadeHp, .01f);
         }
 
         [Test]
@@ -229,12 +243,12 @@ namespace WoollyDefense.Tests
             for (int i = 0; i < n; i++)
             {
                 rc.S.Coin = 100000;
-                rc.S.BarricadeHp = rc.S.BarricadeMax * 0.3f;   // 가득 차 있으면 수리 버튼이 잠긴다
-                var sp = Open(rc, "Smith");
+                var sp = Open(rc, "HurtSheep");
                 expect = sp.Options[0].GoodChance;
                 rc.PickScene(0);
-                if (sp.Outcome.Tone != "Bad") wins++;
+                if (ScenePrompt.IsGood(sp.Outcome)) wins++;
                 rc.ConfirmScene();
+                if (rc.Overflow != null) rc.OverflowSell();
             }
             Assert.AreEqual(expect, wins / (float)n, 0.03f);
         }

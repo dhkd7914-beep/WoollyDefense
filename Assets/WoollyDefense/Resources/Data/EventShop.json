@@ -1,9 +1,36 @@
 {
  "rows": [
   {
+   "Key": "SH_Camp_01",
+   "ShopGroupKey": "SH_Camp",
+   "EffectKey": "RE_Repair_50",
+   "Weight": 1,
+   "CostType": "RunCoin",
+   "BaseCost": 40,
+   "CostPerDay": 0
+  },
+  {
+   "Key": "SH_Camp_02",
+   "ShopGroupKey": "SH_Camp",
+   "EffectKey": "RE_Atk_4",
+   "Weight": 1,
+   "CostType": "RunCoin",
+   "BaseCost": 40,
+   "CostPerDay": 0
+  },
+  {
+   "Key": "SH_Camp_03",
+   "ShopGroupKey": "SH_Camp",
+   "EffectKey": "RE_MinionAtk_2",
+   "Weight": 1,
+   "CostType": "RunCoin",
+   "BaseCost": 80,
+   "CostPerDay": 0
+  },
+  {
    "Key": "SH_Starter_01",
    "ShopGroupKey": "SH_Starter",
-   "EffectKey": "RE_Repair_50",
+   "EffectKey": "RE_Repair_100",
    "Weight": 1,
    "CostType": "RunCoin",
    "BaseCost": 60,
@@ -75,11 +102,11 @@
   {
    "Key": "SH_Normal_06",
    "ShopGroupKey": "SH_Normal",
-   "EffectKey": "RE_Repair_50",
+   "EffectKey": "RE_Repair_100",
    "Weight": 1000,
    "CostType": "RunCoin",
-   "BaseCost": 90,
-   "CostPerDay": 6
+   "BaseCost": 70,
+   "CostPerDay": 0
   },
   {
    "Key": "SH_Normal_07",

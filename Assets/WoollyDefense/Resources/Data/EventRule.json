@@ -21,6 +21,16 @@
    "StrValue": "AskReplaceOrSell"
   },
   {
+   "Key": "CampTrainStep",
+   "IntValue": 120,
+   "StrValue": ""
+  },
+  {
+   "Key": "CampRepairStep",
+   "IntValue": 20,
+   "StrValue": ""
+  },
+  {
    "Key": "DayScaleBase",
    "IntValue": 40,
    "StrValue": "StageDay.RunCoinReward"

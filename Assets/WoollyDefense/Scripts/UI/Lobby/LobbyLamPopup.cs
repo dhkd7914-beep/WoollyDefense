@@ -128,7 +128,7 @@ namespace WoollyDefense.UI
             {
                 var none = LK.Txt(body, "<b>아직 획득하지 않은 램입니다.</b>", 14, LK.Brown, TextAnchor.MiddleCenter);
                 none.rectTransform.AtBottom(0f, 58f, 300f, 24f);
-                var sub = LK.Txt(body, "상점의 '램 모집'에서 얻을 수 있어요", 10, LK.BrownSoft, TextAnchor.MiddleCenter);
+                var sub = LK.Txt(body, "상점의 '수비대 모집'에서 얻을 수 있어요", 10, LK.BrownSoft, TextAnchor.MiddleCenter);
                 sub.rectTransform.AtBottom(0f, 40f, 300f, 16f);
                 var close = UIK.Button(body, "닫기", Pal.Gray, Pal.GrayDark, 14, p.Close);
                 close.Rt.AtBottom(0f, 2f, 120f, 36f);
@@ -172,7 +172,7 @@ namespace WoollyDefense.UI
             var up = UIK.Button(body, maxed ? "최대 레벨" : "레벨 업", can ? Pal.Green : Pal.Gray, can ? Pal.GreenDark : Pal.GrayDark, 16, () =>
             {
                 if (maxed) { GameRoot.I.Toast("최대 레벨입니다"); return; }
-                if (have < need) { GameRoot.I.Toast($"같은 램이 {need - have}마리 더 필요합니다 (램 모집)"); return; }
+                if (have < need) { GameRoot.I.Toast($"같은 램이 {need - have}마리 더 필요합니다 (수비대 모집)"); return; }
                 if (Outgame.P.Gold < gold) { GameRoot.I.Toast("골드가 부족합니다"); return; }
                 if (Outgame.LevelUpMinion(key))
                 {

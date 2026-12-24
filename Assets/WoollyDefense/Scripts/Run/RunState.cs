@@ -106,6 +106,8 @@ namespace WoollyDefense.Run
         public float HeroHp;
         public float HeroMaxHp;
         public int Coin;
+        public int WorkshopTraining, WorkshopRepairs;
+        public int WorkshopDay;  // 마지막 구매가 적용된 준비 일차 (0 = 미사용)
         public MinionBoard Board;
 
         public float BarricadeHp;
