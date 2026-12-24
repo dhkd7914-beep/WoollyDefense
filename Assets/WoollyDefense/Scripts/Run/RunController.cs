@@ -159,6 +159,8 @@ namespace WoollyDefense.Run
                     _todayCleared = false;
                     S.Rng.Reseed(unchecked(S.Seed * 486187739 + S.Day * 7919 + 1));
                     _waveStartKills = sv.WaveStartKnown ? sv.WaveKills : sv.Kills;
+                    _waveStartRepairPulse = sv.WaveStartKnown ? sv.WaveRepairPulse : sv.PendingRepairPulse;
+                    _waveStartGuards = sv.WaveStartKnown ? sv.WaveFenceGuards : sv.FenceGuards;
                     _waveStartKillExp = sv.WaveStartKnown ? sv.WaveExp : sv.KillExp;
                     foreach (var row in sv.WaveBuffs ?? new List<SavedMinion>())
                     {
@@ -197,7 +199,8 @@ namespace WoollyDefense.Run
         /// <summary>오늘 웨이브를 막았는지 (포기 정산 때 오늘까지 버틴 것으로 칠지).</summary>
         bool _todayCleared;
         // 처치 요약과 이전 버전 저장 파일 호환용 시작값
-        int _waveStartKills, _waveStartKillExp;
+        bool _waveStartRepairPulse;
+        int _waveStartKills, _waveStartKillExp, _waveStartGuards;
         float _waveStartingHp;
         int _lastBossPercent = -1;
         public int LastBossPercent => _lastBossPercent;
@@ -206,6 +209,8 @@ namespace WoollyDefense.Run
         {
             save.WaveStartKnown = true;
             save.WaveKills = _waveStartKills;
+            save.WaveRepairPulse = _waveStartRepairPulse;
+            save.WaveFenceGuards = _waveStartGuards;
             save.WaveExp = _waveStartKillExp;
             save.BossPercent = _lastBossPercent;
             if (_origin != null && Battle != null && (save.SaveMode == RunSaveMode.Revive ||
@@ -628,23 +633,35 @@ namespace WoollyDefense.Run
                 Raise();
                 return;
             }
-            if (res == SummonOutcome.Placed) Summoned?.Invoke(m, slot);
+            if (res == SummonOutcome.Placed) NotifySummoned(m, slot);
             HandleMerges(merges);
             StatPing?.Invoke("minion");
+        }
+
+        void NotifySummoned(RunMinion minion, int slot)
+        {
+            QueueMinionBuffs(minion, false);
+            Summoned?.Invoke(minion, slot);
+        }
+
+        // 소환과 동시에 머지되면 결과 램만 한 번 받는다. 다음 웨이브 시작 때 소모한다.
+        void QueueMinionBuffs(RunMinion minion, bool merged)
+        {
+            foreach (var key in S.AllSkills)
+            {
+                if (!DB.Skills.TryGetValue(key, out var sk)) continue;
+                if (sk.TriggerType != "OnSummonOrMerge" && !(merged && sk.TriggerType == "OnMerge")) continue;
+                foreach (var fk in sk.EffectKeys)
+                    if (DB.SkillEffects.TryGetValue(fk, out var fx) && fx.SkillEffectType == "ApplyBuff")
+                        minion.PendingBuffs.Add(new PendingBuff { BuffKey = fx.BuffKey, Time = fx.BuffTime });
+            }
         }
 
         void HandleMerges(List<MergeInfo> merges)
         {
             foreach (var mi in merges)
             {
-                // OnMerge (방울 목걸이) — 머지된 미니언 버프는 다음 웨이브 시작 때 적용
-                foreach (var key in S.AllSkills)
-                {
-                    if (!DB.Skills.TryGetValue(key, out var sk) || sk.TriggerType != "OnMerge") continue;
-                    foreach (var fk in sk.EffectKeys)
-                        if (DB.SkillEffects.TryGetValue(fk, out var fx) && fx.SkillEffectType == "ApplyBuff")
-                            mi.Result.PendingBuffs.Add(new PendingBuff { BuffKey = fx.BuffKey, Time = fx.BuffTime });
-                }
+                QueueMinionBuffs(mi.Result, true);
                 Log.Add(LogStyle.Buff, LogBadge.None, $"MERGE! {Josa.IGa(Rt.Ally(mi.Result.Name))} {Rt.Reward(mi.Result.Star + "성")}이 되었습니다.")
                    .Chip("blue", "Star", $"{mi.Result.Name} {mi.Result.Star}성");
                 Merged?.Invoke(mi);
@@ -698,7 +715,7 @@ namespace WoollyDefense.Run
             var merges = new List<MergeInfo>();
             S.Board.Replace(slot, Overflow.NewMinion, merges);
             Log.Add(LogStyle.Normal, LogBadge.None, $"{Rt.Ally(old.Name)} {old.Star}성 대신 {Josa.IGa(Rt.Ally(Overflow.NewMinion.Name))} 자리를 지킵니다.").Chip("", "Coin", $"양털 +{v}");
-            if (merges.Count == 0) Summoned?.Invoke(Overflow.NewMinion, slot);
+            if (merges.Count == 0) NotifySummoned(Overflow.NewMinion, slot);
             Overflow = null;
             HandleMerges(merges);
             Proceed();
@@ -1024,6 +1041,8 @@ namespace WoollyDefense.Run
             S.Rng.Reseed(unchecked(S.Seed * 486187739 + S.Day * 7919 + 1));
             _waveStartingHp = S.HeroHp;
             _waveStartKills = S.Kills;
+            _waveStartRepairPulse = S.PendingRepairPulse;
+            _waveStartGuards = S.FenceGuards;
             _waveStartKillExp = S.KillExp;
             _waveStartBuffs.Clear();
             foreach (var m in S.Board.All())
@@ -1251,6 +1270,8 @@ namespace WoollyDefense.Run
             {
                 // 구버전은 전투 프레임을 저장하지 않았다. 기존처럼 그날만 재시작한다.
                 S.Kills = _waveStartKills;
+                S.PendingRepairPulse = _waveStartRepairPulse;
+                S.FenceGuards = _waveStartGuards;
                 S.KillExp = _waveStartKillExp;
                 if (_lastBossPercent >= 0) S.RetryBossHealth = Mathf.Max(.01f, _lastBossPercent / 100f);
                 foreach (var (minion, buffs) in _waveStartBuffs)

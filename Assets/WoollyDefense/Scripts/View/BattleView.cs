@@ -1354,8 +1354,13 @@ namespace WoollyDefense.View
                         _shots.Play("PJ_Shockwave", ev.Pos + new Vector2(0f, 0.5f), 0.5f, 0.5f, 3f, Vector2.zero, new Color(0.5f, 0.3f, 0.7f, 0.8f));
                         FloatText?.Invoke(ev.Pos + new Vector2(0f, 2.8f), "무리 소환!", new Color(0.8f, 0.55f, 1f), 13f);
                         break;
+                    case FxKind.Text:
+                        _shots.Play("SelectRing", ev.Pos, 0.4f, 0.5f, 1.7f, Vector2.zero, new Color(0.5f, 0.9f, 1f));
+                        FloatText?.Invoke(ev.Pos + Vector2.up, $"{ev.Key} 차단! ({(int)ev.Value}회 남음)", new Color(0.6f, 0.95f, 1f), 13f);
+                        break;
                     case FxKind.Shockwave:
-                        _shots.Play("PJ_Shockwave", ev.Pos, 0.4f, 0.3f, Mathf.Max(1f, ev.Radius * 2f), Vector2.zero, new Color(1f, 1f, 1f, 0.9f));
+                        _shots.Play("PJ_Shockwave", ev.Pos, 0.4f, 0.3f, Mathf.Max(1f, ev.Radius * 2f), Vector2.zero,
+                            ev.Key == "PJ_Ice" ? new Color(0.4f, 0.9f, 1f, 0.95f) : new Color(1f, 1f, 1f, 0.9f));
                         break;
                     case FxKind.Explosion:
                         PlayWeaponImpact(ev.Key, area: true);
@@ -1988,6 +1993,12 @@ namespace WoollyDefense.View
         void ShowSkillProc(BattleEvent ev)
         {
             if (string.IsNullOrEmpty(ev.Key) || !DB.Skills.TryGetValue(ev.Key, out var skill)) return;
+            if (skill.OwnerType == "Equip")
+            {
+                if (_innateShown.Add(ev.Key))
+                    FloatText?.Invoke(SkillCaptionPosition(ev.Pos), DB.Text(skill.NameKey), new Color(1f, 0.88f, 0.44f), 13f);
+                return;
+            }
             if (!S.RunSkills.Contains(ev.Key)) { ShowInnateProc(ev, skill); return; }
             bool first = _firstSkills.Remove(ev.Key);
             if (!first && _procShown.TryGetValue(ev.Key, out var last) && _viewTime - last < 2.5f) return;

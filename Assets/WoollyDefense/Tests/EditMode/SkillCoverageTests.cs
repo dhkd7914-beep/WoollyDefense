@@ -22,7 +22,7 @@ namespace WoollyDefense.Tests
             Outgame.SaveEnabled = false;
         }
 
-        static readonly HashSet<string> OutOfBattle = new HashSet<string> { "Always", "OnJudgeGreat", "OnMerge" };
+        static readonly HashSet<string> OutOfBattle = new HashSet<string> { "Always", "OnJudgeGreat", "OnMerge", "OnSummonOrMerge" };
 
         static RunState LoadedRun(string hero, string stage, int day, int seed)
         {

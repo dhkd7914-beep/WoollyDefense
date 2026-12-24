@@ -1,0 +1,447 @@
+fileFormatVersion: 2
+guid: b1ac8fd942de56f49bbcd6e8ee0a2951
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -528503304684196931
+    second: EquipBadges_0
+  - first:
+      213: 7315641134988481008
+    second: EquipBadges_1
+  - first:
+      213: -3455751897180622500
+    second: EquipBadges_2
+  - first:
+      213: 9124445917463591507
+    second: EquipBadges_3
+  - first:
+      213: -5052529603223450164
+    second: EquipBadges_4
+  - first:
+      213: -655192779399616341
+    second: EquipBadges_5
+  - first:
+      213: -2310691208156621919
+    second: EquipBadges_6
+  - first:
+      213: 6691543579504263188
+    second: EquipBadges_7
+  - first:
+      213: 4522115384770871935
+    second: EquipBadges_8
+  - first:
+      213: 1279474717596706562
+    second: EquipBadges_9
+  - first:
+      213: -7942519127482814979
+    second: EquipBadges_10
+  - first:
+      213: -4171929299198284300
+    second: EquipBadges_11
+  - first:
+      213: 1896450370441917284
+    second: EquipBadges_12
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 48
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: _Atlas_Equip@W01
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 729
+        width: 313
+        height: 338
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a65a6152d14aa1448dac432f2cb67f9
+      internalID: -1562426381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@W02
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 722
+        width: 311
+        height: 360
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3c98346cd27207449ebd2e3664761f9
+      internalID: -951903044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@W03
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 726
+        width: 330
+        height: 350
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3ec9ae9990398b4fab12466c3876e55
+      internalID: -553225604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@A03
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 724
+        width: 359
+        height: 338
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 260165ceea81e3a44bef413fac582892
+      internalID: 560826106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@A01
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 379
+        width: 345
+        height: 329
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9705675cc9fd9434e8d8a714755fb04b
+      internalID: 1311407160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@A02
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 374
+        width: 364
+        height: 335
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a48cfc8dcc434945bfaa992b206d0bf
+      internalID: 2131920609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@Slot_Ring
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 373
+        width: 293
+        height: 342
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffa6e1542e3f2b74bb86831c3fda681e
+      internalID: -1149961763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@Slot_Necklace
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 372
+        width: 319
+        height: 349
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82aee275465a1684999a334b543f6e17
+      internalID: -1879456924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@R01
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 0
+        width: 293
+        height: 362
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8ee877986d41eb41857ee146c1e0d6e
+      internalID: -1917780464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@R02
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 0
+        width: 296
+        height: 364
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b2ea8197383e8142bd726e3f6b40f90
+      internalID: -309694982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@N01
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 6
+        width: 325
+        height: 354
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2c094835dd7e1a49b3007a8ae65a9aa
+      internalID: 1991464672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: _Atlas_Equip@N02
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 8
+        width: 328
+        height: 352
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0414c91991010f84790e7e548a373e9c
+      internalID: 2096191426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d6c03c2efc073604bbce287894e2103b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      _Atlas_Equip@A01: 1311407160
+      _Atlas_Equip@A02: 2131920609
+      _Atlas_Equip@A03: 560826106
+      _Atlas_Equip@N01: 1991464672
+      _Atlas_Equip@N02: 2096191426
+      _Atlas_Equip@R01: -1917780464
+      _Atlas_Equip@R02: -309694982
+      _Atlas_Equip@Slot_Necklace: -1879456924
+      _Atlas_Equip@Slot_Ring: -1149961763
+      _Atlas_Equip@W01: -1562426381
+      _Atlas_Equip@W02: -951903044
+      _Atlas_Equip@W03: -553225604
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

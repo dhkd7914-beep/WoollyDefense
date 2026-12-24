@@ -124,13 +124,13 @@ namespace WoollyDefense.UI
             }
 
             // ---- 아래: 재화 · 버튼
+            var close = UIK.Button(body, "닫기", Pal.Gray, Pal.GrayDark, 14, p.Close);
             if (!owned)
             {
                 var none = LK.Txt(body, "<b>아직 획득하지 않은 램입니다.</b>", 14, LK.Brown, TextAnchor.MiddleCenter);
                 none.rectTransform.AtBottom(0f, 58f, 300f, 24f);
                 var sub = LK.Txt(body, "상점의 '수비대 모집'에서 얻을 수 있어요", 10, LK.BrownSoft, TextAnchor.MiddleCenter);
                 sub.rectTransform.AtBottom(0f, 40f, 300f, 16f);
-                var close = UIK.Button(body, "닫기", Pal.Gray, Pal.GrayDark, 14, p.Close);
                 close.Rt.AtBottom(0f, 2f, 120f, 36f);
                 return;
             }
@@ -159,6 +159,7 @@ namespace WoollyDefense.UI
             }
             cr.AtCenter(0f, 0f, 0f, 22f);
 
+            close.Rt.AtBottom(-112f, 6f, 76f, 46f);
             bool inDeck = Outgame.InDeck(key);
             var deckBtn = UIK.Button(body, inDeck ? "편성 중" : "편성하기", inDeck ? Pal.Gray : Pal.Blue, inDeck ? Pal.GrayDark : Pal.BlueDark, 15, () =>
             {
@@ -166,7 +167,7 @@ namespace WoollyDefense.UI
                 p.Close();
                 onDeck?.Invoke(key);
             });
-            deckBtn.Rt.AtBottom(-78f, 6f, 140f, 46f);
+            deckBtn.Rt.AtBottom(-16f, 6f, 100f, 46f);
 
             bool can = Outgame.CanLevelUpMinion(key);
             var up = UIK.Button(body, maxed ? "최대 레벨" : "레벨 업", can ? Pal.Green : Pal.Gray, can ? Pal.GreenDark : Pal.GrayDark, 16, () =>
@@ -187,7 +188,7 @@ namespace WoollyDefense.UI
                     }
                 }
             });
-            up.Rt.AtBottom(78f, 6f, 140f, 46f);
+            up.Rt.AtBottom(96f, 6f, 108f, 46f);
         }
 
         static void Stat(Transform parent, int i, string icon, string label, string value)

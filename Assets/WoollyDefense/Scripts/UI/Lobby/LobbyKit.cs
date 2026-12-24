@@ -168,38 +168,19 @@ namespace WoollyDefense.UI
 
         // ------------------------------------------------------------------ 아이콘
 
-        public static string EquipIconName(EquipRow r)
-        {
-            switch (r.FamilyKey)
-            {
-                case "F_W01": return "Sword";
-                case "F_W02": return "Hammer";
-                case "F_W03": return "Hammer";
-                case "F_A01": return "Shield";
-                case "F_A02": return "Shield";
-                case "F_A03": return "Shield";
-                case "F_R01": return "Clover";
-                case "F_R02": return "Star";
-                case "F_N01": return "Bolt";
-                case "F_N02": return "Star";
-            }
-            switch (r.EquipSlot)
-            {
-                case "Weapon": return "Sword";
-                case "Armor": return "Shield";
-                case "Ring": return "Clover";
-                default: return "Star";
-            }
-        }
+        // 같은 장비의 모든 등급은 Equip 테이블의 그림을 공유하고, 새 그림이 없으면 부위로 구분한다.
+        public static string EquipIconName(EquipRow r) =>
+            !string.IsNullOrEmpty(r.IconPath) && InterfaceArt.Badge(r.IconPath) != null
+                ? r.IconPath : SlotIconName(Outgame.SlotOf(r));
 
         public static string SlotIconName(EquipSlot s)
         {
             switch (s)
             {
-                case EquipSlot.Weapon: return "Sword";
-                case EquipSlot.Armor: return "Shield";
-                case EquipSlot.Ring: return "Clover";
-                default: return "Star";
+                case EquipSlot.Weapon: return "_Atlas_Equip@W01";
+                case EquipSlot.Armor: return "_Atlas_Equip@A02";
+                case EquipSlot.Ring: return "_Atlas_Equip@Slot_Ring";
+                default: return "_Atlas_Equip@Slot_Necklace";
             }
         }
 

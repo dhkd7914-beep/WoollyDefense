@@ -124,6 +124,11 @@ namespace WoollyDefense.Run
         public bool ReviveUsed;
         public int FreeRerolls;
         public int Kills;
+        public bool PendingRepairPulse; // 수리한 뒤 적이 범위에 들어올 때까지 최대 한 번 저장
+        public SkillEffectRow RepairPulse { get; private set; }
+        public string RepairPulseKey { get; private set; }
+        public float FenceDamageReduce { get; private set; }
+        public int FenceGuards; // 구름 갑옷으로 충전한 남은 차단 횟수. 다음 날에도 유지.
         /// <summary>이번 런 처치 지휘관 경험치 (v0.8) — 일반 · 정예 · 보스 처치 합.</summary>
         public int KillExp;
         public int CoinEarned;
@@ -195,6 +200,9 @@ namespace WoollyDefense.Run
             float oldHeroMax = HeroMaxHp;
             float oldBarMax = initial ? 0f : BarricadeMax;
 
+            RepairPulse = null;
+            RepairPulseKey = null;
+            FenceDamageReduce = 0f;
             Player.CopyFrom(Loadout.Meta);
             foreach (var s in TypeSheets.Values) s.Clear();
 
@@ -209,7 +217,10 @@ namespace WoollyDefense.Run
                 if (!DB.Skills.TryGetValue(key, out var sk) || sk.TriggerType != "Always") continue;
                 foreach (var fxKey in sk.EffectKeys)
                 {
-                    if (!DB.SkillEffects.TryGetValue(fxKey, out var fx) || fx.SkillEffectType != "ApplyBuff") continue;
+                    if (!DB.SkillEffects.TryGetValue(fxKey, out var fx)) continue;
+                    if (fx.SkillEffectType == "RepairPulse") { RepairPulse = fx; RepairPulseKey = key; }
+                    if (fx.SkillEffectType == "FenceDamageReduce") FenceDamageReduce = Mathf.Clamp01(fx.Value / 10000f);
+                    if (fx.SkillEffectType != "ApplyBuff") continue;
                     if (!DB.Buffs.TryGetValue(fx.BuffKey, out var b)) continue;
                     if (b.BuffEffectType != "StatUp" && b.BuffEffectType != "StatDown") continue;
                     if (!StatKindUtil.TryParse(b.BuffStatType, out var k)) continue;
@@ -337,7 +348,17 @@ namespace WoollyDefense.Run
             HeroHp = Mathf.Max(0f, HeroHp);
         }
 
-        public void RepairBarricade(float amount) => BarricadeHp = Mathf.Min(BarricadeMax, BarricadeHp + Mathf.Max(0f, amount));
+        public void ChargeRepairPulse(float restored)
+        {
+            if (restored > 0f && RepairPulse != null) PendingRepairPulse = true;
+        }
+
+        public void RepairBarricade(float amount)
+        {
+            float before = BarricadeHp;
+            BarricadeHp = Mathf.Min(BarricadeMax, BarricadeHp + Mathf.Max(0f, amount));
+            ChargeRepairPulse(BarricadeHp - before);
+        }
 
         public void GainCoin(int amount)
         {

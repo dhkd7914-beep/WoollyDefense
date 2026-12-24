@@ -91,7 +91,7 @@
   {
    "Key": "SE_EQ_W01_1_1",
    "SkillEffectType": "Damage",
-   "Value": 15000,
+   "Value": 7000,
    "ValueRefType": "OwnerAttack",
    "Radius": 0,
    "BuffKey": "",
@@ -122,6 +122,17 @@
    "SummonCount": 0
   },
   {
+   "Key": "SE_EQ_W03_1_2",
+   "SkillEffectType": "RepairPulse",
+   "Value": 40000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 25000,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
    "Key": "SE_EQ_A01_1_1",
    "SkillEffectType": "ApplyBuff",
    "Value": 0,
@@ -140,6 +151,17 @@
    "Radius": 0,
    "BuffKey": "BE_EQ_A02_1",
    "BuffTime": -1.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_A02_1_2",
+   "SkillEffectType": "FenceDamageReduce",
+   "Value": 3000,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
    "SummonUnitKey": "",
    "SummonCount": 0
   },
@@ -188,6 +210,17 @@
    "SummonCount": 0
   },
   {
+   "Key": "SE_EQ_A03_1_2",
+   "SkillEffectType": "KnockDamage",
+   "Value": 22000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
    "Key": "SE_EQ_N02_1_1",
    "SkillEffectType": "ApplyBuff",
    "Value": 0,
@@ -199,9 +232,20 @@
    "SummonCount": 0
   },
   {
+   "Key": "SE_EQ_N02_1_2",
+   "SkillEffectType": "MinionCritEcho",
+   "Value": 6000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
    "Key": "SE_EQ_W01_2_1",
    "SkillEffectType": "Damage",
-   "Value": 22000,
+   "Value": 11000,
    "ValueRefType": "OwnerAttack",
    "Radius": 0,
    "BuffKey": "",
@@ -232,6 +276,17 @@
    "SummonCount": 0
   },
   {
+   "Key": "SE_EQ_W03_2_2",
+   "SkillEffectType": "RepairPulse",
+   "Value": 60000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 25000,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
    "Key": "SE_EQ_A01_2_1",
    "SkillEffectType": "ApplyBuff",
    "Value": 0,
@@ -250,6 +305,17 @@
    "Radius": 0,
    "BuffKey": "BE_EQ_A02_2",
    "BuffTime": -1.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_A02_2_2",
+   "SkillEffectType": "FenceDamageReduce",
+   "Value": 4000,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
    "SummonUnitKey": "",
    "SummonCount": 0
   },
@@ -298,6 +364,17 @@
    "SummonCount": 0
   },
   {
+   "Key": "SE_EQ_A03_2_2",
+   "SkillEffectType": "KnockDamage",
+   "Value": 33000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
    "Key": "SE_EQ_N02_2_1",
    "SkillEffectType": "ApplyBuff",
    "Value": 0,
@@ -309,9 +386,20 @@
    "SummonCount": 0
   },
   {
+   "Key": "SE_EQ_N02_2_2",
+   "SkillEffectType": "MinionCritEcho",
+   "Value": 9000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
    "Key": "SE_EQ_W01_3_1",
    "SkillEffectType": "Damage",
-   "Value": 32000,
+   "Value": 16000,
    "ValueRefType": "OwnerAttack",
    "Radius": 0,
    "BuffKey": "",
@@ -342,6 +430,17 @@
    "SummonCount": 0
   },
   {
+   "Key": "SE_EQ_W03_3_2",
+   "SkillEffectType": "RepairPulse",
+   "Value": 80000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 25000,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
    "Key": "SE_EQ_A01_3_1",
    "SkillEffectType": "ApplyBuff",
    "Value": 0,
@@ -360,6 +459,17 @@
    "Radius": 0,
    "BuffKey": "BE_EQ_A02_3",
    "BuffTime": -1.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_A02_3_2",
+   "SkillEffectType": "FenceDamageReduce",
+   "Value": 5000,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
    "SummonUnitKey": "",
    "SummonCount": 0
   },
@@ -408,12 +518,287 @@
    "SummonCount": 0
   },
   {
+   "Key": "SE_EQ_A03_3_2",
+   "SkillEffectType": "KnockDamage",
+   "Value": 44000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
    "Key": "SE_EQ_N02_3_1",
    "SkillEffectType": "ApplyBuff",
    "Value": 0,
    "ValueRefType": "",
    "Radius": 0,
    "BuffKey": "BE_EQ_N02_3",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N02_3_2",
+   "SkillEffectType": "MinionCritEcho",
+   "Value": 12000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_W04_1_1",
+   "SkillEffectType": "Damage",
+   "Value": 3600,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_A04_1_1",
+   "SkillEffectType": "FenceGuard",
+   "Value": 1,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_R03_1_1",
+   "SkillEffectType": "AdditionalDamage",
+   "Value": 5500,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_R04_1_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 20000,
+   "BuffKey": "BE_Freeze",
+   "BuffTime": 0.8,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N03_1_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_EQ_N03_1",
+   "BuffTime": 8.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N04_1_1",
+   "SkillEffectType": "Repair",
+   "Value": 500,
+   "ValueRefType": "BarricadeMaxHp",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_W04_2_1",
+   "SkillEffectType": "Damage",
+   "Value": 3600,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_A04_2_1",
+   "SkillEffectType": "FenceGuard",
+   "Value": 1,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_R03_2_1",
+   "SkillEffectType": "AdditionalDamage",
+   "Value": 5500,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_R04_2_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 20000,
+   "BuffKey": "BE_Freeze",
+   "BuffTime": 1.2,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N03_2_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_EQ_N03_2",
+   "BuffTime": 8.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N04_2_1",
+   "SkillEffectType": "Repair",
+   "Value": 800,
+   "ValueRefType": "BarricadeMaxHp",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_W04_3_1",
+   "SkillEffectType": "Damage",
+   "Value": 3600,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_W04_3_2",
+   "SkillEffectType": "AdditionalDamage",
+   "Value": 2000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 8000,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_W04_3_3",
+   "SkillEffectType": "Pierce",
+   "Value": 2,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_A04_3_1",
+   "SkillEffectType": "FenceGuard",
+   "Value": 2,
+   "ValueRefType": "Flat",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_R03_3_1",
+   "SkillEffectType": "AdditionalDamage",
+   "Value": 5500,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_R04_3_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 20000,
+   "BuffKey": "BE_Freeze",
+   "BuffTime": 1.6,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_R04_3_2",
+   "SkillEffectType": "AdditionalDamage",
+   "Value": 6000,
+   "ValueRefType": "OwnerAttack",
+   "Radius": 20000,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N03_3_1",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_EQ_N03_3",
+   "BuffTime": 8.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N03_3_2",
+   "SkillEffectType": "ApplyBuff",
+   "Value": 0,
+   "ValueRefType": "",
+   "Radius": 0,
+   "BuffKey": "BE_EQ_SunPower",
+   "BuffTime": 8.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N04_3_1",
+   "SkillEffectType": "Repair",
+   "Value": 800,
+   "ValueRefType": "BarricadeMaxHp",
+   "Radius": 0,
+   "BuffKey": "",
+   "BuffTime": 0.0,
+   "SummonUnitKey": "",
+   "SummonCount": 0
+  },
+  {
+   "Key": "SE_EQ_N04_3_2",
+   "SkillEffectType": "Heal",
+   "Value": 500,
+   "ValueRefType": "HeroMaxHp",
+   "Radius": 0,
+   "BuffKey": "",
    "BuffTime": 0.0,
    "SummonUnitKey": "",
    "SummonCount": 0

@@ -90,7 +90,8 @@ namespace WoollyDefense.Run
         public string WaveOrigin;
         public int WaveFrame;
         public List<SavedMove> Moves;
-        public int WaveKills, WaveExp, BossPercent = -1;
+        public bool PendingRepairPulse, WaveRepairPulse;
+        public int WaveKills, WaveFenceGuards, WaveExp, BossPercent = -1;
         public List<SavedMinion> WaveBuffs = new List<SavedMinion>();
         public int Seed, Day;
         public int ScheduleDays;
@@ -101,7 +102,7 @@ namespace WoollyDefense.Run
         public List<SceneLockEntry> SceneLocks = new List<SceneLockEntry>();
         public float HeroHp, BarricadeHp;
         public int WorkshopTraining, WorkshopRepairs;
-        public int Coin, WorkshopDay, NoFailDays, FailStreak, FreeRerolls, Kills, KillExp, CoinEarned;
+        public int Coin, WorkshopDay, NoFailDays, FailStreak, FreeRerolls, Kills, FenceGuards, KillExp, CoinEarned;
         public bool ReviveUsed;
         public List<float> ExtraHp = new List<float>(), ExtraMax = new List<float>();
         public List<string> RunSkills = new List<string>(), AcquiredChoices = new List<string>();
@@ -141,7 +142,8 @@ namespace WoollyDefense.Run
                 StageKey = s.Stage.Key, ScheduleDays = s.Stage.TotalDays, Seed = s.Seed, Day = s.Day, Started = rc.Started, VisitDay = rc.VisitDay, Mode = (int)mode,
                 HeroHp = s.HeroHp, BarricadeHp = s.BarricadeHp, Coin = s.Coin, WorkshopDay = s.WorkshopDay,
                 WorkshopTraining = s.WorkshopTraining, WorkshopRepairs = s.WorkshopRepairs,
-                NoFailDays = s.NoFailDays, FailStreak = s.FailStreak, FreeRerolls = s.FreeRerolls, Kills = s.Kills, KillExp = s.KillExp, CoinEarned = s.CoinEarned,
+                PendingRepairPulse = s.PendingRepairPulse,
+                NoFailDays = s.NoFailDays, FailStreak = s.FailStreak, FreeRerolls = s.FreeRerolls, Kills = s.Kills, FenceGuards = s.FenceGuards, KillExp = s.KillExp, CoinEarned = s.CoinEarned,
                 ReviveUsed = s.ReviveUsed,
                 SceneLocks = s.SceneLocks.Select(l => new SceneLockEntry { Day = l.Day, SceneKey = l.SceneKey, Option = l.Option, Box = l.Box, OutcomeKey = l.OutcomeKey }).ToList(),
                 ExtraHp = s.Extras.Select(e => e.Hp).ToList(), ExtraMax = s.Extras.Select(e => e.Max).ToList(),
@@ -222,6 +224,8 @@ namespace WoollyDefense.Run
             {
                 // 부활 직후 종료한 경우 첫 프레임부터 다시 시작하므로 그 전투의 처치는 되돌린다.
                 Kills = WaveKills;
+                FenceGuards = WaveFenceGuards;
+                PendingRepairPulse = WaveRepairPulse;
                 KillExp = WaveExp;
             }
             WaveOrigin = null;
@@ -322,6 +326,8 @@ namespace WoollyDefense.Run
             s.FailStreak = FailStreak;
             s.FreeRerolls = FreeRerolls;
             s.Kills = Kills;
+            s.FenceGuards = FenceGuards;
+            s.PendingRepairPulse = PendingRepairPulse;
             s.KillExp = KillExp;
             s.CoinEarned = CoinEarned;
             s.ReviveUsed = ReviveUsed;

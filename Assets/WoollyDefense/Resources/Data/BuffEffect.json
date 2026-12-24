@@ -612,6 +612,58 @@
    "BuffEffectDesc": "Desc_BE_Run_MageAmp"
   },
   {
+   "Key": "BE_EQ_SunPower",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "MinionAttack",
+   "StatModifierType": "Rate",
+   "Value": 2000,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@StatUp",
+   "BuffEffectName": "Name_BE_EQ_SunPower",
+   "BuffEffectDesc": "Desc_BE_EQ_SunPower"
+  },
+  {
+   "Key": "BE_EQ_N03_1",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "MinionAttackSpeed",
+   "StatModifierType": "Rate",
+   "Value": 2500,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@StatUp",
+   "BuffEffectName": "Name_BE_EQ_N03_1",
+   "BuffEffectDesc": "Desc_BE_EQ_N03_1"
+  },
+  {
+   "Key": "BE_EQ_N03_2",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "MinionAttackSpeed",
+   "StatModifierType": "Rate",
+   "Value": 4000,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@StatUp",
+   "BuffEffectName": "Name_BE_EQ_N03_2",
+   "BuffEffectDesc": "Desc_BE_EQ_N03_2"
+  },
+  {
+   "Key": "BE_EQ_N03_3",
+   "BuffEffectType": "StatUp",
+   "BuffStatType": "MinionAttackSpeed",
+   "StatModifierType": "Rate",
+   "Value": 4000,
+   "BuffStackCount": 1,
+   "IsPositive": true,
+   "TickTime": 0.0,
+   "BuffEffectIcon": "_Atlas_Buff@StatUp",
+   "BuffEffectName": "Name_BE_EQ_N03_3",
+   "BuffEffectDesc": "Desc_BE_EQ_N03_3"
+  },
+  {
    "Key": "BE_IdolAttack",
    "BuffEffectType": "StatUp",
    "BuffStatType": "Attack",

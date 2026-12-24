@@ -10,7 +10,7 @@
   {
    "Grade": "Common",
    "Level": 2,
-   "MainBonus": 800,
+   "MainBonus": 400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -23,7 +23,7 @@
   {
    "Grade": "Common",
    "Level": 3,
-   "MainBonus": 1600,
+   "MainBonus": 800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -36,7 +36,7 @@
   {
    "Grade": "Common",
    "Level": 4,
-   "MainBonus": 2400,
+   "MainBonus": 1200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -49,7 +49,7 @@
   {
    "Grade": "Common",
    "Level": 5,
-   "MainBonus": 3200,
+   "MainBonus": 1600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -62,7 +62,7 @@
   {
    "Grade": "Common",
    "Level": 6,
-   "MainBonus": 4000,
+   "MainBonus": 2000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -75,7 +75,7 @@
   {
    "Grade": "Common",
    "Level": 7,
-   "MainBonus": 4800,
+   "MainBonus": 2400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -88,7 +88,7 @@
   {
    "Grade": "Common",
    "Level": 8,
-   "MainBonus": 5600,
+   "MainBonus": 2800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -101,7 +101,7 @@
   {
    "Grade": "Common",
    "Level": 9,
-   "MainBonus": 6400,
+   "MainBonus": 3200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -114,7 +114,7 @@
   {
    "Grade": "Common",
    "Level": 10,
-   "MainBonus": 7200,
+   "MainBonus": 3600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -134,7 +134,7 @@
   {
    "Grade": "Uncommon",
    "Level": 2,
-   "MainBonus": 800,
+   "MainBonus": 400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -147,7 +147,7 @@
   {
    "Grade": "Uncommon",
    "Level": 3,
-   "MainBonus": 1600,
+   "MainBonus": 800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -160,7 +160,7 @@
   {
    "Grade": "Uncommon",
    "Level": 4,
-   "MainBonus": 2400,
+   "MainBonus": 1200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -173,7 +173,7 @@
   {
    "Grade": "Uncommon",
    "Level": 5,
-   "MainBonus": 3200,
+   "MainBonus": 1600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -186,7 +186,7 @@
   {
    "Grade": "Uncommon",
    "Level": 6,
-   "MainBonus": 4000,
+   "MainBonus": 2000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -199,7 +199,7 @@
   {
    "Grade": "Uncommon",
    "Level": 7,
-   "MainBonus": 4800,
+   "MainBonus": 2400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -212,7 +212,7 @@
   {
    "Grade": "Uncommon",
    "Level": 8,
-   "MainBonus": 5600,
+   "MainBonus": 2800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -225,7 +225,7 @@
   {
    "Grade": "Uncommon",
    "Level": 9,
-   "MainBonus": 6400,
+   "MainBonus": 3200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -238,7 +238,7 @@
   {
    "Grade": "Uncommon",
    "Level": 10,
-   "MainBonus": 7200,
+   "MainBonus": 3600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -251,7 +251,7 @@
   {
    "Grade": "Uncommon",
    "Level": 11,
-   "MainBonus": 8000,
+   "MainBonus": 3750,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -264,7 +264,7 @@
   {
    "Grade": "Uncommon",
    "Level": 12,
-   "MainBonus": 8800,
+   "MainBonus": 3900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -277,7 +277,7 @@
   {
    "Grade": "Uncommon",
    "Level": 13,
-   "MainBonus": 9600,
+   "MainBonus": 4050,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -290,7 +290,7 @@
   {
    "Grade": "Uncommon",
    "Level": 14,
-   "MainBonus": 10400,
+   "MainBonus": 4200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -303,7 +303,7 @@
   {
    "Grade": "Uncommon",
    "Level": 15,
-   "MainBonus": 11200,
+   "MainBonus": 4350,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -316,7 +316,7 @@
   {
    "Grade": "Uncommon",
    "Level": 16,
-   "MainBonus": 12000,
+   "MainBonus": 4500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -329,7 +329,7 @@
   {
    "Grade": "Uncommon",
    "Level": 17,
-   "MainBonus": 12800,
+   "MainBonus": 4650,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -342,7 +342,7 @@
   {
    "Grade": "Uncommon",
    "Level": 18,
-   "MainBonus": 13600,
+   "MainBonus": 4800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -355,7 +355,7 @@
   {
    "Grade": "Uncommon",
    "Level": 19,
-   "MainBonus": 14400,
+   "MainBonus": 4950,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -368,7 +368,7 @@
   {
    "Grade": "Uncommon",
    "Level": 20,
-   "MainBonus": 15200,
+   "MainBonus": 5100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -388,7 +388,7 @@
   {
    "Grade": "Rare",
    "Level": 2,
-   "MainBonus": 800,
+   "MainBonus": 400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -401,7 +401,7 @@
   {
    "Grade": "Rare",
    "Level": 3,
-   "MainBonus": 1600,
+   "MainBonus": 800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -414,7 +414,7 @@
   {
    "Grade": "Rare",
    "Level": 4,
-   "MainBonus": 2400,
+   "MainBonus": 1200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -427,7 +427,7 @@
   {
    "Grade": "Rare",
    "Level": 5,
-   "MainBonus": 3200,
+   "MainBonus": 1600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -440,7 +440,7 @@
   {
    "Grade": "Rare",
    "Level": 6,
-   "MainBonus": 4000,
+   "MainBonus": 2000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -453,7 +453,7 @@
   {
    "Grade": "Rare",
    "Level": 7,
-   "MainBonus": 4800,
+   "MainBonus": 2400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -466,7 +466,7 @@
   {
    "Grade": "Rare",
    "Level": 8,
-   "MainBonus": 5600,
+   "MainBonus": 2800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -479,7 +479,7 @@
   {
    "Grade": "Rare",
    "Level": 9,
-   "MainBonus": 6400,
+   "MainBonus": 3200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -492,7 +492,7 @@
   {
    "Grade": "Rare",
    "Level": 10,
-   "MainBonus": 7200,
+   "MainBonus": 3600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -505,7 +505,7 @@
   {
    "Grade": "Rare",
    "Level": 11,
-   "MainBonus": 8000,
+   "MainBonus": 3750,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -518,7 +518,7 @@
   {
    "Grade": "Rare",
    "Level": 12,
-   "MainBonus": 8800,
+   "MainBonus": 3900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -531,7 +531,7 @@
   {
    "Grade": "Rare",
    "Level": 13,
-   "MainBonus": 9600,
+   "MainBonus": 4050,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -544,7 +544,7 @@
   {
    "Grade": "Rare",
    "Level": 14,
-   "MainBonus": 10400,
+   "MainBonus": 4200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -557,7 +557,7 @@
   {
    "Grade": "Rare",
    "Level": 15,
-   "MainBonus": 11200,
+   "MainBonus": 4350,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -570,7 +570,7 @@
   {
    "Grade": "Rare",
    "Level": 16,
-   "MainBonus": 12000,
+   "MainBonus": 4500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -583,7 +583,7 @@
   {
    "Grade": "Rare",
    "Level": 17,
-   "MainBonus": 12800,
+   "MainBonus": 4650,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -596,7 +596,7 @@
   {
    "Grade": "Rare",
    "Level": 18,
-   "MainBonus": 13600,
+   "MainBonus": 4800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -609,7 +609,7 @@
   {
    "Grade": "Rare",
    "Level": 19,
-   "MainBonus": 14400,
+   "MainBonus": 4950,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -622,7 +622,7 @@
   {
    "Grade": "Rare",
    "Level": 20,
-   "MainBonus": 15200,
+   "MainBonus": 5100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -635,7 +635,7 @@
   {
    "Grade": "Rare",
    "Level": 21,
-   "MainBonus": 16000,
+   "MainBonus": 5250,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -648,7 +648,7 @@
   {
    "Grade": "Rare",
    "Level": 22,
-   "MainBonus": 16800,
+   "MainBonus": 5400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -661,7 +661,7 @@
   {
    "Grade": "Rare",
    "Level": 23,
-   "MainBonus": 17600,
+   "MainBonus": 5550,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -674,7 +674,7 @@
   {
    "Grade": "Rare",
    "Level": 24,
-   "MainBonus": 18400,
+   "MainBonus": 5700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -687,7 +687,7 @@
   {
    "Grade": "Rare",
    "Level": 25,
-   "MainBonus": 19200,
+   "MainBonus": 5850,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -700,7 +700,7 @@
   {
    "Grade": "Rare",
    "Level": 26,
-   "MainBonus": 20000,
+   "MainBonus": 6000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -713,7 +713,7 @@
   {
    "Grade": "Rare",
    "Level": 27,
-   "MainBonus": 20800,
+   "MainBonus": 6150,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -726,7 +726,7 @@
   {
    "Grade": "Rare",
    "Level": 28,
-   "MainBonus": 21600,
+   "MainBonus": 6300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -739,7 +739,7 @@
   {
    "Grade": "Rare",
    "Level": 29,
-   "MainBonus": 22400,
+   "MainBonus": 6450,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -752,7 +752,7 @@
   {
    "Grade": "Rare",
    "Level": 30,
-   "MainBonus": 23200,
+   "MainBonus": 6600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -772,7 +772,7 @@
   {
    "Grade": "Epic",
    "Level": 2,
-   "MainBonus": 800,
+   "MainBonus": 400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -785,7 +785,7 @@
   {
    "Grade": "Epic",
    "Level": 3,
-   "MainBonus": 1600,
+   "MainBonus": 800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -798,7 +798,7 @@
   {
    "Grade": "Epic",
    "Level": 4,
-   "MainBonus": 2400,
+   "MainBonus": 1200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -811,7 +811,7 @@
   {
    "Grade": "Epic",
    "Level": 5,
-   "MainBonus": 3200,
+   "MainBonus": 1600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -824,7 +824,7 @@
   {
    "Grade": "Epic",
    "Level": 6,
-   "MainBonus": 4000,
+   "MainBonus": 2000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -837,7 +837,7 @@
   {
    "Grade": "Epic",
    "Level": 7,
-   "MainBonus": 4800,
+   "MainBonus": 2400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -850,7 +850,7 @@
   {
    "Grade": "Epic",
    "Level": 8,
-   "MainBonus": 5600,
+   "MainBonus": 2800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -863,7 +863,7 @@
   {
    "Grade": "Epic",
    "Level": 9,
-   "MainBonus": 6400,
+   "MainBonus": 3200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -876,7 +876,7 @@
   {
    "Grade": "Epic",
    "Level": 10,
-   "MainBonus": 7200,
+   "MainBonus": 3600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -889,7 +889,7 @@
   {
    "Grade": "Epic",
    "Level": 11,
-   "MainBonus": 8000,
+   "MainBonus": 3750,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -902,7 +902,7 @@
   {
    "Grade": "Epic",
    "Level": 12,
-   "MainBonus": 8800,
+   "MainBonus": 3900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -915,7 +915,7 @@
   {
    "Grade": "Epic",
    "Level": 13,
-   "MainBonus": 9600,
+   "MainBonus": 4050,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -928,7 +928,7 @@
   {
    "Grade": "Epic",
    "Level": 14,
-   "MainBonus": 10400,
+   "MainBonus": 4200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -941,7 +941,7 @@
   {
    "Grade": "Epic",
    "Level": 15,
-   "MainBonus": 11200,
+   "MainBonus": 4350,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -954,7 +954,7 @@
   {
    "Grade": "Epic",
    "Level": 16,
-   "MainBonus": 12000,
+   "MainBonus": 4500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -967,7 +967,7 @@
   {
    "Grade": "Epic",
    "Level": 17,
-   "MainBonus": 12800,
+   "MainBonus": 4650,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -980,7 +980,7 @@
   {
    "Grade": "Epic",
    "Level": 18,
-   "MainBonus": 13600,
+   "MainBonus": 4800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -993,7 +993,7 @@
   {
    "Grade": "Epic",
    "Level": 19,
-   "MainBonus": 14400,
+   "MainBonus": 4950,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1006,7 +1006,7 @@
   {
    "Grade": "Epic",
    "Level": 20,
-   "MainBonus": 15200,
+   "MainBonus": 5100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1019,7 +1019,7 @@
   {
    "Grade": "Epic",
    "Level": 21,
-   "MainBonus": 16000,
+   "MainBonus": 5250,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1032,7 +1032,7 @@
   {
    "Grade": "Epic",
    "Level": 22,
-   "MainBonus": 16800,
+   "MainBonus": 5400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1045,7 +1045,7 @@
   {
    "Grade": "Epic",
    "Level": 23,
-   "MainBonus": 17600,
+   "MainBonus": 5550,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1058,7 +1058,7 @@
   {
    "Grade": "Epic",
    "Level": 24,
-   "MainBonus": 18400,
+   "MainBonus": 5700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1071,7 +1071,7 @@
   {
    "Grade": "Epic",
    "Level": 25,
-   "MainBonus": 19200,
+   "MainBonus": 5850,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1084,7 +1084,7 @@
   {
    "Grade": "Epic",
    "Level": 26,
-   "MainBonus": 20000,
+   "MainBonus": 6000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1097,7 +1097,7 @@
   {
    "Grade": "Epic",
    "Level": 27,
-   "MainBonus": 20800,
+   "MainBonus": 6150,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1110,7 +1110,7 @@
   {
    "Grade": "Epic",
    "Level": 28,
-   "MainBonus": 21600,
+   "MainBonus": 6300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1123,7 +1123,7 @@
   {
    "Grade": "Epic",
    "Level": 29,
-   "MainBonus": 22400,
+   "MainBonus": 6450,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1136,7 +1136,7 @@
   {
    "Grade": "Epic",
    "Level": 30,
-   "MainBonus": 23200,
+   "MainBonus": 6600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1149,7 +1149,7 @@
   {
    "Grade": "Epic",
    "Level": 31,
-   "MainBonus": 24000,
+   "MainBonus": 6700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1162,7 +1162,7 @@
   {
    "Grade": "Epic",
    "Level": 32,
-   "MainBonus": 24800,
+   "MainBonus": 6800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1175,7 +1175,7 @@
   {
    "Grade": "Epic",
    "Level": 33,
-   "MainBonus": 25600,
+   "MainBonus": 6900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1188,7 +1188,7 @@
   {
    "Grade": "Epic",
    "Level": 34,
-   "MainBonus": 26400,
+   "MainBonus": 7000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1201,7 +1201,7 @@
   {
    "Grade": "Epic",
    "Level": 35,
-   "MainBonus": 27200,
+   "MainBonus": 7100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1214,7 +1214,7 @@
   {
    "Grade": "Epic",
    "Level": 36,
-   "MainBonus": 28000,
+   "MainBonus": 7200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1227,7 +1227,7 @@
   {
    "Grade": "Epic",
    "Level": 37,
-   "MainBonus": 28800,
+   "MainBonus": 7300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1240,7 +1240,7 @@
   {
    "Grade": "Epic",
    "Level": 38,
-   "MainBonus": 29600,
+   "MainBonus": 7400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1253,7 +1253,7 @@
   {
    "Grade": "Epic",
    "Level": 39,
-   "MainBonus": 30400,
+   "MainBonus": 7500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1266,7 +1266,7 @@
   {
    "Grade": "Epic",
    "Level": 40,
-   "MainBonus": 31200,
+   "MainBonus": 7600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1286,7 +1286,7 @@
   {
    "Grade": "Legendary",
    "Level": 2,
-   "MainBonus": 800,
+   "MainBonus": 400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1299,7 +1299,7 @@
   {
    "Grade": "Legendary",
    "Level": 3,
-   "MainBonus": 1600,
+   "MainBonus": 800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1312,7 +1312,7 @@
   {
    "Grade": "Legendary",
    "Level": 4,
-   "MainBonus": 2400,
+   "MainBonus": 1200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1325,7 +1325,7 @@
   {
    "Grade": "Legendary",
    "Level": 5,
-   "MainBonus": 3200,
+   "MainBonus": 1600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1338,7 +1338,7 @@
   {
    "Grade": "Legendary",
    "Level": 6,
-   "MainBonus": 4000,
+   "MainBonus": 2000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1351,7 +1351,7 @@
   {
    "Grade": "Legendary",
    "Level": 7,
-   "MainBonus": 4800,
+   "MainBonus": 2400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1364,7 +1364,7 @@
   {
    "Grade": "Legendary",
    "Level": 8,
-   "MainBonus": 5600,
+   "MainBonus": 2800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1377,7 +1377,7 @@
   {
    "Grade": "Legendary",
    "Level": 9,
-   "MainBonus": 6400,
+   "MainBonus": 3200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1390,7 +1390,7 @@
   {
    "Grade": "Legendary",
    "Level": 10,
-   "MainBonus": 7200,
+   "MainBonus": 3600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1403,7 +1403,7 @@
   {
    "Grade": "Legendary",
    "Level": 11,
-   "MainBonus": 8000,
+   "MainBonus": 3750,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1416,7 +1416,7 @@
   {
    "Grade": "Legendary",
    "Level": 12,
-   "MainBonus": 8800,
+   "MainBonus": 3900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1429,7 +1429,7 @@
   {
    "Grade": "Legendary",
    "Level": 13,
-   "MainBonus": 9600,
+   "MainBonus": 4050,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1442,7 +1442,7 @@
   {
    "Grade": "Legendary",
    "Level": 14,
-   "MainBonus": 10400,
+   "MainBonus": 4200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1455,7 +1455,7 @@
   {
    "Grade": "Legendary",
    "Level": 15,
-   "MainBonus": 11200,
+   "MainBonus": 4350,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1468,7 +1468,7 @@
   {
    "Grade": "Legendary",
    "Level": 16,
-   "MainBonus": 12000,
+   "MainBonus": 4500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1481,7 +1481,7 @@
   {
    "Grade": "Legendary",
    "Level": 17,
-   "MainBonus": 12800,
+   "MainBonus": 4650,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1494,7 +1494,7 @@
   {
    "Grade": "Legendary",
    "Level": 18,
-   "MainBonus": 13600,
+   "MainBonus": 4800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1507,7 +1507,7 @@
   {
    "Grade": "Legendary",
    "Level": 19,
-   "MainBonus": 14400,
+   "MainBonus": 4950,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1520,7 +1520,7 @@
   {
    "Grade": "Legendary",
    "Level": 20,
-   "MainBonus": 15200,
+   "MainBonus": 5100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1533,7 +1533,7 @@
   {
    "Grade": "Legendary",
    "Level": 21,
-   "MainBonus": 16000,
+   "MainBonus": 5250,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1546,7 +1546,7 @@
   {
    "Grade": "Legendary",
    "Level": 22,
-   "MainBonus": 16800,
+   "MainBonus": 5400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1559,7 +1559,7 @@
   {
    "Grade": "Legendary",
    "Level": 23,
-   "MainBonus": 17600,
+   "MainBonus": 5550,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1572,7 +1572,7 @@
   {
    "Grade": "Legendary",
    "Level": 24,
-   "MainBonus": 18400,
+   "MainBonus": 5700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1585,7 +1585,7 @@
   {
    "Grade": "Legendary",
    "Level": 25,
-   "MainBonus": 19200,
+   "MainBonus": 5850,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1598,7 +1598,7 @@
   {
    "Grade": "Legendary",
    "Level": 26,
-   "MainBonus": 20000,
+   "MainBonus": 6000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1611,7 +1611,7 @@
   {
    "Grade": "Legendary",
    "Level": 27,
-   "MainBonus": 20800,
+   "MainBonus": 6150,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1624,7 +1624,7 @@
   {
    "Grade": "Legendary",
    "Level": 28,
-   "MainBonus": 21600,
+   "MainBonus": 6300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1637,7 +1637,7 @@
   {
    "Grade": "Legendary",
    "Level": 29,
-   "MainBonus": 22400,
+   "MainBonus": 6450,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1650,7 +1650,7 @@
   {
    "Grade": "Legendary",
    "Level": 30,
-   "MainBonus": 23200,
+   "MainBonus": 6600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1663,7 +1663,7 @@
   {
    "Grade": "Legendary",
    "Level": 31,
-   "MainBonus": 24000,
+   "MainBonus": 6700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1676,7 +1676,7 @@
   {
    "Grade": "Legendary",
    "Level": 32,
-   "MainBonus": 24800,
+   "MainBonus": 6800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1689,7 +1689,7 @@
   {
    "Grade": "Legendary",
    "Level": 33,
-   "MainBonus": 25600,
+   "MainBonus": 6900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1702,7 +1702,7 @@
   {
    "Grade": "Legendary",
    "Level": 34,
-   "MainBonus": 26400,
+   "MainBonus": 7000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1715,7 +1715,7 @@
   {
    "Grade": "Legendary",
    "Level": 35,
-   "MainBonus": 27200,
+   "MainBonus": 7100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1728,7 +1728,7 @@
   {
    "Grade": "Legendary",
    "Level": 36,
-   "MainBonus": 28000,
+   "MainBonus": 7200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1741,7 +1741,7 @@
   {
    "Grade": "Legendary",
    "Level": 37,
-   "MainBonus": 28800,
+   "MainBonus": 7300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1754,7 +1754,7 @@
   {
    "Grade": "Legendary",
    "Level": 38,
-   "MainBonus": 29600,
+   "MainBonus": 7400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1767,7 +1767,7 @@
   {
    "Grade": "Legendary",
    "Level": 39,
-   "MainBonus": 30400,
+   "MainBonus": 7500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1780,7 +1780,7 @@
   {
    "Grade": "Legendary",
    "Level": 40,
-   "MainBonus": 31200,
+   "MainBonus": 7600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1793,7 +1793,7 @@
   {
    "Grade": "Legendary",
    "Level": 41,
-   "MainBonus": 32000,
+   "MainBonus": 7700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1806,7 +1806,7 @@
   {
    "Grade": "Legendary",
    "Level": 42,
-   "MainBonus": 32800,
+   "MainBonus": 7800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1819,7 +1819,7 @@
   {
    "Grade": "Legendary",
    "Level": 43,
-   "MainBonus": 33600,
+   "MainBonus": 7900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1832,7 +1832,7 @@
   {
    "Grade": "Legendary",
    "Level": 44,
-   "MainBonus": 34400,
+   "MainBonus": 8000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1845,7 +1845,7 @@
   {
    "Grade": "Legendary",
    "Level": 45,
-   "MainBonus": 35200,
+   "MainBonus": 8100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1858,7 +1858,7 @@
   {
    "Grade": "Legendary",
    "Level": 46,
-   "MainBonus": 36000,
+   "MainBonus": 8200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1871,7 +1871,7 @@
   {
    "Grade": "Legendary",
    "Level": 47,
-   "MainBonus": 36800,
+   "MainBonus": 8300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1884,7 +1884,7 @@
   {
    "Grade": "Legendary",
    "Level": 48,
-   "MainBonus": 37600,
+   "MainBonus": 8400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1897,7 +1897,7 @@
   {
    "Grade": "Legendary",
    "Level": 49,
-   "MainBonus": 38400,
+   "MainBonus": 8500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1910,7 +1910,7 @@
   {
    "Grade": "Legendary",
    "Level": 50,
-   "MainBonus": 39200,
+   "MainBonus": 8600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1930,7 +1930,7 @@
   {
    "Grade": "Mythic",
    "Level": 2,
-   "MainBonus": 800,
+   "MainBonus": 400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1943,7 +1943,7 @@
   {
    "Grade": "Mythic",
    "Level": 3,
-   "MainBonus": 1600,
+   "MainBonus": 800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1956,7 +1956,7 @@
   {
    "Grade": "Mythic",
    "Level": 4,
-   "MainBonus": 2400,
+   "MainBonus": 1200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1969,7 +1969,7 @@
   {
    "Grade": "Mythic",
    "Level": 5,
-   "MainBonus": 3200,
+   "MainBonus": 1600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1982,7 +1982,7 @@
   {
    "Grade": "Mythic",
    "Level": 6,
-   "MainBonus": 4000,
+   "MainBonus": 2000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -1995,7 +1995,7 @@
   {
    "Grade": "Mythic",
    "Level": 7,
-   "MainBonus": 4800,
+   "MainBonus": 2400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2008,7 +2008,7 @@
   {
    "Grade": "Mythic",
    "Level": 8,
-   "MainBonus": 5600,
+   "MainBonus": 2800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2021,7 +2021,7 @@
   {
    "Grade": "Mythic",
    "Level": 9,
-   "MainBonus": 6400,
+   "MainBonus": 3200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2034,7 +2034,7 @@
   {
    "Grade": "Mythic",
    "Level": 10,
-   "MainBonus": 7200,
+   "MainBonus": 3600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2047,7 +2047,7 @@
   {
    "Grade": "Mythic",
    "Level": 11,
-   "MainBonus": 8000,
+   "MainBonus": 3750,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2060,7 +2060,7 @@
   {
    "Grade": "Mythic",
    "Level": 12,
-   "MainBonus": 8800,
+   "MainBonus": 3900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2073,7 +2073,7 @@
   {
    "Grade": "Mythic",
    "Level": 13,
-   "MainBonus": 9600,
+   "MainBonus": 4050,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2086,7 +2086,7 @@
   {
    "Grade": "Mythic",
    "Level": 14,
-   "MainBonus": 10400,
+   "MainBonus": 4200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2099,7 +2099,7 @@
   {
    "Grade": "Mythic",
    "Level": 15,
-   "MainBonus": 11200,
+   "MainBonus": 4350,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2112,7 +2112,7 @@
   {
    "Grade": "Mythic",
    "Level": 16,
-   "MainBonus": 12000,
+   "MainBonus": 4500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2125,7 +2125,7 @@
   {
    "Grade": "Mythic",
    "Level": 17,
-   "MainBonus": 12800,
+   "MainBonus": 4650,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2138,7 +2138,7 @@
   {
    "Grade": "Mythic",
    "Level": 18,
-   "MainBonus": 13600,
+   "MainBonus": 4800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2151,7 +2151,7 @@
   {
    "Grade": "Mythic",
    "Level": 19,
-   "MainBonus": 14400,
+   "MainBonus": 4950,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2164,7 +2164,7 @@
   {
    "Grade": "Mythic",
    "Level": 20,
-   "MainBonus": 15200,
+   "MainBonus": 5100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2177,7 +2177,7 @@
   {
    "Grade": "Mythic",
    "Level": 21,
-   "MainBonus": 16000,
+   "MainBonus": 5250,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2190,7 +2190,7 @@
   {
    "Grade": "Mythic",
    "Level": 22,
-   "MainBonus": 16800,
+   "MainBonus": 5400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2203,7 +2203,7 @@
   {
    "Grade": "Mythic",
    "Level": 23,
-   "MainBonus": 17600,
+   "MainBonus": 5550,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2216,7 +2216,7 @@
   {
    "Grade": "Mythic",
    "Level": 24,
-   "MainBonus": 18400,
+   "MainBonus": 5700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2229,7 +2229,7 @@
   {
    "Grade": "Mythic",
    "Level": 25,
-   "MainBonus": 19200,
+   "MainBonus": 5850,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2242,7 +2242,7 @@
   {
    "Grade": "Mythic",
    "Level": 26,
-   "MainBonus": 20000,
+   "MainBonus": 6000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2255,7 +2255,7 @@
   {
    "Grade": "Mythic",
    "Level": 27,
-   "MainBonus": 20800,
+   "MainBonus": 6150,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2268,7 +2268,7 @@
   {
    "Grade": "Mythic",
    "Level": 28,
-   "MainBonus": 21600,
+   "MainBonus": 6300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2281,7 +2281,7 @@
   {
    "Grade": "Mythic",
    "Level": 29,
-   "MainBonus": 22400,
+   "MainBonus": 6450,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2294,7 +2294,7 @@
   {
    "Grade": "Mythic",
    "Level": 30,
-   "MainBonus": 23200,
+   "MainBonus": 6600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2307,7 +2307,7 @@
   {
    "Grade": "Mythic",
    "Level": 31,
-   "MainBonus": 24000,
+   "MainBonus": 6700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2320,7 +2320,7 @@
   {
    "Grade": "Mythic",
    "Level": 32,
-   "MainBonus": 24800,
+   "MainBonus": 6800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2333,7 +2333,7 @@
   {
    "Grade": "Mythic",
    "Level": 33,
-   "MainBonus": 25600,
+   "MainBonus": 6900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2346,7 +2346,7 @@
   {
    "Grade": "Mythic",
    "Level": 34,
-   "MainBonus": 26400,
+   "MainBonus": 7000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2359,7 +2359,7 @@
   {
    "Grade": "Mythic",
    "Level": 35,
-   "MainBonus": 27200,
+   "MainBonus": 7100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2372,7 +2372,7 @@
   {
    "Grade": "Mythic",
    "Level": 36,
-   "MainBonus": 28000,
+   "MainBonus": 7200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2385,7 +2385,7 @@
   {
    "Grade": "Mythic",
    "Level": 37,
-   "MainBonus": 28800,
+   "MainBonus": 7300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2398,7 +2398,7 @@
   {
    "Grade": "Mythic",
    "Level": 38,
-   "MainBonus": 29600,
+   "MainBonus": 7400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2411,7 +2411,7 @@
   {
    "Grade": "Mythic",
    "Level": 39,
-   "MainBonus": 30400,
+   "MainBonus": 7500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2424,7 +2424,7 @@
   {
    "Grade": "Mythic",
    "Level": 40,
-   "MainBonus": 31200,
+   "MainBonus": 7600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2437,7 +2437,7 @@
   {
    "Grade": "Mythic",
    "Level": 41,
-   "MainBonus": 32000,
+   "MainBonus": 7700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2450,7 +2450,7 @@
   {
    "Grade": "Mythic",
    "Level": 42,
-   "MainBonus": 32800,
+   "MainBonus": 7800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2463,7 +2463,7 @@
   {
    "Grade": "Mythic",
    "Level": 43,
-   "MainBonus": 33600,
+   "MainBonus": 7900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2476,7 +2476,7 @@
   {
    "Grade": "Mythic",
    "Level": 44,
-   "MainBonus": 34400,
+   "MainBonus": 8000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2489,7 +2489,7 @@
   {
    "Grade": "Mythic",
    "Level": 45,
-   "MainBonus": 35200,
+   "MainBonus": 8100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2502,7 +2502,7 @@
   {
    "Grade": "Mythic",
    "Level": 46,
-   "MainBonus": 36000,
+   "MainBonus": 8200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2515,7 +2515,7 @@
   {
    "Grade": "Mythic",
    "Level": 47,
-   "MainBonus": 36800,
+   "MainBonus": 8300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2528,7 +2528,7 @@
   {
    "Grade": "Mythic",
    "Level": 48,
-   "MainBonus": 37600,
+   "MainBonus": 8400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2541,7 +2541,7 @@
   {
    "Grade": "Mythic",
    "Level": 49,
-   "MainBonus": 38400,
+   "MainBonus": 8500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2554,7 +2554,7 @@
   {
    "Grade": "Mythic",
    "Level": 50,
-   "MainBonus": 39200,
+   "MainBonus": 8600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2567,7 +2567,7 @@
   {
    "Grade": "Mythic",
    "Level": 51,
-   "MainBonus": 40000,
+   "MainBonus": 8700,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2580,7 +2580,7 @@
   {
    "Grade": "Mythic",
    "Level": 52,
-   "MainBonus": 40800,
+   "MainBonus": 8800,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2593,7 +2593,7 @@
   {
    "Grade": "Mythic",
    "Level": 53,
-   "MainBonus": 41600,
+   "MainBonus": 8900,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2606,7 +2606,7 @@
   {
    "Grade": "Mythic",
    "Level": 54,
-   "MainBonus": 42400,
+   "MainBonus": 9000,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2619,7 +2619,7 @@
   {
    "Grade": "Mythic",
    "Level": 55,
-   "MainBonus": 43200,
+   "MainBonus": 9100,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2632,7 +2632,7 @@
   {
    "Grade": "Mythic",
    "Level": 56,
-   "MainBonus": 44000,
+   "MainBonus": 9200,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2645,7 +2645,7 @@
   {
    "Grade": "Mythic",
    "Level": 57,
-   "MainBonus": 44800,
+   "MainBonus": 9300,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2658,7 +2658,7 @@
   {
    "Grade": "Mythic",
    "Level": 58,
-   "MainBonus": 45600,
+   "MainBonus": 9400,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2671,7 +2671,7 @@
   {
    "Grade": "Mythic",
    "Level": 59,
-   "MainBonus": 46400,
+   "MainBonus": 9500,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"
@@ -2684,7 +2684,7 @@
   {
    "Grade": "Mythic",
    "Level": 60,
-   "MainBonus": 47200,
+   "MainBonus": 9600,
    "MaterialsKey": [
     "Gold",
     "EquipScroll"

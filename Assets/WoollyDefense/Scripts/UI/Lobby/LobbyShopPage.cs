@@ -201,7 +201,7 @@ namespace WoollyDefense.UI
                 string tip = Outgame.HeroGuarantee ? "첫 10회 상품 · 미보유 모집 영웅 1명 확정" : "10회 상품 · 마지막은 희귀 이상 확정";
                 return $"미니언 {DB.MinionTypes.Count}종 · 영웅 {DB.Heroes.Count()}종 및 초월 조각\n{tip}";
             }
-            return "무기 · 갑옷 · 반지 · 목걸이  |  10회 시 희귀 이상\n일반·고급 열쇠를 합쳐 보석보다 먼저 사용해요";
+            return "장비 16종  |  10회 시 희귀 이상\n일반·고급 열쇠를 합쳐 보석보다 먼저 사용해요";
         }
 
         void BoxCard(RectTransform content, string group)
@@ -254,8 +254,9 @@ namespace WoollyDefense.UI
             }
             else
             {
-                var ch = UIK.Icon(f, "Chest", 84f);
-                ch.rectTransform.AtTop(0f, 60f, 84f, 84f);
+                var ch = UIK.Icon(f, "Chest", 78f);
+                ch.rectTransform.AtTop(-94f, 63f, 78f, 78f);
+                EquipWishPopup.ShopEntry(f);
                 if (premium) ch.color = new Color(1f, 0.88f, 0.45f, 1f);
             }
 
@@ -337,6 +338,7 @@ namespace WoollyDefense.UI
 
         public static void ShowRates(string group)
         {
+            if (group == Outgame.EquipmentGroup) { EquipWishPopup.ShowRates(); return; }
             if (!DB.GachaGroups.TryGetValue(group, out var g)) return;
             var grades = DB.GachaGrades.TryGetValue(g.GradeGroupKey, out var gl) ? gl : new List<GachaGradeRow>();
             bool recruits = group == Outgame.RecruitGroup;

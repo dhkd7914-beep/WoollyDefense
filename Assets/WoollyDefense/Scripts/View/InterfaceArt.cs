@@ -7,12 +7,14 @@ namespace WoollyDefense.View
     internal static class InterfaceArt
     {
         static readonly Dictionary<string, Sprite> Badges = new Dictionary<string, Sprite>();
+        static readonly Dictionary<string, Sprite> EquipBadges = new Dictionary<string, Sprite>();
         static readonly Dictionary<string, Sprite> Boards = new Dictionary<string, Sprite>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset()
         {
             Badges.Clear();
+            EquipBadges.Clear();
             Boards.Clear();
         }
 
@@ -24,6 +26,16 @@ namespace WoollyDefense.View
 
         public static Sprite Badge(string name)
         {
+            if (name.StartsWith("_Atlas_Equip@", System.StringComparison.Ordinal))
+            {
+                if (EquipBadges.Count == 0)
+                {
+                    Read(EquipBadges, "EquipBadges");
+                    Read(EquipBadges, "EquipExpansion");
+                }
+                EquipBadges.TryGetValue(name, out var equip);
+                return equip;
+            }
             if (Badges.Count == 0)
             {
                 Read(Badges, "LobbyBadges");

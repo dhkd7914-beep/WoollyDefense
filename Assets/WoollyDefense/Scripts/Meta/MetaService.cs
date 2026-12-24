@@ -171,6 +171,7 @@ namespace WoollyDefense.Meta
                 if (!P.Stages.Any(x => x.Key == s.Key)) P.Stages.Add(new StageSave { Key = s.Key });
             MigrateCampaignDays();
             if (P.Equipped == null || P.Equipped.Length != 4) P.Equipped = new int[4];
+            NormalizeEquipWishes();
             // 표에서 사라진 장비가 저장에 남아 있으면 영웅 탭 · 합성 · 출정이 열리지 않는다 — 목록과 장착 칸에서 뺀다
             P.Equips.RemoveAll(e => e == null || !DB.Equips.ContainsKey(e.Key ?? ""));
             for (int i = 0; i < P.Equipped.Length; i++)
@@ -674,7 +675,7 @@ namespace WoollyDefense.Meta
         public static float EquipMainBonus(EquipSave e) =>
             DB.EquipLevels.TryGetValue(Row(e).GradeType + "|" + e.Level, out var r) ? r.MainBonus / 10000f : 0f;
 
-        /// <summary>메인 옵션 값 (테이블 단위). 강화 레벨마다 +8% 누적 (EquipLevel.MainBonus).</summary>
+        /// <summary>메인 옵션 값 (테이블 단위). 강화 구간별 누적 보너스는 EquipLevel.MainBonus를 따른다.</summary>
         public static float EquipMainValue(EquipSave e, int i = 0)
         {
             var r = Row(e);
@@ -1210,7 +1211,7 @@ namespace WoollyDefense.Meta
                 var missing = pool.Where(x => MissingRecruit(x.RewardKey)).ToList();
                 if (missing.Count > 0) pool = missing;
             }
-            var row = Rnd.Weighted(pool, x => x.RewardRate);
+            var row = Rnd.Weighted(pool, x => DrawWeight(x));
             item = new GachaItem { Grade = gr.GachaGrade, RewardType = row?.RewardType ?? "Item", Key = row?.RewardKey ?? "Gold", Amount = row?.RewardValue ?? 1 };
             bool hitPity = g.PityCount > 0 && !string.IsNullOrEmpty(g.PityGrade) && GradeUtil.Parse(gr.GachaGrade) >= GradeUtil.Parse(g.PityGrade);
             PlayerProfile.Set(P.Pity, g.GroupKey, hitPity ? Math.Max(0, pity - g.PityCount) : pity);

@@ -61,6 +61,7 @@ namespace WoollyDefense.Meta
         public long PendingTrainingGold, PendingTalentGems;
 
         public List<EquipSave> Equips = new List<EquipSave>();
+        public string[] EquipWishes = new string[4]; // 부위별 FamilyKey. 미지정은 균등 추첨
         public int NextEquipUid = 1;
         public int[] Equipped = new int[4];   // Weapon, Armor, Ring, Necklace → Uid (0 = 비어 있음)
 

@@ -99,8 +99,28 @@ namespace WoollyDefense.Battle
             return false;
         }
 
+        SkillEffectRow _minionCritEcho;
+        string _minionCritEchoKey;
+
+        void TryRepairPulse()
+        {
+            var fx = Run.RepairPulse;
+            if (fx == null || !Run.PendingRepairPulse) return;
+            var center = FrontBarricadeCenter();
+            float radius = fx.Radius / 10000f;
+            if (!HasFrontTarget(center, radius, false)) return;
+            Run.PendingRepairPulse = false;
+            var owner = HeroAttacker();
+            Emit(FxKind.Shockwave, center, 0f, 0, "PJ_Shockwave", radius);
+            Events.Add(new BattleEvent { Kind = FxKind.SkillProc, Pos = center, Key = Run.RepairPulseKey,
+                Source = BattleEvent.SourceOf(owner), SrcPos = owner.Pos });
+            foreach (var enemy in EnemiesInRadius(center, radius))
+                DealDamage(enemy, RefValue(fx, owner), owner, false, false, Run.RepairPulseKey);
+        }
+
         void UpdatePlayerSkills(float dt)
         {
+            if (Run.PendingRepairPulse) TryRepairPulse();
             float hpRatio = Run.HeroHp / Mathf.Max(1f, Run.HeroMaxHp);
             foreach (var si in PlayerSkills)
             {
@@ -110,6 +130,13 @@ namespace WoollyDefense.Battle
                         si.Timer -= dt;
                         if (si.Timer > 0f) break;
                         if ((EnemyTargets.Contains(si.TargetType) && !AnyTargetable()) || !TagPresent(si)) { si.Timer = 0f; break; }
+                        // 서리 고리와 뿔 방패는 효과를 받을 적이 없으면 대기한다.
+                        if (si.TargetType == "NearEnemy" && si.S.OwnerType == "Equip" &&
+                            !HasFrontTarget(FrontBarricadeCenter(), MaxRadius(si), si.Fx.Any(f => f.SkillEffectType == "Knockback")))
+                        {
+                            si.Timer = 0f;
+                            break;
+                        }
                         Fire(si, null);
                         si.Timer = si.S.Cooltime;
                         break;
@@ -180,12 +207,18 @@ namespace WoollyDefense.Battle
             if (a.IsHero)
             {
                 foreach (var si in PlayerSkills.ToList())
-                    if (si.HeroOwned && si.Trigger == "OnCrit") Fire(si, target);
+                    if (si.HeroOwned && si.Trigger == "OnCrit" && (!target.Dead || si.TargetType == "BounceEnemy"))
+                        Fire(si, target);
             }
             else if (a.Minion != null)
             {
                 foreach (var si in a.Minion.Skills.ToList())
                     if (si.Trigger == "OnCrit") Fire(si, target);
+                if (_minionCritEcho != null && !target.Dead)
+                {
+                    Emit(FxKind.Hit, target.Pos, 0f, target.Id, "PJ_MagicOrb");
+                    DealDamage(target, RefValue(_minionCritEcho, a), a, false, false, _minionCritEchoKey);
+                }
             }
             _critDepth--;
         }
@@ -203,6 +236,14 @@ namespace WoollyDefense.Battle
             BarricadeUnit outer = null;
             foreach (var b in Barricades) if (b.Alive && (outer == null || b.Dist < outer.Dist)) outer = b;
             return outer != null ? Map.Eval(outer.Dist - 0.3f) : Hero.Pos + new Vector2(0f, 0.8f);
+        }
+
+        bool HasFrontTarget(Vector2 center, float radius, bool knock)
+        {
+            foreach (var enemy in Enemies)
+                if (Targetable(enemy) && !(knock && enemy.IsBoss && _knockBossImmune)
+                    && (enemy.Pos - center).sqrMagnitude <= radius * radius) return true;
+            return false;
         }
 
         float MaxRadius(SkillInst si)
@@ -246,6 +287,21 @@ namespace WoollyDefense.Battle
                     if (hit == null) return;
                     bool bounce = si.TargetType == "BounceEnemy";
                     var origin = bounce ? hit.Pos : a.Pos;
+                    if (bounce && n > 1)
+                    {
+                        // 전이 대상마다 한 번씩만 적중한다. 추가 피해는 치명타를 다시 발생시키지 않는다.
+                        var others = Enemies.Where(e => e != hit && Targetable(e) && (e.Pos - origin).sqrMagnitude <= 9f)
+                            .OrderBy(e => (e.Pos - origin).sqrMagnitude).Take(n);
+                        a.Pos = origin;
+                        int index = 0;
+                        foreach (var next in others)
+                        {
+                            if (index == 0) aim = next.Pos;
+                            LaunchSkill(si, a, next, index++);
+                        }
+                        if (index == 0) return;
+                        break;
+                    }
                     float range = bounce ? 3f : MinionRange(si.Minion);
                     Enemy other = null;
                     float nearest = range * range;
@@ -325,6 +381,14 @@ namespace WoollyDefense.Battle
                 return;
             }
             var p = NewProjectile(si.Pj, a, target, si);
+            // 관통은 발사할 때 적용한다. 명중마다 효과를 다시 걸면 관통 횟수가 초기화된다.
+            foreach (var fx in si.Fx)
+                if (fx.SkillEffectType == "Pierce" && fx.Value > 1)
+                {
+                    p.Move = "Direction";
+                    p.Pierce = true;
+                    p.PierceLeft = fx.Value;
+                }
             if (p.Move == "Fixed")
             {
                 p.Pos = target.Pos;
@@ -399,6 +463,9 @@ namespace WoollyDefense.Battle
                                 Value = restored, Key = "hero", Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
                         break;
                     }
+                    case "FenceGuard":
+                        Run.FenceGuards = Mathf.Max(Run.FenceGuards, fx.Value);
+                        break;
                     case "Repair":
                     {
                         float amt = (fx.ValueRefType == "Flat" ? fx.Value : Barricades[0].Max * fx.Value / 10000f) * si.Power;
@@ -426,11 +493,21 @@ namespace WoollyDefense.Battle
                         Run.GainCoin(fx.Value);
                         Emit(FxKind.Coin, Hero.Pos + new Vector2(0f, 1.6f), fx.Value);
                         break;
+                    case "MinionCritEcho":
+                        _minionCritEcho = fx;
+                        _minionCritEchoKey = si.S.Key;
+                        break;
                     case "Knockback":
                     {
                         float dist = fx.Value / 10000f * si.Control;
-                        if (r > 0f) foreach (var e in EnemiesInRadius(center, r)) Knockback(e, dist);
-                        else if (target != null) Knockback(target, dist);
+                        var hit = System.Array.Find(si.Fx, effect => effect.SkillEffectType == "KnockDamage");
+                        void Push(Enemy enemy)
+                        {
+                            if (Knockback(enemy, dist) && hit != null)
+                                DealDamage(enemy, RefValue(hit, a), a, false, false, si.S.Key);
+                        }
+                        if (r > 0f) foreach (var e in EnemiesInRadius(center, r)) Push(e);
+                        else if (target != null) Push(target);
                         break;
                     }
                 }

@@ -37,10 +37,11 @@ namespace WoollyDefense.Tests
             CollectionAssert.AreEquivalent(DB.T.StageDay.Select(d => d.WaveGroupKey).Distinct(), DB.WaveGroups.Keys);
             // 선택지 트리 v0.5 — 미니언 계열 강화 · 보조 · 완성 · 조합 기술 15종, 기술 트리 카드 · 타입 소환 카드 추가
             // + 새 늑대 기술 (WolfRoster.json) 107 → 123 · 효과 131 → 143
-            Assert.AreEqual(123, DB.T.PassiveSkill.Length);
-            Assert.AreEqual(143, DB.T.SkillEffect.Length);
+            // 장비 6종 × 스킬 3단계와 복합 효과 5개 추가
+            Assert.AreEqual(141, DB.T.PassiveSkill.Length);
+            Assert.AreEqual(178, DB.T.SkillEffect.Length);
             Assert.AreEqual(176, DB.T.Choice.Length); // 21개 램 모두 조합 단계까지 지원
-            Assert.AreEqual(60, DB.T.Equip.Length);
+            Assert.AreEqual(96, DB.T.Equip.Length);
         }
 
         [Test]

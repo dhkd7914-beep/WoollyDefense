@@ -31,6 +31,36 @@
    "IsPositive": false
   },
   {
+   "Key": "RepairPulse",
+   "DisplayValueType": "Rate",
+   "IsPositive": false
+  },
+  {
+   "Key": "FenceDamageReduce",
+   "DisplayValueType": "Rate",
+   "IsPositive": true
+  },
+  {
+   "Key": "KnockDamage",
+   "DisplayValueType": "Rate",
+   "IsPositive": false
+  },
+  {
+   "Key": "MinionCritEcho",
+   "DisplayValueType": "Rate",
+   "IsPositive": false
+  },
+  {
+   "Key": "Pierce",
+   "DisplayValueType": "Add",
+   "IsPositive": false
+  },
+  {
+   "Key": "FenceGuard",
+   "DisplayValueType": "Add",
+   "IsPositive": true
+  },
+  {
    "Key": "GrantRunCoin",
    "DisplayValueType": "Add",
    "IsPositive": true

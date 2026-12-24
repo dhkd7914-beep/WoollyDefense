@@ -22,6 +22,36 @@ FIRST_REGION_BOOST = {11: 2.15, 21: 2.15, 31: 1.95, 41: 1.93, 51: 1.88, 61: 1.87
 FIRST_REGION_FINAL_CAP = {'HpMag': 1.95, 'AtkMag': 1.25}
 
 
+# 후반 성장 제안값. 첫 영웅 장비 구간(76지역)부터 적용하며 이전 지역은 보존한다.
+# 76~80지역에서 체력 보정을 25%에서 35%로 올린다. 첫 이틀은 기존 공격력 유지.
+# 반복 묶음의 경계에서 클리어율이 급변하는 마지막 날만 보정한다.
+# 체력, 공격력 순으로, 같은 묶음 내 보스 체력과 초당 피해 순서를 보존한다.
+FINAL_BOSS_FACTORS = {
+    76: (1.035, 1.030), 77: (1.020, 1.020),
+    79: (0.967, 0.950), 80: (0.944, 0.935),
+    81: (1.150, 1.075), 82: (1.030, 1.068),
+    88: (0.975, 0.965), 89: (0.957, 0.920), 90: (0.941, 0.910),
+    91: (1.150, 1.075), 92: (1.030, 1.068),
+    99: (0.985, 0.955),
+}
+
+
+def tune_late_wave(index, day):
+    if index < 76:
+        return
+    extra = min(0.35, 0.25 + (index - 76) * 0.025)
+    # 반복 두 번째 지역의 일반 무리는 첫 도전 난이도가 유독 낮다. 보스 순서는 유지한다.
+    if index in (82, 92) and day['WaveRuleKey'] == 'WR_Normal':
+        extra += 0.20
+    day['HpMag'] = round(day['HpMag'] * (1 + extra))
+    if day['Day'] > 2:
+        day['AtkMag'] = round(day['AtkMag'] * (1 + extra * 0.45))
+    if day['WaveRuleKey'] == 'WR_FinalBoss' and index in FINAL_BOSS_FACTORS:
+        hp, atk = FINAL_BOSS_FACTORS[index]
+        day['HpMag'] = round(day['HpMag'] * hp)
+        day['AtkMag'] = round(day['AtkMag'] * atk)
+
+
 def arrival(index):
     for (a, left, power), (b, right, end_power) in zip(ARRIVAL_CURVE, ARRIVAL_CURVE[1:]):
         if a <= index <= b:
@@ -87,6 +117,7 @@ def repeat_campaign(name, rows):
                     if row['Day'] <= 2:
                         cap = 48000 if row['Day'] == 1 else 62000
                         copy['AtkMag'] = min(copy['AtkMag'], cap)
+                    tune_late_wave(index, copy)
                 additions.append(copy)
     # 첫 스테이지에만 기존 1.10배 보정을 해제한다.
     if name == 'StageDay':

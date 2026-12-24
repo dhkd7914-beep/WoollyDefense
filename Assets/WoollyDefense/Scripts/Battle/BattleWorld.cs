@@ -526,6 +526,7 @@ namespace WoollyDefense.Battle
             bool wasDead = !main.Alive;
             float before = main.Hp;
             main.Hp = Mathf.Min(main.Max, main.Hp + amount);
+            Run.ChargeRepairPulse(main.Hp - before);
             if (main.Hp > before)
                 Events.Add(new BattleEvent { Kind = FxKind.Repair, Pos = main.Pos, Value = main.Hp - before,
                     Source = owner.HasValue ? BattleEvent.SourceOf(owner.Value) : heroSource ? 1 : 0,
@@ -613,6 +614,7 @@ namespace WoollyDefense.Battle
                     float heal = def.Attack * RunState.StarMul(m.Data.Star) * (1f + lvBonus) * Run.RepairMul;
                     heal = Mathf.Min(heal, tb.Max - tb.Hp);
                     tb.Hp = Mathf.Min(tb.Max, tb.Hp + heal);
+                    Run.ChargeRepairPulse(heal);
                     Events.Add(new BattleEvent { Kind = FxKind.Repair, Pos = tb.Pos, Value = heal, Key = "medic", Source = 2 + m.Slot, SrcPos = m.Pos });
                     Emit(FxKind.Heal, m.Pos, heal, 0, "PJ_Heal");
                     m.AtkTimer += interval;
@@ -850,6 +852,13 @@ namespace WoollyDefense.Battle
                     var b = BlockOf(e);
                     if (b != null)
                     {
+                        if (Run.FenceGuards > 0 && atk > 0f)
+                        {
+                            Run.FenceGuards--;
+                            Emit(FxKind.Text, b.Pos, Run.FenceGuards, bi, "구름 방벽");
+                            continue;
+                        }
+                        atk *= 1f - Run.FenceDamageReduce;
                         b.Hp = Mathf.Max(0f, b.Hp - atk);
                         b.HitFlash = 0.12f;
                         Events.Add(new BattleEvent { Kind=FxKind.WallImpact, Pos=b.Pos, SrcPos=e.Pos,
@@ -920,10 +929,9 @@ namespace WoollyDefense.Battle
             b.Queue.Clear();
         }
 
-        public void Knockback(Enemy e, float dist)
+        public bool Knockback(Enemy e, float dist)
         {
-            if (e.Dead || dist <= 0f) return;
-            if (e.IsBoss && _knockBossImmune) return;
+            if (e.Dead || dist <= 0f || (e.IsBoss && _knockBossImmune)) return false;
             LeaveQueue(e);
             e.RushTo = 0f; // 돌진 중 밀려나면 돌진이 끊긴다 (8m/s 로 다시 달려 넉백을 지우지 않게)
             // 길을 거슬러 밀려난다 (스폰 칸보다 뒤로는 밀리지 않음)
@@ -933,6 +941,7 @@ namespace WoollyDefense.Battle
             e.KnockTime = 0f;
             e.KnockDur = 0.25f;
             Emit(FxKind.Knockback, e.Pos, dist, e.Id);
+            return e.KnockFromDist > e.KnockToDist;
         }
 
         // ------------------------------------------------------------------ damage
@@ -958,8 +967,8 @@ namespace WoollyDefense.Battle
             Events.Add(new BattleEvent { Kind = FxKind.Damage, Pos = e.Pos + new Vector2(0f, 1f), Value = dmg, Crit = crit, EntityId = e.Id, Key = tag,
                                          Source = BattleEvent.SourceOf(a), SrcPos = a.Pos });
             if (e.Hp <= 0f) Kill(e, a);
-            // 치명타 기술은 처치 판정 뒤, 살아남은 늑대에게만 (쓰러진 늑대에 추가 피해 숫자 · 둔화가 붙지 않게)
-            if (crit && (!ignoreDef || critSkills) && !e.Dead) OnCritHit(a, e);
+            // 처치 치명타도 주변 늑대에게 전이된다. 쓰러진 원래 대상에 대한 추가 효과는 OnCritHit에서 거른다.
+            if (crit && (!ignoreDef || critSkills) && (!e.Dead || a.IsHero)) OnCritHit(a, e);
             return dmg;
         }
 
@@ -972,6 +981,9 @@ namespace WoollyDefense.Battle
             if (!e.Counted)
             {
                 e.Counted = true; KilledEnemies++; Run.Kills++;
+                foreach (var skill in PlayerSkills)
+                    if (skill.Trigger == "KillCount" && skill.S.TriggerValue > 0 && Run.Kills % skill.S.TriggerValue == 0)
+                        Fire(skill, e);
                 // 지휘관 경험치 (v0.8) — 일반 · 정예 · 보스 (GameRule AccountExpPer*Kill)
                 Run.KillExp += e.IsBoss ? DB.RuleInt("AccountExpPerBossKill", 30)
                     : e.Def.UnitType == "Elite" ? DB.RuleInt("AccountExpPerEliteKill", 3) : DB.RuleInt("AccountExpPerKill", 1);

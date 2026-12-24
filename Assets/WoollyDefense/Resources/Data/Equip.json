@@ -52,7 +52,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    30
+    29
    ],
    "MaxLevel": 30,
    "EquipSkill": "",
@@ -72,7 +72,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    58
+    54
    ],
    "MaxLevel": 40,
    "EquipSkill": "PS_EQ_W01_1",
@@ -92,7 +92,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    104
+    98
    ],
    "MaxLevel": 50,
    "EquipSkill": "PS_EQ_W01_2",
@@ -112,7 +112,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    192
+    180
    ],
    "MaxLevel": 60,
    "EquipSkill": "PS_EQ_W01_3",
@@ -126,13 +126,16 @@
    "EquipSlot": "Weapon",
    "GradeType": "Common",
    "MainOptions": [
-    "MinionAttack"
+    "MinionAttack",
+    "Attack"
    ],
    "MainOptionApplyTypes": [
-    "Rate"
+    "Rate",
+    "Add"
    ],
    "MainOptionValues": [
-    300
+    450,
+    7
    ],
    "MaxLevel": 10,
    "EquipSkill": "",
@@ -146,13 +149,16 @@
    "EquipSlot": "Weapon",
    "GradeType": "Uncommon",
    "MainOptions": [
-    "MinionAttack"
+    "MinionAttack",
+    "Attack"
    ],
    "MainOptionApplyTypes": [
-    "Rate"
+    "Rate",
+    "Add"
    ],
    "MainOptionValues": [
-    540
+    810,
+    12
    ],
    "MaxLevel": 20,
    "EquipSkill": "",
@@ -166,13 +172,16 @@
    "EquipSlot": "Weapon",
    "GradeType": "Rare",
    "MainOptions": [
-    "MinionAttack"
+    "MinionAttack",
+    "Attack"
    ],
    "MainOptionApplyTypes": [
-    "Rate"
+    "Rate",
+    "Add"
    ],
    "MainOptionValues": [
-    1140
+    1710,
+    25
    ],
    "MaxLevel": 30,
    "EquipSkill": "",
@@ -186,13 +195,16 @@
    "EquipSlot": "Weapon",
    "GradeType": "Epic",
    "MainOptions": [
-    "MinionAttack"
+    "MinionAttack",
+    "Attack"
    ],
    "MainOptionApplyTypes": [
-    "Rate"
+    "Rate",
+    "Add"
    ],
    "MainOptionValues": [
-    2160
+    3240,
+    47
    ],
    "MaxLevel": 40,
    "EquipSkill": "PS_EQ_W02_1",
@@ -206,13 +218,16 @@
    "EquipSlot": "Weapon",
    "GradeType": "Legendary",
    "MainOptions": [
-    "MinionAttack"
+    "MinionAttack",
+    "Attack"
    ],
    "MainOptionApplyTypes": [
-    "Rate"
+    "Rate",
+    "Add"
    ],
    "MainOptionValues": [
-    3900
+    5850,
+    85
    ],
    "MaxLevel": 50,
    "EquipSkill": "PS_EQ_W02_2",
@@ -226,13 +241,16 @@
    "EquipSlot": "Weapon",
    "GradeType": "Mythic",
    "MainOptions": [
-    "MinionAttack"
+    "MinionAttack",
+    "Attack"
    ],
    "MainOptionApplyTypes": [
-    "Rate"
+    "Rate",
+    "Add"
    ],
    "MainOptionValues": [
-    7200
+    10800,
+    156
    ],
    "MaxLevel": 60,
    "EquipSkill": "PS_EQ_W02_3",
@@ -252,7 +270,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    6
+    10
    ],
    "MaxLevel": 10,
    "EquipSkill": "",
@@ -272,7 +290,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    11
+    17
    ],
    "MaxLevel": 20,
    "EquipSkill": "",
@@ -292,7 +310,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    23
+    36
    ],
    "MaxLevel": 30,
    "EquipSkill": "",
@@ -312,7 +330,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    43
+    68
    ],
    "MaxLevel": 40,
    "EquipSkill": "PS_EQ_W03_1",
@@ -332,7 +350,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    78
+    124
    ],
    "MaxLevel": 50,
    "EquipSkill": "PS_EQ_W03_2",
@@ -352,7 +370,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    144
+    228
    ],
    "MaxLevel": 60,
    "EquipSkill": "PS_EQ_W03_3",
@@ -492,7 +510,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    3
+    4
    ],
    "MaxLevel": 10,
    "EquipSkill": "",
@@ -512,7 +530,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    5
+    6
    ],
    "MaxLevel": 20,
    "EquipSkill": "",
@@ -532,7 +550,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    11
+    13
    ],
    "MaxLevel": 30,
    "EquipSkill": "",
@@ -552,7 +570,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    22
+    25
    ],
    "MaxLevel": 40,
    "EquipSkill": "PS_EQ_A02_1",
@@ -572,7 +590,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    39
+    46
    ],
    "MaxLevel": 50,
    "EquipSkill": "PS_EQ_A02_2",
@@ -592,7 +610,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    72
+    84
    ],
    "MaxLevel": 60,
    "EquipSkill": "PS_EQ_A02_3",
@@ -612,7 +630,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    2
+    5
    ],
    "MaxLevel": 10,
    "EquipSkill": "",
@@ -632,7 +650,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    4
+    9
    ],
    "MaxLevel": 20,
    "EquipSkill": "",
@@ -652,7 +670,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    8
+    19
    ],
    "MaxLevel": 30,
    "EquipSkill": "",
@@ -672,7 +690,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    14
+    36
    ],
    "MaxLevel": 40,
    "EquipSkill": "PS_EQ_A03_1",
@@ -692,7 +710,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    26
+    65
    ],
    "MaxLevel": 50,
    "EquipSkill": "PS_EQ_A03_2",
@@ -712,7 +730,7 @@
     "Add"
    ],
    "MainOptionValues": [
-    48
+    120
    ],
    "MaxLevel": 60,
    "EquipSkill": "PS_EQ_A03_3",
@@ -1199,6 +1217,726 @@
    "NameKey": "Name_EQ_N02_M",
    "DescKey": "Desc_EQ_N02_M",
    "IconPath": "_Atlas_Equip@N02"
+  },
+  {
+   "Key": "EQ_W04_C",
+   "FamilyKey": "F_W04",
+   "EquipSlot": "Weapon",
+   "GradeType": "Common",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    7
+   ],
+   "MaxLevel": 10,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_W04_C",
+   "DescKey": "Desc_EQ_W04_C",
+   "IconPath": "_Atlas_Equip@W04"
+  },
+  {
+   "Key": "EQ_W04_U",
+   "FamilyKey": "F_W04",
+   "EquipSlot": "Weapon",
+   "GradeType": "Uncommon",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    13
+   ],
+   "MaxLevel": 20,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_W04_U",
+   "DescKey": "Desc_EQ_W04_U",
+   "IconPath": "_Atlas_Equip@W04"
+  },
+  {
+   "Key": "EQ_W04_R",
+   "FamilyKey": "F_W04",
+   "EquipSlot": "Weapon",
+   "GradeType": "Rare",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    27
+   ],
+   "MaxLevel": 30,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_W04_R",
+   "DescKey": "Desc_EQ_W04_R",
+   "IconPath": "_Atlas_Equip@W04"
+  },
+  {
+   "Key": "EQ_W04_E",
+   "FamilyKey": "F_W04",
+   "EquipSlot": "Weapon",
+   "GradeType": "Epic",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    50
+   ],
+   "MaxLevel": 40,
+   "EquipSkill": "PS_EQ_W04_1",
+   "NameKey": "Name_EQ_W04_E",
+   "DescKey": "Desc_EQ_W04_E",
+   "IconPath": "_Atlas_Equip@W04"
+  },
+  {
+   "Key": "EQ_W04_L",
+   "FamilyKey": "F_W04",
+   "EquipSlot": "Weapon",
+   "GradeType": "Legendary",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    91
+   ],
+   "MaxLevel": 50,
+   "EquipSkill": "PS_EQ_W04_2",
+   "NameKey": "Name_EQ_W04_L",
+   "DescKey": "Desc_EQ_W04_L",
+   "IconPath": "_Atlas_Equip@W04"
+  },
+  {
+   "Key": "EQ_W04_M",
+   "FamilyKey": "F_W04",
+   "EquipSlot": "Weapon",
+   "GradeType": "Mythic",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    168
+   ],
+   "MaxLevel": 60,
+   "EquipSkill": "PS_EQ_W04_3",
+   "NameKey": "Name_EQ_W04_M",
+   "DescKey": "Desc_EQ_W04_M",
+   "IconPath": "_Atlas_Equip@W04"
+  },
+  {
+   "Key": "EQ_A04_C",
+   "FamilyKey": "F_A04",
+   "EquipSlot": "Armor",
+   "GradeType": "Common",
+   "MainOptions": [
+    "MaxHP"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    50
+   ],
+   "MaxLevel": 10,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_A04_C",
+   "DescKey": "Desc_EQ_A04_C",
+   "IconPath": "_Atlas_Equip@A04"
+  },
+  {
+   "Key": "EQ_A04_U",
+   "FamilyKey": "F_A04",
+   "EquipSlot": "Armor",
+   "GradeType": "Uncommon",
+   "MainOptions": [
+    "MaxHP"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    90
+   ],
+   "MaxLevel": 20,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_A04_U",
+   "DescKey": "Desc_EQ_A04_U",
+   "IconPath": "_Atlas_Equip@A04"
+  },
+  {
+   "Key": "EQ_A04_R",
+   "FamilyKey": "F_A04",
+   "EquipSlot": "Armor",
+   "GradeType": "Rare",
+   "MainOptions": [
+    "MaxHP"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    190
+   ],
+   "MaxLevel": 30,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_A04_R",
+   "DescKey": "Desc_EQ_A04_R",
+   "IconPath": "_Atlas_Equip@A04"
+  },
+  {
+   "Key": "EQ_A04_E",
+   "FamilyKey": "F_A04",
+   "EquipSlot": "Armor",
+   "GradeType": "Epic",
+   "MainOptions": [
+    "MaxHP"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    360
+   ],
+   "MaxLevel": 40,
+   "EquipSkill": "PS_EQ_A04_1",
+   "NameKey": "Name_EQ_A04_E",
+   "DescKey": "Desc_EQ_A04_E",
+   "IconPath": "_Atlas_Equip@A04"
+  },
+  {
+   "Key": "EQ_A04_L",
+   "FamilyKey": "F_A04",
+   "EquipSlot": "Armor",
+   "GradeType": "Legendary",
+   "MainOptions": [
+    "MaxHP"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    650
+   ],
+   "MaxLevel": 50,
+   "EquipSkill": "PS_EQ_A04_2",
+   "NameKey": "Name_EQ_A04_L",
+   "DescKey": "Desc_EQ_A04_L",
+   "IconPath": "_Atlas_Equip@A04"
+  },
+  {
+   "Key": "EQ_A04_M",
+   "FamilyKey": "F_A04",
+   "EquipSlot": "Armor",
+   "GradeType": "Mythic",
+   "MainOptions": [
+    "MaxHP"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    1200
+   ],
+   "MaxLevel": 60,
+   "EquipSkill": "PS_EQ_A04_3",
+   "NameKey": "Name_EQ_A04_M",
+   "DescKey": "Desc_EQ_A04_M",
+   "IconPath": "_Atlas_Equip@A04"
+  },
+  {
+   "Key": "EQ_R03_C",
+   "FamilyKey": "F_R03",
+   "EquipSlot": "Ring",
+   "GradeType": "Common",
+   "MainOptions": [
+    "CriticalChance"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    65
+   ],
+   "MaxLevel": 10,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_R03_C",
+   "DescKey": "Desc_EQ_R03_C",
+   "IconPath": "_Atlas_Equip@R03"
+  },
+  {
+   "Key": "EQ_R03_U",
+   "FamilyKey": "F_R03",
+   "EquipSlot": "Ring",
+   "GradeType": "Uncommon",
+   "MainOptions": [
+    "CriticalChance"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    117
+   ],
+   "MaxLevel": 20,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_R03_U",
+   "DescKey": "Desc_EQ_R03_U",
+   "IconPath": "_Atlas_Equip@R03"
+  },
+  {
+   "Key": "EQ_R03_R",
+   "FamilyKey": "F_R03",
+   "EquipSlot": "Ring",
+   "GradeType": "Rare",
+   "MainOptions": [
+    "CriticalChance"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    247
+   ],
+   "MaxLevel": 30,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_R03_R",
+   "DescKey": "Desc_EQ_R03_R",
+   "IconPath": "_Atlas_Equip@R03"
+  },
+  {
+   "Key": "EQ_R03_E",
+   "FamilyKey": "F_R03",
+   "EquipSlot": "Ring",
+   "GradeType": "Epic",
+   "MainOptions": [
+    "CriticalChance"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    468
+   ],
+   "MaxLevel": 40,
+   "EquipSkill": "PS_EQ_R03_1",
+   "NameKey": "Name_EQ_R03_E",
+   "DescKey": "Desc_EQ_R03_E",
+   "IconPath": "_Atlas_Equip@R03"
+  },
+  {
+   "Key": "EQ_R03_L",
+   "FamilyKey": "F_R03",
+   "EquipSlot": "Ring",
+   "GradeType": "Legendary",
+   "MainOptions": [
+    "CriticalChance"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    845
+   ],
+   "MaxLevel": 50,
+   "EquipSkill": "PS_EQ_R03_2",
+   "NameKey": "Name_EQ_R03_L",
+   "DescKey": "Desc_EQ_R03_L",
+   "IconPath": "_Atlas_Equip@R03"
+  },
+  {
+   "Key": "EQ_R03_M",
+   "FamilyKey": "F_R03",
+   "EquipSlot": "Ring",
+   "GradeType": "Mythic",
+   "MainOptions": [
+    "CriticalChance"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    1560
+   ],
+   "MaxLevel": 60,
+   "EquipSkill": "PS_EQ_R03_3",
+   "NameKey": "Name_EQ_R03_M",
+   "DescKey": "Desc_EQ_R03_M",
+   "IconPath": "_Atlas_Equip@R03"
+  },
+  {
+   "Key": "EQ_R04_C",
+   "FamilyKey": "F_R04",
+   "EquipSlot": "Ring",
+   "GradeType": "Common",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    1
+   ],
+   "MaxLevel": 10,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_R04_C",
+   "DescKey": "Desc_EQ_R04_C",
+   "IconPath": "_Atlas_Equip@R04"
+  },
+  {
+   "Key": "EQ_R04_U",
+   "FamilyKey": "F_R04",
+   "EquipSlot": "Ring",
+   "GradeType": "Uncommon",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    2
+   ],
+   "MaxLevel": 20,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_R04_U",
+   "DescKey": "Desc_EQ_R04_U",
+   "IconPath": "_Atlas_Equip@R04"
+  },
+  {
+   "Key": "EQ_R04_R",
+   "FamilyKey": "F_R04",
+   "EquipSlot": "Ring",
+   "GradeType": "Rare",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    5
+   ],
+   "MaxLevel": 30,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_R04_R",
+   "DescKey": "Desc_EQ_R04_R",
+   "IconPath": "_Atlas_Equip@R04"
+  },
+  {
+   "Key": "EQ_R04_E",
+   "FamilyKey": "F_R04",
+   "EquipSlot": "Ring",
+   "GradeType": "Epic",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    9
+   ],
+   "MaxLevel": 40,
+   "EquipSkill": "PS_EQ_R04_1",
+   "NameKey": "Name_EQ_R04_E",
+   "DescKey": "Desc_EQ_R04_E",
+   "IconPath": "_Atlas_Equip@R04"
+  },
+  {
+   "Key": "EQ_R04_L",
+   "FamilyKey": "F_R04",
+   "EquipSlot": "Ring",
+   "GradeType": "Legendary",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    16
+   ],
+   "MaxLevel": 50,
+   "EquipSkill": "PS_EQ_R04_2",
+   "NameKey": "Name_EQ_R04_L",
+   "DescKey": "Desc_EQ_R04_L",
+   "IconPath": "_Atlas_Equip@R04"
+  },
+  {
+   "Key": "EQ_R04_M",
+   "FamilyKey": "F_R04",
+   "EquipSlot": "Ring",
+   "GradeType": "Mythic",
+   "MainOptions": [
+    "Attack"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    29
+   ],
+   "MaxLevel": 60,
+   "EquipSkill": "PS_EQ_R04_3",
+   "NameKey": "Name_EQ_R04_M",
+   "DescKey": "Desc_EQ_R04_M",
+   "IconPath": "_Atlas_Equip@R04"
+  },
+  {
+   "Key": "EQ_N03_C",
+   "FamilyKey": "F_N03",
+   "EquipSlot": "Necklace",
+   "GradeType": "Common",
+   "MainOptions": [
+    "MinionAttack"
+   ],
+   "MainOptionApplyTypes": [
+    "Rate"
+   ],
+   "MainOptionValues": [
+    250
+   ],
+   "MaxLevel": 10,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_N03_C",
+   "DescKey": "Desc_EQ_N03_C",
+   "IconPath": "_Atlas_Equip@N03"
+  },
+  {
+   "Key": "EQ_N03_U",
+   "FamilyKey": "F_N03",
+   "EquipSlot": "Necklace",
+   "GradeType": "Uncommon",
+   "MainOptions": [
+    "MinionAttack"
+   ],
+   "MainOptionApplyTypes": [
+    "Rate"
+   ],
+   "MainOptionValues": [
+    450
+   ],
+   "MaxLevel": 20,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_N03_U",
+   "DescKey": "Desc_EQ_N03_U",
+   "IconPath": "_Atlas_Equip@N03"
+  },
+  {
+   "Key": "EQ_N03_R",
+   "FamilyKey": "F_N03",
+   "EquipSlot": "Necklace",
+   "GradeType": "Rare",
+   "MainOptions": [
+    "MinionAttack"
+   ],
+   "MainOptionApplyTypes": [
+    "Rate"
+   ],
+   "MainOptionValues": [
+    950
+   ],
+   "MaxLevel": 30,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_N03_R",
+   "DescKey": "Desc_EQ_N03_R",
+   "IconPath": "_Atlas_Equip@N03"
+  },
+  {
+   "Key": "EQ_N03_E",
+   "FamilyKey": "F_N03",
+   "EquipSlot": "Necklace",
+   "GradeType": "Epic",
+   "MainOptions": [
+    "MinionAttack"
+   ],
+   "MainOptionApplyTypes": [
+    "Rate"
+   ],
+   "MainOptionValues": [
+    1800
+   ],
+   "MaxLevel": 40,
+   "EquipSkill": "PS_EQ_N03_1",
+   "NameKey": "Name_EQ_N03_E",
+   "DescKey": "Desc_EQ_N03_E",
+   "IconPath": "_Atlas_Equip@N03"
+  },
+  {
+   "Key": "EQ_N03_L",
+   "FamilyKey": "F_N03",
+   "EquipSlot": "Necklace",
+   "GradeType": "Legendary",
+   "MainOptions": [
+    "MinionAttack"
+   ],
+   "MainOptionApplyTypes": [
+    "Rate"
+   ],
+   "MainOptionValues": [
+    3250
+   ],
+   "MaxLevel": 50,
+   "EquipSkill": "PS_EQ_N03_2",
+   "NameKey": "Name_EQ_N03_L",
+   "DescKey": "Desc_EQ_N03_L",
+   "IconPath": "_Atlas_Equip@N03"
+  },
+  {
+   "Key": "EQ_N03_M",
+   "FamilyKey": "F_N03",
+   "EquipSlot": "Necklace",
+   "GradeType": "Mythic",
+   "MainOptions": [
+    "MinionAttack"
+   ],
+   "MainOptionApplyTypes": [
+    "Rate"
+   ],
+   "MainOptionValues": [
+    6000
+   ],
+   "MaxLevel": 60,
+   "EquipSkill": "PS_EQ_N03_3",
+   "NameKey": "Name_EQ_N03_M",
+   "DescKey": "Desc_EQ_N03_M",
+   "IconPath": "_Atlas_Equip@N03"
+  },
+  {
+   "Key": "EQ_N04_C",
+   "FamilyKey": "F_N04",
+   "EquipSlot": "Necklace",
+   "GradeType": "Common",
+   "MainOptions": [
+    "Defence"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    2
+   ],
+   "MaxLevel": 10,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_N04_C",
+   "DescKey": "Desc_EQ_N04_C",
+   "IconPath": "_Atlas_Equip@N04"
+  },
+  {
+   "Key": "EQ_N04_U",
+   "FamilyKey": "F_N04",
+   "EquipSlot": "Necklace",
+   "GradeType": "Uncommon",
+   "MainOptions": [
+    "Defence"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    4
+   ],
+   "MaxLevel": 20,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_N04_U",
+   "DescKey": "Desc_EQ_N04_U",
+   "IconPath": "_Atlas_Equip@N04"
+  },
+  {
+   "Key": "EQ_N04_R",
+   "FamilyKey": "F_N04",
+   "EquipSlot": "Necklace",
+   "GradeType": "Rare",
+   "MainOptions": [
+    "Defence"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    8
+   ],
+   "MaxLevel": 30,
+   "EquipSkill": "",
+   "NameKey": "Name_EQ_N04_R",
+   "DescKey": "Desc_EQ_N04_R",
+   "IconPath": "_Atlas_Equip@N04"
+  },
+  {
+   "Key": "EQ_N04_E",
+   "FamilyKey": "F_N04",
+   "EquipSlot": "Necklace",
+   "GradeType": "Epic",
+   "MainOptions": [
+    "Defence"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    14
+   ],
+   "MaxLevel": 40,
+   "EquipSkill": "PS_EQ_N04_1",
+   "NameKey": "Name_EQ_N04_E",
+   "DescKey": "Desc_EQ_N04_E",
+   "IconPath": "_Atlas_Equip@N04"
+  },
+  {
+   "Key": "EQ_N04_L",
+   "FamilyKey": "F_N04",
+   "EquipSlot": "Necklace",
+   "GradeType": "Legendary",
+   "MainOptions": [
+    "Defence"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    26
+   ],
+   "MaxLevel": 50,
+   "EquipSkill": "PS_EQ_N04_2",
+   "NameKey": "Name_EQ_N04_L",
+   "DescKey": "Desc_EQ_N04_L",
+   "IconPath": "_Atlas_Equip@N04"
+  },
+  {
+   "Key": "EQ_N04_M",
+   "FamilyKey": "F_N04",
+   "EquipSlot": "Necklace",
+   "GradeType": "Mythic",
+   "MainOptions": [
+    "Defence"
+   ],
+   "MainOptionApplyTypes": [
+    "Add"
+   ],
+   "MainOptionValues": [
+    48
+   ],
+   "MaxLevel": 60,
+   "EquipSkill": "PS_EQ_N04_3",
+   "NameKey": "Name_EQ_N04_M",
+   "DescKey": "Desc_EQ_N04_M",
+   "IconPath": "_Atlas_Equip@N04"
   }
  ]
 }
