@@ -169,6 +169,8 @@ namespace WoollyDefense.Meta
 
         /// <summary>광고 화면이 떠 있는 동안 (같은 버튼을 두 번 눌러 두 번 받지 않게).</summary>
         public static bool Busy { get; private set; }
+        // 화면 상단 여백과 실제 배너 송출을 분리한다. 광고가 중단되어도 게임의 터치 위치는 같다.
+        public static bool BannerReserved { get; private set; }
         public static bool BannerVisible { get; private set; }
         /// <summary>배너가 보이거나 숨거나 SDK 배너 높이가 바뀔 때 (레이아웃 갱신).</summary>
         public static event Action BannerChanged;
@@ -257,19 +259,22 @@ namespace WoollyDefense.Meta
 
         // ------------------------------------------------------------------ 배너
 
-        /// <summary>지금 화면(로비 / 인게임)에서 상단 배너를 보여야 하는지 — AdPlacement BN_Top.</summary>
-        public static bool BannerWanted(bool inBattle)
+        static bool ReserveBanner(bool inBattle)
         {
             var r = Row(BannerKey);
-            return !FreeRewards && r != null && r.AdType == "Banner" && (inBattle ? r.ShowInBattle : r.ShowInLobby);
+            return r != null && r.AdType == "Banner" && (inBattle ? r.ShowInBattle : r.ShowInLobby);
         }
+
+        public static bool BannerWanted(bool inBattle) => !FreeRewards && ReserveBanner(inBattle);
 
         public static void UpdateBanner(bool inBattle)
         {
-            bool want = BannerWanted(inBattle) && (!inBattle || !Provider.DrawsBanner || Provider.BannerHeightPx > 0f);
-            Provider.SetBanner(want);
-            if (want == BannerVisible) return;
-            BannerVisible = want;
+            bool reserve = ReserveBanner(inBattle);
+            bool visible = reserve && !FreeRewards && (!inBattle || !Provider.DrawsBanner || Provider.BannerHeightPx > 0f);
+            Provider.SetBanner(visible);
+            if (reserve == BannerReserved && visible == BannerVisible) return;
+            BannerReserved = reserve;
+            BannerVisible = visible;
             BannerChanged?.Invoke();
         }
 
@@ -323,7 +328,7 @@ namespace WoollyDefense.Meta
             FreeRewards = false;
             Provider = provider ?? new InstantAdProvider();
             Busy = false;
-            BannerVisible = false;
+            BannerReserved = BannerVisible = false;
         }
     }
 }

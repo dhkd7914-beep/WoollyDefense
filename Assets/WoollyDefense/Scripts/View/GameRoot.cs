@@ -81,7 +81,7 @@ namespace WoollyDefense.View
         {
             get
             {
-                if (!_profileReady || !Ads.BannerVisible) return 0f;
+                if (!_profileReady || !Ads.BannerReserved) return 0f;
                 float h = BannerPx();
                 return h > 0f ? h + DB.RuleInt("BannerGapDp", 6) * PxPerDp : 0f;
             }
@@ -111,7 +111,6 @@ namespace WoollyDefense.View
                 if (Mathf.Abs(h - _bannerPx) > 0.5f) PlayerPrefs.SetFloat(BannerPref + Screen.width, _bannerPx = h);
                 return h;
             }
-            if (provider is UnavailableAdProvider) return 0f;
             return _bannerPx > 0f ? _bannerPx : Ads.ExpectedBannerPx(Screen.safeArea.width, Screen.height, Screen.dpi);
         }
         public float CanvasHeight => _safe != null ? _safe.rect.height : UiRoot.rect.height;
@@ -365,7 +364,7 @@ namespace WoollyDefense.View
             _banner.anchorMax = new Vector2((raw.x + raw.width) / W, top);
             _banner.offsetMin = _banner.offsetMax = Vector2.zero;
             // 배너 자리 표시 — SDK 가 배너를 그리면 숨기고 어두운 띠만 (광고가 안 채워질 때 빈 띠)
-            _bannerSlot.gameObject.SetActive(!Ads.Provider.DrawsBanner);
+            _bannerSlot.gameObject.SetActive(Ads.BannerVisible && !Ads.Provider.DrawsBanner);
             float sf = Mathf.Max(0.01f, Canvas.scaleFactor);
             float gapPx = DB.RuleInt("BannerGapDp", 6) * PxPerDp;
             _bannerSlot.anchorMin = _bannerSlot.anchorMax = new Vector2(0.5f, 1f);

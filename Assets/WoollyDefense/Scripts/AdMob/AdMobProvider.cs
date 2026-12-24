@@ -59,8 +59,8 @@ namespace WoollyDefense.AdMob
         float _bannerPx;
         RectTransform _overlay;
 
-        // 선택 패키지가 등록되고 동의가 확인된 경우에만 실제 광고 제공자를 교체한다.
-        // 기본 빌드에는 LevelPlay SDK가 없다. 등록된 테스트 폰은 항상 Google 데모 단위만 사용한다.
+        // LevelPlayAndroid 설정이 활성화되고 동의가 확인된 경우에만 광고 제공자를 교체한다.
+        // 등록된 테스트 폰은 항상 Google 데모 단위만 사용한다.
         public interface IMediation : IAdProvider, IDisposable { }
         public static Func<IMediation> MediationFactory;
         IMediation _mediation;

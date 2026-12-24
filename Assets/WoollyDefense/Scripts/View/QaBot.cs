@@ -757,7 +757,10 @@ namespace WoollyDefense.View
                 var lobby = (LobbyScreen)GameRoot.I.Current;
                 lobby.ShowRecruitment();
                 yield return Wait(.7f);
-                Expect(!Ads.BannerVisible, "무료 지급 중 배너 숨김");
+                var banner = GameRoot.I.UiRoot.Find("Banner");
+                Expect(Ads.BannerReserved && GameRoot.I.BannerReservePx > 0f && banner.gameObject.activeInHierarchy,
+                    "무료 지급 중 상단 배너 여백 유지");
+                Expect(!Ads.BannerVisible && !banner.Find("Slot").gameObject.activeInHierarchy, "배너 광고와 예시 문구 숨김");
                 Shot("equipment");
                 yield return Settle();
                 long gems = Outgame.P.Gem;
@@ -915,6 +918,8 @@ namespace WoollyDefense.View
             rc.ConfirmBattleStart();
             yield return WaitFor(Ads.FreeRewards ? "무료 이어하기" : "광고 보고 이어하기", 35f);
             yield return Wait(.7f);
+            if (Ads.FreeRewards)
+                Expect(!Ads.BannerVisible && Ads.BannerReserved && GameRoot.I.BannerReservePx > 0f, "전투 배너 여백 유지");
             Shot("05_continue");
             yield return Settle();
             var stopped = rc.Battle;

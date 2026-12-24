@@ -14,6 +14,8 @@
     "com.unity.inputsystem": "1.20.1",
     "com.unity.learn.iet-framework": "6.0.7",
     "com.unity.render-pipelines.universal": "17.6.0",
+    "com.unity.services.levelplay": "9.7.1",
+    "com.wkh.woollydefense.levelplay": "file:../Tools/LevelPlay",
     "com.unity.test-framework": "1.8.0",
     "com.unity.timeline": "6.6.0",
     "com.unity.ugui": "2.6.0",

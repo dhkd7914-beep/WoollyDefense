@@ -163,9 +163,34 @@ namespace WoollyDefense.Tests
         {
             public Action<AdResult> Complete;
             public void ShowRewarded(string placementKey, Action<AdResult> done) => Complete = done;
-            public void SetBanner(bool visible) { }
-            public float BannerHeightPx => 0f;
-            public bool DrawsBanner => false;
+            public bool BannerShown;
+            public void SetBanner(bool visible) => BannerShown = visible;
+            public float BannerHeightPx { get; set; }
+            public bool DrawsBanner { get; set; }
+        }
+
+        [Test]
+        public void ReliefReservesLobbyAndBattleBannerWithoutShowingAds()
+        {
+            var ad = new DeferredAd { DrawsBanner = true };
+            Ads.ResetForTests(ad);
+            Ads.SetRewardTimeForTests(Relief);
+            foreach (bool battle in new[] { false, true })
+            {
+                Ads.UpdateBanner(battle);
+                Assert.True(Ads.BannerReserved);
+                Assert.False(Ads.BannerVisible);
+                Assert.False(ad.BannerShown);
+            }
+            Ads.SetRewardTimeForTests(Relief.AddDays(29));
+            Ads.UpdateBanner(true);
+            Assert.True(Ads.BannerReserved);
+            Assert.False(ad.BannerShown, "전투 중 새 배너가 뒤늦게 뜨지 않는다");
+            Ads.UpdateBanner(false);
+            Assert.True(ad.BannerShown && Ads.BannerReserved);
+            ad.BannerHeightPx = 50;
+            Ads.UpdateBanner(true);
+            Assert.True(ad.BannerShown && Ads.BannerReserved);
         }
 
         [Test]

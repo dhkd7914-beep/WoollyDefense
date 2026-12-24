@@ -12,19 +12,21 @@ using MediationSdk = Unity.Services.LevelPlay.LevelPlay;
 
 namespace WoollyDefense.Mediation
 {
-    // 선택 패키지. 계정 승인과 개인정보 설정 검증 전에는 빌드 플래그와 식별자를 비워 둔다.
+    // 연동은 빌드에 포함한다. 계정 승인과 개인정보 설정 검증 전에는 enabled를 끄고 식별자를 비워 둔다.
     [Preserve]
     public sealed class LevelPlayProvider : AdMobProvider.IMediation
     {
-#if UNITY_ANDROID && !UNITY_EDITOR && WOOLLY_LEVELPLAY
+#if UNITY_ANDROID && !UNITY_EDITOR
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
+            var config = Resources.Load<TextAsset>("LevelPlayAndroid");
+            var ids = config == null ? null : JsonUtility.FromJson<Units>(config.text);
+            // 비활성 상태에서는 무료 기간 종료 후에도 기존 AdMob만 사용한다.
+            if (ids == null || !ids.enabled) return;
             AdMobProvider.MediationFactory = () =>
             {
-                var config = Resources.Load<TextAsset>("LevelPlayAndroid");
-                var ids = config == null ? null : JsonUtility.FromJson<Units>(config.text);
-                if (Ads.FreeRewards || Ads.TestUnits || ids == null || !ids.CanStart)
+                if (Ads.FreeRewards || Ads.TestUnits || !ids.CanStart)
                 {
                     Debug.LogWarning("[LevelPlay] 활성화 조건 미충족. 광고 요청을 보류합니다.");
                     return null;
