@@ -14,9 +14,10 @@ Unity **6000.6.10f1 (2D URP)**, 세로 360 × 640 dp 기준.
 
 게임은 `Packages/manifest.json`을 통해 Unity LevelPlay 9.7.1과 `Tools/LevelPlay`의 로컬 패키지를 함께 설치합니다. `Assets/LevelPlay/Editor`에 Android 기본 SDK 9.8.0, Meta Audience Network 어댑터 5.8.0, Unity Ads 어댑터 5.17.0의 종속성을 지정했습니다.
 
-- 현재 `Assets/WoollyDefense/Resources/LevelPlayAndroid.json`의 `enabled`는 꺼져 있고 식별자 세 개는 비어 있습니다. 이 상태에서는 새 광고망을 초기화하지 않습니다. 무료 지급 기간 후에는 기존 AdMob만 동작합니다.
-- 계정과 앱 승인, 광고 파트너 동의와 연령 설정, 개인정보처리방침을 확인합니다. 대시보드에서 Meta와 Unity Ads를 연결하고 보상형과 배너 단위를 만듭니다. 보상형 위치명은 `AdPlacement.json`의 `AD_` 키 9개와 맞춥니다.
-- 별도 테스트 사본에서 광고망별 테스트 모드와 기기를 먼저 설정합니다. 앱 키와 보상형·배너 ID를 입력하고 `enabled`를 켜야 합니다. 설정을 켠 상태에서 식별자가 불완전하면 광고 요청을 보류합니다. LevelPlay 자체의 자동 초기화는 사용하지 않습니다.
+- `Assets/WoollyDefense/Resources/LevelPlayAndroid.json`에 양털 수비대 안드로이드 앱 키와 보상형·배너 광고 단위 ID를 등록했습니다. `enabled`는 `false`로 유지합니다. 이 상태에서는 LevelPlay를 초기화하지 않으며 무료 지급 기간이 끝나면 기존 AdMob 경로를 사용합니다.
+- [LevelPlay 광고 단위](https://platform.ironsrc.com/partners/next/adUnits/2aead34dd?visibility=show)에서 보상형과 배너를 모두 일시 정지했습니다. [보상 위치](https://platform.ironsrc.com/partners/next/placements/2aead34dd?visibility=show)는 `AdPlacement.json`의 `AD_` 키 9개와 일치하며 모두 게재를 껐습니다. `GameReward` 1건은 시청 완료를 나타냅니다. 실제 보상과 횟수 제한은 게임에서 처리합니다.
+- WKH의 [Meta Audience Network 노출 위치](https://business.facebook.com/pub/property/adspace?business_id=1176954058364435&property_id=1191250036699386&ad_space_id=1453989263482160)를 [LevelPlay의 Meta 입찰 설정](https://platform.ironsrc.com/partners/next/appNetworkSettings/2aead34dd/9939/bidder)에 형식별로 연결했습니다. 게임에는 LevelPlay ID만 사용합니다. Unity Ads 어댑터는 포함돼 있으며 Unity Ads 계정 연결은 별도입니다.
+- 실제 송출 전에는 Meta 정산·세금 정보, 앱 인증과 승인, 개인정보처리방침, 광고 파트너 동의와 연령 설정을 확인합니다. 별도 사본과 테스트용 광고 설정으로 먼저 검증합니다. 식별자가 불완전하면 활성화해도 광고 요청을 보류합니다. LevelPlay 자체의 자동 초기화는 사용하지 않습니다.
 - 무료 지급 기간과 게임의 Google 테스트 기기에서는 LevelPlay가 동작하지 않습니다. 테스트 환경에서 동의, 보상, 닫기, 실패, 배너와 동의 철회를 검증하고 송출 승인 후 운영 설정을 반영합니다.
 
 ## 2026-12-24 양털 공방 · 영웅 초월 · 뽑기 통합

@@ -12,7 +12,7 @@ using MediationSdk = Unity.Services.LevelPlay.LevelPlay;
 
 namespace WoollyDefense.Mediation
 {
-    // 연동은 빌드에 포함한다. 계정 승인과 개인정보 설정 검증 전에는 enabled를 끄고 식별자를 비워 둔다.
+    // 앱 키와 광고 단위 ID를 등록해도 송출 승인 전까지 enabled를 꺼 두어 SDK 초기화를 막는다.
     [Preserve]
     public sealed class LevelPlayProvider : AdMobProvider.IMediation
     {
