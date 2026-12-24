@@ -1,0 +1,9 @@
+{
+  "name": "com.wkh.woollydefense.levelplay",
+  "displayName": "WollyDefense LevelPlay",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.services.levelplay": "9.7.1"
+  }
+}

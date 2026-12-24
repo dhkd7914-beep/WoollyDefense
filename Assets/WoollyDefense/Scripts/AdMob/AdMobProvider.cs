@@ -59,6 +59,12 @@ namespace WoollyDefense.AdMob
         float _bannerPx;
         RectTransform _overlay;
 
+        // 선택 패키지가 등록되고 동의가 확인된 경우에만 실제 광고 제공자를 교체한다.
+        // 기본 빌드에는 LevelPlay SDK가 없다. 등록된 테스트 폰은 항상 Google 데모 단위만 사용한다.
+        public interface IMediation : IAdProvider, IDisposable { }
+        public static Func<IMediation> MediationFactory;
+        IMediation _mediation;
+
         public AdMobProvider()
         {
             SetAnalytics(false);
@@ -74,7 +80,7 @@ namespace WoollyDefense.AdMob
             try
             {
                 bool collect = consentChecked && ConsentInformation.ConsentStatus == ConsentStatus.NotRequired &&
-                    !TestMode && !Ads.IsTestDevice(ThisDeviceTestId) && DB.RuleInt("AdMobChildDirected", 0) == 0;
+                    !TestMode && DB.RuleInt("AdMobChildDirected", 0) == 0;
                 using (var sdk = new AndroidJavaClass("com.google.firebase.analytics.FirebaseAnalytics"))
                 using (var analytics = sdk.CallStatic<AndroidJavaObject>("getInstance", UnityEngine.Android.AndroidApplication.currentContext))
                     analytics.Call("setAnalyticsCollectionEnabled", collect);
@@ -89,14 +95,14 @@ namespace WoollyDefense.AdMob
 
         public bool DrawsBanner => true;
         /// <summary>배너가 아직 안 불러졌으면 0 — GameRoot 가 지난번 높이(없으면 어림값)로 자리를 잡아 두어 화면이 밀리지 않는다.</summary>
-        public float BannerHeightPx => _bannerWanted && _bannerLoaded ? _bannerPx : 0f;
+        public float BannerHeightPx => _mediation?.BannerHeightPx ?? (_bannerWanted && _bannerLoaded ? _bannerPx : 0f);
 
-        static bool TestMode => Ads.TestUnits;
+        bool TestMode => Ads.TestUnits || Ads.IsTestDevice(ThisDeviceTestId);
 
         /// <summary>SDK 콜백은 다른 스레드에서 올 수 있어 Unity 메인 스레드로 넘긴다.</summary>
         static void Main(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
 
-        static string Unit(string placementKey, bool banner)
+        string Unit(string placementKey, bool banner)
         {
             if (TestMode) return banner ? TestBanner : TestRewarded;
             var r = Ads.Row(placementKey);
@@ -161,8 +167,17 @@ namespace WoollyDefense.AdMob
 
         void InitSdk()
         {
-            if (_initStarted) return;
+            // 동의 화면과 분석 동의 처리는 유지하되, 무료 지급 중에는 광고 초기화·선로딩을 보류한다.
+            if (Ads.FreeRewards || _initStarted) return;
             _initStarted = true;
+            if (!TestMode && MediationFactory != null)
+            {
+                try { _mediation = MediationFactory(); }
+                catch (Exception e) { Debug.LogWarning("[Ads] 미디에이션 초기화 실패 · " + e.GetType().Name); }
+                if (_mediation == null) { _initStarted = false; return; }
+                Ready();
+                return;
+            }
             var testDevices = Ads.TestDeviceIds();
             MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
@@ -172,25 +187,26 @@ namespace WoollyDefense.AdMob
                 // 광고 테스트 기기 (GameRule AdMobTestDeviceIds) — 이 폰들에는 실제 광고 단위여도 테스트 광고만
                 TestDeviceIds = testDevices,
             });
-            string me = ThisDeviceTestId;
-            Debug.Log($"[AdMob] 광고 테스트 기기 {testDevices.Count}대 등록 · 이 기기 ID {me ?? "(알 수 없음)"}" +
-                      (Ads.IsTestDevice(me) ? " — 등록됨, 테스트 광고만 받음" : " — 등록 안 됨"));
-            MobileAds.Initialize(status => Main(() =>
-            {
-                _ready = true;
-                Debug.Log("[AdMob] 초기화 완료" + (TestMode ? " — 테스트 광고 단위 (GameRule AdMobTestMode)" : ""));
-                PrepareAds();
-                var pending = _onReady;
-                _onReady = null;
-                pending?.Invoke();
-            }));
+            Debug.Log("[AdMob] " + (TestMode ? "테스트 광고 단위 사용" : "일반 광고 단위 사용"));
+            MobileAds.Initialize(status => Main(Ready));
         }
 
-        bool CanLoad => _ready && !_consentBusy && ConsentInformation.CanRequestAds();
+        void Ready()
+        {
+            _ready = true;
+            Debug.Log("[Ads] 초기화 완료" + (TestMode ? " — 테스트 광고 단위" : ""));
+            PrepareAds();
+            var pending = _onReady;
+            _onReady = null;
+            pending?.Invoke();
+        }
+
+        bool CanLoad => !Ads.FreeRewards && _ready && !_consentBusy && ConsentInformation.CanRequestAds();
 
         void PrepareAds()
         {
             if (!CanLoad) return;
+            if (_mediation != null) { _mediation.SetBanner(_bannerWanted); return; }
             if (_bannerWanted) EnsureBanner();
             var units = new HashSet<string>();
             foreach (var row in DB.AdPlacements.Values)
@@ -216,6 +232,13 @@ namespace WoollyDefense.AdMob
 
         public void ShowRewarded(string placementKey, Action<AdResult> done)
         {
+            if (Ads.FreeRewards) { done?.Invoke(AdResult.Unavailable); return; }
+            if (_mediation != null)
+            {
+                if (CanLoad) _mediation.ShowRewarded(placementKey, done);
+                else done?.Invoke(AdResult.Unavailable);
+                return;
+            }
             string unit = Unit(placementKey, false);
             if (string.IsNullOrEmpty(unit) || (_ready && !CanLoad)) { done?.Invoke(AdResult.Unavailable); return; }
             if (_ready && TakeLoaded(unit, out var ready))
@@ -234,14 +257,25 @@ namespace WoollyDefense.AdMob
                 Loading(false);
                 done?.Invoke(AdResult.Unavailable);
             });
-            WhenReady(() => Load(unit, ok =>
+            WhenReady(() =>
             {
                 if (!waiting) return;
-                waiting = false;
-                Loading(false);
-                if (ok && TakeLoaded(unit, out var ad)) Show(unit, ad, done);
-                else done?.Invoke(AdResult.Unavailable);
-            }));
+                if (_mediation != null)
+                {
+                    waiting = false;
+                    Loading(false);
+                    ShowRewarded(placementKey, done);
+                    return;
+                }
+                Load(unit, ok =>
+                {
+                    if (!waiting) return;
+                    waiting = false;
+                    Loading(false);
+                    if (ok && TakeLoaded(unit, out var ad)) Show(unit, ad, done);
+                    else done?.Invoke(AdResult.Unavailable);
+                });
+            });
         }
 
         /// <summary>불러 둔 광고를 꺼낸다 — 띄울 수 없거나 너무 오래된(만료됐을 수 있는) 광고는 버리고 false.</summary>
@@ -354,6 +388,7 @@ namespace WoollyDefense.AdMob
                 if (visible) RetryInit(false);   // 첫 실행이 오프라인이었으면 화면을 옮길 때 다시 시도 (1분에 한 번까지)
                 return;
             }
+            if (_mediation != null) { _mediation.SetBanner(visible && CanLoad); return; }
             if (visible && CanLoad)
             {
                 EnsureBanner();
@@ -463,12 +498,19 @@ namespace WoollyDefense.AdMob
             if (_consentBusy || Ads.Busy) { done?.Invoke(); return; }
             _consentBusy = true;
             _banner?.Hide();
+            _mediation?.SetBanner(false);
             WoollyDefense.Run.ProgressAnalytics.SetCollection(false);
             ConsentForm.ShowPrivacyOptionsForm(err => Main(() =>
             {
                 _consentBusy = false;
                 if (err != null) Debug.LogWarning("[AdMob] 개인정보 옵션 창 실패 · " + err.Message);
                 SetAnalytics(err == null);
+                if (_mediation != null)
+                {
+                    _mediation.Dispose();
+                    _mediation = null;
+                    _initStarted = _ready = false;
+                }
                 foreach (var ad in _loaded.Values) ad.Destroy();
                 _loaded.Clear();
                 _loadedAt.Clear();

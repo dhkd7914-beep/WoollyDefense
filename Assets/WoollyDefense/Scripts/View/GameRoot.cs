@@ -184,6 +184,7 @@ namespace WoollyDefense.View
 
         void SetupServices()
         {
+            Ads.BeginRewardPeriod();
             Sound.Init(gameObject);
             if (QaBot.Requested || AutoPilot.Requested) Ads.Provider = new InstantAdProvider();
             else
@@ -407,6 +408,16 @@ namespace WoollyDefense.View
         void Update()
         {
             CheckConnection();
+            if (_profileReady && Ads.UpdateRewardPeriod(Time.realtimeSinceStartupAsDouble))
+            {
+                if (_screen is LobbyScreen current)
+                {
+                    Ads.UpdateBanner(false);
+                    current.RebuildPage();
+                    LobbyPopup.RefreshAll();
+                }
+                Toast("무료 지급 기간이 끝났어요. 이제 광고를 보면 보상을 받을 수 있어요.", 4f);
+            }
             if (_profileReady && !_offline) RunTelemetry.Flush(this);
             Sound.Tick(Time.unscaledDeltaTime);
             Rect viewport = SafeViewport;
@@ -428,6 +439,25 @@ namespace WoollyDefense.View
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (_screen is LobbyScreen lobby && kb != null && kb.escapeKey.wasPressedThisFrame)
                 lobby.HandleBack();
+        }
+
+        // 열어 둔 전투·뽑기 결과 창도 기간이 끝나면 광고 버튼으로 돌아간다. 수령 완료 표시는 유지한다.
+        public void FreeRewardLabel(UIButton button, string free, Image play = null)
+        {
+            if (!Ads.FreeRewards) return;
+            var label = button.Label;
+            string normal = label.text;
+            label.text = free;
+            if (play != null) play.gameObject.SetActive(false);
+            StartCoroutine(Restore());
+
+            IEnumerator Restore()
+            {
+                while (label != null && Ads.FreeRewards && label.text == free) yield return null;
+                if (label == null || label.text != free) yield break;
+                label.text = normal;
+                if (play != null) play.gameObject.SetActive(true);
+            }
         }
 
         float _adBlock;

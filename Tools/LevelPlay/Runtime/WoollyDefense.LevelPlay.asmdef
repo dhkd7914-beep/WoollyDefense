@@ -1,0 +1,15 @@
+{
+  "name": "WoollyDefense.LevelPlay",
+  "rootNamespace": "WoollyDefense.Mediation",
+  "references": [
+    "WoollyDefense.Runtime",
+    "WoollyDefense.AdMob",
+    "Unity.LevelPlay",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [
+    "Android",
+    "Editor"
+  ],
+  "autoReferenced": false
+}

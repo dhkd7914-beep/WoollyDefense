@@ -26,6 +26,102 @@ namespace WoollyDefense.Tests
         [TearDown]
         public void TearDown() => Ads.ResetForTests();
 
+        static readonly DateTimeOffset Relief = new DateTimeOffset(2026, 12, 24, 8, 4, 0, TimeSpan.FromHours(9));
+
+        [Test]
+        public void ReliefWindowKeepsExistingLimitsAndExpiresInAnOpenSession()
+        {
+            var ad = new InstantAdProvider { Result = AdResult.Unavailable };
+            Ads.ResetForTests(ad);
+            Ads.SetRewardTimeForTests(Relief.AddSeconds(-1));
+            Assert.False(Ads.FreeRewards);
+            int n = 0;
+            Ads.ShowRewarded("AD_GemSmall", () => n++);
+            Assert.AreEqual(0, n);
+            Assert.AreEqual(1, ad.Shown);
+            Ads.SetRewardTimeForTests(Relief);
+            Assert.True(Ads.FreeRewards);
+            Assert.False(Ads.BannerWanted(false));
+            Assert.False(Ads.BannerWanted(true));
+            Assert.False(Ads.CanShow(Ads.BannerKey, out _));
+            PlayerProfile.Set(Outgame.P.AdLast, "AD_GemBig", Outgame.Now() - 15);
+            Ads.ShowRewarded("AD_GemBig", () => n++);
+            Assert.AreEqual(0, n);
+            PlayerProfile.Set(Outgame.P.DailyCounts, "AD:AD_Wheel", 4);
+            Ads.ShowRewarded("AD_Wheel", () => n++);
+            Ads.ShowRewarded("AD_Wheel", () => n++);
+            Assert.AreEqual(1, n);
+            Assert.AreEqual(0, LuckyWheel.AdLeft);
+            Assert.AreEqual(1, ad.Shown);
+            Assert.AreEqual(1, Outgame.DailyCount("C:WatchAd"));
+            Ads.SetRewardTimeForTests(Relief.AddDays(29).AddSeconds(-1), 100);
+            Assert.False(Ads.UpdateRewardPeriod(100.99));
+            Assert.True(Ads.UpdateRewardPeriod(101));
+            Assert.False(Ads.FreeRewards);
+            Assert.True(Ads.BannerWanted(true));
+            Assert.AreEqual(0, LuckyWheel.AdLeft);
+            Assert.Greater(Ads.CooldownLeft("AD_GemBig"), 0);
+            Ads.ShowRewarded("AD_GemSmall", () => n++);
+            Assert.AreEqual(2, ad.Shown);
+            Assert.AreEqual(1, n);
+            Assert.AreEqual(1, Outgame.DailyCount("C:WatchAd"));
+            Ads.SetRewardTimeForTests(Relief.AddDays(1));
+            Assert.False(Ads.FreeRewards, "종료 후 시계를 되돌려도 재개되지 않는다");
+        }
+
+        [Test]
+        public void ReliefCoversAllRewardedPlacementsWithoutInvokingAds()
+        {
+            var ad = new InstantAdProvider { Result = AdResult.Unavailable };
+            Ads.ResetForTests(ad);
+            Ads.SetRewardTimeForTests(Relief.AddDays(1));
+            int n = 0;
+            foreach (var r in DB.AdPlacements.Values.Where(r => r.AdType == "Rewarded"))
+            {
+                Ads.ShowRewarded(r.Key, () => n++, msg => Assert.Fail(r.Key + msg));
+                Assert.AreEqual(1, Ads.ShownToday(r.Key));
+                Assert.False(Ads.Busy);
+            }
+            Assert.AreEqual(9, n);
+            Assert.AreEqual(0, ad.Shown);
+            Assert.AreEqual(n, Outgame.DailyCount("C:WatchAd"));
+            Ads.ShowRewarded("AD_GemBig", () => Assert.Fail("쿨타임 중 지급"));
+            Assert.Greater(Ads.CooldownLeft("AD_GemBig"), 0);
+        }
+
+        [Test]
+        public void ReliefKeepsAdShopAndEquipmentCountsAfterReload()
+        {
+            var ad = new InstantAdProvider { Result = AdResult.Unavailable };
+            Ads.ResetForTests(ad);
+            Ads.SetRewardTimeForTests(Relief.AddDays(1));
+            foreach (var p in DB.ShopProducts.Where(x => x.CostType == "AD"))
+            {
+                for (int i = 0; i < p.LimitCount; ++i)
+                {
+                    if (i > 0) PlayerProfile.Set(Outgame.P.AdLast, p.AdPlacementKey, Outgame.Now() - 1900);
+                    Assert.True(Outgame.CanBuy(p, out _));
+                    Ads.ShowRewarded(p.AdPlacementKey, () => Assert.True(Outgame.Buy(p)), msg => Assert.Fail(msg));
+                }
+                Assert.False(Outgame.CanBuy(p, out _));
+                Assert.AreEqual(p.LimitCount, Ads.ShownToday(p.AdPlacementKey));
+            }
+            var box = DB.GachaProducts.Single(x => x.CostType == "AD");
+            long gems = Outgame.P.Gem;
+            for (int i = 0; i < 3; ++i)
+                Ads.ShowRewarded(box.AdPlacementKey, () => Assert.AreEqual(1, Outgame.Pull(box).Count));
+            var saved = UnityEngine.JsonUtility.ToJson(Outgame.P);
+            Outgame.UseProfile(UnityEngine.JsonUtility.FromJson<PlayerProfile>(saved));
+            Ads.SetRewardTimeForTests(Relief.AddDays(29));
+            Assert.False(Ads.FreeRewards);
+            Assert.False(Outgame.CanPull(box, out _));
+            Assert.AreEqual(gems, Outgame.P.Gem);
+            Assert.AreEqual(3, Outgame.DailyCount(box.Key));
+            Assert.AreEqual(0, ad.Shown);
+            foreach (var p in DB.ShopProducts.Where(x => x.CostType == "AD"))
+                Assert.False(Outgame.CanBuy(p, out _));
+        }
+
         [Test]
         public void DailyCompletionDoesNotRequireRewardedAds()
         {

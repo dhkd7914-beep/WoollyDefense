@@ -1,0 +1,6 @@
+<dependencies>
+  <unityversion>5.18.0.0</unityversion>
+  <androidPackages>
+    <androidPackage spec="com.unity3d.ads-mediation:unityads-adapter:5.17.0" />
+  </androidPackages>
+</dependencies>

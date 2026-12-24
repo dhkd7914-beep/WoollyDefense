@@ -73,7 +73,8 @@ namespace WoollyDefense.UI
             glow.rectTransform.AtCenter(0f, 110f, 470f, 470f);
 
             DB.GachaGroups.TryGetValue(prod.GachaGroup, out var g);
-            var rib = UIK.Ribbon(root, DB.Text(prod.ProductNameKey), Pal.Gold, Pal.GoldDark, 236f, 44f);
+            string title = Ads.FreeRewards && prod.CostType == "AD" ? "무료 장비 상자" : DB.Text(prod.ProductNameKey);
+            var rib = UIK.Ribbon(root, title, Pal.Gold, Pal.GoldDark, 236f, 44f);
             rib.anchoredPosition = new Vector2(0f, 248f);
             UIK.Pop(rib, 0.7f, 0.25f);
 
@@ -181,7 +182,7 @@ namespace WoollyDefense.UI
             string cost;
             if (prod.CostType == "AD")
             {
-                icon = SpriteLib.Icon("Play");
+                icon = Ads.FreeRewards ? null : SpriteLib.Icon("Play");
                 cost = prod.LimitCount > 0 ? $"남은 {System.Math.Max(0, prod.LimitCount - Outgame.DailyCount(prod.Key))}/{prod.LimitCount}" : "무료";
             }
             else if (!string.IsNullOrEmpty(prod.SubCostKey) && pay == prod.SubCostKey)
@@ -201,6 +202,7 @@ namespace WoollyDefense.UI
             }, 14f);
             re.Rt.AtCenter(74f, byy, 134f, 52f);
             re.SetEnabled(can);
+            if (prod.CostType == "AD") GameRoot.I.FreeRewardLabel(re, "다시 무료 뽑기");
 
             after.gameObject.SetActive(false);
             var skip = UIK.Button(root, "한 번에 열기", Pal.Blue, Pal.BlueDark, 14, () => st.Skip = true);

@@ -8,13 +8,39 @@ namespace WoollyDefense.UI
 {
     /// <summary>
     /// 메뉴의 '광고 테스트 기기' 줄 — 이 기기의 AdMob 테스트 기기 ID 를 보여 주고 복사한다.
-    /// 기기 빌드(AdMob 연결부)에서, 테스트 광고 모드(GameRule AdMobTestMode = 1)이거나 이 기기가 이미
-    /// 등록(GameRule AdMobTestDeviceIds)돼 있을 때만 보인다 — 실제 광고로 출시한 뒤 일반 사용자에게는 안 보임.
+    /// 테스트 빌드와 등록된 기기에만 ID를 표시한다. 나머지는 버전 표시를 여러 번 누른 뒤 직접 복사할 수 있다.
+    /// 이 동작만으로 테스트 기기 권한이 부여되거나 외부에 ID가 전송되지 않는다.
     /// Android 는 앱 서명 키마다 ID 가 달라서, Play 로 설치한 게임에서 읽은 ID 를 표에 넣어야 한다.
     /// </summary>
     public static class LobbyAdTestDevice
     {
         public const float Height = 26f;
+
+        public static void AddVersion(Transform body)
+        {
+            if (!(Ads.Provider is IAdTestDevice device)) return;
+            int taps = 0;
+            float last = 0;
+            var version = UIK.Node("AdDeviceVersion", body);
+            version.AtBottom(-105f, 16f, 60f, 30f);
+            LK.Txt(version, "v" + Application.version, 10f, LK.BrownSoft).rectTransform.Fill();
+            UIK.Hit(version, () =>
+            {
+                float now = Time.unscaledTime;
+                if (now - last > 1.5f) taps = 0;
+                last = now;
+                if (++taps < 5) return;
+                taps = 0;
+                string id = device.ThisDeviceTestId;
+                if (string.IsNullOrEmpty(id)) { GameRoot.I.Toast("테스트 기기 ID를 읽지 못했습니다"); return; }
+                LK.Confirm("광고 테스트 기기", Ads.IsTestDevice(id) ? "테스트 기기로 등록되어 있습니다.\n기기 ID를 복사할까요?" :
+                    "이 기기의 테스트 ID를 복사할까요?\n복사만으로 등록되지는 않습니다.", "복사", Pal.Blue, Pal.BlueDark, () =>
+                {
+                    GUIUtility.systemCopyBuffer = id;
+                    GameRoot.I.Toast("테스트 기기 ID를 복사했습니다");
+                });
+            });
+        }
 
         public static bool Visible(out IAdTestDevice device)
         {

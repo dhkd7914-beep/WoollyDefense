@@ -149,7 +149,9 @@ namespace WoollyDefense.UI
                 });
                 bonus.Rt.name = "DoubleReward";
                 bonus.Rt.AtTop(0f, y, 294f, 48f);
-                UIK.Icon(bonus.Face.transform, "Play", 18f).rectTransform.At(14f, 11f, 18f, 18f);
+                var play = UIK.Icon(bonus.Face.transform, "Play", 18f);
+                play.rectTransform.At(14f, 11f, 18f, 18f);
+                GameRoot.I.FreeRewardLabel(bonus, limited ? "무료 추가 보상 받기" : "무료로 골드·보석 2배", play);
                 UIK.RevealActionAfter(bonus.Rt, .54f);
             }
             UIK.Label(body, "다음 도전 준비", 13, Pal.Ink).rectTransform.TopBand(h - 179f, 24f);

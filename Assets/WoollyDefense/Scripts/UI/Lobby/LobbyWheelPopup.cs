@@ -60,9 +60,11 @@ namespace WoollyDefense.UI
             p.OnBack = () => { if (!_spinning) p.Close(); };
             // 켜 둔 채 자정이 지나면 오늘 횟수 · 무료 회전을 다시 그린다 (돌아가는 중이면 멈춘 뒤)
             var day = System.DateTime.Now.Date;
+            bool free = Ads.FreeRewards;
             p.OnTick = () =>
             {
-                if (_spinning || System.DateTime.Now.Date == day) return;
+                if (_spinning || (System.DateTime.Now.Date == day && free == Ads.FreeRewards)) return;
+                free = Ads.FreeRewards;
                 day = System.DateTime.Now.Date;
                 p.Rebuild();
             };
@@ -76,7 +78,9 @@ namespace WoollyDefense.UI
             int n = Mathf.Max(1, slots.Count);
             float step = 360f / n;
 
-            var sub = LK.Txt(body, $"매일 무료 {LuckyWheel.FreePerDay}번 · 광고를 보면 {LuckyWheel.AdLimit}번 더", 11, LK.BrownSoft);
+            var sub = LK.Txt(body, Ads.FreeRewards
+                ? $"매일 무료 {LuckyWheel.FreePerDay}번 · 광고 없이 {LuckyWheel.AdLimit}번 더"
+                : $"매일 무료 {LuckyWheel.FreePerDay}번 · 광고를 보면 {LuckyWheel.AdLimit}번 더", 11, LK.BrownSoft);
             sub.rectTransform.TopBand(30f, 16f, 10f, 10f);
 
             // ---- 돌림판 — 낮은 화면에서는 팝업 높이(p.H)에 맞춰 줄인다 (아래 누적 보상 · 버튼 자리 273)
@@ -181,8 +185,11 @@ namespace WoollyDefense.UI
                 spin.Breathe();
             }
             else if (LuckyWheel.AdLeft > 0)
-                spin = UIK.Button(body, LuckyWheel.AdLimit > 0 ? $"광고 보고 돌리기 ({LuckyWheel.AdLeft}/{LuckyWheel.AdLimit})" : "광고 보고 돌리기",
-                                  Pal.Orange, Pal.OrangeDark, 15, onSpin);
+            {
+                string action = Ads.FreeRewards ? "무료로 더 돌리기" : "광고 보고 돌리기";
+                if (LuckyWheel.AdLimit > 0) action += $" ({LuckyWheel.AdLeft}/{LuckyWheel.AdLimit})";
+                spin = UIK.Button(body, action, Pal.Orange, Pal.OrangeDark, 15, onSpin);
+            }
             else
             {
                 spin = UIK.Button(body, "오늘은 모두 돌렸어요", Pal.Gray, Pal.GrayDark, 15, null);
@@ -323,7 +330,7 @@ namespace WoollyDefense.UI
             float h = 92f + slots.Count * 26f + 64f;
             var p = LobbyPopup.Show("돌림판 확률", 300f, h, pp =>
             {
-                var note = LK.Txt(pp.Body, "무료로 돌려도, 광고를 보고 돌려도 확률은 같습니다", 11, LK.BrownSoft);
+                var note = LK.Txt(pp.Body, Ads.FreeRewards ? "기본 회전과 추가 회전의 확률은 같습니다" : "무료로 돌려도, 광고를 보고 돌려도 확률은 같습니다", 11, LK.BrownSoft);
                 note.rectTransform.TopBand(32f, 16f, 10f, 10f);
                 float y = 56f;
                 foreach (var s in slots)

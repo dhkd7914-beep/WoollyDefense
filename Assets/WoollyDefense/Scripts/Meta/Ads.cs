@@ -78,6 +78,62 @@ namespace WoollyDefense.Meta
     {
         public static IAdProvider Provider = new InstantAdProvider();
         public const string BannerKey = "BN_Top";
+        // 12월 24일 통지 시점부터 29일간만 광고 없이 지급한다. 서비스 재개 예상 시각은 한국 시간 기준.
+        static readonly long ReliefStart = new DateTimeOffset(2026, 12, 24, 8, 4, 0, TimeSpan.FromHours(9)).ToUnixTimeSeconds();
+        static readonly long ReliefEnd = ReliefStart + 29L * 86400;
+        const string ReliefEndedKey = "AdReliefEnded_20270122";
+        static double _reliefDeadline;
+        public static bool FreeRewards { get; private set; }
+
+        // Android 13 이상에서는 사용자 시계 설정과 독립적인 OS 네트워크 시간을 우선한다.
+        static long RewardTime()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using var version = new UnityEngine.AndroidJavaClass("android.os.Build$VERSION");
+                if (version.GetStatic<int>("SDK_INT") >= 33)
+                {
+                    using var system = new UnityEngine.AndroidJavaClass("android.os.SystemClock");
+                    using var clock = system.CallStatic<UnityEngine.AndroidJavaObject>("currentNetworkTimeClock");
+                    return clock.Call<long>("millis") / 1000;
+                }
+            }
+            catch (UnityEngine.AndroidJavaException) { } // 부팅 후 아직 동기화되지 않은 기기
+#endif
+            return Outgame.Now();
+        }
+
+        public static void BeginRewardPeriod()
+        {
+            SetRewardPeriod(RewardTime(), UnityEngine.Time.realtimeSinceStartupAsDouble);
+        }
+
+        static void SetRewardPeriod(long utc, double elapsed)
+        {
+            FreeRewards = false;
+            if (Outgame.P == null || PlayerProfile.Get(Outgame.P.Counters, ReliefEndedKey) != 0) return;
+            if (utc >= ReliefEnd) { EndRelief(); return; }
+            if (utc < ReliefStart) return;
+            FreeRewards = true;
+            _reliefDeadline = elapsed + (ReliefEnd - utc);
+        }
+
+        // 앱을 켜 둔 채 종료 시각을 넘어도 전환한다. 한 번 끝난 프로필은 시계를 되돌려도 다시 열지 않는다.
+        public static bool UpdateRewardPeriod(double elapsed)
+        {
+            if (!FreeRewards || elapsed < _reliefDeadline) return false;
+            EndRelief();
+            return true;
+        }
+
+        static void EndRelief()
+        {
+            FreeRewards = false;
+            PlayerProfile.Set(Outgame.P.Counters, ReliefEndedKey, 1);
+            Outgame.Save();
+        }
+
         public static bool TestUnits
         {
             get
@@ -145,7 +201,7 @@ namespace WoollyDefense.Meta
         {
             reason = null;
             var r = Row(key);
-            if (r == null) { reason = "광고를 불러오지 못했습니다"; return false; }
+            if (r == null || r.AdType != "Rewarded") { reason = "광고를 불러오지 못했습니다"; return false; }
             if (Busy) { reason = "광고를 보는 중입니다"; return false; }
             if (r.DailyLimit > 0 && ShownToday(key) >= r.DailyLimit) { reason = "오늘은 더 볼 수 없습니다"; return false; }
             int cd = CooldownLeft(key);
@@ -181,6 +237,8 @@ namespace WoollyDefense.Meta
                 onReward?.Invoke();
                 Outgame.Commit();
             }
+            // 같은 제한 검사와 미션·쿨타임·보상 경로를 쓰되, 시청/노출 이벤트는 SDK에 보내지 않는다.
+            if (FreeRewards) { Complete(AdResult.Rewarded); return; }
             try { Provider.ShowRewarded(key, Complete); }
             catch (Exception e)
             {
@@ -203,7 +261,7 @@ namespace WoollyDefense.Meta
         public static bool BannerWanted(bool inBattle)
         {
             var r = Row(BannerKey);
-            return r != null && r.AdType == "Banner" && (inBattle ? r.ShowInBattle : r.ShowInLobby);
+            return !FreeRewards && r != null && r.AdType == "Banner" && (inBattle ? r.ShowInBattle : r.ShowInLobby);
         }
 
         public static void UpdateBanner(bool inBattle)
@@ -254,9 +312,15 @@ namespace WoollyDefense.Meta
 
         public static bool IsTestDevice(string id) => !string.IsNullOrEmpty(id) && TestDeviceIds().Contains(id.Trim().ToUpperInvariant());
 
+#if UNITY_EDITOR
+        public static void SetRewardTimeForTests(DateTimeOffset now, double elapsed = 0) =>
+            SetRewardPeriod(now.ToUnixTimeSeconds(), elapsed);
+#endif
+
         /// <summary>테스트 · 디버그용 — 상태 초기화.</summary>
         public static void ResetForTests(IAdProvider provider = null)
         {
+            FreeRewards = false;
             Provider = provider ?? new InstantAdProvider();
             Busy = false;
             BannerVisible = false;

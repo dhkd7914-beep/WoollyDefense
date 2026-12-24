@@ -489,6 +489,7 @@ namespace WoollyDefense.UI
                     ad.Rt.AtBottom(-58f, 14f, 176f, 44f);
                     var pl = UIK.Icon(ad.Face.transform, "Play", 16f);
                     pl.rectTransform.At(8f, 8f, 16f, 16f);
+                    GameRoot.I.FreeRewardLabel(ad, sp.IsBlind ? "무료로 하나 더 열기" : "무료로 한 번 더", pl);
                     var close = UIK.Button(body, "닫기", Pal.Gray, Pal.GrayDark, 14, () => { if (RC.Scene == sp) RC.CloseScene(); });
                     close.Rt.name = "SceneClose";
                     close.Rt.AtBottom(96f, 14f, 100f, 44f);

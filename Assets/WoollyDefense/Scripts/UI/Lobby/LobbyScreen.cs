@@ -624,6 +624,7 @@ namespace WoollyDefense.UI
             {
                 // 설정 — 배경음 · 효과음 · 진동
                 SettingsRows.Build(p.Body, 30f, 240f, LK.Brown);
+                LobbyAdTestDevice.AddVersion(p.Body);
                 if (Ads.Provider is IAdPrivacy privacy && privacy.PrivacyOptionsRequired)
                 {
                     // 광고 동의를 다시 고를 수 있는 입구 (UMP — 유럽 등 규정상 필요한 지역에서만 보임)

@@ -726,6 +726,7 @@ namespace WoollyDefense.View
             else if (scenario == "late") yield return LateGame();
             else if (scenario == "fail") yield return FailFlows();
             else if (scenario == "lam") yield return LamScreens();
+            else if (scenario == "relief") yield return FreeRewardFlow();
             else if (scenario == "workshop") yield return WorkshopAndRecruitment();
             else if (scenario == "feedback") yield return ReleaseFeedback();
             else if (scenario == "regions") yield return Regions();
@@ -743,6 +744,65 @@ namespace WoollyDefense.View
                 $"ISSUES ({_issues.Count})\n" + string.Join("\n", _issues.Distinct()) + "\n\nLOG\n" + _log, new UTF8Encoding(true));
             Debug.Log($"[QA] done, issues {_issues.Count}");
             Application.Quit(0);
+        }
+
+        IEnumerator FreeRewardFlow()
+        {
+            if (!Ads.FreeRewards) { Issue("무료 지급 기간이 아닙니다"); yield break; }
+            var original = Ads.Provider;
+            var ad = new InstantAdProvider { Result = AdResult.Unavailable };
+            Ads.Provider = ad;
+            try
+            {
+                var lobby = (LobbyScreen)GameRoot.I.Current;
+                lobby.ShowRecruitment();
+                yield return Wait(.7f);
+                Expect(!Ads.BannerVisible, "무료 지급 중 배너 숨김");
+                Shot("equipment");
+                yield return Settle();
+                long gems = Outgame.P.Gem;
+                yield return TapNamedScroll("Pull_Normal_AD");
+                yield return WaitFor("확인", 20f);
+                yield return Wait(.85f);
+                var result = GameRoot.I.PopupLayer.Find("GachaResult");
+                var labels = result == null ? new string[0] : result.GetComponentsInChildren<Text>().Select(t => Plain(t.text)).ToArray();
+                Expect(labels.Contains("무료 장비 상자") && labels.Contains("다시 무료 뽑기"), "무료 장비 뽑기 결과와 재시도 안내");
+                Expect(Outgame.P.Gem == gems && Outgame.DailyCount("Normal_AD") == 1, "장비 무료 뽑기 1회");
+                Shot("equipment_result");
+                yield return Settle();
+                yield return Tap("확인");
+                yield return TapNamedScroll("Buy_SP_G_AdSmall");
+                yield return TapNamedScroll("Buy_SP_G_AdBig");
+                yield return Wait(.7f);
+                Expect(Outgame.P.Gem == gems + 1800, "무료 보석 두 상품");
+                Expect(Ads.CooldownLeft("AD_GemBig") > 0 && Outgame.DailyCount("SP_G_AdSmall") == 1, "보석 주머니 대기 · 한 줌 매진");
+                Shot("gems");
+                yield return Settle();
+                yield return TapNamedScroll("Buy_SP_S_AdStamina");
+                Expect(Outgame.DailyCount("SP_S_AdStamina") == 1, "무료 스태미나");
+                yield return Settle();
+                lobby.ShowTab(LobbyScreen.Tab.Adventure);
+                yield return Wait(.65f);
+                LobbyPopup.CloseAll();
+                LobbyMissionPopup.Show(Outgame.Daily);
+                yield return Wait(.65f);
+                yield return Wait(.7f);
+                Expect(Outgame.DailyCount("C:WatchAd") == 4, "기존 광고 미션 집계");
+                Shot("missions");
+                yield return Settle();
+                LobbyPopup.CloseAll();
+                LuckyWheel.SpinFree();
+                LuckyWheel.ClaimPending();
+                LobbyWheelPopup.Show();
+                yield return Wait(.7f);
+                Shot("wheel");
+                yield return Settle();
+                yield return TapNamed("WheelSpin");
+                Expect(LuckyWheel.AdLeft == 4 && LuckyWheel.FreeLeft() == 0, "추가 회전만 1회 차감");
+                Expect(ad.Shown == 0 && !Ads.Busy, "광고 창 및 SDK 호출 없음");
+                yield return Wait(4f);
+            }
+            finally { Ads.Provider = original; }
         }
 
         IEnumerator WorkshopAndRecruitment()
@@ -853,12 +913,12 @@ namespace WoollyDefense.View
             var rc = g.RC;
             g.SetSpeed(_speed);
             rc.ConfirmBattleStart();
-            yield return WaitFor("광고 보고 이어하기", 35f);
+            yield return WaitFor(Ads.FreeRewards ? "무료 이어하기" : "광고 보고 이어하기", 35f);
             yield return Wait(.7f);
             Shot("05_continue");
             yield return Settle();
             var stopped = rc.Battle;
-            yield return Tap("광고 보고 이어하기", after: .15f);
+            yield return Tap(Ads.FreeRewards ? "무료 이어하기" : "광고 보고 이어하기", after: .15f);
             Expect(rc.S.ReviveUsed && stopped == rc.Battle, "같은 전투 이어하기");
             yield return WaitFor("로비로 가기", 35f);
             yield return Wait(.8f);
@@ -1265,10 +1325,13 @@ namespace WoollyDefense.View
             long gemBefore = Outgame.P.Gem;
             yield return TapNamedScroll("Buy_SP_G_AdSmall");
             yield return Wait(0.3f);
-            Shot("ad_simulated");
-            yield return Wait(1.3f);
-            yield return TapNamed("AdClaim");
-            Expect(adSmall != null && Outgame.P.Gem == gemBefore + adSmall.RewardValue, "광고 보석 — 가짜 광고를 끝까지 보면 보석 지급");
+            if (!Ads.FreeRewards)
+            {
+                Shot("ad_simulated");
+                yield return Wait(1.3f);
+                yield return TapNamed("AdClaim");
+            }
+            Expect(adSmall != null && Outgame.P.Gem == gemBefore + adSmall.RewardValue, "보석 한 줌 지급");
             Shot("shop_gem_ads");
             yield return Settle();
             Ads.Provider = keepAds;
@@ -1319,7 +1382,7 @@ namespace WoollyDefense.View
                     yield return Wait(0.6f);
                     Shot(tag + "_defeat");
                     yield return Settle();
-                    if (revives++ == 0) yield return Tap("광고 보고 이어하기", contains: true);
+                    if (revives++ == 0) yield return Tap(Ads.FreeRewards ? "무료 이어하기" : "광고 보고 이어하기", contains: true);
                     else yield return Tap("모험 끝내고 보상 보기");
                     continue;
                 }

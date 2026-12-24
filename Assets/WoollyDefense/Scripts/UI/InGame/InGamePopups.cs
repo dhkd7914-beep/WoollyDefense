@@ -393,6 +393,7 @@ namespace WoollyDefense.UI
             {
                 var pl = UIK.Icon(rr.Face.transform, "Play", 18f);
                 pl.rectTransform.At(8f, 7f, 18f, 18f);
+                GameRoot.I.FreeRewardLabel(rr, $"무료 리롤 ({cp.AdRerollsLeft})", pl);
             }
             // 안내 문구 — 어두운 바탕 위에 (바탕 없이 아래 영웅 체력 줄과 겹쳐 읽기 어렵던 문제 · 2026-12-10)
             _choiceHintBg = UIK.Box(_choice, new Color(0.13f, 0.10f, 0.08f, 0.9f), 8f, "HintBg").rectTransform;
@@ -1248,7 +1249,9 @@ namespace WoollyDefense.UI
             var rev = UIK.Button(panel.transform, "광고 보고 이어하기", Pal.Green, Pal.GreenDark, 15, () =>
                 Ads.ShowRewarded("AD_Revive", AutoRevive, msg => GameRoot.I.Toast(msg)));
             rev.Rt.AtTop(0f, 179f, 240f, 46f);
-            UIK.Icon(rev.Face.transform, "Play", 20f).rectTransform.At(10f, 8f, 20f, 20f);
+            var play = UIK.Icon(rev.Face.transform, "Play", 20f);
+            play.rectTransform.At(10f, 8f, 20f, 20f);
+            GameRoot.I.FreeRewardLabel(rev, "무료 이어하기", play);
             UIK.Label(panel.transform, "영웅 체력만 100% 회복 · 모험당 1회", 11, Pal.InkSoft).rectTransform.TopBand(151f, 24f);
             var give = UIK.Button(panel.transform, "모험 끝내고 보상 보기", Pal.Gray, Pal.GrayDark, 13, () =>
             {
@@ -1358,9 +1361,9 @@ namespace WoollyDefense.UI
                     long extra = Outgame.RunBonusAmount(line);
                     string amount = line.Amount == 0 && (line.Key == "Gold" || line.Key == "Gem") ? "보유 한도 도달" : $"+{UIK.Num(line.Amount)}";
                     if (st.BonusPaid.TryGetValue(line.Key, out var paid))
-                        amount = $"+{UIK.Num(line.Amount + paid)}  (광고 +{UIK.Num(paid)})";
+                        amount = $"+{UIK.Num(line.Amount + paid)}  (보너스 +{UIK.Num(paid)})";
                     else if (!st.Doubled && extra > 0)
-                        amount += $"  (광고 시 +{UIK.Num(extra)} 추가)";
+                        amount += Ads.FreeRewards ? $"  (보너스 +{UIK.Num(extra)})" : $"  (광고 시 +{UIK.Num(extra)} 추가)";
                     Row(IconOf(line.Key), $"{DB.ItemName(line.Key)} {amount}");
                     if (revealBonus && paid > 0)
                         RewardLight((RectTransform)content.GetChild(content.childCount - 1).GetChild(0), line.Key);
@@ -1369,7 +1372,8 @@ namespace WoollyDefense.UI
                 if (doubleButton != null)
                 {
                     doubleButton.SetEnabled(Outgame.CanDoubleRunRewards(st));
-                    doubleButton.SetText(BonusButtonTitle());
+                    if (!Ads.FreeRewards || !Outgame.CanDoubleRunRewards(st))
+                        doubleButton.SetText(BonusButtonTitle());
                 }
                 foreach (var line in claimedChests) Row(IconOf(line.Key), $"상자 · {DB.ItemName(line.Key)} +{line.Amount}");
                 drawn = n;
@@ -1416,6 +1420,7 @@ namespace WoollyDefense.UI
                 doubleButton.Rt.AtBottom(-70f, 14f, 124f, 48f);
                 var pl = UIK.Icon(doubleButton.Face.transform, "Play", 16f);
                 pl.rectTransform.At(7f, 8f, 16f, 16f);
+                GameRoot.I.FreeRewardLabel(doubleButton, "무료 " + BonusButtonTitle(), pl);
             }
             else ok.Rt.AtBottom(0f, 14f, 170f, 48f);
             UIK.RevealActionAfter(ok.Rt, readTime);

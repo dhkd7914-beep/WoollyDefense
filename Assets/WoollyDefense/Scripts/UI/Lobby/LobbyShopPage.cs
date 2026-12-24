@@ -59,7 +59,8 @@ namespace WoollyDefense.UI
             Header(content, "뽑기", "영웅과 미니언은 같은 상자에서 만나요");
             BoxCard(content, Outgame.RecruitGroup);
             BoxCard(content, Outgame.EquipmentGroup);
-            Header(content, "광고 보석", "광고를 끝까지 보면 보석 · 매일 자정 초기화");
+            if (Ads.FreeRewards) Header(content, "무료 보석", "광고 없이 받기 · 매일 자정 초기화");
+            else Header(content, "광고 보석", "광고를 끝까지 보면 보석 · 매일 자정 초기화");
             ProductGrid(content, "Gem");
             var note = LK.Row(content, 30f, "GemNote");
             var nt = LK.Txt(note, "보석은 미션 · 스테이지 클리어 · 생존 상자에서도 받을 수 있어요", 10, Pal.Hex("e3c9a8"));
@@ -102,7 +103,9 @@ namespace WoollyDefense.UI
             long rem = p.LimitCount > 0 ? Math.Max(0, p.LimitCount - Outgame.DailyCount(p.Key)) : -1;
             bool soldOut = p.LimitCount > 0 && rem <= 0;
 
-            var nm = LK.Txt(f, DB.Text(p.ProductNameKey, LK.ItemName(p.RewardKey)), 10.5f, LK.Brown);
+            string name = DB.Text(p.ProductNameKey, LK.ItemName(p.RewardKey));
+            if (Ads.FreeRewards && p.CostType == "AD") name = name.Replace("광고 ", "무료 ");
+            var nm = LK.Txt(f, name, 10.5f, LK.Brown);
             nm.rectTransform.TopBand(5f, 15f, 4f, 4f);
             nm.OneLine();
             if (LK.IsPortraitKey(p.RewardKey))
@@ -140,7 +143,9 @@ namespace WoollyDefense.UI
                         b = UIK.Button(f, "무료", Pal.Green, Pal.GreenDark, 14, () => Buy(p), 10f);
                         break;
                     case "AD":
-                        b = LK.IconButton(f, SpriteLib.Icon("Play"), "광고", Pal.Blue, Pal.BlueDark, () => Buy(p), 13f);
+                        b = Ads.FreeRewards
+                            ? UIK.Button(f, "무료 받기", Pal.Green, Pal.GreenDark, 13, () => Buy(p), 10f)
+                            : LK.IconButton(f, SpriteLib.Icon("Play"), "광고", Pal.Blue, Pal.BlueDark, () => Buy(p), 13f);
                         break;
                     default:
                         bool gem = p.CostKey == "Gem";
@@ -283,8 +288,10 @@ namespace WoollyDefense.UI
             if (p.CostType == "AD")
             {
                 long rem = p.LimitCount > 0 ? Math.Max(0, p.LimitCount - Outgame.DailyCount(p.Key)) : 1;
-                string t = p.LimitCount > 0 ? $"광고 (남은 {rem}/{p.LimitCount})" : "광고";
-                b = LK.TwoLineButton(parent, t, SpriteLib.Icon("Play"), "광고 보고 뽑기", Pal.Blue, Pal.BlueDark, () => DoPull(p), 12f);
+                string t = Ads.FreeRewards ? "무료" : "광고";
+                if (p.LimitCount > 0) t += $" (남은 {rem}/{p.LimitCount})";
+                b = LK.TwoLineButton(parent, t, SpriteLib.Icon(Ads.FreeRewards ? "Chest" : "Play"),
+                    Ads.FreeRewards ? "1회 뽑기" : "광고 보고 뽑기", Pal.Blue, Pal.BlueDark, () => DoPull(p), 12f);
             }
             else
             {
@@ -301,7 +308,7 @@ namespace WoollyDefense.UI
         {
             if (p.CostType == "AD")
             {
-                if (!Outgame.CanPull(p, out _)) { GameRoot.I.Toast("오늘 광고 횟수를 모두 썼습니다"); return; }
+                if (!Outgame.CanPull(p, out _)) { GameRoot.I.Toast(Ads.FreeRewards ? "오늘 무료 횟수를 모두 썼습니다" : "오늘 광고 횟수를 모두 썼습니다"); return; }
                 Ads.ShowRewarded(p.AdPlacementKey, () => PullNow(p), msg => GameRoot.I.Toast(msg));
                 return;
             }
@@ -313,7 +320,7 @@ namespace WoollyDefense.UI
             var res = Outgame.Pull(p);
             if (res == null)
             {
-                GameRoot.I.Toast(p.CostType == "AD" ? "오늘 광고 횟수를 모두 썼습니다" : "보석이 부족합니다");
+                GameRoot.I.Toast(p.CostType == "AD" ? Ads.FreeRewards ? "오늘 무료 횟수를 모두 썼습니다" : "오늘 광고 횟수를 모두 썼습니다" : "보석이 부족합니다");
                 return;
             }
             LobbyGachaResult.Show(p, res);

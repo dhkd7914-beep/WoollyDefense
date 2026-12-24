@@ -19,6 +19,41 @@ namespace WoollyDefense.Tests
     /// </summary>
     public class EditorPlayTests
     {
+        sealed class TestPhone : IAdProvider, IAdTestDevice
+        {
+            public string ThisDeviceTestId => new string('0', 32);
+            public float BannerHeightPx => 0f;
+            public bool DrawsBanner => true;
+            public void SetBanner(bool visible) { }
+            public void ShowRewarded(string key, System.Action<AdResult> done) =>
+                Assert.Fail("테스트 기기 확인 중 광고를 요청함");
+        }
+
+        static IEnumerator CheckDeviceCopyPrompt(LobbyScreen lobby)
+        {
+            var provider = Ads.Provider;
+            var phone = new TestPhone();
+            try
+            {
+                Ads.Provider = phone;
+                lobby.OpenMenu();
+                yield return new WaitForSecondsRealtime(0.4f);
+                var menu = LobbyPopup.Top;
+                var version = menu.Body.Find("AdDeviceVersion").GetComponent<Button>();
+                for (int i = 0; i < 4; ++i) version.onClick.Invoke();
+                Assert.AreSame(menu, LobbyPopup.Top);
+                version.onClick.Invoke();
+                Assert.AreNotSame(menu, LobbyPopup.Top);
+                Assert.True(LobbyPopup.Top.Body.GetComponentsInChildren<Text>().Any(t => t.text == "복사"));
+                Assert.False(Ads.IsTestDevice(phone.ThisDeviceTestId));
+            }
+            finally
+            {
+                Ads.Provider = provider;
+                LobbyPopup.CloseAll();
+            }
+        }
+
         static IEnumerator Frames(int n)
         {
             // EditMode의 테스트 반복은 Play의 Update보다 여러 번 먼저 돌 수 있다.
@@ -56,6 +91,7 @@ namespace WoollyDefense.Tests
 
             Outgame.UseProfile(Outgame.NewProfile());
             var lobby = GameRoot.I.Current;
+            yield return CheckDeviceCopyPrompt((LobbyScreen)lobby);
             var start = lobby.Root.GetComponentsInChildren<Button>().First(b =>
                 b.GetComponentsInChildren<Text>().Any(t => t.text == "시작" || t.text == "첫 모험 시작"));
             int stamina = Outgame.P.Stamina;
@@ -269,7 +305,8 @@ namespace WoollyDefense.Tests
                     buy.onClick.Invoke();
                     gems += key == "SP_G_AdSmall" ? 600 : 1200;
                     Assert.AreEqual(gems, Outgame.P.Gem);
-                    Assert.AreEqual(key == "SP_G_AdSmall" ? 1 : 2, provider.Shown);
+                    Assert.AreEqual(Ads.FreeRewards ? 0 : key == "SP_G_AdSmall" ? 1 : 2, provider.Shown);
+                    Assert.AreEqual(1, Outgame.DailyCount(key));
                 }
             }
             finally { Ads.Provider = previous; }

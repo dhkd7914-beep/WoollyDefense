@@ -119,7 +119,8 @@ namespace WoollyDefense.UI
             amt.rectTransform.At(2f, 38f, 42f, 14f);
             amt.OneLine();
 
-            var nm = LK.Txt(f, DB.Text(m.NameKey, m.Key), 12, claimed ? LK.BrownSoft : LK.Brown, TextAnchor.MiddleLeft);
+            string name = Ads.FreeRewards && m.Counter == "WatchAd" ? $"무료 보너스 {m.Target}번 받기" : DB.Text(m.NameKey, m.Key);
+            var nm = LK.Txt(f, name, 12, claimed ? LK.BrownSoft : LK.Brown, TextAnchor.MiddleLeft);
             nm.rectTransform.At(50f, 6f, 180f, 18f);
             nm.OneLine();
             long shown = System.Math.Min(cur, m.Target);
