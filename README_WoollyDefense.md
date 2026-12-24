@@ -8,7 +8,8 @@ Unity **6000.6.10f1 (2D URP)**, 세로 360 × 640 dp 기준.
 - `Ads`에서 한국 시간 2026년 12월 24일 08시 04분부터 2027년 1월 22일 08시 04분 직전까지 무료로 지급합니다. 알림 수신 시점에 29일을 더한 추정값입니다. 계정 상태와 자동 동기화되지 않으므로 재개일이 바뀌면 새 빌드가 필요합니다. 이미 배포한 버전은 업데이트해야 적용됩니다.
 - 로비와 전투에서 상단 배너의 높이와 버튼 사이 여백을 유지합니다. 배너와 보상형 광고 요청을 쉬고 기존 수령 검사, 일일 횟수, 대기 시간, 모험당 부활 횟수와 미션 진행을 유지합니다. 광고 사업자에게 시청 완료 신호를 보내지 않습니다. 기간 종료 시 기존 광고 방식으로 돌아가며 실패한 광고에 보상을 주지 않습니다.
 - Android 13 이상은 운영체제의 네트워크 시간을 먼저 확인하고 지원되지 않거나 동기화 전이면 기기 시각을 씁니다. 실행 중에는 경과 시간으로 종료를 감지하고 종료 여부를 프로필에 저장합니다. 별도 시각 서버는 없습니다.
-- 테스트 기기는 **Play에서 업데이트한 게임**의 메뉴 왼쪽 아래 버전 표시를 연속 5회 누르고 ‘복사’를 선택해 ID를 확인합니다. 기기 소유자 동의 후 `Common.xlsx` 생성 원본의 `AdMobTestDeviceIds`에 기존 값을 보존하며 추가하고 데이터에 반영해 다시 빌드합니다. 이 절차로 등록된 기기는 지급 기간 이후에도 Google 예시 광고 단위만 요청합니다. APK와 Play 앱은 서명에 따라 ID가 달라질 수 있습니다.
+- 테스트 기기는 소유자 동의를 받은 뒤 **Play에서 업데이트한 게임**의 메뉴 왼쪽 아래 버전 표시를 연속 5회 누르고 ‘복사’를 선택해 ID를 확인합니다. 별도 검사 APK와 Play 설치본은 ID가 다를 수 있습니다.
+- `Tools/광고_테스트폰_추가.ps1`에 해당 ID를 입력합니다. 등록 파일은 저장소 밖의 `_Release/ad-test-devices.txt`입니다. `Tools/스토어용_AAB_빌드.ps1 -PublicRelease`가 공개 빌드 사본의 `AdMobTestDeviceIds`에 이 목록을 병합하며 기존 값을 유지합니다. 기기 ID는 빌드에 포함됩니다. 다른 PC에서 빌드할 때는 해당 PC에도 목록을 준비합니다. Play 업데이트 설치 후 등록된 기기와 ID를 읽지 못한 안드로이드 기기에는 Google 테스트 광고만 허용합니다.
 
 ### 안드로이드 미디에이션 연결과 송출 설정
 
@@ -19,8 +20,20 @@ Unity **6000.6.10f1 (2D URP)**, 세로 360 × 640 dp 기준.
 - WKH의 [Meta Audience Network 노출 위치](https://business.facebook.com/pub/property/adspace?business_id=1176954058364435&property_id=1191250036699386&ad_space_id=1453989263482160)를 [LevelPlay의 Meta 입찰 설정](https://platform.ironsrc.com/partners/next/appNetworkSettings/2aead34dd/9939/bidder)에 형식별로 연결했습니다. 게임에는 LevelPlay ID만 사용합니다.
 - [Unity Ads의 안드로이드 입찰 위치](https://cloud.unity.com/home/organizations/14568699487955/projects/03b06968-d5da-4268-a5da-fd12679f641f/monetization/placement-management-v2)를 [LevelPlay의 Unity Ads 입찰 설정](https://platform.ironsrc.com/partners/next/appNetworkSettings/2aead34dd/9917/bidder)에 연결했습니다. 게임 ID는 `6255701`, 보상형은 `Rewarded_Android`, 배너는 `Banner_Android`입니다. Unity Ads의 Android와 iOS 광고 전달은 모두 꺼 두었습니다.
 - LevelPlay에 조직 전체의 Unity Ads 수익화 통계 조회를 허용했습니다. 앱 자동 설정은 꺼 두었으며 통계 키는 게임이나 저장소에 넣지 않습니다.
-- 실제 송출 전에는 Meta 정산·세금 정보, 앱 인증과 승인, 개인정보처리방침, 광고 파트너 동의와 연령 설정을 확인합니다. 별도 사본과 테스트용 광고 설정으로 먼저 검증합니다. 식별자가 불완전하면 활성화해도 광고 요청을 보류합니다. LevelPlay 자체의 자동 초기화는 사용하지 않습니다.
-- 무료 지급 기간과 게임의 Google 테스트 기기에서는 LevelPlay가 동작하지 않습니다. 테스트 환경에서 동의, 보상, 닫기, 실패, 배너와 동의 철회를 검증하고 송출 승인 후 운영 설정을 반영합니다.
+- 2026년 12월 24일 [Meta 앱 인증](https://business.facebook.com/pub/verification?business_id=1176954058364435&app_id=1453989193482167&platform=android&property_id=1191250036699386)을 마치고 검수에 제출했습니다. [판매자 파일](https://dhkd7914-beep.github.io/app-ads.txt)과 [개인정보처리방침](https://dhkd7914-beep.github.io/wollydefense-privacy/)을 공개했습니다. [Unity 조직 설정](https://cloud.unity.com/home/organizations/14568699487955/monetization/organization-settings)에서 판매자 목록이 최신으로 표시됐습니다.
+- 실제 송출 전에는 Meta 최종 승인, 동의 메시지의 광고 파트너 목록, 연령 설정과 [Google Play 데이터 보안](https://play.google.com/store/apps/datasafety?id=com.wkh.woollydefense)을 확인합니다. 현재 두 광고 단위에는 ironSource도 연결돼 있습니다. Meta와 Unity Ads만 운영할 때는 ironSource의 입찰 참여를 먼저 제외합니다. 광고 동의, 보상, 닫기, 실패, 배너와 동의 철회를 실기기로 검증하고 송출 승인 후에만 운영 설정을 변경합니다.
+
+### Google Play 공개 신고 대조 (2026년 12월 24일)
+
+- 현재 공개 정보에는 대략적인 위치, 기기 또는 기타 ID, 앱 상호작용, 비정상 종료 로그와 진단의 수집·공유가 표시됩니다. 앱 활동의 기타 작업은 수집에만 표시됩니다.
+- [Android Unity Ads 4.22.0 공식 안내](https://docs.unity.com/en-us/ads-android/4.22.0/privacy/developer-consent/disclosures/google-data-safety)는 사용자 ID, 기타 앱 활동(이용 시간)과 앱 기능 제공 목적도 명시합니다. 구매 내역은 SDK 안내에 있으나 이 게임에는 인앱 결제와 구매 이벤트 전송 코드가 없습니다. 운영 빌드에서 실제 SDK 동작을 확인해 해당 항목만 신고합니다.
+- [Google 동의 파트너 설정](https://support.google.com/admob/answer/10113004?hl=ko)은 계정 정지로 확인하지 못했습니다. 접근이 복구되면 실제 입찰 참여사와 대조합니다. 동의가 필요한 지역에서 최초 동의, 거부와 철회 후의 광고 요청을 점검합니다. 아동 대상 설정을 켜면 일반 이용자용 LevelPlay 입찰을 시작하지 않습니다.
+
+### 광고 검사 전용 APK
+
+- `Tools/광고_연동검사_APK_빌드.ps1`은 임시 사본에서 별도 패키지 `com.wkh.woollydefense.adcheck`를 빌드합니다. 기존 설치본과 저장 공간을 분리하며 업로드 키와 Firebase 분석 설정을 사용하지 않습니다. 결과는 `Builds/Android`에 저장합니다.
+- **양털 수비대 광고 검사 → 메뉴 → 광고 검사 → 검사 열기**를 누르면 동의 상태 등을 확인한 후 [LevelPlay 검사 도구](https://docs.unity.com/en-us/grow/levelplay/sdk/unity/integration-test-suite)를 엽니다. 먼저 두 어댑터의 인식 상태를 확인합니다. 광고 요청 시 **Test(테스트)**만 사용하고 **Live(실제 광고)**는 누르지 않습니다. 테스트를 선택할 수 없으면 요청하지 않습니다. 송출을 막아 둔 상태에서는 테스트 광고가 표시되지 않을 수도 있습니다.
+- 검사 도구는 게임 내 보상과 연결되지 않습니다. 일반 플레이에서는 기존 무료 기간과 횟수 제한을 유지하고, 검사 APK에서는 무료 기간 종료 후에도 Google 예시 광고만 허용합니다. 정식 앱에서는 검사 메뉴를 빌드하지 않습니다.
 
 ## 2026-12-24 양털 공방 · 영웅 초월 · 뽑기 통합
 

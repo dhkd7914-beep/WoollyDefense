@@ -78,6 +78,9 @@ namespace WoollyDefense.Meta
     {
         public static IAdProvider Provider = new InstantAdProvider();
         public const string BannerKey = "BN_Top";
+#if WOOLLY_AD_CHECK
+        public static Action OpenIntegrationCheck;
+#endif
         // 12월 24일 통지 시점부터 29일간만 광고 없이 지급한다. 서비스 재개 예상 시각은 한국 시간 기준.
         static readonly long ReliefStart = new DateTimeOffset(2026, 12, 24, 8, 4, 0, TimeSpan.FromHours(9)).ToUnixTimeSeconds();
         static readonly long ReliefEnd = ReliefStart + 29L * 86400;
@@ -138,7 +141,7 @@ namespace WoollyDefense.Meta
         {
             get
             {
-#if WOOLLY_INTERNAL_AAB
+#if WOOLLY_INTERNAL_AAB || WOOLLY_AD_CHECK
                 return true;
 #else
                 return DB.RuleInt("AdMobTestMode", 1) != 0;
@@ -316,6 +319,14 @@ namespace WoollyDefense.Meta
         }
 
         public static bool IsTestDevice(string id) => !string.IsNullOrEmpty(id) && TestDeviceIds().Contains(id.Trim().ToUpperInvariant());
+
+        // 기기 식별 실패 시 등록된 테스트 폰을 일반 이용자로 오인하지 않는다.
+        public static bool UseAndroidTestAds(string id)
+        {
+            if (TestUnits || id == null || id.Length != 32) return true;
+            foreach (char c in id) if (!Uri.IsHexDigit(c)) return true;
+            return IsTestDevice(id);
+        }
 
 #if UNITY_EDITOR
         public static void SetRewardTimeForTests(DateTimeOffset now, double elapsed = 0) =>

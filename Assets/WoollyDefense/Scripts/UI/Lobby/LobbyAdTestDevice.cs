@@ -18,6 +18,15 @@ namespace WoollyDefense.UI
 
         public static void AddVersion(Transform body)
         {
+#if WOOLLY_AD_CHECK
+            var check = UIK.Button(body, "광고 검사", Pal.Blue, Pal.BlueDark, 11, () =>
+                LK.Confirm("광고 연동 검사", "테스트 도구에서 Test만 선택하세요.\nLive는 실제 광고를 요청합니다.\n검사 중에는 게임 보상이 지급되지 않습니다.", "검사 열기", Pal.Blue, Pal.BlueDark, () =>
+                {
+                    if (Ads.OpenIntegrationCheck == null) GameRoot.I.Toast("검사 모듈을 확인해 주세요");
+                    else Ads.OpenIntegrationCheck();
+                }), 8f);
+            check.Rt.AtBottom(-104f, 14f, 60f, 36f);
+#else
             if (!(Ads.Provider is IAdTestDevice device)) return;
             int taps = 0;
             float last = 0;
@@ -40,6 +49,7 @@ namespace WoollyDefense.UI
                     GameRoot.I.Toast("테스트 기기 ID를 복사했습니다");
                 });
             });
+#endif
         }
 
         public static bool Visible(out IAdTestDevice device)

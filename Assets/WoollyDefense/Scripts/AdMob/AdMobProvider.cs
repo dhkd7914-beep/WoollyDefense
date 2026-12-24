@@ -97,7 +97,15 @@ namespace WoollyDefense.AdMob
         /// <summary>배너가 아직 안 불러졌으면 0 — GameRoot 가 지난번 높이(없으면 어림값)로 자리를 잡아 두어 화면이 밀리지 않는다.</summary>
         public float BannerHeightPx => _mediation?.BannerHeightPx ?? (_bannerWanted && _bannerLoaded ? _bannerPx : 0f);
 
+#if UNITY_ANDROID
+        bool TestMode => Ads.TestUnits || Ads.UseAndroidTestAds(ThisDeviceTestId);
+#else
         bool TestMode => Ads.TestUnits || Ads.IsTestDevice(ThisDeviceTestId);
+#endif
+#if WOOLLY_AD_CHECK
+        public bool CanCheckIntegration => !_consentBusy && !Ads.Busy && ConsentInformation.CanRequestAds()
+            && DB.RuleInt("AdMobChildDirected", 0) == 0;
+#endif
 
         /// <summary>SDK 콜백은 다른 스레드에서 올 수 있어 Unity 메인 스레드로 넘긴다.</summary>
         static void Main(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
@@ -172,6 +180,8 @@ namespace WoollyDefense.AdMob
             _initStarted = true;
             if (!TestMode && MediationFactory != null)
             {
+                // 아동 대상 설정에서는 일반 이용자용 입찰을 시작하지 않는다.
+                if (DB.RuleInt("AdMobChildDirected", 0) != 0) { _initStarted = false; return; }
                 try { _mediation = MediationFactory(); }
                 catch (Exception e) { Debug.LogWarning("[Ads] 미디에이션 초기화 실패 · " + e.GetType().Name); }
                 if (_mediation == null) { _initStarted = false; return; }

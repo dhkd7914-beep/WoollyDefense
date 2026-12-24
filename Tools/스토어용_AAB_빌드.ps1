@@ -52,13 +52,13 @@ $ruleOriginal = $null
 if ($PublicRelease) {
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     $ruleText = [IO.File]::ReadAllText($ruleFile, $utf8)
-    $ids = [regex]::Match($ruleText, '"Key":\s*"AdMobTestDeviceIds"[^}]*?"StrValue":\s*"([^"]*)"').Groups[1].Value
-    if ([string]::IsNullOrWhiteSpace($ids)) { throw "광고 테스트 기기(AdMobTestDeviceIds)가 비어 있습니다. 내 폰을 먼저 등록하세요." }
+    . (Join-Path $PSScriptRoot '광고_테스트폰_추가.ps1')
+    $ruleText = Add-WoollyLocalTestDevices $ruleText (Join-Path $parent '_Release\ad-test-devices.txt')
     $modeRx = [regex]'("Key":\s*"AdMobTestMode"[^}]*?"IntValue":\s*)\d+'
     if ($modeRx.Matches($ruleText).Count -ne 1) { throw "GameRule.json 에서 AdMobTestMode 를 찾지 못했습니다." }
     $ruleOriginal = [IO.File]::ReadAllBytes($ruleFile)
     [IO.File]::WriteAllText($ruleFile, $modeRx.Replace($ruleText, '${1}0'), $utf8)
-    Write-Host "실제 광고 빌드입니다. 테스트 광고만 나오는 폰: $ids" -ForegroundColor Yellow
+    Write-Host "공개용 사본에 테스트 기기 목록을 반영했습니다." -ForegroundColor Yellow
 }
 
 # 2) 빌드
