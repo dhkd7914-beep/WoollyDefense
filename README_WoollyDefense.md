@@ -16,7 +16,9 @@ Unity **6000.6.10f1 (2D URP)**, 세로 360 × 640 dp 기준.
 
 - `Assets/WoollyDefense/Resources/LevelPlayAndroid.json`에 양털 수비대 안드로이드 앱 키와 보상형·배너 광고 단위 ID를 등록했습니다. `enabled`는 `false`로 유지합니다. 이 상태에서는 LevelPlay를 초기화하지 않으며 무료 지급 기간이 끝나면 기존 AdMob 경로를 사용합니다.
 - [LevelPlay 광고 단위](https://platform.ironsrc.com/partners/next/adUnits/2aead34dd?visibility=show)에서 보상형과 배너를 모두 일시 정지했습니다. [보상 위치](https://platform.ironsrc.com/partners/next/placements/2aead34dd?visibility=show)는 `AdPlacement.json`의 `AD_` 키 9개와 일치하며 모두 게재를 껐습니다. `GameReward` 1건은 시청 완료를 나타냅니다. 실제 보상과 횟수 제한은 게임에서 처리합니다.
-- WKH의 [Meta Audience Network 노출 위치](https://business.facebook.com/pub/property/adspace?business_id=1176954058364435&property_id=1191250036699386&ad_space_id=1453989263482160)를 [LevelPlay의 Meta 입찰 설정](https://platform.ironsrc.com/partners/next/appNetworkSettings/2aead34dd/9939/bidder)에 형식별로 연결했습니다. 게임에는 LevelPlay ID만 사용합니다. Unity Ads 어댑터는 포함돼 있으며 Unity Ads 계정 연결은 별도입니다.
+- WKH의 [Meta Audience Network 노출 위치](https://business.facebook.com/pub/property/adspace?business_id=1176954058364435&property_id=1191250036699386&ad_space_id=1453989263482160)를 [LevelPlay의 Meta 입찰 설정](https://platform.ironsrc.com/partners/next/appNetworkSettings/2aead34dd/9939/bidder)에 형식별로 연결했습니다. 게임에는 LevelPlay ID만 사용합니다.
+- [Unity Ads의 안드로이드 입찰 위치](https://cloud.unity.com/home/organizations/14568699487955/projects/03b06968-d5da-4268-a5da-fd12679f641f/monetization/placement-management-v2)를 [LevelPlay의 Unity Ads 입찰 설정](https://platform.ironsrc.com/partners/next/appNetworkSettings/2aead34dd/9917/bidder)에 연결했습니다. 게임 ID는 `6255701`, 보상형은 `Rewarded_Android`, 배너는 `Banner_Android`입니다. Unity Ads의 Android와 iOS 광고 전달은 모두 꺼 두었습니다.
+- LevelPlay에 조직 전체의 Unity Ads 수익화 통계 조회를 허용했습니다. 앱 자동 설정은 꺼 두었으며 통계 키는 게임이나 저장소에 넣지 않습니다.
 - 실제 송출 전에는 Meta 정산·세금 정보, 앱 인증과 승인, 개인정보처리방침, 광고 파트너 동의와 연령 설정을 확인합니다. 별도 사본과 테스트용 광고 설정으로 먼저 검증합니다. 식별자가 불완전하면 활성화해도 광고 요청을 보류합니다. LevelPlay 자체의 자동 초기화는 사용하지 않습니다.
 - 무료 지급 기간과 게임의 Google 테스트 기기에서는 LevelPlay가 동작하지 않습니다. 테스트 환경에서 동의, 보상, 닫기, 실패, 배너와 동의 철회를 검증하고 송출 승인 후 운영 설정을 반영합니다.
 
