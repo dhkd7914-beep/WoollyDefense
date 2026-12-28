@@ -16,6 +16,7 @@ namespace WoollyDefense.Meta
         public string Key;
         public int Amount;
         public bool IsNew;
+        public int Deferred;
         public bool IsCard => Grade == "Card";
     }
 
@@ -23,6 +24,7 @@ namespace WoollyDefense.Meta
     {
         public string Key;
         public long Amount;
+        public long Deferred;       // 즉시 지급한 Amount와 별개로 우편함에 보관한 수량
         public string Type;           // Fund / Item / Equip
     }
 
@@ -149,6 +151,7 @@ namespace WoollyDefense.Meta
 
         static void Normalize()
         {
+            P.DeferredRewards ??= new List<KV>();
             if (string.IsNullOrEmpty(P.EntryCheckpoint?.RunId)) P.EntryCheckpoint = null;
             foreach (var entry in DB.RetiredMinions)
             {
@@ -307,22 +310,36 @@ namespace WoollyDefense.Meta
             return true;
         }
 
-        public static void Grant(string key, long amount)
+        static long HoldingLimit(string key) => IsRunCurrency(key) ? CurrencyCap :
+            key == "Stamina" ? 999 : DB.Items.TryGetValue(key, out var item) ? item.MaxStack : 0;
+
+        public static void Grant(string key, long amount) => GrantAvailable(key, amount);
+
+        static long GrantAvailable(string key, long amount)
         {
+            if (DB.Equips.ContainsKey(key)) { for (int i = 0; i < amount; i++) AddEquip(key); return amount; }
+            // 램을 처음 얻을 때 보유로 소모한 카드 한 장도 지급량에 포함한다.
+            long recruited = GrantLamCard(key, ref amount) ? 1 : 0;
+            long limit = HoldingLimit(key);
+            if (amount > 0 && limit > 0) amount = Math.Min(amount, Math.Max(0, limit - Count(key)));
+            if (amount == 0) return recruited;
             switch (key)
             {
-                // 보유 상한 (아웃게임 기획서 p.05) — 골드 · 보석 9억, 스태미나 999
-                case "Gold": P.Gold = Math.Min(CurrencyCap, P.Gold + amount); return;
-                case "Gem": P.Gem = Math.Min(CurrencyCap, P.Gem + amount); return;
-                case "Stamina": P.Stamina = (int)Math.Min(999, P.Stamina + amount); return;
+                case "Gold": P.Gold += amount; break;
+                case "Gem": P.Gem += amount; break;
+                case "Stamina": P.Stamina += (int)amount; break;
+                default: PlayerProfile.Add(P.Items, key, amount); break;
             }
-            if (DB.Equips.ContainsKey(key)) { for (int i = 0; i < amount; i++) AddEquip(key); return; }
-            // 램 카드 (v0.8) — 아직 없는 램이면 1장은 보유로, 나머지만 레벨업 재료
-            if (GrantLamCard(key, ref amount) && amount <= 0) return;
-            // 재료 · 열쇠는 Item.MaxStack 까지 (열쇠 9,999)
-            if (amount > 0 && DB.Items.TryGetValue(key, out var item) && item.MaxStack > 0)
-                amount = Math.Max(0, Math.Min(amount, item.MaxStack - Count(key)));
-            if (amount != 0) PlayerProfile.Add(P.Items, key, amount);
+            return amount + recruited;
+        }
+
+        // 수령 처리와 보관은 같은 프로필에서 변경하고 호출자가 한 번에 저장한다.
+        internal static void CreditReward(RewardLine line)
+        {
+            long paid = GrantAvailable(line.Key, line.Amount);
+            line.Deferred = line.Amount - paid;
+            line.Amount = paid;
+            if (line.Deferred > 0) PlayerProfile.Add(P.DeferredRewards, line.Key, line.Deferred);
         }
 
         public static bool Has(IList<(string key, long n)> cost) => cost.All(c => Count(c.key) >= c.n);
@@ -355,11 +372,7 @@ namespace WoollyDefense.Meta
                 var pick = Rnd.Weighted(rnd, r => r.Weight);
                 lines.Add(new RewardLine { Key = pick.ContentKey, Amount = pick.Amount, Type = pick.ContentType });
             }
-            foreach (var line in lines)
-            {
-                if (IsRunCurrency(line.Key)) line.Amount = RunBonusAmount(line);
-                Grant(line.Key, line.Amount);
-            }
+            foreach (var line in lines) CreditReward(line);
             return lines;
         }
 
@@ -1047,8 +1060,7 @@ namespace WoollyDefense.Meta
                 // 진 판 · 포기한 판도 버틴 날만큼, 반복 클리어 보상의 50% 비율로 (2026-12-04 사용자 결정)
                 foreach (var line in DefeatReward(stage, r.SurvivedDays))
                 {
-                    if (IsRunCurrency(line.Key)) line.Amount = RunBonusAmount(line);
-                    Grant(line.Key, line.Amount);
+                    CreditReward(line);
                     st.Rewards.Add(line);
                 }
             }
@@ -1096,7 +1108,9 @@ namespace WoollyDefense.Meta
         }
 
         public static List<RewardLine> TotalRewards(IEnumerable<RewardLine> lines) =>
-            lines.GroupBy(x => (x.Key, x.Type)).Select(g => new RewardLine { Key = g.Key.Key, Type = g.Key.Type, Amount = g.Sum(x => x.Amount) }).ToList();
+            lines.GroupBy(x => (x.Key, x.Type)).Select(g => new RewardLine {
+                Key = g.Key.Key, Type = g.Key.Type, Amount = g.Sum(x => x.Amount), Deferred = g.Sum(x => x.Deferred)
+            }).ToList();
 
         public static List<RewardLine> ClaimReadyChests(StageRow s)
         {
@@ -1172,7 +1186,10 @@ namespace WoollyDefense.Meta
                 }
                 if (item.RewardType == "Equip") { item.IsNew = !owned.Contains(item.Key); owned.Add(item.Key); }
                 else if (CardUnit(item.Key) is string lam) item.IsNew = !MinionOwned(lam);
-                Grant(item.Key, item.RewardType == "Equip" ? 1 : item.Amount);
+                var line = new RewardLine { Key = item.Key, Amount = item.RewardType == "Equip" ? 1 : item.Amount };
+                CreditReward(line);
+                item.Amount = (int)line.Amount;
+                item.Deferred = (int)line.Deferred;
                 res.Add(item);
             }
             if (firstTen) P.FirstHeroTenUsed = true;
@@ -1225,8 +1242,7 @@ namespace WoollyDefense.Meta
         public static bool CanBuy(ShopProductRow p, out string reason)
         {
             reason = "";
-            long limit = p.RewardKey == "Gold" || p.RewardKey == "Gem" ? CurrencyCap :
-                p.RewardKey == "Stamina" ? 999 : DB.Items.TryGetValue(p.RewardKey, out var item) ? item.MaxStack : 0;
+            long limit = HoldingLimit(p.RewardKey);
             if (limit > 0 && Count(p.RewardKey) > limit - p.RewardValue)
             {
                 reason = "보유 한도까지 " + Math.Max(0, limit - Count(p.RewardKey)) + "개 남았습니다";

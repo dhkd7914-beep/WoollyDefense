@@ -376,7 +376,8 @@ namespace WoollyDefense.View
         /// <summary>모바일은 백그라운드에서 종료 콜백 없이 꺼질 수 있으므로 나갈 때 아웃게임을 저장한다.</summary>
         void OnApplicationPause(bool paused)
         {
-            if (!paused) _nextConnectionCheck = 0f;
+            if (paused) RewardedAdSession.Active?.Advance(0f, false);
+            else _nextConnectionCheck = 0f;
             if (!_profileReady) return;
             if (paused) Outgame.Save();
             // 돌아왔을 때 — 로비면 자정이 지났는지 · 스태미나 · 남은 시간을 바로 확인
@@ -407,6 +408,7 @@ namespace WoollyDefense.View
         void Update()
         {
             CheckConnection();
+            RewardedAdSession.Active?.Advance(Mathf.Min(Time.unscaledDeltaTime, 0.25f), Application.isFocused);
             if (_profileReady && Ads.UpdateRewardPeriod(Time.realtimeSinceStartupAsDouble))
             {
                 if (_screen is LobbyScreen current)

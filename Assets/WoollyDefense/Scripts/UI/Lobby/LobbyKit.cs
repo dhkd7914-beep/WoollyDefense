@@ -624,9 +624,14 @@ namespace WoollyDefense.UI
             return p;
         }
 
+        public const string MailNotice = "보유 한도 초과분은 우편함에 보관했어요.";
+
         /// <summary>보상 목록 팝업 (생존 상자 등).</summary>
         public static LobbyPopup ShowRewards(string title, IList<RewardLine> lines, string caption = null, bool preview = false, bool chest = false)
         {
+            bool mailed = false;
+            foreach (var line in lines) if (line.Deferred > 0) mailed = true;
+            if (mailed) caption = MailNotice;
             int n = Mathf.Max(1, lines.Count);
             int cols = Mathf.Min(4, n);
             int rows = (n + cols - 1) / cols;
@@ -649,6 +654,8 @@ namespace WoollyDefense.UI
                 {
                     var l = lines[i];
                     var tile = RewardTile(g.transform, l.Key, l.Amount);
+                    if (l.Deferred > 0)
+                        Badge(tile, $"우편 +{Short(l.Deferred)}", Pal.Blue, 61f, 16f).AtTop(0f, 0f, 61f, 16f);
                     if (!preview && i < 8)
                         ForgeUi.Play(tile, UiCue.Unveil, 71f, delay: .22f + Mathf.Min(i, 6) * .075f, y: 13f);
                     if (!preview) UIK.FadeUp(tile, 12f, 0.22f, 0.14f + Mathf.Min(i, 6) * 0.075f);

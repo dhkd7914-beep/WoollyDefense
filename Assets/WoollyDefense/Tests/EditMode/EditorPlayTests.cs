@@ -319,11 +319,19 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
-        public void AllStagesHaveDistinctStreamingMusic()
+        public void BattleMusicRepeatsTenStreamingThemes()
         {
             DB.Load();
-            var themes = DB.StageList.Select(row => Sound.BattleTheme(row.StageIndex)).ToArray();
-            CollectionAssert.AllItemsAreUnique(themes);
+            var themes = new[] {
+                "Bgm_Battle", "Bgm_S002", "Bgm_S003", "Bgm_S004", "Bgm_S005",
+                "Bgm_S006", "Bgm_S007", "Bgm_S008", "Bgm_S009", "Bgm_S010"
+            };
+            Assert.GreaterOrEqual(DB.StageList.Count, themes.Length * 2);
+            foreach (var row in DB.StageList)
+            {
+                int index = (row.StageIndex - 1) % themes.Length;
+                Assert.AreEqual(themes[index], Sound.BattleTheme(row.StageIndex), row.Key);
+            }
             foreach (string key in themes.Concat(new[] { "Bgm_Lobby", "Bgm_Boss", "Bgm_Crisis" }))
             {
                 var clip = Resources.Load<AudioClip>("Audio/" + key);

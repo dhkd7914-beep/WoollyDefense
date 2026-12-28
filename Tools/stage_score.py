@@ -1,8 +1,8 @@
-"""Render the meadow songbook. NumPy + soundfile (Vorbis) are offline tools only."""
+"""Export the lobby and ten battle loops, then render boss and crisis music."""
 from functools import lru_cache
 from pathlib import Path
 import argparse
-import json
+import shutil
 import wave
 
 import numpy as np
@@ -176,52 +176,32 @@ def render(theme, visit):
     return mix
 
 
-def tracks():
-    rows=json.loads((ROOT/"Data/Stage.json").read_text(encoding="utf-8-sig"))["rows"]
-    for stage in rows:
-        n=stage["StageIndex"]
-        yield ("Bgm_Battle.wav" if n==1 else f"Bgm_S{n:03}.ogg",
-               stage["BattleMapKey"].removeprefix("Map_"), ((n-1)//10)%10)
-    for theme, visit in (("Lobby",0), ("Boss",3), ("Crisis",8)):
-        yield "Bgm_"+theme+".wav",theme,visit
-
-
 def bake(out=ROOT/"Audio"):
-    # Vorbis encoding needs more than the default Windows Python thread stack.
-    from concurrent.futures import ThreadPoolExecutor
-    import threading
-    old = threading.stack_size(16*1024*1024)
-    try:
-        with ThreadPoolExecutor(1) as worker:
-            worker.submit(_render_all, out).result()
-    finally:
-        threading.stack_size(old)
+    out.mkdir(parents=True, exist_ok=True)
+    # 로비와 일반 전투 10곡은 Resources의 확정 음원이 원본이다.
+    masters = ["Bgm_Lobby.wav", "Bgm_Battle.wav"] + [f"Bgm_S{n:03}.ogg" for n in range(2, 11)]
+    for name in masters:
+        master = ROOT/"Audio"/name
+        if not master.is_file():
+            raise FileNotFoundError(master)
+        path = out/name
+        if path.resolve() != master.resolve():
+            shutil.copyfile(master, path)
 
-
-def _render_all(out):
-    import soundfile as sf
-    out.mkdir(parents=True,exist_ok=True)
-    signatures=set()
-    for name,theme,visit in tracks():
-        bpm,_,_,notes=arrangement(theme,visit)
-        signature=tuple((step,note) for step,_,note,_ in notes)
-        if signature in signatures:
-            raise ValueError("Repeated melody: "+name)
-        signatures.add(signature)
-        pcm=render(theme,visit)
-        path=out/name
-        if path.suffix==".ogg":
-            sf.write(path,pcm,RATE,subtype="VORBIS",compression_level=.48)
-        else:
-            with wave.open(str(path),"wb") as f:
-                f.setparams((2,2,RATE,0,"NONE",""))
-                f.writeframes(np.rint(pcm*32767).astype("<i2").tobytes())
-        decoded, rate = sf.read(path, dtype="float32")
-        assert decoded.shape == pcm.shape and rate == RATE and np.isfinite(decoded).all()
+    for theme, visit in (("Boss", 3), ("Crisis", 8)):
+        pcm = render(theme, visit)
+        path = out/f"Bgm_{theme}.wav"
+        with wave.open(str(path), "wb") as f:
+            f.setparams((2, 2, RATE, 0, "NONE", ""))
+            f.writeframes(np.rint(pcm*32767).astype("<i2").tobytes())
+        with wave.open(str(path), "rb") as f:
+            assert f.getframerate() == RATE and f.getnchannels() == 2
+            decoded = np.frombuffer(f.readframes(f.getnframes()), "<i2").reshape(-1, 2)/32768.
+        assert decoded.shape == pcm.shape and np.isfinite(decoded).all()
         peak = np.max(abs(decoded))
-        rms = np.sqrt(np.mean(decoded*decoded))
+        rms = np.sqrt(np.mean(decoded**2))
         assert peak < .995 and .09 < rms < .16 and np.max(abs(decoded[0]-decoded[-1])) < .12
-        print(name,theme,bpm,round(len(pcm)/RATE,2),round(float(peak),3),round(float(rms),4),flush=True)
+        print(path.name, theme, round(len(pcm)/RATE, 2), round(float(peak), 3), round(float(rms), 4))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using WoollyDefense.Data;
 
 namespace WoollyDefense.Meta
@@ -7,7 +8,32 @@ namespace WoollyDefense.Meta
     public static partial class Outgame
     {
         public static int WelcomeGems => DB.RuleInt("WelcomeMailGems", 1800);
-        public static bool HasMail => !P.WelcomeClaimed || P.PendingTrainingGold > 0 || P.PendingTalentGems > 0;
+        public static bool HasMail => !P.WelcomeClaimed || P.PendingTrainingGold > 0 || P.PendingTalentGems > 0
+            || P.DeferredRewards.Count > 0;
+
+        public static List<RewardLine> ClaimDeferredRewards()
+        {
+            var paid = new List<RewardLine>();
+            var pending = P.DeferredRewards;
+            if (pending.Count == 0) return paid;
+            string before = SaveEnabled ? UnityEngine.JsonUtility.ToJson(P) : null;
+            P.DeferredRewards = new List<KV>();
+            foreach (var entry in pending)
+            {
+                var line = new RewardLine { Key = entry.K, Amount = entry.V };
+                CreditReward(line); // 남은 수량만 새 목록에 보관
+                if (line.Amount > 0) paid.Add(line);
+            }
+            if (paid.Count == 0) return paid;
+            if (!TrySave())
+            {
+                UnityEngine.JsonUtility.FromJsonOverwrite(before, P);
+                paid.Clear();
+                return paid;
+            }
+            Changed?.Invoke();
+            return paid;
+        }
 
         public static bool ClaimWelcome()
         {

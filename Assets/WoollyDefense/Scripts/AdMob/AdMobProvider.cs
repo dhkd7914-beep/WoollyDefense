@@ -178,8 +178,10 @@ namespace WoollyDefense.AdMob
             // 동의 화면과 분석 동의 처리는 유지하되, 무료 지급 중에는 광고 초기화·선로딩을 보류한다.
             if (Ads.FreeRewards || _initStarted) return;
             _initStarted = true;
-            if (!TestMode && MediationFactory != null)
+            if (!TestMode && (Ads.PublicLevelPlay || MediationFactory != null))
             {
+                // 공개판은 설정 누락·초기화 실패 시에도 AdMob 운영 광고로 전환하지 않는다.
+                if (MediationFactory == null) { _initStarted = false; return; }
                 // 아동 대상 설정에서는 일반 이용자용 입찰을 시작하지 않는다.
                 if (DB.RuleInt("AdMobChildDirected", 0) != 0) { _initStarted = false; return; }
                 try { _mediation = MediationFactory(); }
@@ -249,8 +251,10 @@ namespace WoollyDefense.AdMob
                 else done?.Invoke(AdResult.Unavailable);
                 return;
             }
-            string unit = Unit(placementKey, false);
-            if (string.IsNullOrEmpty(unit) || (_ready && !CanLoad)) { done?.Invoke(AdResult.Unavailable); return; }
+            bool waitingForLevelPlay = Ads.PublicLevelPlay && !TestMode;
+            string unit = waitingForLevelPlay ? null : Unit(placementKey, false);
+            if ((!waitingForLevelPlay && string.IsNullOrEmpty(unit)) || (_ready && (!CanLoad || waitingForLevelPlay)))
+            { done?.Invoke(AdResult.Unavailable); return; }
             if (_ready && TakeLoaded(unit, out var ready))
             {
                 Show(unit, ready, done);
@@ -265,12 +269,12 @@ namespace WoollyDefense.AdMob
                 waiting = false;
                 _onReady = null;
                 Loading(false);
-                done?.Invoke(AdResult.Unavailable);
+                done?.Invoke(waitingForLevelPlay ? AdResult.LoadFailed : AdResult.Unavailable);
             });
             WhenReady(() =>
             {
                 if (!waiting) return;
-                if (_mediation != null)
+                if (_mediation != null || waitingForLevelPlay)
                 {
                     waiting = false;
                     Loading(false);
@@ -342,32 +346,31 @@ namespace WoollyDefense.AdMob
 
         void Show(string unit, RewardedAd ad, Action<AdResult> done)
         {
-            bool earned = false, failed = false, finished = false;
             bool previousAudioPause = AudioListener.pause;
-            void Finish()
+            var display = new RewardedAdSession(result =>
             {
-                if (finished) return;
-                finished = true;
                 AudioListener.pause = previousAudioPause;
-                ad.Destroy();
-                done?.Invoke(earned ? AdResult.Rewarded : failed ? AdResult.Unavailable : AdResult.Closed);
-                Load(unit, null);   // 다음 광고 미리
-            }
-            // 보상 콜백이 닫힘보다 늦게 오는 기기가 있어 한 프레임 더 기다린 뒤 끝낸다
-            ad.OnAdFullScreenContentClosed += () => Main(() => Main(Finish));
-            ad.OnAdFullScreenContentFailed += e => Main(() =>
-            {
-                Debug.LogWarning("[AdMob] 보상형 광고 표시 실패: " + e?.GetMessage());
-                failed = true;
-                Finish();
+                try { ad.Destroy(); }
+                catch (Exception e) { Debug.LogWarning("[AdMob] 광고 정리 실패 " + e.GetType().Name); }
+                done?.Invoke(result);
+                Load(unit, null);
             });
-            AudioListener.pause = true;   // 광고 소리와 겹치지 않게
-            try { ad.Show(reward => Main(() => earned = true)); }
+            try
+            {
+                ad.OnAdFullScreenContentOpened += () => Main(display.Displayed);
+                ad.OnAdFullScreenContentClosed += () => Main(display.Closed);
+                ad.OnAdFullScreenContentFailed += e => Main(() =>
+                {
+                    Debug.LogWarning("[AdMob] 보상형 광고 표시 실패: " + e?.GetMessage());
+                    display.Failed();
+                });
+                AudioListener.pause = true;
+                ad.Show(reward => Main(display.Rewarded));
+            }
             catch (Exception e)
             {
                 Debug.LogWarning("[AdMob] 광고 표시 실패 · " + e.Message);
-                failed = true;
-                Finish();
+                display.Failed();
             }
         }
 

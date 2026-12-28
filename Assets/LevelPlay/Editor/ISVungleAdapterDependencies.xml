@@ -1,0 +1,7 @@
+<dependencies>
+  <unityversion>5.28.0.0</unityversion>
+  <androidPackages>
+    <androidPackage spec="com.unity3d.ads-mediation:vungle-adapter:5.18.0">
+    </androidPackage>
+  </androidPackages>
+</dependencies>

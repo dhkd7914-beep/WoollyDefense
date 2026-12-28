@@ -16,7 +16,7 @@ Woolly Defense 데이터 테이블 추출 툴
 import sys, os, json, re
 import openpyxl
 from chapter_maps import extend_table
-from campaign_repeats import repeat_campaign
+from campaign_repeats import repeat_campaign, smooth_final_bosses
 from economy import apply_economy, TEXT as ECONOMY_TEXT
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else r'D:\기획서\WoollyDefense_DataTable'
@@ -175,6 +175,7 @@ def main():
     os.makedirs(OUT_JSON, exist_ok=True)
     os.makedirs(os.path.dirname(OUT_CS), exist_ok=True)
     tables = []   # (sheet, cols)
+    generated = {}
     loc = {}
     with open(os.path.join(PROJ, 'Tools', 'LamRoster.json'), encoding='utf-8') as roster:
         extra = json.load(roster)
@@ -237,8 +238,7 @@ def main():
                 apply_economy(name, data)
             data = repeat_campaign(name, data)
             tables.append((name, cols))
-            with open(os.path.join(OUT_JSON, name + '.json'), 'w', encoding='utf-8') as f:
-                json.dump({'rows': data}, f, ensure_ascii=False, indent=1)
+            generated[name] = data
             for target, src_col, fn_ in LOC_RULES.get(name, []):
                 for obj, rw in source_pairs:
                     text = rw.get(src_col, '')
@@ -262,6 +262,10 @@ def main():
         raise ValueError(f'Missing wolf encounter rows: {list(wave_variants)}')
     if encounter_changes:
         raise ValueError(f'Missing encounter tables: {list(encounter_changes)}')
+    smooth_final_bosses(generated)
+    for name, data in generated.items():
+        with open(os.path.join(OUT_JSON, name + '.json'), 'w', encoding='utf-8') as f:
+            json.dump({'rows': data}, f, ensure_ascii=False, indent=1)
     with open(os.path.join(OUT_JSON, 'Localization.json'), 'w', encoding='utf-8') as f:
         json.dump({'rows': [{'Key': k, 'Ko': v} for k, v in sorted(loc.items())]}, f, ensure_ascii=False, indent=1)
     print(f'Localization      {len(loc)} keys')

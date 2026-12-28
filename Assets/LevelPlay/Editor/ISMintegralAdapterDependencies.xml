@@ -1,0 +1,10 @@
+<dependencies>
+  <unityversion>5.39.0.0</unityversion>
+  <androidPackages>
+    <androidPackage spec="com.unity3d.ads-mediation:mintegral-adapter:5.25.0">
+      <repositories>
+        <repository>https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea/</repository>
+      </repositories>
+    </androidPackage>
+  </androidPackages>
+</dependencies>

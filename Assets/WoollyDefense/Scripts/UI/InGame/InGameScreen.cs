@@ -72,9 +72,9 @@ namespace WoollyDefense.UI
         readonly string _battleTheme;
         RectTransform _choiceListBtn, _choiceIcon, _choiceLabel;
         // 오버레이 (숫자 · 강조 문구)
-        // lift · width: 강조 문구끼리 겹치면 위로 쌓는 높이와 받침 폭 (숫자는 0)
-        readonly List<(RectTransform rt, Text t, Vector2 world, float life, float dur, int target, int damage, float lift, float width)> _floats
-            = new List<(RectTransform, Text, Vector2, float, float, int, int, float, float)>();
+        // 강조 문구의 받침 폭(width)과 표시 위치 보정. 숫자는 받침 없이 별도 크기로 충돌을 검사한다.
+        readonly List<(RectTransform rt, Text t, Vector2 world, float life, float dur, int target, int damage, float lift, float width, float slide)> _floats
+            = new List<(RectTransform, Text, Vector2, float, float, int, int, float, float, float)>();
         RectTransform _replaceBanner;
 
         float _lastCanvasH = -1f, _lastCanvasW = -1f;
@@ -311,7 +311,7 @@ namespace WoollyDefense.UI
         void BuildTrack()
         {
             var track = UIK.Box(_hud, Pal.Outline, 4f, "Track").rectTransform;
-            track.anchorMin = track.anchorMax = new Vector2(1f, 0.48f);
+            track.anchorMin = track.anchorMax = new Vector2(1f, BattleNumberLayout.TrackAnchor);
             track.anchoredPosition = new Vector2(-18f, 0f);
             track.sizeDelta = new Vector2(6f, 88f);
             var rail = UIK.Box(track, Pal.Gold, 2f, "Route");
@@ -346,19 +346,19 @@ namespace WoollyDefense.UI
             _dayMarker.text = $"{s.Day}/{s.TotalDays}";
         }
 
-        static string OutcomeName(BattleOutcome outcome)
+        static string OutcomeName(BattleOutcome outcome, bool boss)
         {
             switch (outcome)
             {
-                case BattleOutcome.Cleared: return "방어 성공";
+                case BattleOutcome.Cleared: return boss ? "보스 격파" : "방어 성공";
                 case BattleOutcome.HeroDead: return "영웅 쓰러짐";
-                case BattleOutcome.BossEscaped: return "보스 이탈";
+                case BattleOutcome.BossEscaped: return "보스 퇴각";
                 case BattleOutcome.Timeout: return "시간 초과";
                 default: return "종료 사유 미기록";
             }
         }
 
-        (int day, int remaining, int total, BattleOutcome outcome, int seconds, bool boss, bool visit) _waveReadout;
+        (int day, int remaining, int total, BattleOutcome outcome, int seconds, bool boss, bool visit, bool gaveUp) _waveReadout;
         (string unit, int percent, int seconds) _bossReadout;
         float _displayedSpeed = -1f;
         bool _crisisMusic;
@@ -367,24 +367,29 @@ namespace WoollyDefense.UI
             var w = RC.Battle;
             var rule = RC.S.TodayRule;
             bool boss = rule.WaveType == "Boss" || rule.WaveType == "FinalBoss";
-            var status = (RC.S.Day, w?.RemainingEnemies ?? -1, w?.TotalEnemies ?? -1, w?.Outcome ?? BattleOutcome.None,
-                w != null && !w.Ended && w.TimeLeft <= 3f ? Mathf.CeilToInt(w.TimeLeft) : -1, boss, RC.VisitDay);
+            // 보상 선택·결과 화면에서는 전투 객체가 사라진다. 다음 날 준비 중에는 전날 결과를 쓰지 않는다.
+            bool resolved = RC.Result != null || RC.AwaitingRevive || (RC.Phase == RunPhase.Ready && RC.Started);
+            var outcome = w?.Outcome ?? (resolved ? RC.LastOutcome : BattleOutcome.None);
+            bool gaveUp = RC.Result?.GaveUp == true;
+            var status = (RC.S.Day, w?.RemainingEnemies ?? -1, w?.TotalEnemies ?? -1, outcome,
+                w != null && !w.Ended && w.TimeLeft <= 3f ? Mathf.CeilToInt(w.TimeLeft) : -1, boss, RC.VisitDay, gaveUp);
             if (!_waveReadout.Equals(status))
             {
                 _waveReadout = status;
                 string label;
                 if (w != null)
                 {
-                    if (w.Ended) label = OutcomeName(w.Outcome);
+                    if (w.Ended) label = OutcomeName(w.Outcome, boss);
                     else label = $"{RC.S.Day}일차 · {(boss ? "보스전" : "전투 중")} · 늑대 {w.RemainingEnemies}/{w.TotalEnemies}";
                 }
+                else if (gaveUp) label = "모험 종료";
                 else if (RC.VisitDay) label = $"{RC.S.Day}일차 · 만남의 날 · 전투 없음";
+                else if (outcome != BattleOutcome.None) label = OutcomeName(outcome, boss);
                 else
                 {
                     int total = DB.WaveGroups.TryGetValue(RC.S.Today.WaveGroupKey, out var rows) ? rows.Sum(r => r.SpawnCount) : 0;
-                    label = $"WAVE {RC.S.Day} · 늑대 ×{total}";
+                    label = boss ? $"보스전 준비 · 늑대 ×{total}" : $"WAVE {RC.S.Day} · 늑대 ×{total}";
                 }
-                if (boss && w == null) label = label.Replace("WAVE " + RC.S.Day, "보스전 준비");
                 if (w != null && !w.Ended && w.TimeLeft <= 3f) label += $" · {Mathf.CeilToInt(w.TimeLeft)}초";
                 _waveLabel.text = label;
             }
@@ -1228,6 +1233,7 @@ namespace WoollyDefense.UI
                 f.damage += damage;
                 f.t.text = f.damage.ToString();
                 _floats[i] = f;
+                if (NumberWidth(f.t) > f.rt.sizeDelta.x) PlaceFloat(i);
                 return;
             }
             if (_floats.Count >= 48) return;
@@ -1261,6 +1267,7 @@ namespace WoollyDefense.UI
                 if (back != null) back.sizeDelta = new Vector2(f.width, f.t.fontSize + 9f);
                 f.life = 0f;   // 처음부터 다시 튀어 오른다
                 _floats[i] = f;
+                PlaceFloat(i);
                 return true;
             }
             return false;
@@ -1272,35 +1279,6 @@ namespace WoollyDefense.UI
             bool label = size >= 11.5f && text.Any(ch => !char.IsDigit(ch) && ch != '+' && ch != '-' && ch != '!' && ch != ' ');
             if (Outgame.P.ReduceBattleEffects && !label) return;
             if (label && MergeLabel(world, text, color, size)) return;
-            if(!label && !Outgame.P.ReduceBattleEffects && _floats.Count>0)
-            {
-                // Only offset tightly clustered numbers. Account for the camera's actual world-to-HUD ratio.
-                var p=WorldToLocal(world);
-                float dp=Mathf.Abs(WorldToLocal(world+Vector2.right).x-p.x);
-                if(dp>1f)
-                {
-                    int occupied=0;
-                    for(int j=_floats.Count-1;j>=0;--j)
-                    {
-                        var older=_floats[j];
-                        if(older.width>0f || older.life>.36f)continue;
-                        var delta=(older.world-world)*dp;
-                        if(Mathf.Abs(delta.y)>15f)continue;
-                        int slot=Mathf.RoundToInt(delta.x/22f);
-                        if(slot>=-2 && slot<=2)occupied|=1<<(slot+2);
-                    }
-                    if((occupied&4)!=0)
-                    {
-                        for(int j=1;j<=4;j++)
-                        {
-                            int lane=(j+1)/2*(j%2==0?1:-1);
-                            if((occupied&(1<<(lane+2)))!=0 || Mathf.Abs(p.x+lane*22f)>_floatLayer.rect.width*.5f-15f)continue;
-                            world.x+=lane*22f/dp;
-                            break;
-                        }
-                    }
-                }
-            }
             var pool = label ? _labelPool : _damagePool;
             RectTransform rt;
             Text t;
@@ -1328,31 +1306,60 @@ namespace WoollyDefense.UI
                 t = UIK.Label(rt, text, size, color, TextAnchor.MiddleCenter, true, Pal.Outline, label ? 1.8f : 1.4f);
                 t.rectTransform.Fill();
                 t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                if (!label) t.verticalOverflow = VerticalWrapMode.Overflow;
             }
             rt.anchoredPosition = WorldToLocal(world);
-            float lift = 0f, width = 0f;
+            float width = 0f;
             if (label)
             {
                 var back = (RectTransform)rt.Find("Back");
                 back.anchorMin = back.anchorMax = new Vector2(0.5f, 0.5f);
                 width = t.preferredWidth + 14f;
                 back.sizeDelta = new Vector2(width, size + 9f);
-                // 아직 떠 있는 다른 문구와 겹치면 받침 높이만큼 위로 (같은 순간 '선제 타격' · 기술 이름이 한자리에 몰려도 읽히게)
-                var p = WorldToLocal(world);
-                float h = size + 11f;
-                for (int pass = 0; pass < 4; pass++)
-                {
-                    bool hit = false;
-                    foreach (var o in _floats)
-                    {
-                        if (o.width <= 0f || o.rt == null || o.life > o.dur * 0.75f) continue;
-                        var q = WorldToLocal(o.world) + new Vector2(0f, o.lift);
-                        if (Mathf.Abs(q.x - p.x) < (o.width + width) * 0.5f && Mathf.Abs(q.y - (p.y + lift)) < h) { lift = q.y - p.y + h; hit = true; }
-                    }
-                    if (!hit) break;
-                }
             }
-            _floats.Add((rt, t, world, 0f, label ? 1.25f : size >= 14f ? 0.95f : 0.7f, -1, 0, lift, width));
+            _floats.Add((rt, t, world, 0f, label ? 1.25f : size >= 14f ? 0.95f : 0.7f, -1, 0, 0f, width, 0f));
+            PlaceFloat(_floats.Count - 1);
+        }
+
+        // 생성·합산할 때만 배치한다. 숫자와 기술명 모두 1.2배로 튀는 순간의 크기를 확보한다.
+        readonly List<Rect> _occupiedText = new List<Rect>(61);
+        static float NumberWidth(Text t) => Mathf.Ceil(t.preferredWidth * 1.2f) + 6f;
+        static float Rise(float k) => 18f * k + (k < 0.15f ? (0.15f - k) * -40f : 0f);
+
+        void PlaceFloat(int index)
+        {
+            var f = _floats[index];
+            var size = f.width > 0f
+                ? new Vector2(f.width, f.t.fontSize + 9f) * 1.2f
+                : new Vector2(NumberWidth(f.t), f.t.fontSize * 1.2f + 6f);
+            var origin = WorldToLocal(f.world) + Vector2.up * Rise(f.life / f.dur);
+            var area = _floatLayer.rect;
+            size.x = Mathf.Min(area.width, size.x);
+            _occupiedText.Clear();
+            _occupiedText.Add(BattleNumberLayout.TrackBounds(area));
+            foreach (var other in _floats)
+            {
+                if (other.rt == null || other.rt == f.rt || other.life > other.dur * 0.9f) continue;
+                var bounds = other.rt.sizeDelta;
+                var box = new Rect(other.rt.anchoredPosition - bounds * 0.5f, bounds);
+                // 아래에서 새로 뜬 글자가 먼저 뜬 글자를 따라잡는 초반 구간까지 고려한다.
+                float dt = Mathf.Min(0.15f * f.dur - f.life, other.dur - other.life);
+                if (dt > 0f)
+                {
+                    float rise = Rise((f.life + dt) / f.dur) - Rise(f.life / f.dur);
+                    float priorRise = Rise((other.life + dt) / other.dur) - Rise(other.life / other.dur);
+                    box.yMin -= Mathf.Max(0f, rise - priorRise - 2f);
+                }
+                _occupiedText.Add(box);
+            }
+            // 위쪽 HUD 바로 아래에서 올라오는 문구들이 한 줄로 눌리지 않게 남은 이동 폭을 비운다.
+            area.yMax -= HudBandHeight + (Rise(1f) - Rise(f.life / f.dur));
+            var at = BattleNumberLayout.Place(f.life > 0f ? f.rt.anchoredPosition : origin, size, area, _occupiedText);
+            f.slide = at.x - origin.x;
+            f.lift = at.y - origin.y;
+            f.rt.sizeDelta = size;
+            f.rt.anchoredPosition = at;
+            _floats[index] = f;
         }
 
         const float HudBandHeight = 72f;
@@ -1375,16 +1382,10 @@ namespace WoollyDefense.UI
                 }
                 float k = f.life / f.dur;
                 var p = WorldToLocal(f.world);
-                p.y += f.lift + 18f * k + (k < 0.15f ? (0.15f - k) * -40f : 0f);
-                if (f.width > 0f)
-                {
-                    var rect = _floatLayer.rect;
-                    float half = Mathf.Min(rect.width * 0.5f, f.width * 0.5f + 3f);
-                    p.x = Mathf.Clamp(p.x, rect.xMin + half, rect.xMax - half);
-                    p.y = Mathf.Min(p.y, rect.yMax - f.t.fontSize - 8f);
-                }
-                // 위쪽 HUD 띠(톱니 · 웨이브 · 보스 체력 띠, 위에서 72) 아래에서 멈춘다 — 숫자 · 기술 이름이 보스 체력을 가리지 않게. 2026-12-10
-                p.y = Mathf.Min(p.y, _floatLayer.rect.yMax - HudBandHeight - f.t.fontSize * 0.5f - (f.width > 0f ? 5f : 0f));
+                var area = _floatLayer.rect;
+                var half = f.rt.sizeDelta * 0.5f;
+                p.x = Mathf.Clamp(p.x + f.slide, area.xMin + half.x, area.xMax - half.x);
+                p.y = Mathf.Clamp(p.y + f.lift + Rise(k), area.yMin + half.y, area.yMax - HudBandHeight - half.y);
                 f.rt.anchoredPosition = p;
                 float s = Outgame.P.ReduceBattleEffects ? 1f : k < 0.12f ? 0.7f + k / 0.12f * 0.5f : k < 0.25f ? 1.2f - (k - 0.12f) / 0.13f * 0.2f : 1f;
                 f.rt.localScale = Vector3.one * s;

@@ -1,5 +1,6 @@
 from collections import defaultdict
 from copy import deepcopy
+from math import exp, log
 
 
 STAGES_PER_SET = 10
@@ -128,3 +129,40 @@ def repeat_campaign(name, rows):
                     base = round(row[stat] / 1.10)
                     row[stat] = round(base * 0.79) if row['Day'] == 10 else base
     return rows + additions
+
+
+def smooth_final_bosses(tables):
+    """구간이 바뀌어도 다음 최종 보스의 최솟값이 직전 최댓값보다 높게 유지된다."""
+    stages = {s['Key']: s['StageIndex'] for s in tables['Stage']}
+    units = {u['Key']: u for u in tables['UnitData']}
+    bosses = {w['GroupKey']: w for w in tables['WaveGroup'] if units[w['UnitKey']]['UnitType'] == 'Boss'}
+    days = sorted((d for d in tables['StageDay'] if d['WaveRuleKey'] == 'WR_FinalBoss'),
+                  key=lambda d: stages[d['StageKey']])
+    # 제안값. 만분율 반올림 뒤에도 차이를 남기도록 역전 구간에 최소 0.25% 간격을 둔다.
+    gap = 1.0025
+    for stat in ('HpMag', 'AtkMag'):
+        entries, blocks = [], []
+        offset = 0.0
+        for day in days:
+            wave = bosses[day['WaveGroupKey']]
+            variants = [units[k] for k in [wave['UnitKey']] + (wave.get('UnitVariants') or [])]
+            raw = [u['MaxHP'] if stat == 'HpMag' else u['Attack'] * u['AttackSpeed'] / 10000
+                   for u in variants]
+            low = min(raw) * day[stat] / 10000
+            entries.append((wave, low, offset))
+            # 무작위 보스 간 편차와 목표 간격을 뺀 로그값에 단조 회귀를 적용한다.
+            # 역전된 이웃만 묶어서 기존 수치 대비 비율 변화를 양쪽에 분산한다.
+            blocks.append((log(low * wave[stat] / 10000) - offset, 1))
+            while len(blocks) > 1:
+                a, n = blocks[-2]
+                b, m = blocks[-1]
+                if a / n <= b / m:
+                    break
+                blocks[-2:] = [(a + b, n + m)]
+            offset += log(gap * max(raw) / min(raw))
+
+        rows = iter(entries)
+        for total, count in blocks:
+            for _ in range(count):
+                wave, low, offset = next(rows)
+                wave[stat] = round(exp(total / count + offset) * 10000 / low)

@@ -2,7 +2,7 @@
 #   실행:  powershell -ExecutionPolicy Bypass -File "D:\Project_1\WollyDefece\WollyDefence\Tools\스토어용_AAB_빌드.ps1"
 #
 # - 기본은 내부 테스트용입니다. 공개 출시 빌드는 -PublicRelease 옵션을 붙입니다.
-# - 공개 출시 빌드는 실제 광고가 나온다: 확인용 복사본에서만 AdMobTestMode 를 0 으로 바꾸고 끝나면 되돌린다 (원본은 1 그대로).
+# - 공개 출시 빌드는 실제 광고가 나온다: 공개 사본에서만 LevelPlay를 켜고 AdMobTestMode를 0으로 바꾼 뒤 둘 다 복원한다.
 #   광고 테스트 기기(AdMobTestDeviceIds)가 비어 있으면 빌드하지 않는다.
 # - 먼저 Tools\업로드키_만들기.ps1 로 업로드 키를 만들어 둘 것.
 # - Unity 에디터가 이 프로젝트를 열고 있어도 되도록, 확인용 복사본(_BatchVerify)에 최신 파일을 맞춘 뒤 거기서 빌드한다.
@@ -46,9 +46,11 @@ New-Item -ItemType Directory -Force $mirror | Out-Null
 foreach ($d in 'Assets', 'Tools') { robocopy (Join-Path $project $d) (Join-Path $mirror $d) /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null }
 foreach ($d in 'ProjectSettings', 'Packages') { robocopy (Join-Path $project $d) (Join-Path $mirror $d) /E /NFL /NDL /NJH /NJS /NP | Out-Null }
 
-# 공개 출시 빌드 = 실제 광고 (복사본의 GameRule.json 만)
+# 운영 광고 요청은 공개 사본만 허용한다. 참여 광고사는 LevelPlay 관리자에서 관리한다.
 $ruleFile = Join-Path $mirror 'Assets\WoollyDefense\Resources\Data\GameRule.json'
 $ruleOriginal = $null
+$mediationFile = Join-Path $mirror 'Assets\WoollyDefense\Resources\LevelPlayAndroid.json'
+$mediationOriginal = $null
 if ($PublicRelease) {
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     $ruleText = [IO.File]::ReadAllText($ruleFile, $utf8)
@@ -57,8 +59,10 @@ if ($PublicRelease) {
     $modeRx = [regex]'("Key":\s*"AdMobTestMode"[^}]*?"IntValue":\s*)\d+'
     if ($modeRx.Matches($ruleText).Count -ne 1) { throw "GameRule.json 에서 AdMobTestMode 를 찾지 못했습니다." }
     $ruleOriginal = [IO.File]::ReadAllBytes($ruleFile)
-    [IO.File]::WriteAllText($ruleFile, $modeRx.Replace($ruleText, '${1}0'), $utf8)
-    Write-Host "공개용 사본에 테스트 기기 목록을 반영했습니다." -ForegroundColor Yellow
+    $mediationOriginal = [IO.File]::ReadAllBytes($mediationFile)
+    $mediation = [IO.File]::ReadAllText($mediationFile, $utf8) | ConvertFrom-Json
+    if ($mediation.enabled -ne $false) { throw "기본 프로젝트의 LevelPlay 송출은 꺼 두세요." }
+    $mediation.enabled = $true
 }
 
 # 2) 빌드
@@ -70,10 +74,16 @@ $env:WOOLLY_KEYSTORE = $keystore
 $env:WOOLLY_KEYSTORE_PASS = $pass
 $env:WOOLLY_REQUIRE_UPLOAD_KEY = '1'
 try {
+    if ($PublicRelease) {
+        [IO.File]::WriteAllText($ruleFile, $modeRx.Replace($ruleText, '${1}0'), $utf8)
+        [IO.File]::WriteAllText($mediationFile, ($mediation | ConvertTo-Json), $utf8)
+        Write-Host "공개 사본에 LevelPlay 실광고와 테스트 폰 보호를 적용했습니다." -ForegroundColor Yellow
+    }
     $p = Start-Process -FilePath $unity -WindowStyle Hidden -Wait -PassThru -ArgumentList @(
         '-batchmode', '-nographics', '-projectPath', "`"$mirror`"", '-buildTarget', 'Android',
         '-executeMethod', $buildMethod, '-logFile', "`"$log`"")
 } finally {
+    if ($mediationOriginal) { [IO.File]::WriteAllBytes($mediationFile, $mediationOriginal) }
     if ($ruleOriginal) { [IO.File]::WriteAllBytes($ruleFile, $ruleOriginal) }
     Remove-Item Env:WOOLLY_KEYSTORE_PASS -ErrorAction SilentlyContinue
     Remove-Item Env:WOOLLY_REQUIRE_UPLOAD_KEY -ErrorAction SilentlyContinue

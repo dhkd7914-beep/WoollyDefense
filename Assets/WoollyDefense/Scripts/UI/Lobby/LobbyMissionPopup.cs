@@ -53,10 +53,10 @@ namespace WoollyDefense.UI
 
             var all = UIK.Button(p.Body, "모두 받기", Pal.Green, Pal.GreenDark, 15, () =>
             {
-                var got = Outgame.ClaimAllMissions(_tab);
+                var got = Outgame.ClaimMissionRewards(_tab);
                 if (got.Count == 0) return;
-                if (!got.ContainsKey("Gold") && !got.ContainsKey("Gem")) Sound.Play("Coin");
-                LK.ShowRewards("미션 보상", got.Select(kv => new RewardLine { Key = kv.Key, Amount = kv.Value }).ToList());
+                if (!got.Any(r => r.Key == "Gold" || r.Key == "Gem")) Sound.Play("Coin");
+                LK.ShowRewards("미션 보상", got);
             });
             all.Rt.name = "MissionClaimAll";
             all.Rt.AtBottom(-72f, 12f, 132f, 44f);
@@ -142,14 +142,16 @@ namespace WoollyDefense.UI
                     // Commit은 즉시 실행하되 이번 변경 통지에서 미션 창만 재생성하지 않는다.
                     bool live = popup.Live;
                     popup.Live = false;
-                    try { if (!Outgame.ClaimMission(m)) return; }
+                    RewardLine reward;
+                    try { if (!Outgame.ClaimMission(m, out reward)) return; }
                     finally { popup.Live = live; }
                     b.SetEnabled(false);
                     b.Rt.gameObject.SetActive(false);
                     stamped();
                     StampClaim(f);
                     if (m.RewardKey != "Gold" && m.RewardKey != "Gem") Sound.Play("Coin");
-                    GameRoot.I.Toast($"{LK.ItemName(m.RewardKey)} +{LK.Num(m.RewardValue)}", icon: LK.ItemSprite(m.RewardKey));
+                    if (reward.Deferred > 0) LK.ShowRewards("미션 보상", new[] { reward });
+                    else GameRoot.I.Toast($"{LK.ItemName(reward.Key)} +{LK.Num(reward.Amount)}", icon: LK.ItemSprite(reward.Key));
                 }, 10f);
                 b.Breathe(0.06f);
             }

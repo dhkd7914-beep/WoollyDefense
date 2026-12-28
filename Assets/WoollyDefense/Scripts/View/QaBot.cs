@@ -616,6 +616,28 @@ namespace WoollyDefense.View
 
         IEnumerator TapNamed(string goName, float after = 0.45f)
         {
+            // 전투 직후에는 아직 버튼 위치가 바뀌고, 공방 카드는 등장 연출 중 입력을 막는다.
+            // 고정 시간 후 누르지 말고 실제로 누를 수 있는 첫 프레임에 한 번만 입력한다.
+            if (goName == "WorkshopButton" || goName.StartsWith("ShopOffer_"))
+            {
+                var hits = new List<RaycastResult>();
+                float elapsed = 0f;
+                while (true)
+                {
+                    var target = FindNamed(goName);
+                    var es = EventSystem.current;
+                    if (target != null && es != null && target.TryGetComponent<Button>(out var button) && button.IsInteractable())
+                    {
+                        es.RaycastAll(new PointerEventData(es) { position = CenterOf(target) }, hits);
+                        if (hits.Count > 0 && ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject) == target.gameObject)
+                            break;
+                    }
+                    if (elapsed >= 4f) { Issue("공방 버튼 입력 대기 초과: " + goName); yield break; }
+                    yield return null;
+                    elapsed += Mathf.Min(Time.unscaledDeltaTime, .25f);
+                }
+                Log($"공방 입력 가능 #{goName} · {elapsed:0.00}초 대기");
+            }
             var go = FindNamed(goName);
             if (go != null && !_clearingGuides && GuideCovers(go)) { yield return ClearGuidesBefore("#" + goName); go = FindNamed(goName); }
             if (go == null) { Issue("오브젝트 못 찾음: " + goName); yield break; }
@@ -1473,6 +1495,8 @@ namespace WoollyDefense.View
                     if (reg && rc.S.Day == 1 && w.Time > 6f && w.Time < 6.2f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d1"); yield return Settle(); }
                     if ((tag == "stage3" || reg) && lastBossDay != rc.S.Day && w.IsBossWave && w.Time > 12f && w.Time < 12.2f + Time.unscaledDeltaTime * _speed) { lastBossDay = rc.S.Day; Shot(tag + "_bossfight_d" + rc.S.Day); yield return Settle(); }
                     if ((tag == "stage3" || reg) && (rc.S.Day == 5 || rc.S.Day == 9) && w.Time > 14f && w.Time < 14.2f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d" + rc.S.Day); yield return Settle(); }
+                    // 캡처나 팝업을 기다리다 전투가 끝날 수 있다. 한 번 조작할 때마다 현재 화면을 다시 확인한다.
+                    if (rc.Phase != RunPhase.Battle || rc.Battle != w || rc.HasPrompt || rc.AwaitingRevive) continue;
                     if (!didSpeed && w.Time > 1f)
                     {
                         didSpeed = true;
@@ -1480,6 +1504,7 @@ namespace WoollyDefense.View
                         yield return TapNamed("SpeedButton");
                         Expect(rc.S.Loadout.SpeedUnlocked ? g.Speed > 1.5f : g.Speed < 1.5f, "배속 버튼 (계정 Lv 기준 잠금 · 해금)");
                         g.SetSpeed(_speed);
+                        continue;
                     }
                     if (!didPause && rc.S.Day >= 2 && w.Time > 3f)
                     {
@@ -1497,12 +1522,14 @@ namespace WoollyDefense.View
                         yield return TapNamed("SettingSfxToggle");
                         Expect(Outgame.P.SfxOff == sfx0, "일시 정지 설정 — 효과음 다시 켜기");
                         yield return Tap("계속하기");
+                        continue;
                     }
                     if (!didInfo && rc.S.Day >= 2 && w.Time > 5f && rc.S.Board.Count > 0)
                     {
                         didInfo = true;
                         int slot = rc.S.Board.Order.First(i => rc.S.Board.Slots[i] != null);
                         yield return HoldWorld(rc.S.Map.Slots[slot], 0.7f, tag + "_minion_info");
+                        continue;
                     }
                     if (!didAcq && rc.S.Day >= 3 && w.Time > 6f)
                     {
@@ -1511,6 +1538,7 @@ namespace WoollyDefense.View
                         Shot(tag + "_acquired");
                         yield return Settle();
                         yield return Tap("닫기");
+                        continue;
                     }
                     if (!didStat && rc.S.Day >= 3 && w.Time > 9f)
                     {
@@ -1519,6 +1547,7 @@ namespace WoollyDefense.View
                         Shot(tag + "_stat_detail");
                         yield return Settle();
                         yield return TapNamed("Dim");
+                        continue;
                     }
                     if (w.IsBossWave && w.Time > 1.5f && w.Time < 1.6f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_boss"); yield return Settle(); }
                     if (rc.S.Day == 4 && w.Time > 15f && w.Time < 15.1f + Time.unscaledDeltaTime * _speed) { Shot(tag + "_battle_d4"); yield return Settle(); }

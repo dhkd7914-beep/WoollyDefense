@@ -62,14 +62,22 @@ namespace WoollyDefense.Meta
         }
 
         /// <summary>받을 보상을 모두 지급한다 (저장은 부르는 쪽). 지급한 것이 있으면 true.</summary>
-        public static bool ClaimPending()
+        public static bool ClaimPending() => ClaimPending(out _);
+
+        public static bool ClaimPending(out List<RewardLine> rewards)
         {
+            rewards = new List<RewardLine>();
             if (Outgame.P == null) return false;
             var list = Outgame.P.Counters.FindAll(kv => kv.K.StartsWith(PendingPrefix));
             if (list.Count == 0) return false;
             Outgame.P.Counters.RemoveAll(kv => kv.K.StartsWith(PendingPrefix));
             foreach (var kv in list)
-                if (kv.V > 0) Outgame.Grant(kv.K.Substring(PendingPrefix.Length), kv.V);
+            {
+                if (kv.V <= 0) continue;
+                var reward = new RewardLine { Key = kv.K.Substring(PendingPrefix.Length), Amount = kv.V };
+                Outgame.CreditReward(reward);
+                rewards.Add(reward);
+            }
             return true;
         }
 

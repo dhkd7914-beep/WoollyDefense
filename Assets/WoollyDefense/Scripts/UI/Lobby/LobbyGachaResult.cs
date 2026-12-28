@@ -212,6 +212,7 @@ namespace WoollyDefense.UI
 
         static string Summary(List<GachaItem> items)
         {
+            if (items.Any(it => it.Deferred > 0)) return LK.MailNotice;
             var parts = new List<string>();
             for (var gr = EquipGrade.Mythic; gr >= EquipGrade.Common; gr--)
             {

@@ -230,15 +230,15 @@ namespace WoollyDefense.UI
         /// <summary>돌림판이 없을 때 (팝업이 닫힘) — 받을 보상을 바로 지급하고 보상 팝업 (로비가 아니면 토스트).</summary>
         static void GrantWithoutSpin(WheelSpin s)
         {
-            if (LuckyWheel.ClaimPending()) Outgame.Commit();
-            if (s == null) return;
-            var lines = new List<RewardLine> { s.Reward };
-            lines.AddRange(s.Bonus);
+            if (!LuckyWheel.ClaimPending(out var lines)) return;
+            Outgame.Commit();
+            if (s == null || lines.Count == 0) return;
             if (LobbyScreen.Current != null && GameRoot.I != null && GameRoot.I.Current == LobbyScreen.Current)
                 LK.ShowRewards(s.Slot.IsJackpot ? "대박!" : "돌림판 보상", lines,
                                s.Bonus.Count > 0 ? $"오늘 {s.SpunToday}번째 회전 — 누적 보상도 받았어요" : null);
             else if (GameRoot.I != null)
-                GameRoot.I.Toast($"돌림판 보상 {LK.ItemName(s.Reward.Key)} x{LK.Short(s.Reward.Amount)}", icon: LK.ItemSprite(s.Reward.Key));
+                GameRoot.I.Toast(lines.Exists(l => l.Deferred > 0) ? LK.MailNotice :
+                    $"돌림판 보상 {LK.ItemName(lines[0].Key)} x{LK.Short(lines[0].Amount)}", icon: LK.ItemSprite(lines[0].Key));
         }
 
         static IEnumerator SpinCo(LobbyPopup p, RectTransform wheel, List<Image> lights, List<UIButton> buttons, WheelSpin s)
@@ -304,12 +304,11 @@ namespace WoollyDefense.UI
                 foreach (var l in lights) if (l != null) l.color = LightOn;
                 // 멈춘 뒤에 지급 — 위쪽 재화가 이때 오른다
                 paid = true;
-                if (LuckyWheel.ClaimPending()) Outgame.Commit();
+                if (!LuckyWheel.ClaimPending(out var lines)) yield break;
+                Outgame.Commit();
                 for (float wait = jackpot ? 0.8f : 0.5f; wait > 0f; wait -= GameRoot.PlayDelta) yield return null;
                 if (!p.IsOpen) yield break;
 
-                var lines = new List<RewardLine> { s.Reward };
-                lines.AddRange(s.Bonus);
                 string cap = jackpot ? "대박 칸이 나왔어요!" : null;
                 if (s.Bonus.Count > 0) cap = (cap != null ? cap + " " : "") + $"오늘 {s.SpunToday}번째 회전 — 누적 보상도 받았어요";
                 p.Rebuild();

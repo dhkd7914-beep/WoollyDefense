@@ -12,7 +12,7 @@ using MediationSdk = Unity.Services.LevelPlay.LevelPlay;
 
 namespace WoollyDefense.Mediation
 {
-    // 앱 키와 광고 단위 ID를 등록해도 송출 승인 전까지 enabled를 꺼 두어 SDK 초기화를 막는다.
+    // 공개 빌드 사본에서만 enabled를 켠다. 광고사별 참여 여부는 LevelPlay 관리자에서 결정한다.
     [Preserve]
     public sealed class LevelPlayProvider : AdMobProvider.IMediation
     {
@@ -22,7 +22,6 @@ namespace WoollyDefense.Mediation
         {
             var config = Resources.Load<TextAsset>("LevelPlayAndroid");
             var ids = config == null ? null : JsonUtility.FromJson<Units>(config.text);
-            // 비활성 상태에서는 무료 기간 종료 후에도 기존 AdMob만 사용한다.
             if (ids == null || !ids.enabled) return;
             AdMobProvider.MediationFactory = () =>
             {
@@ -47,7 +46,8 @@ namespace WoollyDefense.Mediation
 
         readonly Units _ids;
         static bool _initialized;
-        bool _starting, _disposed, _showing, _earned, _closed;
+        bool _starting, _disposed;
+        RewardedAdSession _display;
         bool _bannerWanted, _bannerLoaded;
         LevelPlayBannerAd _banner;
         LevelPlayRewardedAd _rewarded;
@@ -93,7 +93,7 @@ namespace WoollyDefense.Mediation
         void OnInitFailed(LevelPlayInitError error)
         {
             Detach();
-            Finish(AdResult.Unavailable);
+            Finish(AdResult.LoadFailed);
         }
 
         // 게임의 광고 위치 키를 LevelPlay 대시보드의 placement 이름으로 사용한다.
@@ -110,7 +110,7 @@ namespace WoollyDefense.Mediation
             int request = ++_attempt;
             UIK.After(Mathf.Max(1f, DB.RuleFloat("AdLoadTimeoutSec", 8f)), () =>
             {
-                if (request == _attempt && !_showing) Finish(AdResult.Unavailable);
+                if (request == _attempt && _display == null) Finish(AdResult.LoadFailed);
             });
             if (_initialized) LoadRewarded();
             else StartSdk();
@@ -125,44 +125,42 @@ namespace WoollyDefense.Mediation
                 var ad = _rewarded = new LevelPlayRewardedAd(_ids.rewarded);
                 ad.OnAdLoaded += _ =>
                 {
-                    if (ad != _rewarded || _showing) return;
+                    if (ad != _rewarded || _display != null) return;
                     try
                     {
-                        if (!ad.IsAdReady() || Ads.FreeRewards) { Finish(AdResult.Unavailable); return; }
-                        _showing = true;
+                        if (!ad.IsAdReady() || Ads.FreeRewards || LevelPlayRewardedAd.IsPlacementCapped(_placement)) { Finish(AdResult.Unavailable); return; }
+                        var display = _display = new RewardedAdSession(Finish);
+                        ad.OnAdDisplayed += info => display.Displayed();
+                        ad.OnAdRewarded += (info, reward) => display.Rewarded();
+                        ad.OnAdClosed += info => display.Closed();
                         ad.ShowAd(_placement);
                     }
-                    catch (Exception) { Finish(AdResult.Unavailable); }
+                    catch (Exception) { if (ad == _rewarded) FailDisplay(); }
                 };
-                ad.OnAdLoadFailed += _ => { if (ad == _rewarded) Finish(AdResult.Unavailable); };
-                ad.OnAdDisplayFailed += (_, __) => { if (ad == _rewarded) Finish(AdResult.Unavailable); };
-                ad.OnAdRewarded += (_, __) =>
-                {
-                    if (ad != _rewarded || !_showing) return;
-                    _earned = true;
-                    if (_closed) Finish(AdResult.Rewarded);
-                };
-                ad.OnAdClosed += _ =>
-                {
-                    if (ad != _rewarded || _closed) return;
-                    _closed = true;
-                    if (_earned) Finish(AdResult.Rewarded);
-                    else UIK.After(1f, () => { if (ad == _rewarded) Finish(AdResult.Closed); });
-                };
+                // 표시를 시작한 후의 실패는 로딩 실패 대체 지급 대상이 아니다.
+                ad.OnAdLoadFailed += _ => { if (ad == _rewarded && _display == null) Finish(AdResult.LoadFailed); };
+                ad.OnAdDisplayFailed += (_, __) => { if (ad == _rewarded) FailDisplay(); };
                 ad.LoadAd();
             }
-            catch (Exception) { Finish(AdResult.Unavailable); }
+            catch (Exception) { FailDisplay(); }
+        }
+
+        void FailDisplay()
+        {
+            if (_display != null) _display.Failed();
+            else Finish(AdResult.Unavailable);
         }
 
         void Finish(AdResult result)
         {
+            _display = null;
             var done = _pending;
             _pending = null;
             ++_attempt;
-            _showing = _earned = _closed = false;
             var ad = _rewarded;
             _rewarded = null;
             try { ad?.DestroyAd(); }
+            catch (Exception e) { Debug.LogWarning("[LevelPlay] 광고 정리 실패 " + e.GetType().Name); }
             finally { done?.Invoke(result); }
         }
 
@@ -184,11 +182,20 @@ namespace WoollyDefense.Mediation
                     if (_bannerWanted && !Ads.FreeRewards) ad.ShowAd();
                     Ads.NotifyBannerResized();
                 };
-                ad.OnAdLoadFailed += _ => { if (ad == _banner) DropBanner(); };
-                ad.OnAdDisplayFailed += (_, __) => { if (ad == _banner) DropBanner(); };
+                ad.OnAdLoadFailed += _ => { if (ad == _banner) RetryBanner(); };
+                ad.OnAdDisplayFailed += (_, __) => { if (ad == _banner) RetryBanner(); };
                 ad.LoadAd();
             }
             catch (Exception) { DropBanner(); }
+        }
+
+        void RetryBanner()
+        {
+            DropBanner();
+            UIK.After(30f, () =>
+            {
+                if (!_disposed && _bannerWanted && _banner == null) SetBanner(true);
+            });
         }
 
         void DropBanner()
@@ -205,7 +212,7 @@ namespace WoollyDefense.Mediation
             _disposed = true;
             Detach();
             DropBanner();
-            Finish(AdResult.Unavailable);
+            FailDisplay();
         }
     }
 }

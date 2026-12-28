@@ -13,6 +13,8 @@ namespace WoollyDefense.Meta
         Closed,
         /// <summary>광고를 불러오거나 띄우지 못함 (오프라인 · 광고 없음 · 시간 초과 · SDK 준비 전).</summary>
         Unavailable,
+        /// <summary>재생 전 미디에이션 로드 실패. 한시적 대체 지급은 이 경우에만 허용한다.</summary>
+        LoadFailed,
     }
 
     /// <summary>
@@ -81,11 +83,18 @@ namespace WoollyDefense.Meta
 #if WOOLLY_AD_CHECK
         public static Action OpenIntegrationCheck;
 #endif
-        // 12월 24일 통지 시점부터 29일간만 광고 없이 지급한다. 서비스 재개 예상 시각은 한국 시간 기준.
+        // Android 공개판은 LevelPlay에서만 운영 광고를 받는다. 광고사 선택은 관리자에서 한다.
+#if UNITY_ANDROID && !UNITY_EDITOR && WOOLLY_STORE && !WOOLLY_INTERNAL_AAB && !WOOLLY_AD_CHECK
+        public static bool PublicLevelPlay => true;
+#else
+        public static bool PublicLevelPlay => false;
+#endif
+        // 29일간 공개판은 재생 전 로딩 실패에 한해 대체 지급한다. 기존 무료 모드와 종료 시각은 같다.
         static readonly long ReliefStart = new DateTimeOffset(2026, 12, 24, 8, 4, 0, TimeSpan.FromHours(9)).ToUnixTimeSeconds();
         static readonly long ReliefEnd = ReliefStart + 29L * 86400;
         const string ReliefEndedKey = "AdReliefEnded_20270122";
         static double _reliefDeadline;
+        static bool _reliefOnLoadFailure;
         public static bool FreeRewards { get; private set; }
 
         // Android 13 이상에서는 사용자 시계 설정과 독립적인 OS 네트워크 시간을 우선한다.
@@ -109,30 +118,32 @@ namespace WoollyDefense.Meta
 
         public static void BeginRewardPeriod()
         {
-            SetRewardPeriod(RewardTime(), UnityEngine.Time.realtimeSinceStartupAsDouble);
+            SetRewardPeriod(RewardTime(), UnityEngine.Time.realtimeSinceStartupAsDouble, PublicLevelPlay);
         }
 
-        static void SetRewardPeriod(long utc, double elapsed)
+        static void SetRewardPeriod(long utc, double elapsed, bool publicLevelPlay)
         {
-            FreeRewards = false;
+            FreeRewards = _reliefOnLoadFailure = false;
             if (Outgame.P == null || PlayerProfile.Get(Outgame.P.Counters, ReliefEndedKey) != 0) return;
             if (utc >= ReliefEnd) { EndRelief(); return; }
             if (utc < ReliefStart) return;
-            FreeRewards = true;
+            FreeRewards = !publicLevelPlay;
+            _reliefOnLoadFailure = publicLevelPlay;
             _reliefDeadline = elapsed + (ReliefEnd - utc);
         }
 
         // 앱을 켜 둔 채 종료 시각을 넘어도 전환한다. 한 번 끝난 프로필은 시계를 되돌려도 다시 열지 않는다.
         public static bool UpdateRewardPeriod(double elapsed)
         {
-            if (!FreeRewards || elapsed < _reliefDeadline) return false;
+            if ((!FreeRewards && !_reliefOnLoadFailure) || elapsed < _reliefDeadline) return false;
+            bool refresh = FreeRewards;
             EndRelief();
-            return true;
+            return refresh;
         }
 
         static void EndRelief()
         {
-            FreeRewards = false;
+            FreeRewards = _reliefOnLoadFailure = false;
             PlayerProfile.Set(Outgame.P.Counters, ReliefEndedKey, 1);
             Outgame.Save();
         }
@@ -141,7 +152,7 @@ namespace WoollyDefense.Meta
         {
             get
             {
-#if WOOLLY_INTERNAL_AAB || WOOLLY_AD_CHECK
+#if WOOLLY_INTERNAL_AAB || WOOLLY_AD_CHECK || (UNITY_ANDROID && !UNITY_EDITOR && !WOOLLY_STORE)
                 return true;
 #else
                 return DB.RuleInt("AdMobTestMode", 1) != 0;
@@ -233,9 +244,10 @@ namespace WoollyDefense.Meta
                 if (completed) return;
                 completed = true;
                 Busy = false;
-                if (result != AdResult.Rewarded)
+                bool relief = _reliefOnLoadFailure && result == AdResult.LoadFailed;
+                if (result != AdResult.Rewarded && !relief)
                 {
-                    onFail?.Invoke(result == AdResult.Unavailable ? UnavailableText : ClosedText);
+                    onFail?.Invoke(result == AdResult.Closed ? ClosedText : UnavailableText);
                     return;
                 }
                 Record(key);
@@ -329,14 +341,14 @@ namespace WoollyDefense.Meta
         }
 
 #if UNITY_EDITOR
-        public static void SetRewardTimeForTests(DateTimeOffset now, double elapsed = 0) =>
-            SetRewardPeriod(now.ToUnixTimeSeconds(), elapsed);
+        public static void SetRewardTimeForTests(DateTimeOffset now, double elapsed = 0, bool publicLevelPlay = false) =>
+            SetRewardPeriod(now.ToUnixTimeSeconds(), elapsed, publicLevelPlay);
 #endif
 
         /// <summary>테스트 · 디버그용 — 상태 초기화.</summary>
         public static void ResetForTests(IAdProvider provider = null)
         {
-            FreeRewards = false;
+            FreeRewards = _reliefOnLoadFailure = false;
             Provider = provider ?? new InstantAdProvider();
             Busy = false;
             BannerReserved = BannerVisible = false;

@@ -57,6 +57,8 @@ namespace WoollyDefense.Tests
                 CollectionAssert.AreEqual(meadow ? System.Array.Empty<int>() : new[] { 7 },
                     days.Where(d => d.WaveRuleKey == "WR_Boss").Select(d => d.Day), stage.Key);
                 Assert.AreEqual("WR_Elite", days[4].WaveRuleKey, stage.Key);
+                Assert.IsTrue(DB.WaveGroups[days[4].WaveGroupKey].Any(w => w.UnitKey == "70003_ArmorWolf" && w.SpawnCount > 0),
+                    stage.Key + " 5일차 갑옷 늑대 누락");
                 var rewards = DB.SurviveRewards[stage.Key];
                 CollectionAssert.AreEqual(meadow ? new[] { 5, 10 } : new[] { 3, 6, 10 }, rewards.Select(r => r.Day), stage.Key);
                 foreach (var r in rewards) Assert.IsTrue(DB.RewardGroup(r.RewardKey).Any(), r.Key);
@@ -70,15 +72,8 @@ namespace WoollyDefense.Tests
         public void Campaign_BossHealthRisesBetweenMidBossAndFinalAndAcrossRegions()
         {
             float previousFinalMax = 0f, previousFinalDps = 0f;
-            int previousSet = -1;
             foreach (var stage in DB.StageList.OrderBy(s => s.StageIndex))
             {
-                int stageSet = (stage.StageIndex - 1) / 10;
-                if (stageSet != previousSet)
-                {
-                    previousFinalMax = previousFinalDps = 0f;
-                    previousSet = stageSet;
-                }
                 float previousBossMax = 0f;
                 foreach (var day in DB.T.StageDay.Where(d => d.StageKey == stage.Key).OrderBy(d => d.Day))
                 {

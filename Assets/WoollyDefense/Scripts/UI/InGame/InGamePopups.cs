@@ -1359,11 +1359,12 @@ namespace WoollyDefense.UI
                 foreach (var line in Outgame.TotalRewards(st.Rewards))
                 {
                     long extra = Outgame.RunBonusAmount(line);
-                    string amount = line.Amount == 0 && (line.Key == "Gold" || line.Key == "Gem") ? "보유 한도 도달" : $"+{UIK.Num(line.Amount)}";
+                    string amount = $"+{UIK.Num(line.Amount)}";
                     if (st.BonusPaid.TryGetValue(line.Key, out var paid))
                         amount = $"+{UIK.Num(line.Amount + paid)}  (보너스 +{UIK.Num(paid)})";
                     else if (!st.Doubled && extra > 0)
                         amount += Ads.FreeRewards ? $"  (보너스 +{UIK.Num(extra)})" : $"  (광고 시 +{UIK.Num(extra)} 추가)";
+                    if (line.Deferred > 0) amount += $"  (우편 +{UIK.Num(line.Deferred)})";
                     Row(IconOf(line.Key), $"{DB.ItemName(line.Key)} {amount}");
                     if (revealBonus && paid > 0)
                         RewardLight((RectTransform)content.GetChild(content.childCount - 1).GetChild(0), line.Key);
@@ -1375,7 +1376,9 @@ namespace WoollyDefense.UI
                     if (!Ads.FreeRewards || !Outgame.CanDoubleRunRewards(st))
                         doubleButton.SetText(BonusButtonTitle());
                 }
-                foreach (var line in claimedChests) Row(IconOf(line.Key), $"상자 · {DB.ItemName(line.Key)} +{line.Amount}");
+                foreach (var line in claimedChests)
+                    Row(IconOf(line.Key), $"상자 · {DB.ItemName(line.Key)} +{line.Amount}" +
+                        (line.Deferred > 0 ? $"  (우편 +{UIK.Num(line.Deferred)})" : ""));
                 drawn = n;
             }
             DrawRows();

@@ -200,12 +200,35 @@ namespace WoollyDefense.EditorTools
         /// (Tools/스토어용_AAB_빌드.ps1 이 비밀번호를 묻고 이 명령을 부른다)</summary>
         public static void BuildAab() => Build(true);
 
+        [Serializable]
+        sealed class PublicAdConfig
+        {
+            public bool enabled = false;
+            public string appKey = "", rewarded = "", banner = "";
+        }
+
+        static void ValidatePublicLevelPlay(string dataDir)
+        {
+            var config = JsonUtility.FromJson<PublicAdConfig>(File.ReadAllText(
+                Path.Combine(dataDir, "..", "LevelPlayAndroid.json")));
+            if (config == null || !config.enabled || config.appKey != "2aead34dd" ||
+                config.rewarded != "m39gbxfxxx745stn" || config.banner != "zjp09x454b56loip")
+                throw new InvalidDataException("양털 수비대의 LevelPlay 공개용 설정을 확인하세요. 스토어 빌드에 -PublicRelease가 필요합니다.");
+            foreach (var name in new[] { "ISUnityAdsAdapterDependencies.xml", "ISFacebookAdapterDependencies.xml",
+                "ISMintegralAdapterDependencies.xml", "ISVungleAdapterDependencies.xml" })
+                if (!File.Exists(Path.Combine(Application.dataPath, "LevelPlay", "Editor", name)))
+                    throw new InvalidDataException("LevelPlay 광고 어댑터 누락 · " + name);
+            if (Type.GetType("WoollyDefense.Mediation.LevelPlayProvider, WoollyDefense.LevelPlay") == null)
+                throw new InvalidDataException("LevelPlay 연동 패키지를 찾지 못했습니다.");
+        }
+
         [MenuItem("WoollyDefense/Android/AAB 빌드 (공개 출시)")]
         public static void BuildPublicAab()
         {
             try
             {
                 string dir = Path.Combine(Application.dataPath, "WoollyDefense", "Resources", "Data");
+                ValidatePublicLevelPlay(dir);
                 var rules = JsonUtility.FromJson<WoollyDefense.Data.GameRuleTable>(File.ReadAllText(Path.Combine(dir, "GameRule.json"))).rows;
                 var units = JsonUtility.FromJson<WoollyDefense.Data.AdPlacementTable>(File.ReadAllText(Path.Combine(dir, "AdPlacement.json"))).rows;
                 var mode = rules.FirstOrDefault(r => r.Key == "AdMobTestMode");

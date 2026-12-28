@@ -103,6 +103,7 @@ namespace WoollyDefense.UI
                     var col = UIK.Node(key, box.transform).AtTop(71f * (i - 1.5f), 9f, 69f, 78f);
                     UIK.Icon(col, i == 0 ? "Star" : IconOf(key), 28f).rectTransform.AtTop(0f, 0f, 28f, 28f);
                     UIK.Label(col, "+" + UIK.Num(amount), 15, Pal.Ink).rectTransform.TopBand(31f, 21f);
+                    if (lines.Any(l => l.Key == key && l.Deferred > 0)) titles[i] += " · 우편";
                     UIK.Label(col, titles[i], 11, Pal.InkSoft).rectTransform.TopBand(56f, 18f);
                     UIK.FadeUp(col, 10f, .2f, .12f + .07f * i);
                     if (extra > 0) RewardLight((RectTransform)col.GetChild(0), key, .22f + .07f * i);
@@ -122,7 +123,7 @@ namespace WoollyDefense.UI
                     // 보상 내역은 수령 버튼 자리에 둔다. 하단 로비 버튼을 가리지 않는다.
                     claim.Label.rectTransform.Fill(48f, 2f, 12f, 6f);
                     claim.Label.fontSize = 12;
-                    claim.SetText("수령 완료  " + string.Join(" · ", got.Select(l => $"{DB.ItemName(l.Key)} +{UIK.Num(l.Amount)}")));
+                    claim.SetText((got.Any(l => l.Deferred > 0) ? "초과분 우편 보관  " : "수령 완료  ") + string.Join(" · ", got.Select(l => $"{DB.ItemName(l.Key)} +{UIK.Num(l.Amount)}")));
                     Sound.Play("Coin");
                 });
                 claim.Rt.AtTop(0f, y, 294f, 48f);

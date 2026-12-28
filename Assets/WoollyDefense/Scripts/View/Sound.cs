@@ -79,9 +79,12 @@ namespace WoollyDefense.View
             return c;
         }
 
-        // 1스테이지는 기존 파일 경로를 유지한다. 다른 스테이지는 맵이 반복돼도 전용 곡을 쓴다.
-        public static string BattleTheme(int stageIndex) =>
-            stageIndex == 1 ? "Bgm_Battle" : $"Bgm_S{stageIndex:D3}";
+        // 전투 테마 10곡을 1~10 순서로 반복한다. 첫 곡은 기존 리소스 이름을 쓴다.
+        public static string BattleTheme(int stageIndex)
+        {
+            int theme = (stageIndex - 1) % 10 + 1;
+            return theme == 1 ? "Bgm_Battle" : $"Bgm_S{theme:D3}";
+        }
 
         internal static System.Collections.IEnumerator PrepareBgm(string name, System.Action<float> progress)
         {

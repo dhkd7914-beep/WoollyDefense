@@ -29,6 +29,50 @@ namespace WoollyDefense.Tests
         static readonly DateTimeOffset Relief = new DateTimeOffset(2026, 12, 24, 8, 4, 0, TimeSpan.FromHours(9));
 
         [Test]
+        public void PublicAndroidRequestsAllPlacementsEvenDuringRelief()
+        {
+            var ad = new InstantAdProvider();
+            Ads.ResetForTests(ad);
+            Ads.SetRewardTimeForTests(Relief, publicLevelPlay: true);
+            Assert.False(Ads.FreeRewards);
+            Assert.True(Ads.BannerWanted(false));
+            Assert.True(Ads.BannerWanted(true));
+            int rewards = 0;
+            foreach (var r in DB.AdPlacements.Values.Where(r => r.AdType == "Rewarded"))
+                Ads.ShowRewarded(r.Key, () => ++rewards, msg => Assert.Fail(msg));
+            Assert.AreEqual(9, ad.Shown);
+            Assert.AreEqual(ad.Shown, rewards);
+        }
+
+        [Test]
+        public void PublicReliefOnlyCoversLoadFailureAndKeepsLimits()
+        {
+            var ad = new InstantAdProvider { Result = AdResult.Closed };
+            Ads.ResetForTests(ad);
+            Ads.SetRewardTimeForTests(Relief.AddDays(29).AddSeconds(-1), 100, true);
+            int n = 0;
+            Ads.ShowRewarded("AD_Wheel", () => ++n, msg => Assert.AreEqual(Ads.ClosedText, msg));
+            ad.Result = AdResult.Unavailable;
+            Ads.ShowRewarded("AD_Wheel", () => ++n);
+            Assert.AreEqual(0, Ads.ShownToday("AD_Wheel"));
+            ad.Result = AdResult.LoadFailed;
+            PlayerProfile.Set(Outgame.P.DailyCounts, "AD:AD_Wheel", 4);
+            Ads.ShowRewarded("AD_Wheel", () => ++n);
+            Ads.ShowRewarded("AD_Wheel", () => ++n);
+            Assert.AreEqual(0, LuckyWheel.AdLeft);
+            Ads.ShowRewarded("AD_GemBig", () => ++n);
+            Ads.ShowRewarded("AD_GemBig", () => ++n);
+            Assert.AreEqual(4, ad.Shown);
+            Assert.AreEqual(2, n);
+            Assert.False(Ads.UpdateRewardPeriod(101), "공개판 배너와 화면은 전환하지 않는다");
+            Ads.ShowRewarded("AD_GemSmall", () => ++n);
+            Ads.SetRewardTimeForTests(Relief, publicLevelPlay: true);
+            Ads.ShowRewarded("AD_GemSmall", () => ++n);
+            Assert.AreEqual(2, n);
+            Assert.AreEqual(6, ad.Shown);
+        }
+
+        [Test]
         public void ReliefWindowKeepsExistingLimitsAndExpiresInAnOpenSession()
         {
             var ad = new InstantAdProvider { Result = AdResult.Unavailable };

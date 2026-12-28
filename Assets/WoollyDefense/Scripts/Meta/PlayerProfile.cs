@@ -47,6 +47,7 @@ namespace WoollyDefense.Meta
         public int Stamina;
         public long StaminaTick;
         public List<KV> Items = new List<KV>();
+        public List<KV> DeferredRewards = new List<KV>(); // 보유 한도로 받지 못한 수량만 키별로 합산
 
         public bool ChoiceCoachSeen, HoldHintSeen, NextDayCoachSeen;
         public int GuideBaselineLevel;

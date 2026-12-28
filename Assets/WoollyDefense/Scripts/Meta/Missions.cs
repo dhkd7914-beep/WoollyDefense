@@ -73,34 +73,41 @@ namespace WoollyDefense.Meta
         public static bool CanClaimMission(MissionRow m) => !MissionClaimed(m) && MissionProgress(m) >= m.Target;
 
         /// <summary>보상 받기. 일일 미션을 받으면 '일일 미션 모두 완료'(DailyMissionClear)가, 그걸 받으면 주간 'DailyAllClear'가 오른다.</summary>
-        public static bool ClaimMission(MissionRow m, bool commit = true)
+        public static bool ClaimMission(MissionRow m, bool commit = true) => ClaimMission(m, out _, commit);
+
+        public static bool ClaimMission(MissionRow m, out RewardLine reward, bool commit = true)
         {
+            reward = null;
             if (m == null || !CanClaimMission(m)) return false;
             PlayerProfile.Set(Store(m.Type), "MC:" + m.Key, 1);
-            Grant(m.RewardKey, m.RewardValue);
+            reward = new RewardLine { Key = m.RewardKey, Amount = m.RewardValue };
+            CreditReward(reward);
             if (m.Type == Daily) Track(m.Counter == "DailyMissionClear" ? "DailyAllClear" : "DailyMissionClear");
             if (commit) Commit();
             return true;
         }
 
         /// <summary>받을 수 있는 미션을 모두 받는다 (받은 보상 합계).</summary>
-        public static Dictionary<string, long> ClaimAllMissions(string type)
+        public static Dictionary<string, long> ClaimAllMissions(string type) =>
+            ClaimMissionRewards(type).ToDictionary(line => line.Key, line => line.Amount);
+
+        public static List<RewardLine> ClaimMissionRewards(string type)
         {
-            var got = new Dictionary<string, long>();
+            var got = new List<RewardLine>();
             // '모두 완료' 미션은 앞의 미션을 받은 뒤에 열리므로 받을 게 없어질 때까지 반복
             bool any = true;
             while (any)
             {
                 any = false;
                 foreach (var m in MissionsOf(type))
-                    if (ClaimMission(m, false))
+                    if (ClaimMission(m, out var reward, false))
                     {
                         any = true;
-                        got[m.RewardKey] = (got.TryGetValue(m.RewardKey, out var v) ? v : 0) + m.RewardValue;
+                        got.Add(reward);
                     }
             }
             if (got.Count > 0) Commit();
-            return got;
+            return TotalRewards(got);
         }
 
         public static List<MissionRow> MissionsOf(string type) =>

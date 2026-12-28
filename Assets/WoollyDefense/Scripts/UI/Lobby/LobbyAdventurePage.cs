@@ -62,7 +62,9 @@ namespace WoollyDefense.UI
         void ShowMail()
         {
             bool refund = Outgame.P.PendingTrainingGold > 0 || Outgame.P.PendingTalentGems > 0;
-            LobbyPopup.Show("우편함", 312f, refund ? 350f : 252f, p =>
+            var pending = Outgame.P.DeferredRewards;
+            float height = (refund ? 350f : 252f) + (pending.Count > 0 ? 88f : 0f);
+            LobbyPopup.Show("우편함", 312f, height, p =>
             {
                 bool received = Outgame.P.WelcomeClaimed;
                 LK.Txt(p.Body, "수비대 모집 지원금", 17, LK.Brown).rectTransform.TopBand(36f, 24f);
@@ -90,6 +92,24 @@ namespace WoollyDefense.UI
                         p.Close();
                         GameRoot.I.Toast("보유 가능한 만큼 받았습니다.");
                     }).Rt.AtTop(0f, 233f, 174f, 40f);
+                }
+                if (pending.Count > 0)
+                {
+                    float y = refund ? 282f : 185f;
+                    string summary = pending.Count == 1 ? $"{LK.ItemName(pending[0].K)} {pending[0].V:N0}개" : $"{pending.Count}종";
+                    LK.Txt(p.Body, "한도 초과 보상 · " + summary, 13, LK.Brown).rectTransform.TopBand(y, 24f);
+                    UIK.Button(p.Body, "내역 보기", Pal.Blue, Pal.BlueDark, 13, () =>
+                    {
+                        var lines = pending.Select(entry => new RewardLine { Key = entry.K, Amount = entry.V }).ToList();
+                        LK.ShowRewards("보관 중인 보상", lines, "보유 한도에 여유가 생기면 받을 수 있어요.", preview: true);
+                    }).Rt.AtTop(-76f, y + 30f, 106f, 40f);
+                    UIK.Button(p.Body, "보관 보상 받기", Pal.Green, Pal.GreenDark, 13, () =>
+                    {
+                        var paid = Outgame.ClaimDeferredRewards();
+                        if (paid.Count == 0) { GameRoot.I.Toast("보유 한도와 저장 상태를 확인해 주세요."); return; }
+                        p.Close();
+                        LK.ShowRewards("보관 보상 수령", paid, Outgame.P.DeferredRewards.Count > 0 ? "남은 보상은 우편함에 보관했어요." : null);
+                    }).Rt.AtTop(60f, y + 30f, 138f, 40f);
                 }
                 UIK.Button(p.Body, "닫기", Pal.Gray, Pal.GrayDark, 14, p.Close).Rt.AtBottom(0f, 12f, 142f, 40f);
             }).Live = false;
