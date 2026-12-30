@@ -539,6 +539,7 @@ namespace WoollyDefense.UI
                 foreach (var popup in LobbyPopup.Opened)
                     if (popup.IsOpen) popup.FitHeight(height);
             }
+            Offerwall.Tick();
             _gemCount.Tick(dt);
             _goldCount.Tick(dt);
             _powerCount.Tick(dt);
@@ -578,7 +579,7 @@ namespace WoollyDefense.UI
         }
 
         /// <summary>앱이 백그라운드에서 돌아왔을 때 (GameRoot.OnApplicationPause) — 다음 Tick 에서 바로 날짜 · 스태미나 · 남은 시간을 확인.</summary>
-        public void OnResume() => _acc = 1f;
+        public void OnResume() { _acc = 1f; Offerwall.Resume(); }
 
         // ------------------------------------------------------------------ 뒤로 가기
 

@@ -94,11 +94,13 @@ namespace WoollyDefense.View
         /// <summary>
         /// 배너 높이 (화면 픽셀). SDK 배너가 아직 안 떴으면 지난번 실제 높이(없으면 어림값)만큼 자리를 비워 둔다 —
         /// 배너가 늦게 떠서 화면이 밀리면 누르려던 자리에 광고가 와 잘못 누르게 된다 (AdMob 실수 클릭 정책).
-        /// 전투는 들어갈 때 배너가 떠 있어야 켜지고(Ads.UpdateBanner), 도중에 광고 갱신이 실패해도 자리는 그대로 둔다.
+        /// 전투 진입 전부터 예약한 고정 배너는 로딩 중에도 같은 높이를 사용한다. 적응형은 기존 높이 규칙을 따른다.
         /// </summary>
         float BannerPx()
         {
             var provider = Ads.Provider;
+            if (provider is IFixedBannerSlot slot && slot.FixedBannerHeightPx > 0f)
+                return slot.FixedBannerHeightPx;
             float h = provider.BannerHeightPx;
             if (!provider.DrawsBanner) return h > 0f ? h : DB.RuleInt("BannerSimHeightDp", 50) * PxPerDp;
             if (_bannerPxWidth != Screen.width)

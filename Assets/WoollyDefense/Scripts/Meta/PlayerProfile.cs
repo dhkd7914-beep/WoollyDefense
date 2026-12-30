@@ -44,6 +44,8 @@ namespace WoollyDefense.Meta
         public WoollyDefense.Run.RunSave EntryCheckpoint;
         public bool ReduceBattleEffects;
         public long Gold, Gem;
+        public string OfferwallUser, OfferwallReceipt;
+        public long OfferwallMail;
         public int Stamina;
         public long StaminaTick;
         public List<KV> Items = new List<KV>();

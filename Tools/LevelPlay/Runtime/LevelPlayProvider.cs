@@ -63,7 +63,7 @@ namespace WoollyDefense.Mediation
 
         public bool DrawsBanner => true;
         public float BannerHeightPx => _bannerWanted && _bannerLoaded
-            ? 50f * (Screen.dpi > 1f ? Screen.dpi / 160f : Screen.width / 360f) : 0f;
+            ? AdMobProvider.StandardBannerPx : 0f;
 
         void StartSdk()
         {
@@ -186,7 +186,7 @@ namespace WoollyDefense.Mediation
                 ad.OnAdDisplayFailed += (_, __) => { if (ad == _banner) RetryBanner(); };
                 ad.LoadAd();
             }
-            catch (Exception) { DropBanner(); }
+            catch (Exception) { RetryBanner(); }
         }
 
         void RetryBanner()

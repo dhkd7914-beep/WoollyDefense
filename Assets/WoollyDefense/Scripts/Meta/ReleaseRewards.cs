@@ -8,7 +8,7 @@ namespace WoollyDefense.Meta
     public static partial class Outgame
     {
         public static int WelcomeGems => DB.RuleInt("WelcomeMailGems", 1800);
-        public static bool HasMail => !P.WelcomeClaimed || P.PendingTrainingGold > 0 || P.PendingTalentGems > 0
+        public static bool HasMail => P.OfferwallMail > 0 || !P.WelcomeClaimed || P.PendingTrainingGold > 0 || P.PendingTalentGems > 0
             || P.DeferredRewards.Count > 0;
 
         public static List<RewardLine> ClaimDeferredRewards()

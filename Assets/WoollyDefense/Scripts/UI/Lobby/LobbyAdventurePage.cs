@@ -66,6 +66,14 @@ namespace WoollyDefense.UI
             float height = (refund ? 350f : 252f) + (pending.Count > 0 ? 88f : 0f);
             LobbyPopup.Show("우편함", 312f, height, p =>
             {
+                bool special = LobbyOfferwall.MailVisible;
+                long shown = Outgame.P.OfferwallMail;
+                p.Resize(height + (special ? 56f : 0f));
+                if (special) LobbyOfferwall.Mail(p, height - 60f);
+                p.OnTick = () =>
+                {
+                    if (shown != Outgame.P.OfferwallMail || special != LobbyOfferwall.MailVisible) p.Rebuild();
+                };
                 bool received = Outgame.P.WelcomeClaimed;
                 LK.Txt(p.Body, "수비대 모집 지원금", 17, LK.Brown).rectTransform.TopBand(36f, 24f);
                 UIK.Icon(p.Body, "Gem", 32f).rectTransform.AtTop(-55f, 68f, 32f, 32f);
@@ -190,6 +198,7 @@ namespace WoollyDefense.UI
             LK.Shortcut(mail, "Mint", "Mail", "우편함");
             if (Outgame.HasMail) LK.Dot(mail.Rt, -3f, -3f);
             LobbyWheelPopup.LobbyButton(col)?.AtRight(10f, 132f, 52f, 56f);
+            LobbyOfferwall.Home(col);
 
             BuildCamp(LK.Column(scene), theme);
 

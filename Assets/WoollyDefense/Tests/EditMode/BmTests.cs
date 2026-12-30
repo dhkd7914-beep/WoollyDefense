@@ -203,14 +203,48 @@ namespace WoollyDefense.Tests
             }
         }
 
-        sealed class DeferredAd : IAdProvider
+        sealed class DeferredAd : IAdProvider, IFixedBannerSlot
         {
             public Action<AdResult> Complete;
             public void ShowRewarded(string placementKey, Action<AdResult> done) => Complete = done;
+            public float FixedBannerHeightPx { get; set; }
             public bool BannerShown;
             public void SetBanner(bool visible) => BannerShown = visible;
             public float BannerHeightPx { get; set; }
             public bool DrawsBanner { get; set; }
+        }
+
+        [Test]
+        public void PendingFixedBannerSurvivesBattleEntryAndRetry()
+        {
+            var ad = new DeferredAd { DrawsBanner = true, FixedBannerHeightPx = 100 };
+            Ads.ResetForTests(ad);
+            Ads.UpdateBanner(false);
+            Assert.True(ad.BannerShown);
+            Ads.UpdateBanner(true);
+            Assert.True(ad.BannerShown && Ads.BannerReserved, "로딩 중 전투 진입 시 표시 요청 유지");
+            ad.BannerHeightPx = 100;
+            Ads.UpdateBanner(true);
+            Assert.True(ad.BannerShown);
+            ad.BannerHeightPx = 0;
+            Ads.UpdateBanner(true);
+            Assert.True(ad.BannerShown, "재시도 중에도 예약 유지");
+            Ads.SetRewardTimeForTests(Relief);
+            Ads.UpdateBanner(true);
+            Assert.False(ad.BannerShown);
+        }
+
+        [Test]
+        public void NoLateBannerWithoutPriorRequestOrFixedSlot()
+        {
+            var ad = new DeferredAd { DrawsBanner = true, FixedBannerHeightPx = 100 };
+            Ads.ResetForTests(ad);
+            Ads.UpdateBanner(true);
+            Assert.False(ad.BannerShown);
+            Ads.UpdateBanner(false);
+            ad.FixedBannerHeightPx = 0;
+            Ads.UpdateBanner(true);
+            Assert.False(ad.BannerShown);
         }
 
         [Test]

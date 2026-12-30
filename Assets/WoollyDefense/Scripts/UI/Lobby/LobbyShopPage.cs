@@ -59,7 +59,8 @@ namespace WoollyDefense.UI
             Header(content, "뽑기", "영웅과 미니언은 같은 상자에서 만나요");
             BoxCard(content, Outgame.RecruitGroup);
             BoxCard(content, Outgame.EquipmentGroup);
-            if (Ads.FreeRewards) Header(content, "무료 보석", "광고 없이 받기 · 매일 자정 초기화");
+            if (Offerwall.Available) Header(content, "보석 받기", "영상은 즉시 · 특별 의뢰는 우편함으로");
+            else if (Ads.FreeRewards) Header(content, "무료 보석", "광고 없이 받기 · 매일 자정 초기화");
             else Header(content, "광고 보석", "광고를 끝까지 보면 보석 · 매일 자정 초기화");
             ProductGrid(content, "Gem");
             var note = LK.Row(content, 30f, "GemNote");
@@ -88,6 +89,7 @@ namespace WoollyDefense.UI
             if (items.Count == 0) return;
             var g = LK.Grid(content, 3, new Vector2(104f, 140f), new Vector2(8f, 8f));
             foreach (var p in items) ProductCard(g.transform, p);
+            if (tab == "Gem" && Offerwall.Available) LobbyOfferwall.ShopCard(g.transform);
         }
 
         // ------------------------------------------------------------------ 상품 카드
@@ -150,7 +152,7 @@ namespace WoollyDefense.UI
                     default:
                         bool gem = p.CostKey == "Gem";
                         b = LK.IconButton(f, LK.ItemSprite(p.CostKey), LK.Num(Outgame.ShopPrice(p)), gem ? Pal.Blue : Pal.Green, gem ? Pal.BlueDark : Pal.GreenDark, () => Buy(p), 12f);
-                        b.SetEnabled(Outgame.CanBuy(p, out _));
+                        b.SetEnabled(Outgame.CanBuy(p, out _) || gem && capacity == "부족" && Offerwall.Available);
                         break;
                 }
             }
@@ -167,10 +169,11 @@ namespace WoollyDefense.UI
         }
 
         /// <summary>상점 구매 — 광고 상품은 광고를 끝까지 본 뒤 지급 (인앱 없음).</summary>
-        static void Buy(ShopProductRow p)
+        internal static void Buy(ShopProductRow p)
         {
             if (!Outgame.CanBuy(p, out var reason))
             {
+                if (reason == "부족" && p.CostKey == "Gem" && LobbyOfferwall.Shortage(Outgame.ShopPrice(p))) return;
                 GameRoot.I.Toast(reason == "매진" ? "오늘은 더 구매할 수 없습니다" : reason == "부족" ? "재화가 부족합니다" : reason);
                 return;
             }
@@ -301,7 +304,7 @@ namespace WoollyDefense.UI
                 string cost = useKey ? "x" + p.SubCostValue : LK.Num(p.CostValue);
                 b = LK.TwoLineButton(parent, $"{p.PullCount}회", icon, cost, face, band, () => DoPull(p), 13f);
             }
-            b.SetEnabled(can);
+            b.SetEnabled(can || pay == "Gem" && Offerwall.Available);
             return b;
         }
 
@@ -318,6 +321,7 @@ namespace WoollyDefense.UI
 
         static void PullNow(GachaProductRow p)
         {
+            if (!Outgame.CanPull(p, out var pay) && pay == "Gem" && LobbyOfferwall.Shortage(p.CostValue)) return;
             var res = Outgame.Pull(p);
             if (res == null)
             {

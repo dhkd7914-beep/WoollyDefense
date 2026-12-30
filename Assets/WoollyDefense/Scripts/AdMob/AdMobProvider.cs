@@ -39,7 +39,7 @@ namespace WoollyDefense.AdMob
     /// GameRule AdMobTestMode = 1 이면 표의 광고 단위 대신 Google 공개 테스트 광고 단위를 쓴다.
     /// GameRule AdMobTestDeviceIds 에 넣은 폰은 실제 광고 단위여도 테스트 광고만 받는다 (내 폰에서 실제 광고를 누르지 않게).
     /// </summary>
-    public sealed class AdMobProvider : IAdProvider, IAdPrivacy, IAdTestDevice
+    public sealed class AdMobProvider : IAdProvider, IAdPrivacy, IAdTestDevice, IFixedBannerSlot
     {
 #if UNITY_IOS
         const string TestRewarded = "ca-app-pub-3940256099942544/1712485313", TestBanner = "ca-app-pub-3940256099942544/2435281174";
@@ -81,6 +81,7 @@ namespace WoollyDefense.AdMob
             {
                 bool collect = consentChecked && ConsentInformation.ConsentStatus == ConsentStatus.NotRequired &&
                     !TestMode && DB.RuleInt("AdMobChildDirected", 0) == 0;
+                AndroidOfferwall.SetAccess(collect && ConsentInformation.CanRequestAds());
                 using (var sdk = new AndroidJavaClass("com.google.firebase.analytics.FirebaseAnalytics"))
                 using (var analytics = sdk.CallStatic<AndroidJavaObject>("getInstance", UnityEngine.Android.AndroidApplication.currentContext))
                     analytics.Call("setAnalyticsCollectionEnabled", collect);
@@ -94,6 +95,10 @@ namespace WoollyDefense.AdMob
         }
 
         public bool DrawsBanner => true;
+        // 동의가 끝나기 전에는 단말 식별자를 읽지 않고 공개판의 표준 슬롯만 예약한다.
+        public static float StandardBannerPx => 50f * (Screen.dpi > 1f ? Screen.dpi / 160f : Screen.width / 360f);
+        public float FixedBannerHeightPx => _mediation != null || (!_ready && Ads.PublicLevelPlay)
+            ? StandardBannerPx : 0f;
         /// <summary>배너가 아직 안 불러졌으면 0 — GameRoot 가 지난번 높이(없으면 어림값)로 자리를 잡아 두어 화면이 밀리지 않는다.</summary>
         public float BannerHeightPx => _mediation?.BannerHeightPx ?? (_bannerWanted && _bannerLoaded ? _bannerPx : 0f);
 
@@ -206,6 +211,9 @@ namespace WoollyDefense.AdMob
         void Ready()
         {
             _ready = true;
+            // 뒤늦게 테스트용 적응형 배너로 결정되면 전투 중에는 기존처럼 숨긴다.
+            if (_mediation == null && Ads.PublicLevelPlay && Ads.InBattleBannerContext &&
+                ReferenceEquals(Ads.Provider, this)) Ads.UpdateBanner(true);
             Debug.Log("[Ads] 초기화 완료" + (TestMode ? " — 테스트 광고 단위" : ""));
             PrepareAds();
             var pending = _onReady;
@@ -513,6 +521,7 @@ namespace WoollyDefense.AdMob
             _banner?.Hide();
             _mediation?.SetBanner(false);
             WoollyDefense.Run.ProgressAnalytics.SetCollection(false);
+            Offerwall.Configure(null);
             ConsentForm.ShowPrivacyOptionsForm(err => Main(() =>
             {
                 _consentBusy = false;

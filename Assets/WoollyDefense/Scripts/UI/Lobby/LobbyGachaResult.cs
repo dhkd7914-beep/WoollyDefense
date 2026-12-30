@@ -201,7 +201,7 @@ namespace WoollyDefense.UI
                 LobbyShopPage.DoPull(prod);
             }, 14f);
             re.Rt.AtCenter(74f, byy, 134f, 52f);
-            re.SetEnabled(can);
+            re.SetEnabled(can || pay == "Gem" && Offerwall.Available);
             if (prod.CostType == "AD") GameRoot.I.FreeRewardLabel(re, "다시 무료 뽑기");
 
             after.gameObject.SetActive(false);

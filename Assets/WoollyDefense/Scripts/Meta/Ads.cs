@@ -17,6 +17,12 @@ namespace WoollyDefense.Meta
         LoadFailed,
     }
 
+    // 로드 전에도 크기가 확정된 배너만 전투 중 예약 공간을 그대로 쓸 수 있다.
+    public interface IFixedBannerSlot
+    {
+        float FixedBannerHeightPx { get; }
+    }
+
     /// <summary>
     /// 광고 SDK 연결부. 기기(Android · iOS)는 <c>Scripts/AdMob/AdMobProvider</c>, 에디터 · PC 는 <c>View/SimulatedAds</c> (가짜 광고 화면),
     /// 테스트 · QA 는 <see cref="InstantAdProvider"/>.
@@ -282,10 +288,19 @@ namespace WoollyDefense.Meta
 
         public static bool BannerWanted(bool inBattle) => !FreeRewards && ReserveBanner(inBattle);
 
+        // 표시 요청과 실제 로드 완료를 구분한다. 동의 확인 후 광고 제공자가 확정되면 한 번 더 판단한다.
+        public static bool InBattleBannerContext { get; private set; }
+
         public static void UpdateBanner(bool inBattle)
         {
             bool reserve = ReserveBanner(inBattle);
-            bool visible = reserve && !FreeRewards && (!inBattle || !Provider.DrawsBanner || Provider.BannerHeightPx > 0f);
+            InBattleBannerContext = inBattle;
+            // 로비에서 이미 확보한 고정 크기 배너는 로딩/재시도 중에도 요청을 취소하지 않는다.
+            // 적응형 배너나 로비 요청 없이 시작한 전투에는 늦게 새 광고를 넣지 않는다.
+            bool continuing = BannerReserved && BannerVisible &&
+                Provider is IFixedBannerSlot slot && slot.FixedBannerHeightPx > 0f;
+            bool visible = reserve && !FreeRewards &&
+                (!inBattle || !Provider.DrawsBanner || Provider.BannerHeightPx > 0f || continuing);
             Provider.SetBanner(visible);
             if (reserve == BannerReserved && visible == BannerVisible) return;
             BannerReserved = reserve;
@@ -351,7 +366,7 @@ namespace WoollyDefense.Meta
             FreeRewards = _reliefOnLoadFailure = false;
             Provider = provider ?? new InstantAdProvider();
             Busy = false;
-            BannerReserved = BannerVisible = false;
+            InBattleBannerContext = BannerReserved = BannerVisible = false;
         }
     }
 }

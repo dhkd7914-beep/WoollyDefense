@@ -45,6 +45,8 @@ __pycache__/
 *.jks
 google-services.json
 GoogleService-Info.plist
+/Assets/WoollyDefense/Resources/TapjoyAndroid.json
+/Assets/WoollyDefense/Resources/TapjoyAndroid.json.meta
 
 # OS
 .DS_Store
