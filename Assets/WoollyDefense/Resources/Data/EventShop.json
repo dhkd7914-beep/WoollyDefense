@@ -28,6 +28,15 @@
    "CostPerDay": 0
   },
   {
+   "Key": "SH_Camp_04",
+   "ShopGroupKey": "SH_Camp",
+   "EffectKey": "RE_StarUp_1",
+   "Weight": 1,
+   "CostType": "RunCoin",
+   "BaseCost": 80,
+   "CostPerDay": 0
+  },
+  {
    "Key": "SH_Starter_01",
    "ShopGroupKey": "SH_Starter",
    "EffectKey": "RE_Repair_100",

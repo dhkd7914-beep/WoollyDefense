@@ -77,7 +77,7 @@ namespace WoollyDefense.Data
         public static Dictionary<int, HeroTrainingCostRow> HeroTrainingCosts;
         public static Dictionary<string, EquipLevelRow> EquipLevels; // "Common|3"
         public static Dictionary<string, EquipMergeRow> EquipMerges; // FromGrade
-        /// <summary>램 등급 → 레벨 → 비용 · 효과 (v0.8, 최대 Lv15).</summary>
+        /// <summary>램 등급 → 레벨 → 비용 · 효과 (등급별 최대 레벨 적용).</summary>
         public static Dictionary<string, Dictionary<int, MinionLevelRow>> MinionLevels;
         public static List<TalentRow> Talents;
         public static List<ShopProductRow> ShopProducts;

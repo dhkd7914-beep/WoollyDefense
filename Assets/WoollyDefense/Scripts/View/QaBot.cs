@@ -751,6 +751,7 @@ namespace WoollyDefense.View
             else if (scenario == "relief") yield return FreeRewardFlow();
             else if (scenario == "workshop") yield return WorkshopAndRecruitment();
             else if (scenario == "feedback") yield return ReleaseFeedback();
+            else if (scenario == "progression") yield return Progression();
             else if (scenario == "regions") yield return Regions();
             else
             {
@@ -766,6 +767,70 @@ namespace WoollyDefense.View
                 $"ISSUES ({_issues.Count})\n" + string.Join("\n", _issues.Distinct()) + "\n\nLOG\n" + _log, new UTF8Encoding(true));
             Debug.Log($"[QA] done, issues {_issues.Count}");
             Application.Quit(0);
+        }
+
+        IEnumerator Progression()
+        {
+            var game = GameRoot.I;
+            Outgame.P.AccountLevel = 10;
+            var ring = Outgame.AddEquip("EQ_R01_M");
+            ring.Level = 47;
+            Outgame.Equip(ring);
+            foreach (string key in new[] { "EQ_W01_M", "EQ_W01_C", "EQ_A01_R", "EQ_A01_U", "EQ_R01_M",
+                "EQ_R01_C", "EQ_N01_L", "EQ_N01_C", "EQ_N01_C" }) Outgame.AddEquip(key);
+            const string sword = "10201_SwordLam";
+            PlayerProfile.Set(Outgame.P.MinionLevels, sword, 29);
+            Outgame.Grant(Outgame.MinionCardKey(sword), 25);
+            Outgame.Grant("Gold", 3000);
+            Outgame.StageSave("S_01").Cleared = true;
+            Outgame.P.SelectedStage = "S_02";
+            Outgame.Commit();
+            game.ShowLobby();
+            yield return Wait(.8f);
+            yield return DismissGuides("unlock");
+            yield return Tap("영웅", bottomFirst: true);
+            yield return Tap("장비", required: false);
+            Shot("01_inventory");
+            yield return Settle();
+            yield return Tap("중복 분해");
+            yield return Tap("신화 1");
+            Shot("02_salvage");
+            yield return Settle();
+            yield return Tap("분해하기");
+            Shot("03_confirm");
+            yield return Settle();
+            yield return Tap("분해 확정", after: .9f);
+            Expect(Outgame.Count("EquipScroll_Ring") == 182 && Outgame.IsEquipped(ring), "장착 반지 보호 및 중복 분해");
+            Shot("04_scrolls");
+            yield return Settle();
+            LobbyPopup.CloseAll();
+            LobbyLamPopup.Show(sword, null);
+            yield return Wait(.5f);
+            Shot("05_lam");
+            yield return Settle();
+            LobbyPopup.CloseAll();
+            var run = new RunController(new RunState(DB.Stages["S_02"], Outgame.BuildLoadout(), 33));
+            run.Begin();
+            run.S.Day = 11;
+            run.S.Coin = 400;
+            run.DebugSummon(sword, 3);
+            var ready = RunSave.Capture(run);
+            ready.Started = true;
+            game.ResumeRun(ready);
+            yield return Wait(.8f);
+            var screen = (InGameScreen)game.Current;
+            yield return TapNamed("WorkshopButton");
+            Shot("06_workshop");
+            yield return Settle();
+            yield return TapNamed("ShopOffer_3");
+            Expect(screen.RC.S.Board.All().Any(m => m.Star == 4) && screen.RC.S.Coin == 80, "공방 4성 승급");
+            yield return Wait(.8f);
+            Shot("07_four_stars");
+            yield return Settle();
+            screen.RC.NextDay();
+            yield return Wait(.6f);
+            Shot("08_judge");
+            yield return Settle();
         }
 
         IEnumerator FreeRewardFlow()
@@ -1093,7 +1158,7 @@ namespace WoollyDefense.View
             Expect(rc.S.HeroHp < hpBefore, "보스 놓침 큰 피해");
         }
 
-        /// <summary>후반 — 만렙 성장으로 그림자 숲 10일을 끝까지 (보스 2종 · 정예 · 무리 소환 · 칸 봉쇄 · 성능).</summary>
+        /// <summary>후반 — 만렙 성장으로 그림자 숲 15일을 끝까지 (보스 2종 · 정예 · 무리 소환 · 칸 봉쇄 · 성능).</summary>
         IEnumerator LateGame()
         {
             var p = Outgame.P;
@@ -1102,7 +1167,7 @@ namespace WoollyDefense.View
             p.Gold = 1_000_000; p.Gem = 100_000; p.Stamina = 99;
             var h = Outgame.GetHero("10001_Captain");
             h.Level = 60; h.Awaken = 3; p.SharedHp = 100; p.SharedAtk = 100; p.SharedCrit = 30;
-            foreach (var mt in DB.MinionTypes) PlayerProfile.Set(p.MinionLevels, mt.MinionKey, Outgame.MaxMinionLevel);
+            foreach (var mt in DB.MinionTypes) PlayerProfile.Set(p.MinionLevels, mt.MinionKey, DB.LamMaxLevel(mt.MinionKey));
             foreach (var t in DB.Talents) PlayerProfile.Set(p.Talents, t.Key, t.MaxLevel);
             foreach (var key in new[] { "EQ_W01_M", "EQ_A02_M", "EQ_R02_M", "EQ_N02_M" })
             {
@@ -1121,7 +1186,7 @@ namespace WoollyDefense.View
             yield return PlayRun("S_03", "stage3", 99);
         }
 
-        /// <summary>4~10지역 화면 — 만렙 성장으로 지역마다 10일을 끝까지 (길 · 배경 · 보스 · 글자 확인용 캡처).
+        /// <summary>4~10지역 화면 — 만렙 성장으로 지역마다 15일을 끝까지 (길 · 배경 · 보스 · 글자 확인용 캡처).
         /// -qaregions S_04,S_07 로 지역을 고를 수 있다 (기본 S_04 ~ S_10). -qaregiondays 2 면 2일차에 포기 (화면만 빠르게 볼 때).</summary>
         IEnumerator Regions()
         {
@@ -1130,7 +1195,7 @@ namespace WoollyDefense.View
             p.Gold = 1_000_000; p.Gem = 100_000;
             var h = Outgame.GetHero("10001_Captain");
             h.Level = 60; h.Awaken = 3; p.SharedHp = 100; p.SharedAtk = 100; p.SharedCrit = 30;
-            foreach (var mt in DB.MinionTypes) PlayerProfile.Set(p.MinionLevels, mt.MinionKey, Outgame.MaxMinionLevel);
+            foreach (var mt in DB.MinionTypes) PlayerProfile.Set(p.MinionLevels, mt.MinionKey, DB.LamMaxLevel(mt.MinionKey));
             foreach (var t in DB.Talents) PlayerProfile.Set(p.Talents, t.Key, t.MaxLevel);
             foreach (var key in new[] { "EQ_W01_M", "EQ_A02_M", "EQ_R02_M", "EQ_N02_M" })
             {
@@ -1573,7 +1638,7 @@ namespace WoollyDefense.View
                 }
                 if (rc.CanNextDay && injected && tag == "stage2" && rc.S.Day == 2 && overflows == 1)
                 {
-                    rc.DebugSummon("10102_BowLam", 4);
+                    rc.DebugSummon("10102_BowLam", 5);   // 4성은 이제 두 마리만으로 바로 합성된다.
                     yield return Wait(0.3f);
                     Expect(rc.Overflow != null, "두 번째 칸 초과 (판매 경로)");
                     continue;

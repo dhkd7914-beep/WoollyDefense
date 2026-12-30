@@ -5,7 +5,7 @@
    "JudgeGroup": "JG_Default",
    "Result": "Fail",
    "BaseRate": 1500,
-   "LuckMul": -5000,
+   "LuckMul": -6500,
    "IsRemainder": false
   },
   {
@@ -53,7 +53,7 @@
    "JudgeGroup": "JG_BeforeBoss",
    "Result": "Fail",
    "BaseRate": 1000,
-   "LuckMul": -5000,
+   "LuckMul": -6500,
    "IsRemainder": false
   },
   {

@@ -15,7 +15,7 @@ namespace WoollyDefense.Run
 
     /// <summary>
     /// 미니언 배치판. 맵에 표시한 모든 배치 칸을 쓴다. 자동 배치는 기본 칸부터 채운다.
-    /// 같은 타입 · 같은 성급 3마리 → 자동 머지 (연쇄 허용), 결과는 재료 중 영웅에 가장 가까운 칸.
+    /// 같은 타입 · 같은 성급 (1성 3마리, 2~4성 2마리) → 자동 머지 (연쇄 허용), 결과는 재료 중 영웅에 가장 가까운 칸.
     /// </summary>
     public class MinionBoard
     {
@@ -56,7 +56,7 @@ namespace WoollyDefense.Run
             return new RunMinion { Uid = ++_uid, UnitKey = unitKey, Def = def, Type = DB.MinionTypeOf(unitKey), Star = UnityEngine.Mathf.Clamp(star, 1, 5) };
         }
 
-        /// <summary>새 미니언을 배치한다. 편성 한도에 도달하면 같은 성급 2마리와 바로 머지, 그것도 안 되면 Overflow.</summary>
+        /// <summary>새 미니언을 배치한다. 편성 한도에 도달하면 필요한 수의 같은 성급 램과 바로 머지, 그것도 안 되면 Overflow.</summary>
         public SummonOutcome Summon(RunMinion m, List<MergeInfo> merges, out int slot)
         {
             int before = merges.Count;
@@ -70,15 +70,16 @@ namespace WoollyDefense.Run
             }
             if (m.Star < 5)
             {
-                var same = Order.Where(i => Slots[i] != null && Slots[i].UnitKey == m.UnitKey && Slots[i].Star == m.Star).Take(2).ToArray();
-                if (same.Length == 2)
+                int need = MergeNeeded(m.Star) - 1;
+                var same = Order.Where(i => Slots[i] != null && Slots[i].UnitKey == m.UnitKey && Slots[i].Star == m.Star).Take(need).ToArray();
+                if (need > 0 && same.Length == need)
                 {
                     var res = Create(m.UnitKey, m.Star + 1);
                     Slots[same[0]] = res;
-                    Slots[same[1]] = null;
+                    for (int i = 1; i < same.Length; i++) Slots[same[i]] = null;
                     merges.Add(new MergeInfo { ResultSlot = same[0], Result = res, FromSlots = same });
                     ResolveMerges(merges);
-                    slot = SlotOf(res);
+                    slot = merges[merges.Count - 1].ResultSlot;
                     return SummonOutcome.Merged;
                 }
             }
@@ -133,25 +134,21 @@ namespace WoollyDefense.Run
             ResolveMerges(merges);
         }
 
-        /// <summary>가장 성급이 낮은 미니언 성급 +1 (RE_StarUp).</summary>
-        public RunMinion StarUpLowest(List<MergeInfo> merges)
+        // 같은 성급이면 배치 순서가 빠른 쪽이 먼저다. 공방의 예고와 실제 구매에서 같은 대상을 사용한다.
+        public RunMinion PromotionTarget => All().Where(m => m.Star < 5).OrderByDescending(m => m.Star).FirstOrDefault();
+
+        public RunMinion StarUpHighest(List<MergeInfo> merges)
         {
-            RunMinion best = null;
-            int bestSlot = -1;
-            foreach (var i in Order)
-            {
-                var m = Slots[i];
-                if (m == null || m.Star >= 5) continue;
-                if (best == null || m.Star < best.Star) { best = m; bestSlot = i; }
-            }
+            var best = PromotionTarget;
             if (best == null) return null;
+            int bestSlot = SlotOf(best);
             var up = Create(best.UnitKey, best.Star + 1);
             Slots[bestSlot] = up;
             ResolveMerges(merges);
             return up;
         }
 
-        /// <summary>같은 성급 머지 진행 (n / 3) — 미니언 정보 팝업용.</summary>
+        /// <summary>같은 성급 머지 진행 (보유 / 필요) — 미니언 정보 팝업용.</summary>
         public int SameCount(RunMinion m)
         {
             int count = 0;

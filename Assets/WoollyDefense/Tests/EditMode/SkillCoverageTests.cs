@@ -219,8 +219,8 @@ namespace WoollyDefense.Tests
         }
 
         [TestCase("S_01", 10, "80004_RedHoodRider")]
-        [TestCase("S_03", 10, "80013_EclipseWolf")]       // 그림자 숲 최종 보스 = 일식의 늑대 황제 (Codex WolfRoster EncounterChanges)
-        [TestCase("S_10", 10, "80014_BlackHoodRider")]    // 검은모자는 마지막 지역 '기계 요새' 최종 보스로 (chapter_maps REGIONS)
+        [TestCase("S_03", 15, "80013_EclipseWolf")]       // 그림자 숲 최종 보스 = 일식의 늑대 황제 (Codex WolfRoster EncounterChanges)
+        [TestCase("S_10", 15, "80014_BlackHoodRider")]    // 검은모자는 마지막 지역 '기계 요새' 최종 보스로 (chapter_maps REGIONS)
         public void StoryBossPreview_MatchesRestoredBattle(string stage, int day, string expected)
         {
             for (int seed = -12; seed <= 12; seed++)
@@ -244,9 +244,9 @@ namespace WoollyDefense.Tests
             foreach (var (stage, day, boss, kinds) in new[]
             {
                 ("S_01", 10, "80004_RedHoodRider", new[] { FxKind.Summon }),
-                ("S_02", 10, "80002_GreyWolfKing", new[] { FxKind.Roar, FxKind.SlotBlocked }),
-                ("S_03", 10, "80013_EclipseWolf", new[] { FxKind.Roar, FxKind.Summon }),
-                ("S_10", 10, "80014_BlackHoodRider", new[] { FxKind.SlotBlocked, FxKind.Summon }),
+                ("S_02", 15, "80002_GreyWolfKing", new[] { FxKind.Roar, FxKind.SlotBlocked }),
+                ("S_03", 15, "80013_EclipseWolf", new[] { FxKind.Roar, FxKind.Summon }),
+                ("S_10", 15, "80014_BlackHoodRider", new[] { FxKind.SlotBlocked, FxKind.Summon }),
             })
             {
                 var lo = RunLoadout.CreateDefault();

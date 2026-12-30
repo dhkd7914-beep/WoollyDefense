@@ -9,7 +9,7 @@ namespace WoollyDefense.Meta
     /// <summary>
     /// v0.8 램 성장 · 편성 · 지휘관 레벨 — 이전 프로젝트의 캐릭터 레벨업(CharacterLv) · 계정 레벨(CommandLv) 방식.
     /// · 램은 램 모집(상자)에서 얻는다. 처음 얻으면 보유(Lv1), 다시 얻을 때마다 MinionCard_{키} 1장 = 레벨업 재료.
-    /// · 레벨업 = 같은 램 중복 수(MinionLevel.NeedCount) + 골드. 레벨마다 공격력, Lv3 · 6 · 9 · 12 · 15 에 고유 기술 위력.
+    /// · 레벨업 = 같은 램 중복 수(MinionLevel.NeedCount) + 골드. 레벨마다 공격력, 3레벨마다 고유 기술 위력.
     /// · 편성 = 영웅 1 + 램 5 (GameRule LamDeckSize). 런의 출정 · 소환 카드 · 무작위 소환은 편성 안에서만.
     /// · 지휘관(계정) 경험치는 늑대 처치로 얻고, 레벨마다 AccountLevelExp.Reward* 효과를 자동으로 받는다.
     /// </summary>
@@ -139,7 +139,7 @@ namespace WoollyDefense.Meta
         public static float MinionLevelBonus(string unitKey) => MinionLevelBonusAt(unitKey, MinionLevel(unitKey));
         public static float MinionLevelBonusAt(string unitKey, int level) => (DB.LamLevelRow(unitKey, level)?.AttackBonus ?? 0) / 10000f;
 
-        /// <summary>고유 기술 강화 단계 (Lv3 · 6 · 9 · 12 · 15).</summary>
+        /// <summary>고유 기술 강화 단계 (매 3레벨).</summary>
         public static int MinionSkillTier(string unitKey) => DB.LamLevelRow(unitKey, MinionLevel(unitKey))?.SkillTier ?? 0;
 
         /// <summary>강화 단계 → 고유 기술 위력 배율 (1단계 = 1.1).</summary>

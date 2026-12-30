@@ -107,6 +107,12 @@ namespace WoollyDefense.Run
                 int fix = shop.Offers.FindIndex(o => o.Effect.EffectType == "BarricadeRepair" && rc.CanBuy(o));
                 if (fix >= 0) return fix;
             }
+            // 긴 원정에서는 4성까지 공방 승급을 노린다. 울타리 수리는 여전히 우선한다.
+            if (s.TotalDays > 10 && s.Board.PromotionTarget != null && !s.Board.All().Any(m => m.Star >= 4))
+            {
+                int up = shop.Offers.FindIndex(o => o.Effect.EffectType == "MinionStarUp" && rc.CanBuy(o));
+                if (up >= 0 || rc.PreparationDay < s.TotalDays) return up;
+            }
             int train = shop.Offers.FindIndex(o => o.Effect.StatType == "MinionAttack" && rc.CanBuy(o));
             return train >= 0 || rc.PreparationDay < s.TotalDays ? train :
                 shop.Offers.FindIndex(o => o.Effect.StatType == "Attack" && rc.CanBuy(o));

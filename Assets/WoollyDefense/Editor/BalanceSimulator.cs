@@ -161,7 +161,7 @@ namespace WoollyDefense.EditorTools
         /// 목표 (사용자 결정 2026-12-08): 첫 도전 승률 40~50%.
         /// </summary>
         public static float ArrivalStep(int stageIndex) =>
-            stageIndex <= 1 ? 0f : stageIndex == 2 ? 0.5f : 1f + (stageIndex - 3) * 2f / System.Math.Max(1, DB.StageList.Count - 3);
+            stageIndex <= 1 ? 0f : stageIndex == 2 ? 0.5f : 1f + (Mathf.Min(100, stageIndex) - 3) * 2f / 97f;
 
         public static Preset Lerp(float step)
         {
@@ -212,6 +212,8 @@ namespace WoollyDefense.EditorTools
                     foreach (var r in days) { r.HpMag = Mathf.RoundToInt(r.HpMag * scale); r.AtkMag = Mathf.RoundToInt(r.AtkMag * scale); }
                     string sc = scale.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
                     var pr = Lerp(ArrivalStep(st.StageIndex));
+                    // 확장 구간에서 기존 지역의 도착 성장 가정을 바꾸지 않고 일반 램만 3지역당 1레벨씩 올린다.
+                    if (st.StageIndex > 100) pr.MinionLevel += (st.StageIndex - 100) / 3;
                     int wins = 0, games = 0; var all = new List<AutoPlayer.Report>();
                     foreach (var hero in DB.Heroes.Where(h => OpenAt(h, st.StageIndex)))
                     {

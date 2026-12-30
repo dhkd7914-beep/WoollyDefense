@@ -192,6 +192,16 @@
    "LogTextKey": "Log_EV_G_Clover"
   },
   {
+   "Key": "EV_G_Rally",
+   "Result": "Great",
+   "EventType": "Blessing",
+   "CardStyle": "Great",
+   "EffectKeys": [
+    "RE_MinionAtk_25"
+   ],
+   "LogTextKey": "Log_EV_G_Rally"
+  },
+  {
    "Key": "EV_G_Promotion",
    "Result": "Great",
    "EventType": "MinionUp",

@@ -2154,7 +2154,7 @@
   },
   {
    "Key": "Desc_CH_U_SP_StarUp",
-   "Ko": "가장 성급이 낮은 미니언 1기 성급 +1"
+   "Ko": "승급 가능한 최고 성급 램 1기 성급 +1"
   },
   {
    "Key": "Desc_CH_U_ST_Atk_25",
@@ -2981,6 +2981,10 @@
    "Ko": "승급 시험"
   },
   {
+   "Key": "EV_G_Rally_Name",
+   "Ko": "결전의 함성"
+  },
+  {
    "Key": "EV_G_Supply_Name",
    "Ko": "왕국의 보급 상자"
   },
@@ -3183,6 +3187,10 @@
   {
    "Key": "Log_EV_G_Promotion",
    "Ko": "{Minion}이 승급 시험을 통과했습니다!"
+  },
+  {
+   "Key": "Log_EV_G_Rally",
+   "Ko": "결전의 함성으로 모든 램의 공격력이 올랐습니다!"
   },
   {
    "Key": "Log_EV_G_Supply",

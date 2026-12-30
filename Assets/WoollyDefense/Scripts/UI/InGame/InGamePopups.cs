@@ -124,9 +124,9 @@ namespace WoollyDefense.UI
             Color[] cols = { Pal.Red, Pal.Green, Pal.Gold };
             Color[] darks = { Pal.RedDark, Pal.GreenDark, Pal.GoldDark };
             float[] rates = { jp.Fail, jp.Normal, jp.Great };
-            // 따로 반올림하면 합이 99% · 101% 가 될 수 있어, 성공은 나머지로
-            int failPct = Mathf.RoundToInt(jp.Fail * 100f), greatPct = Mathf.RoundToInt(jp.Great * 100f);
-            int[] pcts = { failPct, 100 - failPct - greatPct, greatPct };
+            // 반지 강화 한 단계의 변화까지 표시하고, 성공을 나머지로 계산해 합계를 맞춘다.
+            int failPct = Mathf.RoundToInt(jp.Fail * 10000f), greatPct = Mathf.RoundToInt(jp.Great * 10000f);
+            int[] pcts = { failPct, 10000 - failPct - greatPct, greatPct };
             for (int i = 0; i < 3; i++)
             {
                 bool locked = rates[i] <= 0f;
@@ -139,7 +139,7 @@ namespace WoollyDefense.UI
                 face.rectTransform.Fill(3, 3, 3, 8);
                 var t = UIK.Label(face.transform, names[i], 20, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline, 1.6f);
                 t.rectTransform.TopBand(1f, 25f);
-                var p = UIK.Label(face.transform, locked ? "잠김" : $"{pcts[i]}%", 12, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
+                var p = UIK.Label(face.transform, locked ? "0%" : pcts[i] == 0 ? "0.01% 미만" : $"{pcts[i] / 100f:0.##}%", 12, Color.white, TextAnchor.MiddleCenter, true, Pal.Outline);
                 p.rectTransform.TopBand(25f, 18f);
                 if (locked)
                 {
@@ -148,7 +148,7 @@ namespace WoollyDefense.UI
                 }
                 tiles[i] = o.rectTransform;
             }
-            var hint = UIK.Label(_judge, jp.FailLocked ? (RC.S.NoFailDays > 0 ? "네잎클로버 · 오늘은 실패가 나오지 않습니다" : "연속 실패 방지 · 오늘은 실패가 나오지 않습니다") : "행운 스탯이 높을수록 대성공 확률 증가", 11, Color.white, TextAnchor.MiddleCenter, false);
+            var hint = UIK.Label(_judge, jp.FailLocked ? (RC.S.NoFailDays > 0 ? "네잎클로버 · 오늘은 실패가 나오지 않습니다" : "연속 실패 방지 · 오늘은 실패가 나오지 않습니다") : "행운이 높을수록 실패 확률 감소 · 대성공 확률 증가", 11, Color.white, TextAnchor.MiddleCenter, false);
             hint.rectTransform.AtBottom(0f, 1f, 320f, 16f);
             _skipJudge = false;
             var skip = UIK.Node("Reveal", _judge);

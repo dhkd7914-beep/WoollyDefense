@@ -343,6 +343,13 @@ namespace WoollyDefense.Run
             VisitDay = IsVisit(ev) && !S.IsBossDay(S.Day);
             _afterSteps = () =>
             {
+                // 판정과 만남의 모든 선택을 마친 뒤, 전투 저장 전에 한 번만 승급한다.
+                if (S.Day == 12 && S.Board.CanStarUp && !S.Board.All().Any(m => m.Star >= 4))
+                {
+                    var bonus = Log.Add(LogStyle.Buff, LogBadge.None, "지원군이 도착했습니다! 램 한 마리가 승급합니다.");
+                    ApplyEffect("RE_StarUp_1", bonus);
+                    Log.Touch(bonus);
+                }
                 if (VisitDay) CompleteDay(true);
                 else PrepareWave();
             };
@@ -391,8 +398,16 @@ namespace WoollyDefense.Run
             // 1스테이지에는 4·9일차 두 번만 휴식. 보스전에는 전투 생략 이벤트가 뜨지 않는다.
             if (S.Stage.Key == "S_01" || S.IsBossDay(S.Day))
                 cands.RemoveAll(r => IsVisit(DB.Events[r.EventKey]));
+            // 마지막 이틀 대성공은 즉시 전투에 보탬이 되는 보상만. 장비의 추가 양털은 별도로 유지한다.
+            bool closingGreat = res == JudgeResult.Great && S.Day >= S.TotalDays - 1;
+            if (closingGreat)
+                cands.RemoveAll(r => r.EventKey != "EV_G_Promotion" && r.EventKey != "EV_G_Feast" &&
+                    (r.EventKey != "EV_G_Hero" || S.Board.FirstEmpty() < 0));
+            if (!S.Board.CanStarUp) cands.RemoveAll(r => r.EventKey == "EV_G_Promotion");
             // 체력 · 울타리가 가득해 아무 효과가 없을 회복 이벤트(잔치 등)는 다른 이벤트가 있으면 뺀다
             var useful = cands.Where(r => !Wasted(r.EventKey)).ToList();
+            if (closingGreat && useful.Count == 0)
+                return DB.Events["EV_G_Rally"];
             if (useful.Count > 0) cands = useful;
             if (cands.Count == 0) return null;
             var pick = S.Rng.Weighted(cands, r => r.Weight);
@@ -559,7 +574,7 @@ namespace WoollyDefense.Run
                     for (int i = 0; i < Mathf.Max(1, e.Count); i++)
                     {
                         var merges = new List<MergeInfo>();
-                        var up = S.Board.StarUpLowest(merges);
+                        var up = S.Board.StarUpHighest(merges);
                         if (up == null) break;
                         if (card != null)
                         {
@@ -919,6 +934,7 @@ namespace WoollyDefense.Run
                 if (sp.IsWorkshop)
                 {
                     if (effect.EffectType == "BarricadeRepair") price += S.WorkshopRepairs * DB.EventRuleInt("CampRepairStep", 20);
+                    else if (effect.EffectType == "MinionStarUp") price *= 1 << ((S.Board.PromotionTarget?.Star ?? 1) - 1);
                     else if (effect.EffectType == "StatMod") price += S.WorkshopTraining * DB.EventRuleInt("CampTrainStep", 120);
                     else continue;
                 }
@@ -957,6 +973,7 @@ namespace WoollyDefense.Run
         public string ShopLockReason(ShopOffer o)
         {
             if (o.Effect == null) return "상품 없음";
+            if (o.Effect.EffectType == "MinionStarUp" && !S.Board.CanStarUp) return "대상 없음";
             if (o.Effect.EffectType == "HeroHeal" && S.HeroHp - (o.PayWithHp ? o.Price : 0) >= S.HeroMaxHp) return "체력 가득 참";
             if (o.Effect?.EffectType == "BarricadeRepair" && S.BarricadeHp >= S.BarricadeMax) return "수리 불필요";
             if (o.PayWithHp) return S.HeroHp - o.Price < 1f ? "체력 부족" : null;
@@ -975,7 +992,7 @@ namespace WoollyDefense.Run
             {
                 S.WorkshopDay = PreparationDay;
                 if (o.Effect.EffectType == "BarricadeRepair") S.WorkshopRepairs++;
-                else S.WorkshopTraining++;
+                else if (o.Effect.EffectType == "StatMod") S.WorkshopTraining++;
             }
             Shop = null;
             if (o.PayWithHp) { S.DamageHero(o.Price); StatPing?.Invoke("hp-"); }

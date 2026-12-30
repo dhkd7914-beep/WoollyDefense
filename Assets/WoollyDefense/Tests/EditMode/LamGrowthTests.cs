@@ -6,7 +6,7 @@ using WoollyDefense.Run;
 
 namespace WoollyDefense.Tests
 {
-    /// <summary>v0.8 램 등급 · 보유 · 편성 · 레벨(Lv15) · 램 모집 · 지휘관 레벨 규칙.</summary>
+    /// <summary>v0.8 램 등급 · 보유 · 편성 · 레벨 · 램 모집 · 지휘관 레벨 규칙.</summary>
     public class LamGrowthTests
     {
         PlayerProfile _original;
@@ -37,8 +37,8 @@ namespace WoollyDefense.Tests
             foreach (var g in DB.LamGrades)
             {
                 var lv = DB.MinionLevels[g];
-                Assert.AreEqual(15, lv.Keys.Max(), g + " 최대 레벨");
-                for (int L = 2; L <= 15; L++)
+                Assert.AreEqual(g == "Common" ? 30 : g == "Rare" ? 27 : 15, lv.Keys.Max(), g + " 최대 레벨");
+                for (int L = 2; L <= lv.Keys.Max(); L++)
                 {
                     Assert.Greater(lv[L].AttackBonus, lv[L - 1].AttackBonus, $"{g} Lv{L} 공격력");
                     Assert.Greater(lv[L].NeedCount, 0, $"{g} Lv{L} 중복 수");

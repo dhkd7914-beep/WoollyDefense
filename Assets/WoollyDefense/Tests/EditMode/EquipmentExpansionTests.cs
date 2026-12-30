@@ -177,15 +177,15 @@ namespace WoollyDefense.Tests
         [Test]
         public void LateCampaign_KeepsOpeningAttackCapsAndEarlierStages()
         {
-            Assert.AreEqual(66961, DB.StageDay("S_75", 10).HpMag);
-            for (int i = 76; i <= 100; i++)
+            Assert.AreEqual(66961, DB.StageDay("S_75", 15).HpMag);
+            for (int i = 76; i <= 120; i++)
             {
                 Assert.LessOrEqual(DB.StageDay($"S_{i}", 1).AtkMag, 48000);
                 Assert.LessOrEqual(DB.StageDay($"S_{i}", 2).AtkMag, 62000);
             }
             Assert.AreEqual(47421, DB.StageDay("S_100", 1).AtkMag);
-            Assert.AreEqual(135431, DB.StageDay("S_100", 10).HpMag);
-            Assert.AreEqual(97984, DB.StageDay("S_100", 10).AtkMag);
+            Assert.AreEqual(135431, DB.StageDay("S_100", 15).HpMag);
+            Assert.AreEqual(97984, DB.StageDay("S_100", 15).AtkMag);
         }
 
         [TestCase(1, 70, 400, 30, 220, 60)]

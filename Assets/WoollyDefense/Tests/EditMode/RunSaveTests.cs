@@ -203,10 +203,18 @@ namespace WoollyDefense.Tests
         {
             Outgame.UseProfile(Outgame.NewProfile());
             var state = new RunState(DB.Stages["S_02"], Outgame.BuildLoadout(), 1002);
-            var rc = new RunController(state);
+            var rc = new RunController(state, true);
             rc.Begin();
+            // 승급이나 공방 밸런스와 무관하게 피해를 받으면 쓰러지는 조건으로 시작한다.
             for (int guard = 0; !rc.AwaitingRevive && guard < 5000 && rc.Result == null; guard++)
+            {
+                if (rc.AwaitingBattleStart)
+                {
+                    state.HeroHp = 1f;
+                    state.BarricadeHp = 0f;
+                }
                 AutoPlayer.Step(rc, false);
+            }
             Assert.IsTrue(rc.AwaitingRevive);
             var saved = JsonUtility.FromJson<RunSave>(JsonUtility.ToJson(RunSave.Capture(rc, RunSaveMode.Revive)));
             var restored = new RunController(saved.CreateState());

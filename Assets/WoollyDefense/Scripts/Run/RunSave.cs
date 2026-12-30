@@ -118,7 +118,22 @@ namespace WoollyDefense.Run
         public static string FilePath => Path.Combine(Application.persistentDataPath, "woolly_run.json");
         public static bool Exists => Outgame.SaveEnabled && (File.Exists(FilePath) || File.Exists(SafeFile.BackupPath(FilePath)) || !string.IsNullOrEmpty(Outgame.P?.EntryCheckpoint?.RunId));
 
-        public StageRow Stage => DB.Stages.TryGetValue(StageKey ?? "", out var s) ? s : null;
+        // 저장 중이던 10일 판은 최종전과 패배 보상 분모까지 그대로 이어 간다. 공유 테이블은 변경하지 않는다.
+        [NonSerialized] StageRow _shortStage;
+        public StageRow Stage
+        {
+            get
+            {
+                if (!DB.Stages.TryGetValue(StageKey ?? "", out var s)) return null;
+                if (ScheduleDays != 10 || s.TotalDays <= 10) return s;
+                if (_shortStage == null || _shortStage.Key != s.Key)
+                {
+                    _shortStage = JsonUtility.FromJson<StageRow>(JsonUtility.ToJson(s));
+                    _shortStage.TotalDays = 10;
+                }
+                return _shortStage;
+            }
+        }
         // 업데이트 전의 재도전 저장은 전투로 복귀시키지 않는다. 이미 끝난 판의 미지급 정산은 유지한다.
         public bool CanResume => Stage != null && ((IsFinished && Finished != null) || Outgame.StagePlayable(Stage));
 
@@ -216,9 +231,10 @@ namespace WoollyDefense.Run
             var stage = Stage;
             if (Version != CurrentVersion || stage == null || ScheduleDays != 0) return;
             int oldDays = LegacyDays(stage);
-            int last = stage.TotalDays;
-            if (oldDays <= last || Day < 0 || Day > oldDays) return;
+            const int last = 10;
+            if (Day < 0 || Day > oldDays) return;
             ScheduleDays = last;
+            if (oldDays <= last) return;
             // 다른 편성의 처치·이동 기록으로 부활 전투를 재생할 수 없다.
             if (WaveFrame > 0 && SaveMode == RunSaveMode.BattleStart && ReviveUsed && WaveStartKnown)
             {

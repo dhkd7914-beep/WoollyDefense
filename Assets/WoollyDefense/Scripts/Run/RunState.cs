@@ -161,7 +161,9 @@ namespace WoollyDefense.Run
             BarricadeHp = BarricadeMax;
         }
 
-        public StageDayRow Today => DB.StageDay(Stage.Key, Mathf.Max(1, Day));
+        // 구버전 10일 판의 마지막 날도 같은 지역의 최종 보스 편성을 사용한다.
+        StageDayRow Schedule(int day) => DB.StageDay(Stage.Key, day == TotalDays ? DB.Stages[Stage.Key].TotalDays : day);
+        public StageDayRow Today => Schedule(Mathf.Max(1, Day));
         public WaveRuleRow TodayRule => DB.WaveRules[Today.WaveRuleKey];
 
         public string WaveUnitKey(WaveGroupRow row)
@@ -376,7 +378,7 @@ namespace WoollyDefense.Run
 
         public bool IsBossDay(int day)
         {
-            var sd = DB.StageDay(Stage.Key, day);
+            var sd = Schedule(day);
             return sd != null && (sd.WaveRuleKey == "WR_Boss" || sd.WaveRuleKey == "WR_FinalBoss");
         }
     }

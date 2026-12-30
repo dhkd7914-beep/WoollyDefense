@@ -32,8 +32,8 @@ namespace WoollyDefense.Tests
         {
             // 2026-11-28 늑대 16종 (정예 · 보스 변종, Tools/WolfRoster.json) 추가 35 → 51
             Assert.AreEqual(52, DB.T.UnitData.Length); // 버섯지기 램 포함
-            Assert.AreEqual(100, DB.StageList.Count);
-            Assert.AreEqual(1000, DB.T.StageDay.Length);
+            Assert.AreEqual(120, DB.StageList.Count);
+            Assert.AreEqual(1795, DB.T.StageDay.Length);
             CollectionAssert.AreEquivalent(DB.T.StageDay.Select(d => d.WaveGroupKey).Distinct(), DB.WaveGroups.Keys);
             // 선택지 트리 v0.5 — 미니언 계열 강화 · 보조 · 완성 · 조합 기술 15종, 기술 트리 카드 · 타입 소환 카드 추가
             // + 새 늑대 기술 (WolfRoster.json) 107 → 123 · 효과 131 → 143
@@ -45,15 +45,16 @@ namespace WoollyDefense.Tests
         }
 
         [Test]
-        public void Campaign_HasTenDaysAndAllChestAndBossEncounters()
+        public void Campaign_HasIntroAndExtendedDaysWithChestAndBossEncounters()
         {
             foreach (var stage in DB.StageList)
             {
                 var days = DB.T.StageDay.Where(d => d.StageKey == stage.Key).OrderBy(d => d.Day).ToList();
                 bool meadow = (stage.StageIndex - 1) % 10 == 0;
-                Assert.AreEqual(10, stage.TotalDays, stage.Key);
-                CollectionAssert.AreEqual(Enumerable.Range(1, 10), days.Select(d => d.Day), stage.Key);
-                CollectionAssert.AreEqual(new[] { 10 }, days.Where(d => d.WaveRuleKey == "WR_FinalBoss").Select(d => d.Day), stage.Key);
+                int last = stage.StageIndex == 1 ? 10 : 15;
+                Assert.AreEqual(last, stage.TotalDays, stage.Key);
+                CollectionAssert.AreEqual(Enumerable.Range(1, last), days.Select(d => d.Day), stage.Key);
+                CollectionAssert.AreEqual(new[] { last }, days.Where(d => d.WaveRuleKey == "WR_FinalBoss").Select(d => d.Day), stage.Key);
                 CollectionAssert.AreEqual(meadow ? System.Array.Empty<int>() : new[] { 7 },
                     days.Where(d => d.WaveRuleKey == "WR_Boss").Select(d => d.Day), stage.Key);
                 Assert.AreEqual("WR_Elite", days[4].WaveRuleKey, stage.Key);
@@ -355,8 +356,8 @@ namespace WoollyDefense.Tests
             for (int i = 0; i < 3; i++) b.Summon(b.Create("10201_SwordLam", 1), merges, out _);
             Assert.AreEqual(1, b.Count);
             Assert.AreEqual(2, b.Slots[b.Order[0]].Star);
-            for (int i = 0; i < 6; i++) b.Summon(b.Create("10201_SwordLam", 1), merges, out _);
-            Assert.AreEqual(1, b.Count, "1성 9개 → 3성 1개 (연쇄 머지)");
+            for (int i = 0; i < 3; i++) b.Summon(b.Create("10201_SwordLam", 1), merges, out _);
+            Assert.AreEqual(1, b.Count, "1성 6개 → 3성 1개 (연쇄 머지)");
             Assert.AreEqual(3, b.Slots[b.Order[0]].Star);
         }
 
@@ -394,8 +395,8 @@ namespace WoollyDefense.Tests
             s.Mods.Add(new RunMod { Target = "Hero", Stat = StatKind.Luck, Value = 1000 });
             s.Recompute();
             var j1 = rc.MakeJudge(false);
-            Assert.AreEqual(0.10f, j1.Fail, 1e-4);
-            Assert.AreEqual(0.70f, j1.Normal, 1e-4);
+            Assert.AreEqual(0.085f, j1.Fail, 1e-4);
+            Assert.AreEqual(0.715f, j1.Normal, 1e-4);
             Assert.AreEqual(0.20f, j1.Great, 1e-4);
             s.FailStreak = 2;
             var j2 = rc.MakeJudge(false);

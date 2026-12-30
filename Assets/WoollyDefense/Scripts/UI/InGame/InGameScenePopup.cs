@@ -70,6 +70,11 @@ namespace WoollyDefense.UI
 
         internal string ShopBenefit(ShopOffer offer)
         {
+            if (offer.Effect?.EffectType == "MinionStarUp")
+            {
+                var m = RC.S.Board.PromotionTarget;
+                return m == null ? "승급 가능한 램이 없습니다" : $"{m.Name} {m.Star}성 → {m.Star + 1}성";
+            }
             if (offer.Effect?.EffectType == "BarricadeRepair")
             {
                 float hp = RC.S.BarricadeHp, max = RC.S.BarricadeMax;
@@ -97,7 +102,7 @@ namespace WoollyDefense.UI
             group.interactable = false;
             float h = SceneTop + 64f * sp.Offers.Count + (sp.Group.AllowSkip ? 64f : 14f);
             string desc = $"상품을 하나 골라 주세요.\n보유 양털 {RC.S.Coin:N0}  ·  체력 {Mathf.CeilToInt(RC.S.HeroHp):N0}";
-            if (sp.IsWorkshop) desc = $"{RC.PreparationDay}일차 준비 · 한 가지 선택  |  양털 {RC.S.Coin:N0}개\n수리·훈련은 각각 쓸수록 비싸져요.";
+            if (sp.IsWorkshop) desc = $"{RC.PreparationDay}일차 준비 · 한 가지 선택  |  양털 {RC.S.Coin:N0}개\n수리·훈련은 쓸수록, 승급은 성급에 따라 비싸져요.";
             var body = EventCard(_shop, h, Pal.Gold, sp.IsWorkshop ? "Coin" : "Shop",
                 sp.IsWorkshop ? "양털 공방" : "떠돌이 상인", desc, out var card);
 
@@ -110,9 +115,11 @@ namespace WoollyDefense.UI
                 else
                 {
                     var offer = sp.Offers[index];
+                    bool promote = offer.Effect.EffectType == "MinionStarUp";
+                    string benefit = promote ? ShopBenefit(offer) : null;
                     RC.BuyShop(index);
                     if (sp.IsWorkshop && RC.Shop == null)
-                        GameRoot.I.Toast(ShopReceipt(offer), icon: SpriteLib.Icon(offer.Effect.EffectType == "BarricadeRepair" ? "Fence" : "Sword"));
+                        GameRoot.I.Toast(benefit ?? ShopReceipt(offer), icon: SpriteLib.Icon(promote ? "Star" : offer.Effect.EffectType == "BarricadeRepair" ? "Fence" : "Sword"));
                 }
             }
 
@@ -124,7 +131,7 @@ namespace WoollyDefense.UI
                 string name = o.Effect?.EffectType switch
                 {
                     "HeroHeal" => "치료", "BarricadeRepair" => "울타리 수리", "SummonMinion" => "양 영입",
-                    "OpenChoice" => "전술 습득", "StatMod" => "훈련", _ => "구입"
+                    "OpenChoice" => "전술 습득", "StatMod" => "훈련", "MinionStarUp" => "램 승급", _ => "구입"
                 };
                 if (sp.IsWorkshop && o.Effect?.EffectType == "StatMod")
                     name = o.Effect.Target == "Hero" ? "영웅 훈련" : "미니언 훈련";

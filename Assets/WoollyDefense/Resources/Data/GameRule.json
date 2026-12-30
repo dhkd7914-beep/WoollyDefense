@@ -204,6 +204,62 @@
    "StrValue": ""
   },
   {
+   "Key": "ExtendedFinalHp",
+   "Category": "Battle",
+   "IntValue": 14000,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "ExtendedFinalAtk",
+   "Category": "Battle",
+   "IntValue": 11500,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SalvageScroll_Common",
+   "Category": "Outgame",
+   "IntValue": 2,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SalvageScroll_Uncommon",
+   "Category": "Outgame",
+   "IntValue": 5,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SalvageScroll_Rare",
+   "Category": "Outgame",
+   "IntValue": 12,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SalvageScroll_Epic",
+   "Category": "Outgame",
+   "IntValue": 30,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SalvageScroll_Legendary",
+   "Category": "Outgame",
+   "IntValue": 75,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
+   "Key": "SalvageScroll_Mythic",
+   "Category": "Outgame",
+   "IntValue": 180,
+   "FloatValue": 0.0,
+   "StrValue": ""
+  },
+  {
    "Key": "LamSkillTierPower",
    "Category": "Outgame",
    "IntValue": 1000,

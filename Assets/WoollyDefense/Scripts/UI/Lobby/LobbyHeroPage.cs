@@ -473,7 +473,9 @@ namespace WoollyDefense.UI
 
             var equips = Outgame.P.Equips;
             var inv = LK.Txt(area, $"보관함 {LK.C(equips.Count.ToString(), LK.Lavender)}", 14, Color.white, TextAnchor.MiddleLeft, true);
-            inv.rectTransform.At(14f, 212f, 160f, 26f);
+            inv.rectTransform.At(14f, 212f, 140f, 26f);
+            var salvage = UIK.Button(area, "중복 분해", Pal.Gold, Pal.GoldDark, 12, LobbySalvage.Show, 9f);
+            salvage.Rt.At(158f, 210f, 92f, 30f);
             var bulk = UIK.Button(area, "일괄 머지", Pal.Green, Pal.GreenDark, 12, LobbyEquipPopup.ShowBulk, 9f);
             bulk.Rt.At(258f, 210f, 92f, 30f);
             if (Outgame.LobbyMergeableKeys(includeEquipped: false).Count > 0) LK.Dot(bulk.Rt, -3f, -3f);

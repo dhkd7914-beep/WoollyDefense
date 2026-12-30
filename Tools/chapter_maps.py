@@ -204,8 +204,8 @@ def tune_campaign(name, rows):
                          GroupKey=old['GroupKey'].replace('S_03', f'S_{chapter:02}'))
                 if r['ContentKey'] in ('Gold', 'Gem'):
                     r['Amount'] = round(r['Amount'] * (1 + (chapter-3) * 0.08))
-                if r['ContentKey'] == focus:
-                    r['Amount'] += 2 + chapter-3
+                if old['GroupKey'] == 'RW_S_03_Clear' and r['ContentKey'] == focus:
+                    r['Amount'] += 2 * (2 + chapter-3)
                 rows.append(r)
     elif name == 'GameRule' and not any(r['Key'] == 'RunTelemetryEndpoint' for r in rows):
         sample = next(r for r in rows if r['Key'] == 'AdMobAppIdAndroid')

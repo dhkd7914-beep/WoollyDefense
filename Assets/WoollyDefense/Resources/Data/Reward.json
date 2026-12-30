@@ -28,6 +28,42 @@
    "Amount": 30
   },
   {
+   "Key": "RW_S_01_First_4",
+   "GroupKey": "RW_S_01_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_01_First_5",
+   "GroupKey": "RW_S_01_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_01_First_6",
+   "GroupKey": "RW_S_01_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_01_First_7",
+   "GroupKey": "RW_S_01_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
+  },
+  {
    "Key": "RW_S_01_Clear_1",
    "GroupKey": "RW_S_01_Clear",
    "GrantType": "All",
@@ -61,7 +97,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 2
+   "Amount": 4
   },
   {
    "Key": "RW_S_01_Clear_5",
@@ -70,7 +106,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 2
+   "Amount": 4
   },
   {
    "Key": "RW_S_01_Clear_6",
@@ -79,7 +115,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 2
+   "Amount": 4
   },
   {
    "Key": "RW_S_01_Clear_7",
@@ -88,7 +124,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 2
+   "Amount": 4
   },
   {
    "Key": "RW_S_02_First_1",
@@ -116,6 +152,42 @@
    "ContentType": "Item",
    "ContentKey": "HeroShard_10003_Carpenter",
    "Amount": 30
+  },
+  {
+   "Key": "RW_S_02_First_4",
+   "GroupKey": "RW_S_02_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_02_First_5",
+   "GroupKey": "RW_S_02_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_02_First_6",
+   "GroupKey": "RW_S_02_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_02_First_7",
+   "GroupKey": "RW_S_02_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
   },
   {
    "Key": "RW_S_02_Clear_1",
@@ -151,7 +223,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 4
+   "Amount": 8
   },
   {
    "Key": "RW_S_02_Clear_5",
@@ -160,7 +232,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 4
+   "Amount": 8
   },
   {
    "Key": "RW_S_02_Clear_6",
@@ -169,7 +241,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 4
+   "Amount": 8
   },
   {
    "Key": "RW_S_02_Clear_7",
@@ -178,7 +250,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 4
+   "Amount": 8
   },
   {
    "Key": "RW_S_03_First_1",
@@ -206,6 +278,42 @@
    "ContentType": "Item",
    "ContentKey": "ChestKey_Premium",
    "Amount": 2
+  },
+  {
+   "Key": "RW_S_03_First_4",
+   "GroupKey": "RW_S_03_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_03_First_5",
+   "GroupKey": "RW_S_03_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_03_First_6",
+   "GroupKey": "RW_S_03_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_03_First_7",
+   "GroupKey": "RW_S_03_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
   },
   {
    "Key": "RW_S_03_Clear_1",
@@ -241,7 +349,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_03_Clear_5",
@@ -250,7 +358,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_03_Clear_6",
@@ -259,7 +367,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_03_Clear_7",
@@ -268,7 +376,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_01_Day05_1",
@@ -892,6 +1000,42 @@
    "Amount": 2
   },
   {
+   "Key": "RW_S_04_First_4",
+   "GroupKey": "RW_S_04_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_04_First_5",
+   "GroupKey": "RW_S_04_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_04_First_6",
+   "GroupKey": "RW_S_04_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_04_First_7",
+   "GroupKey": "RW_S_04_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
+  },
+  {
    "Key": "RW_S_04_Clear_1",
    "GroupKey": "RW_S_04_Clear",
    "GrantType": "All",
@@ -925,7 +1069,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_04_Clear_5",
@@ -934,7 +1078,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 9
+   "Amount": 18
   },
   {
    "Key": "RW_S_04_Clear_6",
@@ -943,7 +1087,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_04_Clear_7",
@@ -952,7 +1096,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_05_First_1",
@@ -980,6 +1124,42 @@
    "ContentType": "Item",
    "ContentKey": "ChestKey_Premium",
    "Amount": 2
+  },
+  {
+   "Key": "RW_S_05_First_4",
+   "GroupKey": "RW_S_05_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_05_First_5",
+   "GroupKey": "RW_S_05_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_05_First_6",
+   "GroupKey": "RW_S_05_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_05_First_7",
+   "GroupKey": "RW_S_05_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
   },
   {
    "Key": "RW_S_05_Clear_1",
@@ -1015,7 +1195,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_05_Clear_5",
@@ -1024,7 +1204,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_05_Clear_6",
@@ -1033,7 +1213,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 10
+   "Amount": 20
   },
   {
    "Key": "RW_S_05_Clear_7",
@@ -1042,7 +1222,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_06_First_1",
@@ -1070,6 +1250,42 @@
    "ContentType": "Item",
    "ContentKey": "ChestKey_Premium",
    "Amount": 2
+  },
+  {
+   "Key": "RW_S_06_First_4",
+   "GroupKey": "RW_S_06_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_06_First_5",
+   "GroupKey": "RW_S_06_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_06_First_6",
+   "GroupKey": "RW_S_06_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_06_First_7",
+   "GroupKey": "RW_S_06_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
   },
   {
    "Key": "RW_S_06_Clear_1",
@@ -1105,7 +1321,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 11
+   "Amount": 22
   },
   {
    "Key": "RW_S_06_Clear_5",
@@ -1114,7 +1330,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_06_Clear_6",
@@ -1123,7 +1339,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_06_Clear_7",
@@ -1132,7 +1348,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_07_First_1",
@@ -1160,6 +1376,42 @@
    "ContentType": "Item",
    "ContentKey": "ChestKey_Premium",
    "Amount": 2
+  },
+  {
+   "Key": "RW_S_07_First_4",
+   "GroupKey": "RW_S_07_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_07_First_5",
+   "GroupKey": "RW_S_07_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_07_First_6",
+   "GroupKey": "RW_S_07_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_07_First_7",
+   "GroupKey": "RW_S_07_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
   },
   {
    "Key": "RW_S_07_Clear_1",
@@ -1195,7 +1447,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_07_Clear_5",
@@ -1204,7 +1456,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_07_Clear_6",
@@ -1213,7 +1465,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_07_Clear_7",
@@ -1222,7 +1474,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 12
+   "Amount": 24
   },
   {
    "Key": "RW_S_08_First_1",
@@ -1250,6 +1502,42 @@
    "ContentType": "Item",
    "ContentKey": "ChestKey_Premium",
    "Amount": 2
+  },
+  {
+   "Key": "RW_S_08_First_4",
+   "GroupKey": "RW_S_08_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_08_First_5",
+   "GroupKey": "RW_S_08_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_08_First_6",
+   "GroupKey": "RW_S_08_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_08_First_7",
+   "GroupKey": "RW_S_08_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
   },
   {
    "Key": "RW_S_08_Clear_1",
@@ -1285,7 +1573,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_08_Clear_5",
@@ -1294,7 +1582,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 13
+   "Amount": 26
   },
   {
    "Key": "RW_S_08_Clear_6",
@@ -1303,7 +1591,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_08_Clear_7",
@@ -1312,7 +1600,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_09_First_1",
@@ -1340,6 +1628,42 @@
    "ContentType": "Item",
    "ContentKey": "ChestKey_Premium",
    "Amount": 2
+  },
+  {
+   "Key": "RW_S_09_First_4",
+   "GroupKey": "RW_S_09_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_09_First_5",
+   "GroupKey": "RW_S_09_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_09_First_6",
+   "GroupKey": "RW_S_09_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_09_First_7",
+   "GroupKey": "RW_S_09_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
   },
   {
    "Key": "RW_S_09_Clear_1",
@@ -1375,7 +1699,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 14
+   "Amount": 28
   },
   {
    "Key": "RW_S_09_Clear_5",
@@ -1384,7 +1708,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_09_Clear_6",
@@ -1393,7 +1717,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_09_Clear_7",
@@ -1402,7 +1726,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_10_First_1",
@@ -1430,6 +1754,42 @@
    "ContentType": "Item",
    "ContentKey": "ChestKey_Premium",
    "Amount": 2
+  },
+  {
+   "Key": "RW_S_10_First_4",
+   "GroupKey": "RW_S_10_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Weapon",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_10_First_5",
+   "GroupKey": "RW_S_10_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Armor",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_10_First_6",
+   "GroupKey": "RW_S_10_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Ring",
+   "Amount": 3
+  },
+  {
+   "Key": "RW_S_10_First_7",
+   "GroupKey": "RW_S_10_First",
+   "GrantType": "All",
+   "Weight": 0,
+   "ContentType": "Item",
+   "ContentKey": "EquipScroll_Necklace",
+   "Amount": 3
   },
   {
    "Key": "RW_S_10_Clear_1",
@@ -1465,7 +1825,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Weapon",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_10_Clear_5",
@@ -1474,7 +1834,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Armor",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_10_Clear_6",
@@ -1483,7 +1843,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Ring",
-   "Amount": 6
+   "Amount": 12
   },
   {
    "Key": "RW_S_10_Clear_7",
@@ -1492,7 +1852,7 @@
    "Weight": 2500,
    "ContentType": "Item",
    "ContentKey": "EquipScroll_Necklace",
-   "Amount": 15
+   "Amount": 30
   }
  ]
 }

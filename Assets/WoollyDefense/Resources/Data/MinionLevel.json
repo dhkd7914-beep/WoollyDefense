@@ -136,6 +136,141 @@
    "SkillTier": 5
   },
   {
+   "Key": "LV_Common_16",
+   "Grade": "Common",
+   "Level": 16,
+   "NeedCount": 11,
+   "NeedGold": 1500,
+   "AttackBonus": 9000,
+   "SkillTier": 5
+  },
+  {
+   "Key": "LV_Common_17",
+   "Grade": "Common",
+   "Level": 17,
+   "NeedCount": 12,
+   "NeedGold": 1600,
+   "AttackBonus": 9600,
+   "SkillTier": 5
+  },
+  {
+   "Key": "LV_Common_18",
+   "Grade": "Common",
+   "Level": 18,
+   "NeedCount": 13,
+   "NeedGold": 1700,
+   "AttackBonus": 10200,
+   "SkillTier": 6
+  },
+  {
+   "Key": "LV_Common_19",
+   "Grade": "Common",
+   "Level": 19,
+   "NeedCount": 14,
+   "NeedGold": 1800,
+   "AttackBonus": 10800,
+   "SkillTier": 6
+  },
+  {
+   "Key": "LV_Common_20",
+   "Grade": "Common",
+   "Level": 20,
+   "NeedCount": 15,
+   "NeedGold": 1900,
+   "AttackBonus": 11400,
+   "SkillTier": 6
+  },
+  {
+   "Key": "LV_Common_21",
+   "Grade": "Common",
+   "Level": 21,
+   "NeedCount": 16,
+   "NeedGold": 2000,
+   "AttackBonus": 12000,
+   "SkillTier": 7
+  },
+  {
+   "Key": "LV_Common_22",
+   "Grade": "Common",
+   "Level": 22,
+   "NeedCount": 17,
+   "NeedGold": 2100,
+   "AttackBonus": 12600,
+   "SkillTier": 7
+  },
+  {
+   "Key": "LV_Common_23",
+   "Grade": "Common",
+   "Level": 23,
+   "NeedCount": 18,
+   "NeedGold": 2200,
+   "AttackBonus": 13200,
+   "SkillTier": 7
+  },
+  {
+   "Key": "LV_Common_24",
+   "Grade": "Common",
+   "Level": 24,
+   "NeedCount": 19,
+   "NeedGold": 2300,
+   "AttackBonus": 13800,
+   "SkillTier": 8
+  },
+  {
+   "Key": "LV_Common_25",
+   "Grade": "Common",
+   "Level": 25,
+   "NeedCount": 20,
+   "NeedGold": 2400,
+   "AttackBonus": 14400,
+   "SkillTier": 8
+  },
+  {
+   "Key": "LV_Common_26",
+   "Grade": "Common",
+   "Level": 26,
+   "NeedCount": 21,
+   "NeedGold": 2500,
+   "AttackBonus": 15000,
+   "SkillTier": 8
+  },
+  {
+   "Key": "LV_Common_27",
+   "Grade": "Common",
+   "Level": 27,
+   "NeedCount": 22,
+   "NeedGold": 2600,
+   "AttackBonus": 15600,
+   "SkillTier": 9
+  },
+  {
+   "Key": "LV_Common_28",
+   "Grade": "Common",
+   "Level": 28,
+   "NeedCount": 23,
+   "NeedGold": 2700,
+   "AttackBonus": 16200,
+   "SkillTier": 9
+  },
+  {
+   "Key": "LV_Common_29",
+   "Grade": "Common",
+   "Level": 29,
+   "NeedCount": 24,
+   "NeedGold": 2800,
+   "AttackBonus": 16800,
+   "SkillTier": 9
+  },
+  {
+   "Key": "LV_Common_30",
+   "Grade": "Common",
+   "Level": 30,
+   "NeedCount": 25,
+   "NeedGold": 2900,
+   "AttackBonus": 17400,
+   "SkillTier": 10
+  },
+  {
    "Key": "LV_Rare_1",
    "Grade": "Rare",
    "Level": 1,
@@ -269,6 +404,114 @@
    "NeedGold": 2100,
    "AttackBonus": 8400,
    "SkillTier": 5
+  },
+  {
+   "Key": "LV_Rare_16",
+   "Grade": "Rare",
+   "Level": 16,
+   "NeedCount": 8,
+   "NeedGold": 2250,
+   "AttackBonus": 9000,
+   "SkillTier": 5
+  },
+  {
+   "Key": "LV_Rare_17",
+   "Grade": "Rare",
+   "Level": 17,
+   "NeedCount": 9,
+   "NeedGold": 2400,
+   "AttackBonus": 9600,
+   "SkillTier": 5
+  },
+  {
+   "Key": "LV_Rare_18",
+   "Grade": "Rare",
+   "Level": 18,
+   "NeedCount": 10,
+   "NeedGold": 2550,
+   "AttackBonus": 10200,
+   "SkillTier": 6
+  },
+  {
+   "Key": "LV_Rare_19",
+   "Grade": "Rare",
+   "Level": 19,
+   "NeedCount": 11,
+   "NeedGold": 2700,
+   "AttackBonus": 10800,
+   "SkillTier": 6
+  },
+  {
+   "Key": "LV_Rare_20",
+   "Grade": "Rare",
+   "Level": 20,
+   "NeedCount": 12,
+   "NeedGold": 2850,
+   "AttackBonus": 11400,
+   "SkillTier": 6
+  },
+  {
+   "Key": "LV_Rare_21",
+   "Grade": "Rare",
+   "Level": 21,
+   "NeedCount": 13,
+   "NeedGold": 3000,
+   "AttackBonus": 12000,
+   "SkillTier": 7
+  },
+  {
+   "Key": "LV_Rare_22",
+   "Grade": "Rare",
+   "Level": 22,
+   "NeedCount": 14,
+   "NeedGold": 3150,
+   "AttackBonus": 12600,
+   "SkillTier": 7
+  },
+  {
+   "Key": "LV_Rare_23",
+   "Grade": "Rare",
+   "Level": 23,
+   "NeedCount": 15,
+   "NeedGold": 3300,
+   "AttackBonus": 13200,
+   "SkillTier": 7
+  },
+  {
+   "Key": "LV_Rare_24",
+   "Grade": "Rare",
+   "Level": 24,
+   "NeedCount": 16,
+   "NeedGold": 3450,
+   "AttackBonus": 13800,
+   "SkillTier": 8
+  },
+  {
+   "Key": "LV_Rare_25",
+   "Grade": "Rare",
+   "Level": 25,
+   "NeedCount": 17,
+   "NeedGold": 3600,
+   "AttackBonus": 14400,
+   "SkillTier": 8
+  },
+  {
+   "Key": "LV_Rare_26",
+   "Grade": "Rare",
+   "Level": 26,
+   "NeedCount": 18,
+   "NeedGold": 3750,
+   "AttackBonus": 15000,
+   "SkillTier": 8
+  },
+  {
+   "Key": "LV_Rare_27",
+   "Grade": "Rare",
+   "Level": 27,
+   "NeedCount": 19,
+   "NeedGold": 3900,
+   "AttackBonus": 15600,
+   "SkillTier": 9
   },
   {
    "Key": "LV_Epic_1",

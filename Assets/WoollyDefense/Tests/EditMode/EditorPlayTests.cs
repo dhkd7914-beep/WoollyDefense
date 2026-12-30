@@ -213,6 +213,53 @@ namespace WoollyDefense.Tests
         public IEnumerator MainScene_LobbyToBattle() => PlayScene("Assets/WoollyDefense/Scenes/Main.unity");
 
         [UnityTest]
+        public IEnumerator Equipment_SalvagePreviewCancelAndConfirm()
+        {
+            Outgame.SaveEnabled = false;
+            EditorSceneManager.OpenScene("Assets/WoollyDefense/Scenes/Main.unity");
+            yield return new EnterPlayMode();
+            Outgame.SaveEnabled = false;
+            yield return WaitForScreen();
+            Outgame.UseProfile(Outgame.NewProfile());
+            Outgame.AddEquip("EQ_W01_M");
+            Outgame.AddEquip("EQ_W01_C");
+            Outgame.AddEquip("EQ_W01_M");
+            GameRoot.I.ShowLobby();
+            yield return Frames(3);
+            ((LobbyScreen)GameRoot.I.Current).ShowTab(LobbyScreen.Tab.Hero);
+            yield return Frames(3);
+
+            void Tap(RectTransform root, string text)
+            {
+                var button = root.GetComponentsInChildren<Text>().Where(t => t.text == text)
+                    .Select(t => t.GetComponentInParent<Button>()).First(b => b != null && b.IsInteractable());
+                button.onClick.Invoke();
+            }
+            Tap(GameRoot.I.ScreenLayer, "장비");
+            yield return Frames(3);
+            Tap(GameRoot.I.ScreenLayer, "중복 분해");
+            yield return Frames(3);
+            var preview = LobbyPopup.Top;
+            Assert.IsTrue(preview.Body.GetComponentsInChildren<Text>().Any(t => t.text.Contains("주문서 2장 획득")));
+            Tap(preview.Body, "신화 1");
+            yield return Frames(3);
+            Assert.IsTrue(preview.Body.GetComponentsInChildren<Text>().Any(t => t.text.Contains("주문서 182장 획득")));
+            Tap(preview.Body, "분해하기");
+            yield return Frames(3);
+            Tap(LobbyPopup.Top.Body, "취소");
+            yield return Frames(3);
+            Assert.AreEqual(3, Outgame.P.Equips.Count);
+            Tap(preview.Body, "분해하기");
+            yield return Frames(3);
+            Tap(LobbyPopup.Top.Body, "분해 확정");
+            yield return Frames(3);
+            Assert.AreEqual(1, Outgame.P.Equips.Count);
+            Assert.AreEqual(182, Outgame.Count("EquipScroll_Weapon"));
+            LobbyPopup.CloseAll();
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
         public IEnumerator StageList_OpensAtSelectedStage_AndFillsCardsWhileScrolling()
         {
             Outgame.SaveEnabled = false;
@@ -243,7 +290,7 @@ namespace WoollyDefense.Tests
             }
 
             var list = LobbyPopup.Top.Body.GetComponentInChildren<ScrollRect>();
-            StringAssert.Contains("99. ", list.content.Find("Stage_S_100").GetComponentsInChildren<Text>()
+            StringAssert.Contains("119. ", list.content.Find("Stage_S_120").GetComponentsInChildren<Text>()
                 .Single(t => t.text.Contains("클리어 시 열림")).text);
             for (float y = 1f; y >= 0f; y -= 0.05f)
             {
@@ -474,11 +521,11 @@ namespace WoollyDefense.Tests
             Check("보스까지 9일", "1/10");
             foreach (var (key, day, now, next) in new[]
             {
-                ("S_11", 4, "보스까지 6일", "보스까지 5일"), // 중간 보스 없는 스테이지
+                ("S_11", 4, "보스까지 11일", "보스까지 10일"), // 중간 보스 없는 스테이지
                 ("S_02", 4, "보스까지 3일", "보스까지 2일"),
                 ("S_02", 6, "보스까지 1일", "오늘 보스"),
-                ("S_02", 7, "보스까지 3일", "보스까지 2일"), // 중간 보스전 후 이어하기
-                ("S_02", 9, "보스까지 1일", "오늘 보스")
+                ("S_02", 7, "보스까지 8일", "보스까지 7일"), // 중간 보스전 후 이어하기
+                ("S_02", 14, "보스까지 1일", "오늘 보스")
             })
             {
                 var stage = DB.Stages[key];
@@ -487,9 +534,9 @@ namespace WoollyDefense.Tests
                 save.Started = true;
                 save.Day = day;
                 Assert.IsTrue(game.ResumeRun(save));
-                Check(now, $"{day}/10");
+                Check(now, $"{day}/{stage.TotalDays}");
                 ((InGameScreen)game.Current).RC.NextDay();
-                Check(next, $"{day + 1}/10");
+                Check(next, $"{day + 1}/{stage.TotalDays}");
             }
             game.ShowLobby();
             yield return new ExitPlayMode();
@@ -703,7 +750,7 @@ namespace WoollyDefense.Tests
             string[] units = { "10201_SwordLam", "10102_BowLam", "20003_GunSheep", "10104_MedicLam" };
             for (int i = 0; i < rc.S.Board.SlotCount; i++)
                 rc.DebugSummon(units[i % units.Length], 1 + i / units.Length);
-            rc.DebugSummon(units[0], 3);
+            rc.DebugSummon(units[0], 4);   // 3성은 합성되므로 보드에 없는 성급으로 판매 화면을 확인한다.
             Assert.IsNotNull(rc.Overflow);
             action.onClick.Invoke();
             action.onClick.Invoke();

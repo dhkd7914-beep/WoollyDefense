@@ -5,7 +5,7 @@ from math import exp, log
 
 STAGES_PER_SET = 10
 # Repeated sets alternate tighter and looser normal-wave spawn timing.
-SPAWN_TIME_FACTORS = (0.96, 1.04, 0.94, 1.06, 0.92, 1.08, 0.90, 1.10, 0.88)
+SPAWN_TIME_FACTORS = (0.96, 1.04, 0.94, 1.06, 0.92, 1.08, 0.90, 1.10, 0.88, 1.12, 0.86)
 
 
 # 단축된 반복 지역의 첫 도전 성장에 맞춘 제안값 (스테이지, 적 배율, 권장 전투력).
@@ -13,12 +13,12 @@ SPAWN_TIME_FACTORS = (0.96, 1.04, 0.94, 1.06, 0.92, 1.08, 0.90, 1.10, 0.88)
 ARRIVAL_CURVE = (
     (11, 1.08, 14700), (12, 1.09, 15000), (27, 1.24, 18000), (28, 1.51, 21000),
     (51, 1.99, 27500), (75, 2.71, 38000), (76, 3.00, 39000),
-    (100, 4.06, 52500),
+    (100, 4.06, 52500), (120, 4.80, 63000),
 )
 
 
 # 1지역은 원본이 첫 도전용으로 약해, 반복할 때 주변 지역과 비슷한 승률이 되도록 더 올린다 (제안값).
-FIRST_REGION_BOOST = {11: 2.15, 21: 2.15, 31: 1.95, 41: 1.93, 51: 1.88, 61: 1.87, 71: 1.85, 81: 1.78, 91: 1.78}
+FIRST_REGION_BOOST = {11: 2.15, 21: 2.15, 31: 1.95, 41: 1.93, 51: 1.88, 61: 1.87, 71: 1.85, 81: 1.78, 91: 1.78, 101: 1.78, 111: 1.78}
 # 마지막 날은 다음 지역 최종 보스보다 세지지 않는 선까지만 올린다.
 FIRST_REGION_FINAL_CAP = {'HpMag': 1.95, 'AtkMag': 1.25}
 
@@ -42,7 +42,7 @@ def tune_late_wave(index, day):
         return
     extra = min(0.35, 0.25 + (index - 76) * 0.025)
     # 반복 두 번째 지역의 일반 무리는 첫 도전 난이도가 유독 낮다. 보스 순서는 유지한다.
-    if index in (82, 92) and day['WaveRuleKey'] == 'WR_Normal':
+    if index % 10 == 2 and day['WaveRuleKey'] == 'WR_Normal':
         extra += 0.20
     day['HpMag'] = round(day['HpMag'] * (1 + extra))
     if day['Day'] > 2:
@@ -66,7 +66,7 @@ def repeated_group(group_key, repeat):
 
 
 def repeat_campaign(name, rows):
-    """Append stages 11–100 from the fully tuned first ten stages."""
+    """Append stages 11–120 from the fully tuned first ten stages."""
     if name not in ('Stage', 'StageDay', 'SurviveReward', 'WaveGroup'):
         return rows
 
@@ -128,7 +128,40 @@ def repeat_campaign(name, rows):
                     # 제안값. 1~9일차 조정만으로 첫 도전 패배가 10일차에 몰려 마지막 날만 추가 완화.
                     base = round(row[stat] / 1.10)
                     row[stat] = round(base * 0.79) if row['Day'] == 10 else base
-    return rows + additions
+    result = rows + additions
+    if name == 'Stage':
+        for stage in result:
+            if stage['StageIndex'] > 1:
+                stage['TotalDays'] = 15
+    if name == 'StageDay':
+        return extend_days(result)
+    return result
+
+
+def extend_days(rows):
+    """제안값. 초입 10일은 그대로, 이후에는 10~14일차에 지역별 증원 부대를 넣는다."""
+    by_stage = defaultdict(dict)
+    for row in rows:
+        by_stage[row['StageKey']][row['Day']] = row
+    result = []
+    for key, days in by_stage.items():
+        if key == 'S_01':
+            result.extend(days.values())
+            continue
+        result.extend(days[d] for d in range(1, 10))
+        # 5일 정예, 8일 지역 선봉, 6·9일 일반 무리를 교차 배치한다. 기존 최종전은 맨 뒤로 옮긴다.
+        pressure = 0.4 - 0.25 * max(0, int(key[2:]) - 80) / 40
+        for day, source in enumerate((5, 8, 6, 5, 9), 10):
+            template = days[source]
+            row = dict(template, Key=f'SD_{key[2:]}_{day:02}', Day=day,
+                       RunCoinReward=68 + 4 * (day - 10),
+                       EventPoolKey='EP_BeforeBoss' if day == 14 else 'EP_Daily',
+                       ClearChoiceGroup='CG_Normal' if day % 2 == 0 else '')
+            row['HpMag'] = round(days[9]['HpMag'] * (1.02 + 0.04 * (day - 10)) * (1 + pressure))
+            row['AtkMag'] = round(days[9]['AtkMag'] * (1.01 + 0.02 * (day - 10)) * (1 + pressure * .5))
+            result.append(row)
+        result.append(dict(days[10], Key=f'SD_{key[2:]}_15', Day=15))
+    return result
 
 
 def smooth_final_bosses(tables):
@@ -143,7 +176,8 @@ def smooth_final_bosses(tables):
     for stat in ('HpMag', 'AtkMag'):
         entries, blocks = [], []
         offset = 0.0
-        for day in days:
+        # 새 묶음을 붙여도 이미 플레이 중인 1~100지역의 최종 보스는 바뀌지 않는다.
+        for day in days[:100]:
             wave = bosses[day['WaveGroupKey']]
             variants = [units[k] for k in [wave['UnitKey']] + (wave.get('UnitVariants') or [])]
             raw = [u['MaxHP'] if stat == 'HpMag' else u['Attack'] * u['AttackSpeed'] / 10000
@@ -166,3 +200,13 @@ def smooth_final_bosses(tables):
             for _ in range(count):
                 wave, low, offset = next(rows)
                 wave[stat] = round(exp(total / count + offset) * 10000 / low)
+
+        last = 0
+        for day in days[99:]:
+            wave = bosses[day['WaveGroupKey']]
+            variants = [units[k] for k in [wave['UnitKey']] + (wave.get('UnitVariants') or [])]
+            raw = [u['MaxHP'] if stat == 'HpMag' else u['Attack'] * u['AttackSpeed'] / 10000
+                   for u in variants]
+            low = min(raw) * day[stat] / 10000
+            wave[stat] = max(wave[stat], round(last * gap * 10000 / low))
+            last = max(raw) * day[stat] * wave[stat] / 1e8

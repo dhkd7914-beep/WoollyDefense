@@ -75,6 +75,12 @@ namespace WoollyDefense.Battle
             Duration = Rule.Duration;
             _dayAtkMag = Day.AtkMag / 10000f;
             _dayHpMag = Day.HpMag / 10000f;
+            // 추가 성장 5일을 거친 최종전에만 적용한다. 이어 하는 10일 판은 이전 배율을 유지한다.
+            if (run.TotalDays == 15 && Rule.WaveType == "FinalBoss")
+            {
+                _dayHpMag *= DB.RuleInt("ExtendedFinalHp", 10000) / 10000f;
+                _dayAtkMag *= DB.RuleInt("ExtendedFinalAtk", 10000) / 10000f;
+            }
             SlotBlock = new float[run.Map.Slots.Length];
 
             _minDamage = Mathf.Max(0f, DB.RuleInt("MinDamage", 1));

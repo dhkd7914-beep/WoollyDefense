@@ -130,11 +130,13 @@ namespace WoollyDefense.Meta
         static void MigrateCampaignDays()
         {
             if (P.TenDayCampaignMigrated) return;
+            // 이전 버전의 최고 기록과 수령일은 당시 10일 기준으로만 옮긴다. 기존 상자 일자는 유지된다.
+            const int migratedDays = 10;
             foreach (var record in P.Stages)
             {
                 if (!DB.Stages.TryGetValue(record.Key ?? "", out var stage)) continue;
                 int oldDays = RunSave.LegacyDays(stage);
-                if (oldDays <= stage.TotalDays) continue;
+                if (oldDays <= migratedDays) continue;
                 var chests = DB.SurviveRewards[stage.Key];
                 int interval = oldDays / chests.Count;
                 var claimed = record.ClaimedChests ?? new List<int>();
@@ -143,8 +145,8 @@ namespace WoollyDefense.Meta
                 // 내림한 3·6일차에 한 발 일찍 도달해 미달성 상자가 열리지 않도록 한다.
                 int best = Mathf.Clamp(record.BestDay, 0, oldDays);
                 int unlocked = best / interval;
-                record.BestDay = record.Cleared || unlocked == chests.Count ? stage.TotalDays
-                    : Math.Min(best * stage.TotalDays / oldDays, chests[unlocked].Day - 1);
+                record.BestDay = record.Cleared || unlocked == chests.Count ? migratedDays
+                    : Math.Min(best * migratedDays / oldDays, chests[unlocked].Day - 1);
             }
             P.TenDayCampaignMigrated = true;
         }
@@ -714,7 +716,8 @@ namespace WoollyDefense.Meta
 
         public static string FormatStat(string stat, string applyType, float value)
         {
-            bool pct = applyType == "Rate" || stat == "Luck" || stat.Contains("Critical");
+            bool pct = applyType == "Rate" || stat.Contains("Critical");
+            if (stat == "Luck") return $"+{value / 100f:0.####}%";
             if (pct) return $"+{value / 100f:0.#}%";
             // 작은 값은 소수까지 — '방어력 +2 → +2' 처럼 올라도 그대로로 보이지 않게
             float size = Mathf.Abs(value);
